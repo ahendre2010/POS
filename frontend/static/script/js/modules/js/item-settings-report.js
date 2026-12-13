@@ -126,6 +126,62 @@
         button.prop('disabled', true);
         PosnicPro.put({url:'items/expiryReminders/preference',data:JSON.stringify({enabled:$('#expiry_reminders_enabled').prop('checked'),days:days})},function(r){button.prop('disabled',false);if(r.type!=='success'){failed();return;}PosnicPro.alert('success',PosnicPro.i18n.t('lang_expiry_preferences_saved','Expiry reminder settings saved.'));PosnicPro.expiryReminders.refresh();},function(){button.prop('disabled',false);failed();});
     });
+    /* ---------------------------------------------------------------
+       SKU schemes (retail-onboarding design section 3): the per-item-type
+       templates purchase intake uses when it suggests SKUs for blank
+       fields. This tab is where a shop reads and edits them - the Features
+       grid stays switches-only. The list shows the template, the next
+       sequence the generator will hand out, and a save per scheme; the
+       server validates and refuses a template that cannot stay unique. */
+    function skuSchemesFailed() {
+        PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_schemes_load_failed', 'Could not load the SKU schemes. Please try again.'));
+    }
+    function renderSkuSchemes(schemes, canManage) {
+        var host = $('#sku_scheme_rows').empty();
+        schemes.forEach(function (scheme) {
+            var tr = $('<tr></tr>').attr('data-scheme-id', scheme.id);
+            var label = scheme.item_type ? scheme.item_type_name : PosnicPro.i18n.t('lang_sku_scheme_branch_default', 'Branch default');
+            $('<td></td>').text(label + (scheme.item_type_code ? ' (' + scheme.item_type_code + ')' : '')).appendTo(tr);
+            $('<td></td>').append($('<input type="text" class="form-control form-control-sm sku-scheme-template">')
+                .val(scheme.template).prop('disabled', !canManage)).appendTo(tr);
+            $('<td></td>').addClass('sku-scheme-next').text(scheme.next_seq).appendTo(tr);
+            $('<td></td>').append($('<input type="checkbox" class="sku-scheme-active">').prop('checked', scheme.active !== false).prop('disabled', !canManage)).appendTo(tr);
+            $('<td></td>').append($('<button type="button" class="btn btn-sm btn-primary sku-scheme-save"></button>')
+                .text(PosnicPro.i18n.t('lang_save_title', 'Save')).prop('disabled', !canManage)).appendTo(tr);
+            host.append(tr);
+        });
+        $('#sku_scheme_status').text(canManage ? '' : PosnicPro.i18n.t('lang_item_settings_admin', 'An administrator can change item settings.'));
+    }
+    function loadSkuSchemes() {
+        if (!$('#sku_scheme_rows').length) return;
+        $('#sku_scheme_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
+        PosnicPro.get({ url: 'items/skuSchemes' }, function (response) {
+            if (response.type !== 'success' || !response.data) { $('#sku_scheme_status').text(''); skuSchemesFailed(); return; }
+            $('#sku_scheme_status').text('');
+            renderSkuSchemes(response.data.schemes || [], response.data.canManage);
+        }, function () { $('#sku_scheme_status').text(''); skuSchemesFailed(); });
+    }
+    $(document).on('shown.bs.tab', 'a[href="#inv-sub-sku-schemes"]', loadSkuSchemes);
+    $(document).on('click', '.sku-scheme-save', function () {
+        var button = $(this).prop('disabled', true);
+        var tr = $(this).closest('tr');
+        var payload = {
+            template: tr.find('.sku-scheme-template').val(),
+            active: tr.find('.sku-scheme-active').prop('checked')
+        };
+        PosnicPro.put({ url: 'items/skuSchemes/' + tr.attr('data-scheme-id'), data: JSON.stringify(payload) }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success') {
+                PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
+                return;
+            }
+            var warnings = (response.data && response.data.warnings) || [];
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_sku_scheme_saved', 'SKU scheme saved.') + (warnings.length ? ' ' + warnings.join(' ') : ''));
+        }, function () {
+            button.prop('disabled', false);
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
+        });
+    });
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', loadIdentifierSetting);
     $(document).on('change', '#internal_identifiers_enabled', function () {
         var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_save').prop('disabled');

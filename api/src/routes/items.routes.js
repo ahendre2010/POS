@@ -151,6 +151,17 @@ router.put('/stockPreference', preferenceHandler(stockPreference.save));
 const internalIdentifierSettings = require('../services/internal-identifier-settings');
 router.get('/internalIdentifierSettings', preferenceHandler(internalIdentifierSettings.read));
 router.put('/internalIdentifierSettings', preferenceHandler(internalIdentifierSettings.save));
+/*
+ * Scheme-driven SKU generation (retail-onboarding design §3). The schemes
+ * are branch configuration - read by item operators, written by settings
+ * administrators; generation itself is an item-write act that only ever
+ * SUGGESTS a value for a blank field and writes nothing. Declared far
+ * before '/:id' so neither path is read as an item id.
+ */
+const skuSchemes = require('../services/sku-schemes');
+router.get('/skuSchemes', preferenceHandler(skuSchemes.list));
+router.put('/skuSchemes/:id', preferenceHandler(skuSchemes.update));
+router.post('/generate-sku', preferenceHandler(skuSchemes.generate));
 const expiryReminders = require('../services/item-expiry-reminders');
 router.get('/expiryReminders/preference', preferenceHandler(expiryReminders.read));
 router.put('/expiryReminders/preference', preferenceHandler(expiryReminders.save));

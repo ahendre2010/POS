@@ -1,0 +1,265 @@
+'use strict';
+
+/*
+ * Scheme-driven SKU generation (retail-onboarding design §3) against a real
+ * in-memory MongoDB: template validation, atomic per-license sequence
+ * allocation under concurrency, branch-scoped collision handling, seeding
+ * from item types and the never-overwrite contract.
+ */
+const { test, before, after, beforeEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoClient, ObjectId } = require('mongodb');
+
+const skuSchemes = require('../src/services/sku-schemes');
+
+let mongo, client, db;
+const branch = new ObjectId();
+const license = new ObjectId();
+const context = { branchId: String(branch), licenseId: String(license) };
+
+before(async () => {
+  mongo = await MongoMemoryServer.create();
+  client = new MongoClient(mongo.getUri());
+  await client.connect();
+  db = client.db('sku_schemes_test');
+});
+
+after(async () => {
+  await client.close();
+  await mongo.stop();
+});
+
+let typeId;
+beforeEach(async () => {
+  for (const name of ['sku_schemes', 'item_types', 'items', 'branches']) {
+    await db.collection(name).deleteMany({});
+  }
+  await db.collection('branches').insertOne({ _id: branch, license, branch_name: 'Main' });
+  typeId = new ObjectId();
+  await db.collection('item_types').insertOne({
+    _id: typeId,
+    license,
+    branch_id: branch,
+    name: 'Shirt',
+    code: 'SHT',
+    variant_fields: ['size', 'colour'],
+    sku_scheme: '{type}-{colour}-{size}-{seq:3}',
+    del_status: 0,
+  });
+});
+
+/* ------------------------------------------------------------ template */
+
+test('template validation accepts a well-formed scheme', () => {
+  const v = skuSchemes.validateTemplate('{type}-{colour}-{size}-{seq:3}');
+  assert.equal(v.ok, true);
+  assert.deepEqual(v.errors, []);
+});
+
+test('template validation refuses a missing or doubled sequence', () => {
+  assert.equal(skuSchemes.validateTemplate('{type}-{colour}').ok, false);
+  assert.equal(skuSchemes.validateTemplate('{type}-{seq:2}-{seq:2}').ok, false);
+  assert.equal(skuSchemes.validateTemplate('').ok, false);
+});
+
+test('template validation refuses illegal constant characters', () => {
+  const v = skuSchemes.validateTemplate('{type}_X-{seq:3}');
+  assert.equal(v.ok, false);
+  assert.ok(v.errors.join(' ').includes('letters, digits and dashes'));
+});
+
+test('template validation warns beyond the length guidance', () => {
+  const v = skuSchemes.validateTemplate('VERYLONGPREFIX-{seq:8}');
+  assert.equal(v.ok, true);
+  assert.ok(v.warnings.length >= 1, '16+ fixed characters earns a warning');
+});
+
+test('ambiguity stripping drops letters O and I from attribute fragments', () => {
+  assert.equal(skuSchemes.fragment('Ivory', 4), 'VRY');
+  assert.equal(skuSchemes.fragment('Olive', 4), 'LVE');
+  /* Digits stay: a size is digits and carries no ambiguity on its own. */
+  assert.equal(skuSchemes.fragment('40', 5), '40');
+});
+
+test('rendering uses the colour master code and zero-pads the sequence', () => {
+  const sku = skuSchemes.render('{type}-{colour}-{size}-{seq:3}', {
+    typeCode: 'SHT',
+    attributes: { colour: 'Black', size: '42' },
+    seq: 7,
+  });
+  assert.equal(sku, 'SHT-BK-42-007');
+});
+
+/* ------------------------------------------------------------- seeding */
+
+test('schemes seed lazily from item types and the branch default', async () => {
+  const schemes = await skuSchemes.seedSchemes(db, context);
+  const typed = schemes.find((s) => String(s.item_type) === String(typeId));
+  const branchDefault = schemes.find((s) => !s.item_type);
+  assert.ok(typed, 'type scheme exists');
+  assert.equal(typed.template, '{type}-{colour}-{size}-{seq:3}');
+  assert.equal(typed.next_seq, 1);
+  assert.ok(branchDefault, 'branch default exists');
+  assert.equal(branchDefault.item_type, null);
+});
+
+test('seeding never overwrites an edited scheme', async () => {
+  await skuSchemes.seedSchemes(db, context);
+  await db
+    .collection('sku_schemes')
+    .updateOne({ item_type: String(typeId) }, { $set: { template: '{type}-{seq:4}', next_seq: 41 } });
+  const again = await skuSchemes.seedSchemes(db, context);
+  const typed = again.find((s) => String(s.item_type) === String(typeId));
+  assert.equal(typed.template, '{type}-{seq:4}');
+  assert.equal(typed.next_seq, 41);
+  const count = await db.collection('sku_schemes').countDocuments({ item_type: String(typeId) });
+  assert.equal(count, 1);
+});
+
+/* ---------------------------------------------------------- generation */
+
+test('generation renders the type scheme and advances the sequence', async () => {
+  const first = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { colour: 'Navy', size: '40' },
+  });
+  assert.equal(first.sku, 'SHT-NV-40-001');
+  const second = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { colour: 'Navy', size: '40' },
+  });
+  assert.equal(second.sku, 'SHT-NV-40-002');
+});
+
+test('unknown item types fall back to the branch default scheme', async () => {
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(new ObjectId()),
+    attributes: {},
+  });
+  assert.ok(result.sku.includes('-0001'), `default {type}-{seq:4} shape, got ${result.sku}`);
+});
+
+test('concurrent generation never hands out the same sequence twice', async () => {
+  const runs = await Promise.all(
+    Array.from({ length: 12 }, () =>
+      skuSchemes.generateSku(db, context, {
+        itemType: String(typeId),
+        attributes: { colour: 'Black', size: '42' },
+      })
+    )
+  );
+  const skus = runs.map((r) => r.sku);
+  assert.equal(new Set(skus).size, 12, `12 concurrent generations, ${new Set(skus).size} distinct SKUs`);
+  const scheme = await db.collection('sku_schemes').findOne({ item_type: String(typeId) });
+  assert.equal(scheme.next_seq, 13, 'the sequence advanced exactly once per generation');
+});
+
+test('a SKU collision with an existing item burns the sequence and moves on', async () => {
+  await db.collection('items').insertOne({
+    _id: new ObjectId(),
+    license,
+    branch_id: branch,
+    branch_access: [{ branch_id: branch }],
+    name: 'Existing shirt',
+    itemid: 'SHT-BK-42-001',
+    del_status: 0,
+  });
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { colour: 'Black', size: '42' },
+  });
+  assert.equal(result.sku, 'SHT-BK-42-002', 'the colliding value is skipped, never reused');
+});
+
+test('a collision in a sibling branch does not block generation', async () => {
+  const otherBranch = new ObjectId();
+  await db.collection('items').insertOne({
+    _id: new ObjectId(),
+    license,
+    branch_id: otherBranch,
+    branch_access: [{ branch_id: otherBranch }],
+    name: 'Other branch shirt',
+    itemid: 'SHT-BK-42-001',
+    del_status: 0,
+  });
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { colour: 'Black', size: '42' },
+  });
+  assert.equal(result.sku, 'SHT-BK-42-001');
+});
+
+test('a long rendered SKU earns a warning but is still returned', async () => {
+  await db.collection('sku_schemes'); // ensure seeded state is clean
+  const schemes = await skuSchemes.seedSchemes(db, context);
+  await db
+    .collection('sku_schemes')
+    .updateOne({ _id: schemes.find((s) => String(s.item_type) === String(typeId))._id }, { $set: { template: '{type}-{brand}-{colour}-{size}-{seq:4}' } });
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { brand: 'Arrow', colour: 'Black', size: 'XXXXL' },
+  });
+  assert.ok(result.sku.length > 16, result.sku);
+  assert.ok(result.warnings.some((w) => w.includes('characters')), 'length warning present');
+});
+
+/* -------------------------------------------------------- route layer */
+
+function fakeReq({ user, body, params } = {}) {
+  return {
+    db,
+    user: user || { usertype: 'admin', access: {} },
+    tenantContext: { branchId: String(branch), licenseId: String(license), branchName: 'Main' },
+    body: body || {},
+    params: params || {},
+  };
+}
+
+test('the generate route refuses a non-blank SKU: never overwrite', async () => {
+  await assert.rejects(
+    skuSchemes.generate(fakeReq({ body: { item_type: String(typeId), sku: 'TYPED-1', attributes: {} } })),
+    /never overwritten/
+  );
+});
+
+test('the generate route requires item write permission', async () => {
+  await assert.rejects(
+    skuSchemes.generate(
+      fakeReq({ user: { usertype: 'staff', access: { item: { read: true, write: false } } }, body: { item_type: String(typeId) } })
+    ),
+    /permission/
+  );
+});
+
+test('the update route requires settings write permission and validates', async () => {
+  const schemes = await skuSchemes.seedSchemes(db, context);
+  const scheme = schemes.find((s) => String(s.item_type) === String(typeId));
+  await assert.rejects(
+    skuSchemes.update(
+      fakeReq({
+        user: { usertype: 'staff', access: { item: { write: true } } },
+        params: { id: String(scheme._id) },
+        body: { template: '{type}-{seq:3}' },
+      })
+    ),
+    /administrator/
+  );
+  await assert.rejects(
+    skuSchemes.update(fakeReq({ params: { id: String(scheme._id) }, body: { template: '{type}' } })),
+    /seq/
+  );
+  const updated = await skuSchemes.update(
+    fakeReq({ params: { id: String(scheme._id) }, body: { template: '{type}-{size}-{seq:2}', active: true } })
+  );
+  assert.equal(updated.scheme.template, '{type}-{size}-{seq:2}');
+});
+
+test('the list route seeds and presents schemes with a next-sequence preview', async () => {
+  const result = await skuSchemes.list(fakeReq());
+  assert.ok(result.schemes.length >= 2);
+  const typed = result.schemes.find((s) => s.item_type === String(typeId));
+  assert.equal(typed.item_type_name, 'Shirt');
+  assert.equal(typeof typed.next_seq, 'number');
+  assert.equal(result.canManage, true);
+});
