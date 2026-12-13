@@ -1,5 +1,76 @@
 # Shelf-label desktop printing
 
+## Supplied purchase and receiving entries
+
+`PosnicShelfLabels.open(id, options)` remains backward compatible: `open(id)`
+still loads one item through the tenant-scoped Items API, and `open()` still
+starts the normal catalogue picker. A purchase or receiving caller may instead
+supply an already reviewed selection:
+
+```js
+PosnicShelfLabels.open(null, {
+  entries: [{ item, copies: 24 }],
+  quantityBasis: 'ordered', // ordered | received | stock | custom
+  source: { type: 'purchase-intake', batch_id: 'batch-or-review-id' },
+});
+```
+
+When `entries` is present the wizard starts with exactly that supplied list and
+does not query or reconstruct the selection from catalogue search. `id` is
+ignored in this mode. Every entry requires a product object with a visible
+`name`, a positive integer `copies` count from 1 to 999, and a quantity basis.
+The top-level `quantityBasis` is required unless every entry supplies its own
+`entry.quantityBasis`; an entry-level value may override the shared value. The
+basis is displayed beside each product so ordered, received, stock-on-hand and
+custom quantities are never silently confused.
+
+`copies` is deliberately explicit. The renderer does not infer that an ordered
+quantity should become labels, nor does it apply a hidden received-zero fallback.
+The small pure helpers exported from `shelf-labels.js` are available to the
+purchase-intake caller:
+
+- `quantityBases` lists the supported semantics in order;
+- `normalizeQuantityBasis(value)` validates one semantic;
+- `quantityForBasis(quantities, basis)` reads exactly that property from a
+  caller-built object such as `{ ordered: 24, received: 20, stock: 18, custom: 5 }`;
+- `copiesForBasis(quantities, basis)` reads the selected quantity and validates
+  it as a positive whole label count from 1 to 999;
+- `copiesForQuantity(quantity)` validates one already selected quantity;
+- `validateCopyCount(value)` performs the same copy validation for an explicit
+  number;
+- `partitionMissingBarcode(entries)` returns `{ withBarcode, missingBarcode }`;
+- `normalizeLabelEntries(entries, options)` performs the same entry validation
+  used by `open` and is useful in focused tests.
+
+For example, after receipt a caller can derive the explicit count with
+`copiesForBasis({ received: line.received_quantity }, 'received')` and pass the
+result as `copies`. Fractional received or stock quantities are not rounded by
+these helpers. A caller must ask the operator for a custom whole-label count
+when the underlying unit is fractional.
+
+A supplied item without a non-empty `barcode_id` remains visible in the product
+list, is marked with its quantity basis and **Excluded**, is listed in the
+missing-barcode explanation, and cannot be selected in that injected print flow.
+It is therefore never silently skipped. The operator must return to the
+receiving/review workflow to add or generate an internal barcode through the
+separate reviewed flow. This restriction applies only to caller-supplied
+purchase/receiving entries; the normal shelf-label wizard can still print a
+text/price-only label for a catalogue item without a barcode.
+
+Supplied item objects must already carry the label-pricing fields used by the
+existing renderer (`label_price`, `label_currency_digits` and optional
+`label_price_error`), normally from the existing label-pricing Items API or the
+shared server pricing service. The wizard intentionally reuses the existing
+preview, sheet renderer, layout preferences, printer selection, browser print
+path, desktop driver/PDF path and ESC/POS path. There is no second purchase
+label layout engine.
+
+Supplied selections, quantity bases, printer choices, layout preferences and
+print jobs are installation-local operational data. They are not business
+records, are not added to sync collections, and are never replayed on another
+till. Product and barcode data continue to use the existing item lanes. No
+Gateway or sync-agent change is required for this renderer entry point.
+
 ## Printing MRP
 
 In Items, open Print labels, select products, then enable **MRP from item

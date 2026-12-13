@@ -558,3 +558,64 @@ test('discount labels strike valid higher MRP only and print the precise savings
     label=render({...item,label_price:250.25,mrp_price:300.5});assert.equal(label.querySelector('.sl-saving').textContent,'Save Rs 50.25');
     dom.window.close();
 });
+
+test('supplied receiving entries start selected with explicit copies and quantity basis, without catalogue reconstruction', async () => {
+    const { dom, w, $, requests, next, getPrint } = setup();
+    const entries = [
+        { item: { _id: 'received-a', name: 'Received beans', barcode_id: '7622202828256', label_price: 2.5, label_currency_digits: 2 }, copies: 4 },
+        { item: { _id: 'received-b', name: 'Unbarcoded rice', barcode_id: '', label_price: 3.25, label_currency_digits: 2 }, copies: 2 }
+    ];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'received', source: { type: 'purchase-intake', batch_id: 'batch-17' } });
+    await tick();
+    assert.equal(requests.filter(request => request.url === 'items').length, 0);
+    assert.match($('#sl-source-context').text(), /purchase intake · batch-17/);
+    assert.equal($('#sl-search').closest('.sl-field').prop('hidden'), true);
+    assert.equal($('#sl-all').closest('label').prop('hidden'), true);
+    assert.equal($('#view_print_lable .sl-product-pagination').prop('hidden'), true);
+    const rows = $('#sl-products .sl-product-row');
+    assert.equal(rows.length, 2);
+    assert.equal(rows.eq(0).find('input[type=checkbox]').prop('checked'), true);
+    assert.equal(rows.eq(0).find('input[type=number]').val(), '4');
+    assert.match(rows.eq(0).text(), /Received quantity/);
+    assert.match($('#sl-selection-count').text(), /^1 products · 4 labels$/);
+    next(); next(); next();
+    assert.match($('#sl-plan-products').text(), /Received quantity/);
+    assert.equal($('#sl-status').text(), '', $('#sl-status').text());
+    await w.PosnicShelfLabels.print(false);
+    assert.match(getPrint().printable, /Received beans/);
+    assert.doesNotMatch(getPrint().printable, /Unbarcoded rice/);
+    dom.window.close();
+});
+
+test('supplied entries without barcodes are visibly listed and excluded rather than silently skipped', async () => {
+    const { dom, w, $ } = setup();
+    const entries = [{ item: { _id: 'missing-a', name: 'No barcode flour', barcode_id: '', label_price: 1.5, label_currency_digits: 2 }, copies: 6 }];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'ordered', source: { type: 'purchase-intake' } });
+    await tick();
+    const row = $('#sl-products .sl-product-row').first();
+    assert.equal(row.hasClass('sl-product-excluded'), true);
+    assert.equal(row.find('input[type=checkbox]').prop('checked'), false);
+    assert.equal(row.find('input[type=checkbox]').prop('disabled'), true);
+    assert.equal(row.find('input[type=number]').prop('disabled'), true);
+    assert.match(row.text(), /Ordered quantity · Excluded/);
+    assert.equal($('#sl-page-all').prop('disabled'), true);
+    assert.equal($('#sl-excluded').prop('hidden'), false);
+    assert.match($('#sl-excluded').text(), /No barcode flour/);
+    assert.match($('#sl-excluded').text(), /generate or add a barcode/);
+    assert.equal($('#sl-next-step').prop('disabled'), true);
+    row[0].click();
+    assert.equal(row.find('input[type=checkbox]').prop('checked'), false);
+    assert.match($('#sl-selection-count').text(), /^0 products · 0 labels$/);
+    dom.window.close();
+});
+
+test('invalid supplied copies and quantity bases are rejected before opening the wizard', async () => {
+    const { dom, w } = setup();
+    const item = { _id: 'bad', name: 'Bad copies', barcode_id: '7622202828256', label_price: 1, label_currency_digits: 2 };
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 0 }], quantityBasis: 'custom' }), /Copies/);
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 2.5 }], quantityBasis: 'custom' }), /Copies/);
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 1 }], quantityBasis: 'after-receipt' }), /Quantity basis/);
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 1 }] }), /Quantity basis/);
+    assert.equal(w.jQuery('#view_print_lable').hasClass('show'), false);
+    dom.window.close();
+});
