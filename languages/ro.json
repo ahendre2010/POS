@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Folosiți această rată",
   "lang_use_this_suggestion": "Folosiți această sugestie",
   "lang_username": "Nume de utilizator",
-  "lang_will_be_saved": "Va fi salvat"
+  "lang_will_be_saved": "Va fi salvat",
+  "lang_catalog_sku_scheme": "Modelul codului articolului",
+  "lang_setup_gstin": "GSTIN (opțional)",
+  "lang_setup_gstin_hint": "Dacă magazinul dvs. este înregistrat la GST, introduceți aici GSTIN de 15 caractere, astfel încât facturile să-l poată transporta. Puteți să o adăugați sau să o remediați mai târziu în setările de ramură."
 }

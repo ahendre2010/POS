@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Naudokite šią normą",
   "lang_use_this_suggestion": "Pasinaudokite šiuo pasiūlymu",
   "lang_username": "Vartotojo vardas",
-  "lang_will_be_saved": "Bus išgelbėtas"
+  "lang_will_be_saved": "Bus išgelbėtas",
+  "lang_catalog_sku_scheme": "Prekės kodo modelis",
+  "lang_setup_gstin": "GSTIN (neprivaloma)",
+  "lang_setup_gstin_hint": "Jei jūsų parduotuvė registruota GST, įveskite 15 simbolių GSTIN čia, kad jis galėtų būti pateiktas sąskaitose faktūrose. Galite pridėti arba pataisyti vėliau filialo nustatymuose."
 }

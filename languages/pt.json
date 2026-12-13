@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "Use esta taxa",
   "lang_use_this_suggestion": "Use esta sugestão",
   "lang_username": "Nome de usuário",
-  "lang_will_be_saved": "Será salvo"
+  "lang_will_be_saved": "Será salvo",
+  "lang_catalog_sku_scheme": "Padrão de código do item",
+  "lang_setup_gstin": "GSTIN (opcional)",
+  "lang_setup_gstin_hint": "Se sua loja estiver registrada no GST, insira o GSTIN de 15 caracteres aqui para que as faturas possam incluí-lo. Você pode adicionar ou corrigir posteriormente nas configurações da filial."
 }

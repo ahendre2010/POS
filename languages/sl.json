@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Uporabite to stopnjo",
   "lang_use_this_suggestion": "Uporabite ta predlog",
   "lang_username": "Uporabniško ime",
-  "lang_will_be_saved": "Bo shranjeno"
+  "lang_will_be_saved": "Bo shranjeno",
+  "lang_catalog_sku_scheme": "Vzorec kode artikla",
+  "lang_setup_gstin": "GSTIN (neobvezno)",
+  "lang_setup_gstin_hint": "Če je vaša trgovina registrirana za GST, tukaj vnesite 15-mestno številko GSTIN, da jo bodo lahko prejeli na računih. To lahko dodate ali popravite pozneje v nastavitvah veje."
 }

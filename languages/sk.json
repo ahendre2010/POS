@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Použite túto sadzbu",
   "lang_use_this_suggestion": "Použite tento návrh",
   "lang_username": "Používateľské meno",
-  "lang_will_be_saved": "Bude zachránený"
+  "lang_will_be_saved": "Bude zachránený",
+  "lang_catalog_sku_scheme": "Vzor kódu položky",
+  "lang_setup_gstin": "GSTIN (voliteľné)",
+  "lang_setup_gstin_hint": "Ak je váš obchod registrovaný ako GST, zadajte tu 15-miestny GSTIN, aby ho mohli obsahovať faktúry. Môžete to pridať alebo opraviť neskôr v nastaveniach pobočky."
 }

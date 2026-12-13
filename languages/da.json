@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Brug denne sats",
   "lang_use_this_suggestion": "Brug dette forslag",
   "lang_username": "Brugernavn",
-  "lang_will_be_saved": "Vil blive reddet"
+  "lang_will_be_saved": "Vil blive reddet",
+  "lang_catalog_sku_scheme": "Varekodemønster",
+  "lang_setup_gstin": "GSTIN (valgfrit)",
+  "lang_setup_gstin_hint": "Hvis din butik er GST-registreret, skal du indtaste GSTIN på 15 tegn her, så fakturaer kan bære det. Du kan tilføje eller rette det senere i filialindstillinger."
 }

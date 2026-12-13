@@ -5862,5 +5862,8 @@
   "lang_catalog_types_created": "itemtypen gemaakt",
   "lang_catalog_types_kept": "bestaande typen bleven onaangeroerd",
   "lang_gst_threshold_crossed_hint": "Deze prijs overschrijdt de GST-drempel van Rs.",
-  "lang_seed_selected": "Zaad geselecteerd"
+  "lang_seed_selected": "Zaad geselecteerd",
+  "lang_catalog_sku_scheme": "Artikelcodepatroon",
+  "lang_setup_gstin": "GSTIN (optioneel)",
+  "lang_setup_gstin_hint": "Als uw winkel GST-geregistreerd is, voert u hier de GSTIN van 15 tekens in, zodat deze op facturen vermeld kan worden. Je kunt het later toevoegen of repareren in de vertakkingsinstellingen."
 }

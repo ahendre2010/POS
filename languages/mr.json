@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "हा दर वापरा",
   "lang_use_this_suggestion": "ही सूचना वापरा",
   "lang_username": "वापरकर्तानाव",
-  "lang_will_be_saved": "जतन होईल"
+  "lang_will_be_saved": "जतन होईल",
+  "lang_catalog_sku_scheme": "आयटम कोड नमुना",
+  "lang_setup_gstin": "GSTIN (पर्यायी)",
+  "lang_setup_gstin_hint": "तुमचे दुकान GST-नोंदणीकृत असल्यास, येथे 15-वर्णांचा GSTIN एंटर करा जेणेकरून इनव्हॉइस ते घेऊन जाऊ शकतील. तुम्ही शाखा सेटिंग्जमध्ये नंतर ते जोडू किंवा दुरुस्त करू शकता."
 }

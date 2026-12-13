@@ -198,16 +198,48 @@
     function renderCatalogTree(menu) {
         var host = $('#catalog_seed_tree').empty();
         (menu.verticals || []).forEach(function (vertical) {
-            var box = $('<div class="catalog-vertical mb-2"></div>').appendTo(host);
-            $('<div class="font-weight-bold"></div>').text(vertical.label).appendTo(box);
+            /* Verticals expand to subcategories; each subcategory expands to
+               the item types it would seed - name, HSN hint, GST rule - and
+               the SKU scheme it carries, read-only here because editing
+               schemes lives in the SKU schemes tab above. Native details/
+               summary keeps the disclosure presentational: the checkbox is
+               still the only thing the seed reads. */
+            var box = $('<details class="catalog-vertical mb-2"></details>').appendTo(host);
+            $('<summary class="font-weight-bold"></summary>').text(vertical.label).appendTo(box);
             (vertical.subcategories || []).forEach(function (sub) {
-                var label = $('<label class="d-block ml-3 catalog-subcategory"></label>').appendTo(box);
+                var subDetails = $('<details class="ml-3 catalog-subcategory-details"></details>').appendTo(box);
+                var summary = $('<summary></summary>').appendTo(subDetails);
+                var label = $('<label class="catalog-subcategory mb-0"></label>').appendTo(summary);
+                /* Checking the box must not toggle the disclosure: stop the
+                   label's own click AND the synthetic click label activation
+                   fires on the input, both of which bubble through summary. */
+                label.on('click', function (event) { event.stopPropagation(); });
                 var checkbox = $('<input type="checkbox" class="catalog-seed-check">').val(sub.id).prependTo(label);
+                checkbox.on('click', function (event) { event.stopPropagation(); });
                 label.append(document.createTextNode(' ' + sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
                 if (sub.seeded) {
                     checkbox.prop('disabled', true).prop('checked', true);
                     label.addClass('text-muted catalog-seeded');
                     label.append($('<small class="ml-1"></small>').text(PosnicPro.i18n.t('lang_catalog_already_seeded', 'already seeded')));
+                }
+                var body = $('<div class="ml-4 small text-muted catalog-subcategory-body"></div>').appendTo(subDetails);
+                var types = sub.itemTypes || [];
+                if (types.length) {
+                    var list = $('<ul class="mb-1 pl-3"></ul>').appendTo(body);
+                    types.forEach(function (type) {
+                        var text = type.name + (type.code ? ' (' + type.code + ')' : '');
+                        var hints = [];
+                        if (type.hsn) hints.push('HSN ' + type.hsn);
+                        if (type.gstRule) hints.push(type.gstRule);
+                        if (hints.length) text += ' - ' + hints.join(', ');
+                        $('<li></li>').text(text).appendTo(list);
+                    });
+                }
+                if (sub.skuScheme) {
+                    $('<div class="catalog-subcategory-scheme"></div>')
+                        .text(PosnicPro.i18n.t('lang_catalog_sku_scheme', 'Item code pattern') + ': ')
+                        .append($('<code></code>').text(sub.skuScheme))
+                        .appendTo(body);
                 }
             });
         });

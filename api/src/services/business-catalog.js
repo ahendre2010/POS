@@ -52,14 +52,19 @@ function listVerticals() {
         label: s.label,
         itemTypeCount: (s.itemTypes || []).length,
         categories: s.categories,
-        /* The recommended SKU scheme, so the wizard's review step can show
-           what it is about to seed. Read-only there; editable later in
-           settings. */
+        /* The recommended SKU scheme, so the wizard's catalog step can show
+           what it is about to seed - editable inline there before submit,
+           read-only on the settings re-seed tab. */
         skuScheme: s.skuScheme || cat.defaultSkuScheme,
         itemTypes: (s.itemTypes || []).map((t) => ({
           name: t.name,
           code: t.code,
           variantFields: t.variantFields || [],
+          /* HSN hint and GST rule are what the expanded tree rows show, so
+             an operator can see what a subcategory really represents before
+             picking it. */
+          hsn: t.hsn || '',
+          gstRule: t.gstRule || '',
         })),
       })),
     })),
@@ -234,8 +239,20 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
     result.variants.names.push({ name: label, status: 'created' });
   }
 
-  /* 3. Item types. */
+  /* 3. Item types. The SKU scheme each type carries is the subcategory's
+        catalog default UNLESS the caller passed a per-subcategory override
+        (the first-run wizard lets the operator edit the template inline
+        before submit). Overrides are validated by the caller - the wizard
+        route refuses invalid templates before anything is written - and are
+        applied only to newly seeded types; a type the shop already has is
+        never touched, overrides or not. */
+  const overrides =
+    context.skuSchemeOverrides && typeof context.skuSchemeOverrides === 'object'
+      ? context.skuSchemeOverrides
+      : {};
   for (const s of subs) {
+    const override = typeof overrides[s.id] === 'string' ? overrides[s.id].trim() : '';
+    const schemeFor = override || s.skuScheme || cat.defaultSkuScheme;
     for (const t of s.itemTypes || []) {
       const found = await findByName(itemTypesCol, wall, t.name);
       if (found) {
@@ -250,7 +267,7 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
         sizes: t.sizes || [],
         hsn: t.hsn || '',
         gst_rule: t.gstRule || '',
-        sku_scheme: s.skuScheme || cat.defaultSkuScheme,
+        sku_scheme: schemeFor,
         subcategory_id: s.id,
         subcategory_label: s.label,
         vertical_id: s.vertical.id,

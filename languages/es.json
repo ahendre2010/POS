@@ -5846,5 +5846,8 @@
   "lang_use_this_rate": "Utilice esta tarifa",
   "lang_use_this_suggestion": "Utilice esta sugerencia",
   "lang_username": "Nombre de usuario",
-  "lang_will_be_saved": "será salvo"
+  "lang_will_be_saved": "será salvo",
+  "lang_catalog_sku_scheme": "Patrón de código de artículo",
+  "lang_setup_gstin": "GSTIN (opcional)",
+  "lang_setup_gstin_hint": "Si su tienda está registrada en GST, ingrese aquí el GSTIN de 15 caracteres para que las facturas puedan incluirlo. Puedes agregarlo o arreglarlo más tarde en la configuración de la sucursal."
 }

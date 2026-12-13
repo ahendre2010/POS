@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "Gunakan kadar ini",
   "lang_use_this_suggestion": "Gunakan cadangan ini",
   "lang_username": "Nama pengguna",
-  "lang_will_be_saved": "Akan diselamatkan"
+  "lang_will_be_saved": "Akan diselamatkan",
+  "lang_catalog_sku_scheme": "Corak kod item",
+  "lang_setup_gstin": "GSTIN (pilihan)",
+  "lang_setup_gstin_hint": "Jika kedai anda berdaftar GST, masukkan GSTIN 15 aksara di sini supaya invois boleh membawanya. Anda boleh menambah atau membetulkannya kemudian dalam tetapan cawangan."
 }

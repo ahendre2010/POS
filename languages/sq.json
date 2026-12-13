@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Përdorni këtë normë",
   "lang_use_this_suggestion": "Përdoreni këtë sugjerim",
   "lang_username": "Emri i përdoruesit",
-  "lang_will_be_saved": "Do të shpëtohet"
+  "lang_will_be_saved": "Do të shpëtohet",
+  "lang_catalog_sku_scheme": "Modeli i kodit të artikullit",
+  "lang_setup_gstin": "GSTIN (opsionale)",
+  "lang_setup_gstin_hint": "Nëse dyqani juaj është i regjistruar në GST, fut GSTIN-in me 15 karaktere këtu në mënyrë që faturat ta mbajnë atë. Mund ta shtoni ose ta rregulloni më vonë te cilësimet e degës."
 }

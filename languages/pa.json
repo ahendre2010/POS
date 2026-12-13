@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "ਇਸ ਦਰ ਦੀ ਵਰਤੋਂ ਕਰੋ",
   "lang_use_this_suggestion": "ਇਸ ਸੁਝਾਅ ਦੀ ਵਰਤੋਂ ਕਰੋ",
   "lang_username": "ਯੂਜ਼ਰਨੇਮ",
-  "lang_will_be_saved": "ਬਚਾਇਆ ਜਾਵੇਗਾ"
+  "lang_will_be_saved": "ਬਚਾਇਆ ਜਾਵੇਗਾ",
+  "lang_catalog_sku_scheme": "ਆਈਟਮ ਕੋਡ ਪੈਟਰਨ",
+  "lang_setup_gstin": "GSTIN (ਵਿਕਲਪਿਕ)",
+  "lang_setup_gstin_hint": "ਜੇਕਰ ਤੁਹਾਡੀ ਦੁਕਾਨ GST-ਰਜਿਸਟਰਡ ਹੈ, ਤਾਂ ਇੱਥੇ 15-ਅੱਖਰਾਂ ਵਾਲਾ GSTIN ਦਾਖਲ ਕਰੋ ਤਾਂ ਜੋ ਇਨਵੌਇਸ ਇਸਨੂੰ ਲੈ ਜਾ ਸਕਣ। ਤੁਸੀਂ ਇਸਨੂੰ ਬਾਅਦ ਵਿੱਚ ਸ਼ਾਖਾ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸ਼ਾਮਲ ਜਾਂ ਠੀਕ ਕਰ ਸਕਦੇ ਹੋ।"
 }

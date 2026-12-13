@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "Tumia kiwango hiki",
   "lang_use_this_suggestion": "Tumia pendekezo hili",
   "lang_username": "Jina la mtumiaji",
-  "lang_will_be_saved": "Itaokolewa"
+  "lang_will_be_saved": "Itaokolewa",
+  "lang_catalog_sku_scheme": "Mchoro wa msimbo wa bidhaa",
+  "lang_setup_gstin": "GSTIN (ya hiari)",
+  "lang_setup_gstin_hint": "Ikiwa duka lako limesajiliwa kwa GST, weka GSTIN yenye herufi 15 hapa ili ankara ziweze kuibeba. Unaweza kuiongeza au kuirekebisha baadaye katika mipangilio ya tawi."
 }

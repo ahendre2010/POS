@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "Gunakan tarif ini",
   "lang_use_this_suggestion": "Gunakan saran ini",
   "lang_username": "Nama belakang",
-  "lang_will_be_saved": "Akan diselamatkan"
+  "lang_will_be_saved": "Akan diselamatkan",
+  "lang_catalog_sku_scheme": "Pola kode item",
+  "lang_setup_gstin": "GSTIN (opsional)",
+  "lang_setup_gstin_hint": "Jika toko Anda terdaftar GST, masukkan 15 karakter GSTIN di sini agar invoice dapat memuatnya. Anda dapat menambahkan atau memperbaikinya nanti di pengaturan cabang."
 }

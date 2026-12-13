@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Koristite ovu stopu",
   "lang_use_this_suggestion": "Iskoristite ovaj prijedlog",
   "lang_username": "Korisničko ime",
-  "lang_will_be_saved": "Biće spasen"
+  "lang_will_be_saved": "Biće spasen",
+  "lang_catalog_sku_scheme": "Uzorak koda artikla",
+  "lang_setup_gstin": "GSTIN (opcionalno)",
+  "lang_setup_gstin_hint": "Ako je vaša trgovina registrirana na GST, ovdje unesite GSTIN od 15 znakova kako bi ga fakture mogle nositi. Možete ga dodati ili popraviti kasnije u postavkama grane."
 }

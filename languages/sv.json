@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Använd denna kurs",
   "lang_use_this_suggestion": "Använd detta förslag",
   "lang_username": "Användarnamn",
-  "lang_will_be_saved": "Kommer att sparas"
+  "lang_will_be_saved": "Kommer att sparas",
+  "lang_catalog_sku_scheme": "Artikelkodmönster",
+  "lang_setup_gstin": "GSTIN (valfritt)",
+  "lang_setup_gstin_hint": "Om din butik är GST-registrerad, ange GSTIN på 15 tecken här så att fakturor kan bära det. Du kan lägga till eller åtgärda det senare i filialinställningar."
 }

@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "Nutzen Sie diesen Tarif",
   "lang_use_this_suggestion": "Nutzen Sie diesen Vorschlag",
   "lang_username": "Benutzername",
-  "lang_will_be_saved": "Wird gespeichert"
+  "lang_will_be_saved": "Wird gespeichert",
+  "lang_catalog_sku_scheme": "Artikelcodemuster",
+  "lang_setup_gstin": "GSTIN (optional)",
+  "lang_setup_gstin_hint": "Wenn Ihr Shop GST-registriert ist, geben Sie hier die 15-stellige GSTIN ein, damit Rechnungen sie enthalten können. Sie können es später in den Zweigeinstellungen hinzufügen oder korrigieren."
 }

@@ -33,6 +33,7 @@ function wizardPayload(overrides = {}) {
       name: 'Corner Textiles',
       address: '12 Bazaar Street',
       phone: '9876543210',
+      gstin: '22AAAAA0000A1Z5',
       country: 'India',
       country_id: '101',
       /* register_state deliberately absent: validation marks it optional and
@@ -48,6 +49,7 @@ function wizardPayload(overrides = {}) {
       password_confirm: 'Owner!pass194',
     },
     businessCategories: ['inner-wear'],
+    skuSchemeOverrides: { 'inner-wear': '{type}-{size}-{seq:4}' },
     printDesign: { paper: 'thermal', header: 'Corner Textiles', footer: 'Thank you!' },
     ...overrides,
   };
@@ -170,6 +172,29 @@ test('the wizard validates the payload before installing anything', async () => 
   assert.equal(await db.collection('users').countDocuments(), 0, 'nothing half-written');
 });
 
+test('a broken SKU template override is refused with a clear message before anything is written', async () => {
+  /* No {seq:n} segment - the template can never stay unique, and a new shop
+     must not be seeded with it. The message names the subcategory so the
+     operator knows which input to fix. */
+  const bad = wizardPayload({
+    skuSchemeOverrides: { 'inner-wear': '{type}-{colour}-{size}' },
+  });
+  const res = await post('/api/install/wizard', bad);
+  assert.equal(res.status, 400);
+  const readable = (res.json.data && res.json.data.readable) || res.json.message || '';
+  assert.match(readable, /inner-wear/);
+  assert.match(readable, /seq/);
+  assert.equal(await db.collection('users').countDocuments(), 0, 'nothing half-written');
+
+  /* An over-long template string is a payload-shape refusal. */
+  const long = wizardPayload({
+    skuSchemeOverrides: { 'inner-wear': '{type}-{seq:3}-' + 'X'.repeat(200) },
+  });
+  const res2 = await post('/api/install/wizard', long);
+  assert.equal(res2.status, 400);
+  assert.equal(await db.collection('users').countDocuments(), 0);
+});
+
 test('full wizard flow: user, branch, catalog seed and print design, no register_state crash', async () => {
   const payload = wizardPayload();
   const { status, json } = await post('/api/install/wizard', payload);
@@ -198,6 +223,15 @@ test('full wizard flow: user, branch, catalog seed and print design, no register
   const bra = await db.collection('item_types').findOne({ name: 'Bra', branch_id: branch._id });
   assert.ok(bra, 'catalog item types in the new branch');
 
+  /* The SKU template override the wizard carried was applied to the seeded
+     item types - the lazy sku_schemes seeding reads exactly this field. */
+  assert.equal(bra.sku_scheme, '{type}-{size}-{seq:4}', 'edited template seeded');
+
+  /* The GSTIN round-tripped onto the branch's existing tax field - the same
+     one branch settings edits and invoice printing reads. */
+  assert.equal(json.data.gstin, '22AAAAA0000A1Z5', 'GSTIN in the wizard result');
+  assert.equal(branch.branch_gstin_number, '22AAAAA0000A1Z5', 'GSTIN stored on the branch');
+
   /* Print design landed on the branch. */
   assert.equal(branch.print_type, 'standard', 'thermal paper maps onto the standard print type');
   assert.equal(branch.header_print, 'Corner Textiles');
@@ -212,6 +246,7 @@ test('a repeated setup_id replays the original result and creates nothing twice'
   const ledger = await db.collection('setup_submissions').findOne({});
   assert.ok(ledger, 'the first submit was recorded');
   assert.equal(ledger.result.recoveryCodes, null, 'plaintext recovery codes are not kept');
+  assert.equal(ledger.result.gstin, '22AAAAA0000A1Z5', 'the GSTIN is part of the ledgered result');
 
   /* The same setup_id coming back over HTTP - the double-clicked submit. It
      replays even though a user now exists, because that user is its own. */

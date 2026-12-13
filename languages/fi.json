@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Käytä tätä kurssia",
   "lang_use_this_suggestion": "Käytä tätä ehdotusta",
   "lang_username": "Käyttäjätunnus",
-  "lang_will_be_saved": "Pelastetaan"
+  "lang_will_be_saved": "Pelastetaan",
+  "lang_catalog_sku_scheme": "Tuotekoodikuvio",
+  "lang_setup_gstin": "GSTIN (valinnainen)",
+  "lang_setup_gstin_hint": "Jos myymäläsi on GST-rekisteröity, syötä 15-merkkinen GSTIN tähän, jotta laskut voivat kuljettaa sen. Voit lisätä tai korjata sen myöhemmin sivukonttorin asetuksissa."
 }

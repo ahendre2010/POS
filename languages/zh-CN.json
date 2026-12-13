@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "使用此费率",
   "lang_use_this_suggestion": "使用这个建议",
   "lang_username": "用户名",
-  "lang_will_be_saved": "将会被拯救"
+  "lang_will_be_saved": "将会被拯救",
+  "lang_catalog_sku_scheme": "项目代码模式",
+  "lang_setup_gstin": "GSTIN（可选）",
+  "lang_setup_gstin_hint": "如果您的商店已注册 GST，请在此处输入 15 个字符的 GSTIN，以便发票上可以包含该代码。您可以稍后在分支设置中添加或修复它。"
 }

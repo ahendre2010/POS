@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "השתמש בתעריף זה",
   "lang_use_this_suggestion": "השתמש בהצעה זו",
   "lang_username": "שם משתמש",
-  "lang_will_be_saved": "יישמר"
+  "lang_will_be_saved": "יישמר",
+  "lang_catalog_sku_scheme": "דפוס קוד פריט",
+  "lang_setup_gstin": "GSTIN (אופציונלי)",
+  "lang_setup_gstin_hint": "אם החנות שלך רשומה ב-GST, הזן כאן את ה-GSTIN בן 15 התווים כדי שחשבוניות יוכלו לשאת אותו. אתה יכול להוסיף או לתקן את זה מאוחר יותר בהגדרות הסניף."
 }

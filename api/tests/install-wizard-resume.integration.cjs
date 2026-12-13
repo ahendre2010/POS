@@ -115,10 +115,16 @@ test('after the seed failure the retry RESUMES instead of refusing forever', asy
   assert.equal(await db.collection('users').countDocuments(), 1, 'the install committed its user');
   assert.equal(await db.collection('branches').countDocuments(), 1);
 
+  /* The retry deliberately carries a malformed GSTIN: optional tax data must
+     never block setup, so the resume completes, drops the value and says so
+     in the result rather than refusing or storing a bad tax number. */
   const retry = wizardPayload({ businessCategories: ['inner-wear'] });
+  retry.shop.gstin = 'not-a-real-gstin';
   const { status, json } = await post('/api/install/wizard', retry);
   assert.equal(status, 200, JSON.stringify(json));
   assert.equal(json.type, 'success');
+  assert.equal(json.data.gstin, null, 'a malformed GSTIN is never stored');
+  assert.match(json.data.gstinNote || '', /not.*saved|not look like/i, 'the drop is honest in the result');
 
   /* Accounts were not created again - the resume skipped straight to the
      seeding and ledger completion. */
@@ -133,6 +139,9 @@ test('after the seed failure the retry RESUMES instead of refusing forever', asy
 
   /* The print design the retry carried landed too. */
   assert.equal(branch.print_type, 'standard');
+
+  /* The malformed GSTIN did not. */
+  assert.ok(!branch.branch_gstin_number, 'no bad tax number on the branch');
 
   /* And the ledger now holds the completion - setup is finished. */
   assert.equal(await db.collection('setup_submissions').countDocuments(), 1);

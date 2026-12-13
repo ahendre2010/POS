@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Izmantojiet šo likmi",
   "lang_use_this_suggestion": "Izmantojiet šo ieteikumu",
   "lang_username": "Lietotājvārds",
-  "lang_will_be_saved": "Tiks izglābti"
+  "lang_will_be_saved": "Tiks izglābti",
+  "lang_catalog_sku_scheme": "Preces koda modelis",
+  "lang_setup_gstin": "GSTIN (pēc izvēles)",
+  "lang_setup_gstin_hint": "Ja jūsu veikals ir reģistrēts GST, ievadiet šeit 15 rakstzīmju GSTIN, lai to varētu nosūtīt rēķinos. Varat to pievienot vai labot vēlāk filiāles iestatījumos."
 }
