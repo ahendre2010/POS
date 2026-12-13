@@ -118,6 +118,46 @@ module.exports = {
     }
   },
 
+  /*
+   * Purchase intake (docs/research/inventory-onboarding-design.md): paste or
+   * scan a supplier's lines, review what is new versus existing, then write
+   * catalog + exactly one order in a single idempotent batch. Preview never
+   * writes; commit demands the preview's review_token back.
+   */
+  async intakePreview(req, res) {
+    try {
+      if (!can(req, 'write')) return fail(res, 'Unauthorized access', 403);
+      const context = contextOf(req);
+      if (!context.branchId || !context.licenseId) return fail(res, 'Branch access required', 403);
+      const intake = require('../services/purchase-intake');
+      const result = await intake.preview(req.db, req.body || {}, context);
+      if (!result.ok) return fail(res, result.error);
+      const { canonical, ...review } = result;
+      return ok(res, review, 'Review the rows before anything is written.');
+    } catch (error) {
+      console.error('Error in purchase-orders intakePreview:', error);
+      return fail(res, error.message, 500);
+    }
+  },
+
+  async intakeCommit(req, res) {
+    try {
+      if (!can(req, 'write')) return fail(res, 'Unauthorized access', 403);
+      const context = contextOf(req);
+      if (!context.branchId || !context.licenseId) return fail(res, 'Branch access required', 403);
+      const intake = require('../services/purchase-intake');
+      const result = await intake.commit(req.db, req.body || {}, context);
+      if (!result.ok) {
+        const code = result.code === 'review-mismatch' ? 409 : 400;
+        return res.status(code).json({ type: 'error', message: result.error, data: result });
+      }
+      return ok(res, result, 'Purchase intake committed.');
+    } catch (error) {
+      console.error('Error in purchase-orders intakeCommit:', error);
+      return fail(res, error.message, 500);
+    }
+  },
+
   async remove(req, res) {
     try {
       if (!can(req, 'write')) return fail(res, 'Unauthorized access', 403);
