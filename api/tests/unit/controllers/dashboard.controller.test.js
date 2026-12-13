@@ -61,7 +61,12 @@ jest.mock('../../../src/services/base.service', () => ({
   getDefaultSuggestions: jest.fn(),
 }));
 
+jest.mock('../../../src/services/data-sharing', () => ({
+  scopeBranch: jest.fn(),
+}));
+
 const sessionFilterUtil = require('../../../src/utils/session-filter.util');
+const dataSharing = require('../../../src/services/data-sharing');
 const Branch = require('../../../src/models/branch.model');
 const controller = require('../../../src/controllers/dashboard.controller');
 
@@ -137,6 +142,50 @@ describe('receipt setup checklist', () => {
       delete BaseModel.prototype.getCollection;
     }
   });
+
+  test('returns non-demo inventory onboarding progress with branch-scoped supplier access', async () => {
+    const BaseModel = require('../../../src/models/base.model');
+    const queries = { items: [], suppliers: [], receivings: [] };
+    BaseModel.prototype.getCollection = jest.fn().mockImplementation(async (name) => ({
+      findOne: jest.fn().mockResolvedValue({ logo: '/uploads/shop.png' }),
+      countDocuments: jest.fn().mockImplementation((filter) => {
+        if (queries[name]) queries[name].push(filter);
+        if (name === 'items') return Promise.resolve(filter.demo_pack ? 1 : 0);
+        if (name === 'suppliers') return Promise.resolve(2);
+        if (name === 'receivings') return Promise.resolve(1);
+        return Promise.resolve(0);
+      }),
+    }));
+
+    try {
+      const res = mockRes();
+      await controller.getSetupChecklist(mockReq(), res);
+      const payload = res.json.mock.calls[0][0];
+
+      expect(payload.type).toBe('success');
+      expect(payload.data.inventory).toEqual({ items: true, suppliers: true, receiving: true });
+      expect(queries.items).toHaveLength(2);
+      expect(queries.items[1].demo_pack).toEqual({ $exists: false });
+      expect(queries.items[1].is_deleted).toEqual({ $ne: true });
+      expect(queries.items[1].del_status).toEqual({ $nin: [1, '1', true] });
+      expect(queries.items[1].item_status).toEqual({ $ne: 'instant' });
+      expect(queries.items[1].$and).toHaveLength(1);
+      expect(queries.items[1].$and[0].$or).toHaveLength(2);
+      expect(queries.suppliers[0].demo_pack).toEqual({ $exists: false });
+      expect(queries.suppliers[0].$and).toHaveLength(1);
+      expect(queries.receivings[0].demo_pack).toEqual({ $exists: false });
+      expect(queries.receivings[0].receiving_id.$not).toBeInstanceOf(RegExp);
+      expect(queries.receivings[0].$or[0].receiving_status.$in).toContain('Received');
+      expect(queries.receivings[0].$or.some((clause) => clause.status === 'received')).toBe(true);
+      expect(dataSharing.scopeBranch).toHaveBeenCalledWith(
+        'suppliers',
+        expect.anything(),
+        expect.objectContaining({ licenseId: expect.anything(), branchId: expect.anything() })
+      );
+    } finally {
+      delete BaseModel.prototype.getCollection;
+    }
+  });
 });
 
 // ─── Setup ────────────────────────────────────────────────────────────────────
@@ -170,6 +219,7 @@ beforeEach(() => {
   sessionFilterUtil.applySessionFilter.mockResolvedValue(DEFAULT_DATE_RANGE);
   sessionFilterUtil.hasSessionFilterPermission.mockReturnValue(false);
   sessionFilterUtil.getUserSessionData.mockResolvedValue(null);
+  dataSharing.scopeBranch.mockImplementation((entity, branchId) => Promise.resolve(branchId));
 
   Branch.findOne.mockReturnValue({
     lean: jest.fn().mockResolvedValue(null),

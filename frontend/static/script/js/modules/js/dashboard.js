@@ -933,32 +933,212 @@ PosnicPro.dashboard.SETUP_CARDS = {
     employees: { label: '<lang class="lang_add_your_employees">Add your employees</lang>', hint: '<lang class="lang_each_gets_their_own_login_and_role">Each gets their own login and role</lang>', hash: '#/users' },
     taxes: { label: '<lang class="lang_set_up_taxes">Set up taxes</lang>', hint: '<lang class="lang_rates_apply_to_every_sale_automatically">Rates apply to every sale automatically</lang>', hash: '#/settings/taxmodule' }
 };
+/*
+ * Inventory onboarding guidance. This is a sequence because the work is a
+ * sequence - catalogue, supplier, purchase/receiving, labels, scan-back - not
+ * because the operator is forced through it. Every card opens the page that
+ * already owns the work, and restricted users only see destinations their ACL
+ * allows. The first three answers come from live shop state; test printing
+ * and scan-back are physical checks the server cannot observe, so those two
+ * are explicit per-browser attestations. Nothing here is business data and
+ * nothing is synchronized: another till may have another printer, another
+ * operator, or no need for the guide at all.
+ */
+PosnicPro.dashboard.INVENTORY_GUIDE_DISMISS_KEY = 'inventory_onboarding_guide_dismissed';
+PosnicPro.dashboard.INVENTORY_GUIDE_PROGRESS_KEY = 'inventory_onboarding_guide_progress';
+PosnicPro.dashboard.INVENTORY_GUIDE_STARTED_KEY = 'inventory_onboarding_guide_started';
+PosnicPro.dashboard.INVENTORY_STEPS = [
+    { key: 'catalogue', live: 'items', hash: '#/bulkitems', module: 'item', access: 'write',
+      label: '<lang class="lang_inventory_step_catalogue">Add or import your catalogue</lang>',
+      hint: '<lang class="lang_inventory_step_catalogue_hint">Paste supplier lines into Bulk add, or import items from a file</lang>' },
+    { key: 'supplier', live: 'suppliers', hash: '#/suppliers/new', module: 'supplier', access: 'write',
+      label: '<lang class="lang_inventory_step_supplier">Add your supplier</lang>',
+      hint: '<lang class="lang_inventory_step_supplier_hint">Purchases and receiving need the supplier the stock came from</lang>' },
+    { key: 'receiving', live: 'receiving', hash: '#/receivings/new', module: 'receiving', access: 'write',
+      label: '<lang class="lang_inventory_step_receiving">Receive your first stock</lang>',
+      hint: '<lang class="lang_inventory_step_receiving_hint">Enter the supplier invoice or packing-list lines, then save the receiving</lang>' },
+    { key: 'labels', local: true, hash: '#/items', module: 'item', access: 'read', action: 'open-labels',
+      label: '<lang class="lang_print_shelf_labels">Print shelf / product labels</lang>',
+      hint: '<lang class="lang_inventory_step_labels_hint">Choose the label design and printer, then print one test label</lang>' },
+    { key: 'scan', local: true, hash: '#/sales/new', module: 'sales', access: 'write',
+      label: '<lang class="lang_inventory_step_scan">Scan the label in a sale</lang>',
+      hint: '<lang class="lang_inventory_step_scan_hint">Open New Sale and scan the printed barcode back into the basket</lang>' }
+];
+/* A browser can sign in to more than one shop or branch. The state is still
+   installation-local, but it is keyed by the branch it describes so skipping
+   the guide for one shop does not hide it for the next. */
+PosnicPro.dashboard.inventoryGuideKey = function (base) {
+    var branchId = PosnicPro.local.get('branch_id_set') || '';
+    return branchId ? base + ':' + branchId : base;
+};
+PosnicPro.dashboard.inventoryGuideProgress = function () {
+    try {
+        var saved = JSON.parse(PosnicPro.local.get(
+            PosnicPro.dashboard.inventoryGuideKey(PosnicPro.dashboard.INVENTORY_GUIDE_PROGRESS_KEY)
+        ) || '{}');
+        return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+    } catch (e) {
+        return {};
+    }
+};
+PosnicPro.dashboard.canOpenInventoryStep = function (step) {
+    /* Unknown is not denied, matching ACLApply: before the ACL response the
+       server remains the enforcement boundary. Once loaded, a restricted user
+       is not offered a page they cannot use. */
+    if (!PosnicPro.aclLoaded || !PosnicPro.aclLoaded()) { return true; }
+    if (!PosnicPro.checkAccess(step.module, step.access)) { return false; }
+    if (step.key === 'receiving') {
+        var pos = (PosnicPro.userACL || {}).pos || {};
+        var owner = PosnicPro.authority && PosnicPro.authority.moduleAdmin(PosnicPro.local.get('usertype'));
+        if (pos.purchase_receive === false && !owner) { return false; }
+    }
+    return true;
+};
+PosnicPro.dashboard.inventoryStepDone = function (step, inventory) {
+    if (step.live) { return !!(inventory && inventory[step.live]); }
+    return PosnicPro.dashboard.inventoryGuideProgress()[step.key] === true;
+};
+PosnicPro.dashboard.renderCoreSetupCards = function (checks) {
+    var undone = (checks || []).filter(function (c) { return !c.done; });
+    if (!undone.length) {
+        $('#setup_checklist_cards').empty();
+        return false;
+    }
+    var branchId = PosnicPro.local.get('branch_id_set') || '';
+    var html = undone.map(function (c) {
+        var card = PosnicPro.dashboard.SETUP_CARDS[c.key];
+        if (!card) { return ''; }
+        var hash = branchId
+            ? card.hash.replace('{branch}', branchId)
+            : card.hash.replace('/{branch}/edit', '');
+        return '<a href="' + hash + '" class="border rounded p-2 d-block" style="min-width:180px;text-decoration:none;">' +
+            '<div style="font-weight:600;font-size:.85rem;"><i class="feather icon-circle mr-1"></i>' + card.label + '</div>' +
+            '<small class="text-muted">' + card.hint + '</small>' +
+            '</a>';
+    }).join('');
+    $('#setup_checklist_cards').html(html);
+    return true;
+};
+PosnicPro.dashboard.renderInventoryOnboardingGuide = function (inventory) {
+    if (PosnicPro.local.get(PosnicPro.dashboard.inventoryGuideKey(PosnicPro.dashboard.INVENTORY_GUIDE_DISMISS_KEY)) === 'true') {
+        $('#inventory_onboarding_guide').hide();
+        $('#inventory_onboarding_steps').empty();
+        return false;
+    }
+    var steps = PosnicPro.dashboard.INVENTORY_STEPS.filter(PosnicPro.dashboard.canOpenInventoryStep);
+    var doneCount = steps.filter(function (step) {
+        return PosnicPro.dashboard.inventoryStepDone(step, inventory);
+    }).length;
+    if (!steps.length || doneCount === steps.length) {
+        $('#inventory_onboarding_guide').hide();
+        $('#inventory_onboarding_steps').empty();
+        return false;
+    }
+
+    /* A shop that already had its catalogue, supplier and receiving before
+       this guide existed should not be asked to attest a test print just
+       because those physical checks were never recorded. Once the guide has
+       been needed for a genuinely incomplete inventory, remember that this
+       branch is mid-onboarding so the label and scan steps remain visible
+       after the receiving is saved. */
+    var startedKey = PosnicPro.dashboard.inventoryGuideKey(PosnicPro.dashboard.INVENTORY_GUIDE_STARTED_KEY);
+    var started = PosnicPro.local.get(startedKey) === 'true';
+    var inventoryAlreadyComplete = !!(inventory && inventory.items && inventory.suppliers && inventory.receiving);
+    if (!started && inventoryAlreadyComplete) {
+        $('#inventory_onboarding_guide').hide();
+        $('#inventory_onboarding_steps').empty();
+        return false;
+    }
+    if (!started) {
+        PosnicPro.local.set(startedKey, 'true');
+    }
+
+    var html = steps.map(function (step) {
+        var sequence = PosnicPro.dashboard.INVENTORY_STEPS.indexOf(step) + 1;
+        var done = PosnicPro.dashboard.inventoryStepDone(step, inventory);
+        var icon = done ? 'icon-check-circle text-success' : 'icon-circle';
+        var action = step.action ? ' data-inventory-action="' + step.action + '"' : '';
+        var markDone = step.local && !done
+            ? '<button type="button" class="btn btn-sm btn-link p-0 mt-1" data-inventory-guide-done="' + step.key + '">' +
+              '<lang class="lang_inventory_mark_done">Mark done</lang></button>'
+            : '';
+        return '<div class="border rounded p-2 inventory-onboarding-step" data-step="' + step.key + '" style="min-width:190px;max-width:245px;">' +
+            '<a href="' + step.hash + '"' + action + ' class="d-block" style="text-decoration:none;">' +
+            '<div style="font-weight:600;font-size:.85rem;"><span class="badge badge-light mr-1">' + sequence + '</span>' +
+            '<i class="feather ' + icon + ' mr-1"></i>' + step.label + '</div>' +
+            '<small class="text-muted">' + step.hint + '</small>' +
+            '</a>' + markDone + '</div>';
+    }).join('');
+    $('#inventory_onboarding_steps').html(html);
+    var progressTemplate = PosnicPro.i18n.t('lang_inventory_steps_done', '{done} of {total} done');
+    $('#inventory_onboarding_progress').text(
+        progressTemplate.replace('{done}', String(doneCount)).replace('{total}', String(steps.length))
+    );
+    $('#inventory_onboarding_guide').show();
+    return true;
+};
+PosnicPro.dashboard.renderSetupChecklist = function (data) {
+    PosnicPro.dashboard._setupChecklistData = data || {};
+    var coreVisible = PosnicPro.dashboard.renderCoreSetupCards(PosnicPro.dashboard._setupChecklistData.checks);
+    var guideVisible = PosnicPro.dashboard.renderInventoryOnboardingGuide(PosnicPro.dashboard._setupChecklistData.inventory);
+    if (!coreVisible && !guideVisible) {
+        $('#setup_checklist_strip').hide();
+        return;
+    }
+    $('#setup_checklist_strip').show();
+};
 PosnicPro.dashboard.loadSetupChecklist = function () {
     if (PosnicPro.local.get('setup_checklist_dismissed') === 'true') { return; }
     PosnicPro.get({ url: 'dashboard/setupChecklist', data: '' }, function (response) {
-        var checks = (response && response.data && response.data.checks) || [];
-        var undone = checks.filter(function (c) { return !c.done; });
-        if (!undone.length) { $('#setup_checklist_strip').hide(); return; }
-        var branchId = PosnicPro.local.get('branch_id_set') || '';
-        var html = undone.map(function (c) {
-            var card = PosnicPro.dashboard.SETUP_CARDS[c.key];
-            if (!card) { return ''; }
-            var hash = branchId
-                ? card.hash.replace('{branch}', branchId)
-                : card.hash.replace('/{branch}/edit', '');
-            return '<a href="' + hash + '" class="border rounded p-2 d-block" style="min-width:180px;text-decoration:none;">' +
-                '<div style="font-weight:600;font-size:.85rem;"><i class="feather icon-circle mr-1"></i>' + card.label + '</div>' +
-                '<small class="text-muted">' + card.hint + '</small>' +
-                '</a>';
-        }).join('');
-        $('#setup_checklist_cards').html(html);
-        $('#setup_checklist_strip').show();
+        PosnicPro.dashboard.renderSetupChecklist((response && response.data) || {});
     }, function () { /* the dashboard must never break over a nicety */ });
 };
 PosnicPro.dashboard.dismissSetupChecklist = function () {
     PosnicPro.local.set('setup_checklist_dismissed', 'true');
     $('#setup_checklist_strip').hide();
 };
+PosnicPro.dashboard.dismissInventoryOnboardingGuide = function () {
+    PosnicPro.local.set(PosnicPro.dashboard.inventoryGuideKey(PosnicPro.dashboard.INVENTORY_GUIDE_DISMISS_KEY), 'true');
+    $('#inventory_onboarding_guide').hide();
+    if (!$('#setup_checklist_cards').children().length) {
+        $('#setup_checklist_strip').hide();
+    }
+};
+/* The labels wizard is a flow inside Items rather than a separate route. This
+   follows the existing universal-search action: land on Items, wait for its
+   markup, then open the same wizard the Items menu opens. */
+PosnicPro.dashboard.openShelfLabelWizard = function () {
+    if (typeof hasher !== 'undefined' && hasher && typeof hasher.setHash === 'function') {
+        hasher.setHash('items');
+    } else if (typeof window !== 'undefined') {
+        window.location.hash = '#/items';
+    }
+    var attempts = 0;
+    var timer = setInterval(function () {
+        if (++attempts > 35) { clearInterval(timer); return; }
+        if (typeof location !== 'undefined' && location.hash !== '#/items') { clearInterval(timer); return; }
+        if (document.getElementById('view_print_lable') && window.PosnicShelfLabels) {
+            clearInterval(timer);
+            window.PosnicShelfLabels.open();
+        }
+    }, 200);
+};
+$(document).on('click', '[data-inventory-guide-done]', function (event) {
+    event.preventDefault();
+    var key = $(this).data('inventory-guide-done');
+    if (!PosnicPro.dashboard.INVENTORY_STEPS.some(function (step) { return step.key === key && step.local; })) { return; }
+    var progress = PosnicPro.dashboard.inventoryGuideProgress();
+    progress[key] = true;
+    PosnicPro.local.set(
+        PosnicPro.dashboard.inventoryGuideKey(PosnicPro.dashboard.INVENTORY_GUIDE_PROGRESS_KEY),
+        JSON.stringify(progress)
+    );
+    PosnicPro.dashboard.renderSetupChecklist(PosnicPro.dashboard._setupChecklistData || {});
+});
+$(document).on('click', '[data-inventory-action="open-labels"]', function (event) {
+    event.preventDefault();
+    PosnicPro.dashboard.openShelfLabelWizard();
+});
 
 /*
  * The sample records this shop still has, said where the figures are.

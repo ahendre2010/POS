@@ -48,6 +48,24 @@
                                 <a href="javascript:void(0)" class="text-muted" onclick="PosnicPro.dashboard.dismissSetupChecklist();" style="font-size:.8rem;"><lang class="lang_setup_dismiss">Dismiss</lang></a>
                             </div>
                             <div class="d-flex flex-wrap" id="setup_checklist_cards" style="gap:8px;"></div>
+                            <!-- Optional inventory guidance lives inside the setup
+                                 checklist rather than becoming a wizard. Its dismissal
+                                 and the two physical checks Posnic cannot observe
+                                 (test printing and scan-back) stay in this browser. -->
+                            <div id="inventory_onboarding_guide" class="mt-2 pt-2 border-top" style="display:none;">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap mb-1" style="gap:8px;">
+                                    <span style="font-weight:600;">
+                                        <lang class="lang_inventory_onboarding_title">Stock your shelves, step by step</lang>
+                                        <span class="badge badge-light ml-1"><lang class="lang_optional">(optional)</lang></span>
+                                    </span>
+                                    <span>
+                                        <small id="inventory_onboarding_progress" class="text-muted mr-2"></small>
+                                        <a href="javascript:void(0)" class="text-muted" onclick="PosnicPro.dashboard.dismissInventoryOnboardingGuide();" style="font-size:.8rem;"><lang class="lang_skip_inventory_guide">Skip inventory guide</lang></a>
+                                    </span>
+                                </div>
+                                <small class="text-muted d-block mb-2"><lang class="lang_inventory_onboarding_help">Use these steps in order when you are ready. Each one opens the page that already owns the work.</lang></small>
+                                <div class="d-flex flex-wrap" id="inventory_onboarding_steps" style="gap:8px;"></div>
+                            </div>
                         </div>
                     </div>
                 </div>

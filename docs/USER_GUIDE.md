@@ -59,6 +59,22 @@ A setup wizard runs the first time. You will be asked for:
 
 You can change all of it later under **Config → Settings**.
 
+After setup, the dashboard checklist can also show an optional inventory guide.
+It points you, in order, to bulk catalogue entry or import, supplier setup,
+your first purchase/receiving, product-label setup with a test print, and
+scanning that printed label back into a sale. It is guidance, not a wizard:
+you can open the steps in any order, skip the inventory guide, or dismiss the
+whole checklist. A shop that already had its catalogue, supplier and receiving
+before the guide appeared is not asked to repeat it. Posnic can see when real
+items, suppliers and receivings exist. It cannot see whether a physical test
+label printed or scanned, so those two confirmations, the in-progress marker
+and the guide's dismissal are remembered only in that browser/on that till,
+separately for each branch. They are not cloud settings and are not
+synchronized to another till. This is installation guidance rather than a
+per-user preference or shared shop record: another till may have a different
+printer or scanner and should verify its own label, while operators sharing
+one till are looking at the same physical check.
+
 ---
 
 ## Tutorial: your first sale in five minutes

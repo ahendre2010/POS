@@ -747,6 +747,11 @@ class DashboardController extends BaseController {
       const items = await store.getCollection('items');
       const users = await store.getCollection('users');
       const taxes = await store.getCollection('grouptax');
+      const suppliers = await store.getCollection('suppliers');
+      const receivings = await store.getCollection('receivings');
+      const demoData = require('../services/demo-data');
+      const dataSharing = require('../services/data-sharing');
+      const { withBranchScope } = require('../services/branch-scope');
 
       const branchDoc = await branches.findOne(
         { _id: branchId },
@@ -760,11 +765,66 @@ class DashboardController extends BaseController {
         taxFilter.license = license;
         userFilter.license = license;
       }
-      const [itemCount, userCount, taxCount] = await Promise.all([
-        items.countDocuments(itemFilter),
-        users.countDocuments(userFilter),
-        taxes.countDocuments(taxFilter),
-      ]);
+      /*
+       * Inventory guidance needs real onboarding progress, not the presence
+       * of the bundled demo catalogue. These three booleans are therefore
+       * filtered with the same demo-pack clauses the item/supplier/receiving
+       * reads use. Suppliers follow the configured sharing scope: a supplier
+       * shared from another branch counts only when this branch may actually
+       * use it.
+       */
+      const supplierScope = await dataSharing.scopeBranch('suppliers', branchId, {
+        licenseId: license,
+        branchId,
+      });
+      const inventoryItemFilter = withBranchScope(
+        Object.assign(
+          {
+            is_deleted: { $ne: true },
+            del_status: { $nin: [1, '1', true] },
+            item_status: { $ne: 'instant' },
+          },
+          demoData.notSeededClause('items')
+        ),
+        branchId
+      );
+      if (license) {
+        inventoryItemFilter.license = license;
+      }
+      const supplierFilter = withBranchScope(
+        Object.assign({ is_deleted: { $ne: true } }, demoData.notSeededClause('suppliers')),
+        supplierScope
+      );
+      const receivingFilter = Object.assign(
+        {
+          branch_id: branchId,
+          /* A saved purchase order is not received stock. New rows carry
+             Open/draft until the receipt is confirmed; rows seeded before
+             those fields existed are legacy receipts and count as real. */
+          $or: [
+            { receiving_status: { $in: ['Received', 'Partial', 'PartialReturn', 'FullReturn'] } },
+            { status: 'received' },
+            {
+              $and: [{ receiving_status: { $exists: false } }, { status: { $exists: false } }],
+            },
+          ],
+        },
+        demoData.notSeededClause('receivings')
+      );
+      if (license) {
+        supplierFilter.license = license;
+        receivingFilter.license = license;
+      }
+
+      const [itemCount, userCount, taxCount, inventoryItemCount, supplierCount, receivingCount] =
+        await Promise.all([
+          items.countDocuments(itemFilter),
+          users.countDocuments(userFilter),
+          taxes.countDocuments(taxFilter),
+          items.countDocuments(inventoryItemFilter),
+          suppliers.countDocuments(supplierFilter),
+          receivings.countDocuments(receivingFilter),
+        ]);
 
       const checks = [
         {
@@ -781,7 +841,18 @@ class DashboardController extends BaseController {
         { key: 'employees', done: userCount > 1 },
         { key: 'taxes', done: taxCount > 0 },
       ];
-      return res.json({ type: 'success', message: 'success', data: { checks } });
+      return res.json({
+        type: 'success',
+        message: 'success',
+        data: {
+          checks,
+          inventory: {
+            items: inventoryItemCount > 0,
+            suppliers: supplierCount > 0,
+            receiving: receivingCount > 0,
+          },
+        },
+      });
     } catch (error) {
       console.error('Error in getSetupChecklist:', error);
       return res.status(500).json({ type: 'error', message: error.message, data: null });
