@@ -1,0 +1,247 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+
+/*
+ * Drive the purchase intake grid in a real DOM.
+ *
+ * The markup is the shipped purchaseOrders.html panel and the shipped module,
+ * so renamed ids fail here rather than in front of a shopkeeper. Only the
+ * network is stubbed; every request body is captured so the preview/commit
+ * payloads can be checked field by field against the documented contract
+ * (docs/research/inventory-onboarding-design.md).
+ */
+const ROOT = path.join(__dirname, '..');
+const PAGE = path.join(ROOT, 'frontend/modules/purchaseOrders.html');
+const MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/purchase_intake.js');
+
+function boot(options = {}) {
+  const dom = new JSDOM('<!doctype html><html><body>'
+    + fs.readFileSync(PAGE, 'utf8') + '</body></html>', { runScripts: 'outside-only' });
+  const $ = require('jquery')(dom.window);
+  dom.window.$ = $;
+  dom.window.jQuery = $;
+
+  const posts = [];
+  const alerts = [];
+  const labelCalls = [];
+  const PosnicPro = {
+    local: { get: () => null },
+    alert: (type, message) => alerts.push(type + ': ' + message),
+    i18n: { t: (key, english) => english },
+    HideSideBarModal: () => {},
+    purchaseorders: {},
+    post: (params, ok) => {
+      const body = JSON.parse(params.data);
+      posts.push({ url: params.url, body });
+      if (params.url.includes('intake/preview')) {
+        return ok({
+          type: 'success',
+          data: options.preview || {
+            batch_id: body.batch_id,
+            review_token: 'token-' + posts.length,
+            supplier: { status: 'existing', id: 'sup1', name: 'ABC Traders' },
+            rows: body.rows.map((row) => ({
+              row_key: row.row_key,
+              status: options.rowStatus || 'create-item',
+              match: { strategy: null, item_id: null, item_name: '', ambiguous: false },
+              normalized: row,
+              errors: [],
+              warnings: [],
+            })),
+            counts: { create: body.rows.length, existing: 0, errors: 0, warnings: 0 },
+          },
+        });
+      }
+      if (params.url.includes('intake/commit')) {
+        if (options.commitError) {
+          return ok({ type: 'error', message: 'conflict', data: options.commitError });
+        }
+        return ok({
+          type: 'success',
+          data: {
+            ok: true,
+            batch_id: body.batch_id,
+            purchase_order: { id: 'po-1', po_id: 'PO-000042' },
+            receiving: null,
+            receive_now: body.receive_now,
+            receive_now_status: body.receive_now ? 'manual-receiving-required' : 'not-requested',
+            rows: body.rows.map((row, index) => ({
+              row_key: row.row_key,
+              status: 'created',
+              item_id: 'item-' + (index + 1),
+              barcode_id: row.barcode,
+            })),
+          },
+        });
+      }
+      return ok({ type: 'success', data: {} });
+    },
+    get: (params, ok) => ok({ type: 'success', data: {} }),
+  };
+
+  dom.window.PosnicPro = PosnicPro;
+  dom.window.PosnicShelfLabels = {
+    open: (id, opts) => labelCalls.push({ id, opts }),
+  };
+
+  new dom.window.Function('PosnicPro', '$', 'window', 'document',
+    fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
+
+  return { dom, $, PosnicPro, posts, alerts, labelCalls };
+}
+
+test('the intake panel exists in the shipped purchase-order form', () => {
+  const { dom } = boot();
+  try {
+    assert.ok(dom.window.document.getElementById('po_intake_panel'), 'panel');
+    assert.ok(dom.window.document.getElementById('po_intake_rows'), 'grid body');
+    assert.ok(dom.window.document.getElementById('po_intake_receive_now'), 'receive_now is a checkbox');
+    assert.equal(dom.window.document.getElementById('po_intake_receive_now').checked, false,
+      'receive_now defaults off - receiving stays a deliberate physical act');
+  } finally { dom.window.close(); }
+});
+
+test('pasting spreadsheet rows fills the grid and grows it', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const first = $('#po_intake_rows input[data-col="barcode"]').first();
+    const event = $.Event('paste');
+    event.originalEvent = {
+      preventDefault: () => {},
+      clipboardData: {
+        getData: () => '8901234567890\tSKU1\tTata Salt 1kg\t24\t24\t28\t30\tGrocery\tpiece\tGST 5%\n8901234567891\tSKU2\tTata Sugar 1kg\t12\t40\t46\t48\tGrocery\tpiece\tGST 5%',
+      },
+    };
+    first.trigger(event);
+    const rows = PosnicPro.purchaseIntake.collectRows();
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].barcode, '8901234567890');
+    assert.equal(rows[0].name, 'Tata Salt 1kg');
+    assert.equal(rows[0].quantity, 24);
+    assert.equal(rows[0].cost_price, 24);
+    assert.equal(rows[0].category, 'Grocery');
+    assert.equal(rows[1].sku, 'SKU2');
+    assert.equal(rows[1].quantity, 12);
+  } finally { dom.window.close(); }
+});
+
+test('Enter in the barcode column advances the row like a scanner cradle', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const before = $('#po_intake_rows tr').length;
+    const barcode = $('#po_intake_rows tr').last().find('input[data-col="barcode"]');
+    barcode.val('SCANNED-1');
+    const event = $.Event('keydown');
+    event.key = 'Enter';
+    barcode.trigger(event);
+    /* Scanning past the last row grows the grid so a whole crate is scanned
+       without ever touching the mouse. */
+    assert.ok($('#po_intake_rows tr').length > before);
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'barcode');
+  } finally { dom.window.close(); }
+});
+
+test('review posts the canonical contract payload and writes nothing itself', () => {
+  const { dom, $, PosnicPro, posts } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    $('#po_supplier_name').val('ABC Traders');
+    $('#po_supplier_id').val('sup1');
+    PosnicPro.purchaseIntake.addRow(['890', 'SKU1', 'Tata Salt', '24', '24', '28', '30', 'Grocery', 'piece', 'GST 5%']);
+    PosnicPro.purchaseIntake.review();
+    const preview = posts.find((p) => p.url.includes('intake/preview'));
+    assert.ok(preview, 'preview posted');
+    assert.match(preview.body.batch_id, /^pi-/);
+    assert.equal(preview.body.supplier.name, 'ABC Traders');
+    assert.equal(preview.body.receive_now, false);
+    assert.equal(preview.body.rows[0].barcode, '890');
+    assert.equal(preview.body.rows[0].generate.barcode, false);
+    assert.equal(posts.filter((p) => p.url.includes('intake/commit')).length, 0);
+    /* A clean review unlocks commit. */
+    assert.equal($('#po_intake_commit_btn').prop('disabled'), false);
+  } finally { dom.window.close(); }
+});
+
+test('rows needing review keep commit locked until the operator decides', () => {
+  const { dom, $, PosnicPro } = boot({
+    rowStatus: 'needs-review',
+    preview: null,
+  });
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['', '', 'Tata Salt 1kg', '24', '24', '28', '', 'Grocery', 'piece', '']);
+    PosnicPro.purchaseIntake.review();
+    assert.equal($('#po_intake_commit_btn').prop('disabled'), true);
+    assert.match($('#po_intake_review').text(), /decision|Review/i);
+  } finally { dom.window.close(); }
+});
+
+test('commit sends the review token back and renders the order plus label action', () => {
+  const { dom, $, PosnicPro, posts } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['890', 'SKU1', 'Tata Salt', '24', '24', '28', '30', 'Grocery', 'piece', 'GST 5%']);
+    PosnicPro.purchaseIntake.review();
+    PosnicPro.purchaseIntake.commit();
+    const commit = posts.find((p) => p.url.includes('intake/commit'));
+    assert.ok(commit, 'commit posted');
+    assert.ok(commit.body.review_token, 'the review token goes back with the commit');
+    assert.equal(commit.body.rows.length, 1);
+    const done = $('#po_intake_done');
+    assert.notEqual(done[0].style.display, 'none', 'done panel shown');
+    assert.match(done.text(), /PO-000042/);
+    assert.ok(done.find('a[href="#/purchaseorders/po-1"]').length, 'link into the order');
+  } finally { dom.window.close(); }
+});
+
+test('editing a cell after review invalidates the token and locks commit again', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['890', '', 'Salt', '24', '', '', '', '', '', '']);
+    PosnicPro.purchaseIntake.review();
+    assert.equal($('#po_intake_commit_btn').prop('disabled'), false);
+    $('#po_intake_rows input[data-col="quantity"]').first().val('99').trigger('input');
+    assert.equal($('#po_intake_commit_btn').prop('disabled'), true);
+  } finally { dom.window.close(); }
+});
+
+test('printLabels uses the shelf-label injected-entry contract with ordered quantities', () => {
+  const { dom, $, PosnicPro, labelCalls } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['890', '', 'Tata Salt', '24', '24', '28', '', 'Grocery', 'piece', '']);
+    PosnicPro.purchaseIntake.review();
+    PosnicPro.purchaseIntake.commit();
+    PosnicPro.purchaseIntake.printLabels();
+    assert.equal(labelCalls.length, 1);
+    const call = labelCalls[0];
+    assert.equal(call.id, null, 'the entry point is the multi-entry contract, not a single item');
+    assert.equal(call.opts.quantityBasis, 'ordered');
+    assert.equal(call.opts.source.type, 'purchase-intake');
+    assert.ok(call.opts.source.batch_id, 'the batch id travels with the label job');
+    assert.equal(call.opts.entries.length, 1);
+    assert.equal(call.opts.entries[0].copies, 24, 'ordered quantity before any receipt');
+    assert.equal(call.opts.entries[0].item.barcode_id, '890');
+  } finally { dom.window.close(); }
+});
+
+test('a partial failure is surfaced honestly, never as success', () => {
+  const { dom, PosnicPro, alerts } = boot({
+    commitError: { code: 'partial-failure', completed_row_keys: ['r1'] },
+  });
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['890', '', 'Salt', '24', '', '', '', '', '', '']);
+    PosnicPro.purchaseIntake.review();
+    PosnicPro.purchaseIntake.commit();
+    assert.ok(alerts.some((a) => a.startsWith('error')), 'an error alert is shown');
+    assert.ok(alerts.some((a) => /reuses them|could not be committed/.test(a)), 'the message names the reuse behavior');
+    assert.ok(!alerts.some((a) => a.startsWith('success')), 'never a false success');
+  } finally { dom.window.close(); }
+});

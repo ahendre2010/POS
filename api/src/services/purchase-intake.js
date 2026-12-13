@@ -196,6 +196,10 @@ async function resolveSupplier(db, supplier, context) {
     }
   }
   void branch;
+  /* Blank is not missing: an operator who has not chosen a supplier yet is
+     in a different position from one who typed a name that does not exist.
+     Blank is a warning at worst; a wrong supplied name needs a decision. */
+  if (!supplier.id && !supplier.name) return { status: 'blank', id: null, name: '' };
   return { status: 'missing', id: null, name: supplier.name };
 }
 
@@ -427,7 +431,8 @@ async function preview(db, payload, context) {
       if (resolved.status === 'missing') {
         warnings.push({
           field,
-          message: 'No ' + field + ' named "' + resolved.name + '" exists - choose one or create it.',
+          message:
+            'No ' + field + ' named "' + resolved.name + '" exists - choose one or create it.',
         });
       }
     }
@@ -449,11 +454,19 @@ async function preview(db, payload, context) {
       });
     } else if (match.strategy === 'attach') {
       status = 'attach-existing';
-    } else if (match.strategy === 'operator' || match.strategy === 'barcode' || match.strategy === 'sku') {
+    } else if (
+      match.strategy === 'operator' ||
+      match.strategy === 'barcode' ||
+      match.strategy === 'sku'
+    ) {
       status = 'use-existing';
     } else if (row.resolution === 'create-item' || row.resolution === 'auto') {
       status = 'create-item';
-      if (refs.category.status === 'missing' || refs.unit.status === 'missing' || refs.tax.status === 'missing') {
+      if (
+        refs.category.status === 'missing' ||
+        refs.unit.status === 'missing' ||
+        refs.tax.status === 'missing'
+      ) {
         status = 'needs-review';
       }
     } else {
@@ -516,15 +529,30 @@ async function commit(db, payload, context, deps = {}) {
     };
   }
 
-  const blocking = reviewed.rows.filter(
-    (r) => r.status === 'error' || r.status === 'needs-review'
-  );
+  const blocking = reviewed.rows.filter((r) => r.status === 'error' || r.status === 'needs-review');
   if (blocking.length) {
     return {
       ok: false,
       error: 'Resolve every flagged row before committing.',
       code: 'rows-unresolved',
-      rows: blocking.map((r) => ({ row_key: r.row_key, status: r.status, errors: r.errors, warnings: r.warnings })),
+      rows: blocking.map((r) => ({
+        row_key: r.row_key,
+        status: r.status,
+        errors: r.errors,
+        warnings: r.warnings,
+      })),
+    };
+  }
+  /* A purchase order cannot exist without a supplier in Posnic, so a blank
+     or unknown supplier stops the commit BEFORE anything is written - the
+     failure is named, never hidden inside a partial batch. Blank references
+     on rows (category/unit/tax/SKU) stay valid: item creation assigns the
+     branch numeric itemid and blank references simply mean "unspecified". */
+  if (reviewed.supplier.status === 'blank') {
+    return {
+      ok: false,
+      error: 'Choose a supplier for this batch - a purchase order cannot be saved without one.',
+      code: 'supplier-required',
     };
   }
   if (reviewed.supplier.status !== 'existing') {
@@ -567,9 +595,12 @@ async function commit(db, payload, context, deps = {}) {
         if (row.status === 'use-existing' || row.status === 'attach-existing') {
           const targetId = objectIdOrNull(row.match.item_id);
           if (!targetId) {
-            throw Object.assign(new Error('Row ' + row.row_key + ' lost its item match - review again.'), {
-              intakePartial: true,
-            });
+            throw Object.assign(
+              new Error('Row ' + row.row_key + ' lost its item match - review again.'),
+              {
+                intakePartial: true,
+              }
+            );
           }
           if (row.status === 'attach-existing') {
             const target = await itemsCollection.findOne({ _id: targetId, ...wallFilter(wall) });
@@ -588,10 +619,9 @@ async function commit(db, payload, context, deps = {}) {
                 selfId: target._id,
               });
               if (conflict) {
-                throw Object.assign(
-                  new Error('Row ' + row.row_key + ': ' + conflict.message),
-                  { intakePartial: true }
-                );
+                throw Object.assign(new Error('Row ' + row.row_key + ': ' + conflict.message), {
+                  intakePartial: true,
+                });
               }
               await itemsCollection.updateOne(
                 { _id: target._id },
@@ -654,7 +684,8 @@ async function commit(db, payload, context, deps = {}) {
           return {
             ok: false,
             code: 'partial-failure',
-            error: 'Some rows could not be created. Nothing else was written for them; fix the rows and commit again - completed rows are reused.',
+            error:
+              'Some rows could not be created. Nothing else was written for them; fix the rows and commit again - completed rows are reused.',
             completed_row_keys: completed,
             rows: rowsResult,
           };
@@ -692,9 +723,12 @@ async function commit(db, payload, context, deps = {}) {
           context
         );
         if (!result.status) {
-          throw Object.assign(new Error(result.message || 'The purchase order could not be saved.'), {
-            intakePartial: true,
-          });
+          throw Object.assign(
+            new Error(result.message || 'The purchase order could not be saved.'),
+            {
+              intakePartial: true,
+            }
+          );
         }
         order = { _id: result.data.id, po_id: result.data.po_id };
       }

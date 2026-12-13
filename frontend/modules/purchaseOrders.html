@@ -85,6 +85,58 @@
                             <input type="text" class="form-control" id="po_notes" maxlength="500" autocomplete="off">
                         </div>
                     </div>
+                    <!-- Purchase intake (docs/research/inventory-onboarding-design.md):
+                         the fast door for a supplier invoice or packing list. Paste or
+                         scan many lines, review what is new versus existing, and write
+                         catalog plus exactly one order in a single reviewed batch. -->
+                    <div class="mb-3" id="po_intake_panel_wrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="po_intake_toggle"
+                            onclick="PosnicPro.purchaseIntake.toggle();">
+                            <i class="feather icon-clipboard mr-1" aria-hidden="true"></i><lang class="lang_intake_paste_supplier_lines">Paste or scan supplier lines</lang>
+                        </button>
+                        <div id="po_intake_panel" style="display:none;" class="mt-2 border rounded p-3">
+                            <div class="d-flex align-items-center flex-wrap mb-2" style="gap:10px;">
+                                <strong><lang class="lang_intake_title">Supplier line intake</lang></strong>
+                                <small class="text-muted"><lang class="lang_intake_hint">Paste spreadsheet rows or scan barcodes. Nothing is written until you review and commit.</lang></small>
+                                <span class="ml-auto"></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.addRow();">+ <lang class="lang_intake_add_row">Row</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.clearRows();"><lang class="lang_intake_clear">Clear</lang></button>
+                            </div>
+                            <div style="overflow-x:auto;">
+                                <table class="table table-sm table-bordered mb-2" id="po_intake_grid">
+                                    <thead>
+                                        <tr>
+                                            <th style="min-width:130px;"><lang class="lang_barcode_title">Barcode</lang></th>
+                                            <th style="min-width:100px;"><lang class="lang_intake_sku">SKU</lang></th>
+                                            <th style="min-width:180px;"><lang class="lang_item_title">Product name</lang></th>
+                                            <th style="min-width:70px;"><lang class="lang_quantity">Qty</lang></th>
+                                            <th style="min-width:90px;"><lang class="lang_po_cost">Cost</lang></th>
+                                            <th style="min-width:90px;"><lang class="lang_selling_price">Selling</lang></th>
+                                            <th style="min-width:80px;"><lang class="lang_mrp_title">MRP</lang></th>
+                                            <th style="min-width:110px;"><lang class="lang_category_title">Category</lang></th>
+                                            <th style="min-width:80px;"><lang class="lang_unit_title">Unit</lang></th>
+                                            <th style="min-width:90px;"><lang class="lang_module_tax">Tax</lang></th>
+                                            <th style="width:30px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="po_intake_rows"></tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap" style="gap:10px;">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="po_intake_receive_now">
+                                    <label class="custom-control-label" for="po_intake_receive_now"><small><lang class="lang_intake_receive_now">Open receiving right after commit</lang></small></label>
+                                </div>
+                                <span class="ml-auto"></span>
+                                <button type="button" class="btn btn-sm btn-primary-rgba" id="po_intake_review_btn"
+                                    onclick="PosnicPro.purchaseIntake.review();"><lang class="lang_intake_review">Review</lang></button>
+                                <button type="button" class="btn btn-sm btn-primary" id="po_intake_commit_btn" disabled
+                                    onclick="PosnicPro.purchaseIntake.commit();"><lang class="lang_intake_commit">Commit batch</lang></button>
+                            </div>
+                            <div id="po_intake_review" class="mt-3" aria-live="polite"></div>
+                            <div id="po_intake_done" class="mt-3" style="display:none;"></div>
+                        </div>
+                    </div>
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <input type="text" class="form-control" id="po_item_search"

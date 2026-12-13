@@ -376,6 +376,52 @@ test('item creation failures surface as partial-failure with the completed rows 
   assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
 });
 
+test('blank category, unit, tax and SKU stay valid and never block the fast path', async () => {
+  const result = await intake.preview(
+    db,
+    payload([row({ category: '', unit: '', tax: '', sku: '', barcode: '' })]),
+    context
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.rows[0].status, 'create-item');
+  assert.equal(result.rows[0].warnings.length, 0);
+  const body = payload([row({ category: '', unit: '', tax: '', sku: '', barcode: '' })]);
+  const review = await intake.preview(db, body, context);
+  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake: mockItemIntake(),
+  });
+  assert.equal(committed.ok, true, committed.error);
+});
+
+test('a blank supplier stops the commit before anything is written, with a named error', async () => {
+  const body = payload([row()]);
+  body.supplier = { id: '', name: '' };
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.ok, true);
+  assert.equal(review.supplier.status, 'blank');
+  /* Rows are unaffected by the missing batch supplier - the fast path stays light. */
+  assert.equal(review.rows[0].status, 'create-item');
+  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake: mockItemIntake(),
+  });
+  assert.equal(committed.ok, false);
+  assert.equal(committed.code, 'supplier-required');
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
+  assert.equal(await db.collection('items').countDocuments({ intake_batch_id: body.batch_id }), 0);
+});
+
+test('a supplied supplier name that resolves to nothing is missing, not blank', async () => {
+  const body = payload([row()]);
+  body.supplier = { id: '', name: 'No Such Supplier' };
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.supplier.status, 'missing');
+  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake: mockItemIntake(),
+  });
+  assert.equal(committed.ok, false);
+  assert.equal(committed.code, 'supplier-missing');
+});
+
 test('tenant isolation: items from another branch never match', async () => {
   const otherBranch = new ObjectId();
   await db.collection('items').insertOne({
