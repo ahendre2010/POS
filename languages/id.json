@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "yang ada",
   "lang_intake_existing_items_count": "{count} yang ada",
   "lang_intake_grid_locked": "Kisi ini adalah kumpulan yang dikomit dan sekarang hanya dapat dibaca. Mulai batch baru untuk faktur berikutnya.",
-  "lang_intake_hint": "Tempel baris spreadsheet atau pindai kode batang. Tidak ada yang ditulis sampai Anda meninjau dan berkomitmen.",
+  "lang_intake_hint": "Ketik setiap baris fisik saat Anda menghitungnya. Masukkan perpindahan ke bidang atau baris berikutnya. Menempelkan baris spreadsheet masih tersedia. Tidak ada yang ditulis sampai Anda meninjau dan berkomitmen.",
   "lang_intake_labels_load_failed": "Tidak dapat memuat harga item resmi untuk pencetakan label.",
   "lang_intake_labels_unavailable": "Perancang label belum tersedia pada instalasi ini.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "Gunakan tarif ini",
   "lang_use_this_suggestion": "Gunakan saran ini",
   "lang_username": "Nama belakang",
-  "lang_will_be_saved": "Akan diselamatkan"
+  "lang_will_be_saved": "Akan diselamatkan",
+  "lang_intake_enter_stock_rows": "Masukkan baris stok pemasok",
+  "lang_intake_paste_mode": "Tempel baris spreadsheet",
+  "lang_intake_quick_mode": "Kembali ke baris yang diketik",
+  "lang_intake_row_no": "Baris",
+  "lang_quick_item_purchase_hint": "Nama, biaya pembelian dan harga jual sekarang - detailnya kapan saja nanti"
 }

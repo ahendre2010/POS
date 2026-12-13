@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "ที่มีอยู่",
   "lang_intake_existing_items_count": "{count} ที่มีอยู่",
   "lang_intake_grid_locked": "ตารางนี้เป็นชุดงานที่คอมมิต และตอนนี้เป็นแบบอ่านอย่างเดียว เริ่มชุดใหม่สำหรับใบแจ้งหนี้ถัดไป",
-  "lang_intake_hint": "วางแถวสเปรดชีตหรือสแกนบาร์โค้ด ไม่มีการเขียนใด ๆ จนกว่าคุณจะตรวจสอบและกระทำ",
+  "lang_intake_hint": "พิมพ์แต่ละแถวตามที่คุณนับ ป้อนการย้ายไปยังฟิลด์หรือแถวถัดไป การวางแถวสเปรดชีตยังคงใช้งานได้ ไม่มีการเขียนใด ๆ จนกว่าคุณจะตรวจสอบและกระทำ",
   "lang_intake_labels_load_failed": "ไม่สามารถโหลดราคาสินค้าที่เชื่อถือได้สำหรับการพิมพ์ฉลาก",
   "lang_intake_labels_unavailable": "ผู้ออกแบบฉลากยังไม่พร้อมใช้งานในการติดตั้งนี้",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "ใช้อัตรานี้",
   "lang_use_this_suggestion": "ใช้คำแนะนำนี้",
   "lang_username": "ชื่อผู้ใช้",
-  "lang_will_be_saved": "จะได้รับการบันทึกไว้"
+  "lang_will_be_saved": "จะได้รับการบันทึกไว้",
+  "lang_intake_enter_stock_rows": "ป้อนแถวสต็อคของซัพพลายเออร์",
+  "lang_intake_paste_mode": "วางแถวสเปรดชีต",
+  "lang_intake_quick_mode": "กลับไปที่แถวที่พิมพ์",
+  "lang_intake_row_no": "แถว",
+  "lang_quick_item_purchase_hint": "ชื่อ ต้นทุนการซื้อ และราคาขายตอนนี้ - รายละเอียดในภายหลัง"
 }

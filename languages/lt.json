@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "esamas",
   "lang_intake_existing_items_count": "{count} esama",
   "lang_intake_grid_locked": "Ši tinklelis yra nustatytas paketas ir dabar yra tik skaitomas. Pradėkite naują partiją kitai sąskaitai faktūrai.",
-  "lang_intake_hint": "Įklijuokite skaičiuoklės eilutes arba nuskaitykite brūkšninius kodus. Niekas neparašyta, kol neperžiūri ir neįsipareigoji.",
+  "lang_intake_hint": "Skaičiuodami įveskite kiekvieną fizinę eilutę. Enter perkelia į kitą lauką arba eilutę. Vis dar galima įklijuoti skaičiuoklės eilutes. Niekas neparašyta, kol neperžiūri ir neįsipareigoji.",
   "lang_intake_labels_load_failed": "Nepavyko įkelti patikimų prekių kainų etikečių spausdinimui.",
   "lang_intake_labels_unavailable": "Etiketės dizainerio šioje instaliacijoje dar nėra.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Naudokite šią normą",
   "lang_use_this_suggestion": "Pasinaudokite šiuo pasiūlymu",
   "lang_username": "Vartotojo vardas",
-  "lang_will_be_saved": "Bus išgelbėtas"
+  "lang_will_be_saved": "Bus išgelbėtas",
+  "lang_intake_enter_stock_rows": "Įveskite tiekėjo atsargų eilutes",
+  "lang_intake_paste_mode": "Įklijuoti skaičiuoklės eilutes",
+  "lang_intake_quick_mode": "Grįžti į įvestas eilutes",
+  "lang_intake_row_no": "Eilė",
+  "lang_quick_item_purchase_hint": "Pavadinimas, pirkimo kaina ir pardavimo kaina dabar – išsami informacija bet kada vėliau"
 }

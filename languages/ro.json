@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "existente",
   "lang_intake_existing_items_count": "{count} existent",
   "lang_intake_grid_locked": "Această grilă este lotul comis și acum este doar pentru citire. Începeți un nou lot pentru următoarea factură.",
-  "lang_intake_hint": "Lipiți rânduri de foi de calcul sau scanați coduri de bare. Nu este scris nimic până nu revizuiți și vă angajați.",
+  "lang_intake_hint": "Tastați fiecare rând fizic pe măsură ce îl numărați. Introduceți trece la următorul câmp sau rând. Lipirea rândurilor din foile de calcul este încă disponibilă. Nu este scris nimic până nu revizuiți și vă angajați.",
   "lang_intake_labels_load_failed": "Nu s-au putut încărca prețurile autorizate ale articolelor pentru imprimarea etichetelor.",
   "lang_intake_labels_unavailable": "Designerul de etichete nu este încă disponibil pentru această instalare.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Folosiți această rată",
   "lang_use_this_suggestion": "Folosiți această sugestie",
   "lang_username": "Nume de utilizator",
-  "lang_will_be_saved": "Va fi salvat"
+  "lang_will_be_saved": "Va fi salvat",
+  "lang_intake_enter_stock_rows": "Introduceți rândurile de stoc al furnizorului",
+  "lang_intake_paste_mode": "Lipiți rânduri de foi de calcul",
+  "lang_intake_quick_mode": "Înapoi la rândurile tastate",
+  "lang_intake_row_no": "Rând",
+  "lang_quick_item_purchase_hint": "Nume, costul de cumpărare și prețul de vânzare acum - detalii oricând mai târziu"
 }

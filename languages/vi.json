@@ -5579,7 +5579,7 @@
   "lang_intake_existing_items": "hiện có",
   "lang_intake_existing_items_count": "{count} hiện có",
   "lang_intake_grid_locked": "Lưới này là lô đã cam kết và hiện ở chế độ chỉ đọc. Bắt đầu một đợt mới cho hóa đơn tiếp theo.",
-  "lang_intake_hint": "Dán các hàng trong bảng tính hoặc quét mã vạch. Không có gì được viết cho đến khi bạn xem xét và cam kết.",
+  "lang_intake_hint": "Nhập từng hàng vật lý khi bạn đếm nó. Enter di chuyển đến trường hoặc hàng tiếp theo. Tính năng dán các hàng trong bảng tính vẫn có sẵn. Không có gì được viết cho đến khi bạn xem xét và cam kết.",
   "lang_intake_labels_load_failed": "Không thể tải giá mặt hàng chính thức để in nhãn.",
   "lang_intake_labels_unavailable": "Trình thiết kế nhãn chưa có sẵn trên bản cài đặt này.",
   "lang_intake_mrp": "MRP",
@@ -5772,5 +5772,10 @@
   "lang_use_this_rate": "Sử dụng tỷ lệ này",
   "lang_use_this_suggestion": "Sử dụng đề xuất này",
   "lang_username": "Tên người dùng",
-  "lang_will_be_saved": "Sẽ được cứu"
+  "lang_will_be_saved": "Sẽ được cứu",
+  "lang_intake_enter_stock_rows": "Nhập hàng tồn kho của nhà cung cấp",
+  "lang_intake_paste_mode": "Dán các hàng bảng tính",
+  "lang_intake_quick_mode": "Quay lại hàng đã nhập",
+  "lang_intake_row_no": "Hàng ngang",
+  "lang_quick_item_purchase_hint": "Tên, giá mua và giá bán ngay - chi tiết sau"
 }

@@ -5653,7 +5653,7 @@
   "lang_intake_existing_items": "existente",
   "lang_intake_existing_items_count": "{count} existente",
   "lang_intake_grid_locked": "Esta cuadrícula es el lote confirmado y ahora es de solo lectura. Inicie un nuevo lote para la próxima factura.",
-  "lang_intake_hint": "Pegue filas de hojas de cálculo o escanee códigos de barras. No se escribe nada hasta que usted lo revisa y se compromete.",
+  "lang_intake_hint": "Escriba cada fila física mientras la cuenta. Ingresar se mueve al siguiente campo o fila. Aún es posible pegar filas de hojas de cálculo. No se escribe nada hasta que usted lo revisa y se compromete.",
   "lang_intake_labels_load_failed": "No se pudieron cargar los precios autorizados de los artículos para la impresión de etiquetas.",
   "lang_intake_labels_unavailable": "El diseñador de etiquetas aún no está disponible en esta instalación.",
   "lang_intake_mrp": "MRP",
@@ -5846,5 +5846,10 @@
   "lang_use_this_rate": "Utilice esta tarifa",
   "lang_use_this_suggestion": "Utilice esta sugerencia",
   "lang_username": "Nombre de usuario",
-  "lang_will_be_saved": "será salvo"
+  "lang_will_be_saved": "será salvo",
+  "lang_intake_enter_stock_rows": "Ingresar filas de stock de proveedores",
+  "lang_intake_paste_mode": "Pegar filas de la hoja de cálculo",
+  "lang_intake_quick_mode": "Volver a filas escritas",
+  "lang_intake_row_no": "Fila",
+  "lang_quick_item_purchase_hint": "Nombre, costo de compra y precio de venta ahora; detalles en cualquier momento más adelante"
 }

@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "קיים",
   "lang_intake_existing_items_count": "{count} קיים",
   "lang_intake_grid_locked": "רשת זו היא האצווה המחויבת והיא כעת לקריאה בלבד. התחל אצווה חדשה עבור החשבונית הבאה.",
-  "lang_intake_hint": "הדבק שורות גיליון אלקטרוני או סרוק ברקודים. שום דבר לא נכתב עד שאתה סוקר ומתחייב.",
+  "lang_intake_hint": "הקלד כל שורה פיזית בזמן שאתה סופר אותה. Enter עובר לשדה או לשורה הבאה. הדבקת שורות בגיליון אלקטרוני עדיין זמינה. שום דבר לא נכתב עד שאתה סוקר ומתחייב.",
   "lang_intake_labels_load_failed": "לא ניתן היה לטעון את מחירי הפריטים המוסמכים להדפסת תוויות.",
   "lang_intake_labels_unavailable": "מעצב התוויות אינו זמין עדיין בהתקנה זו.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "השתמש בתעריף זה",
   "lang_use_this_suggestion": "השתמש בהצעה זו",
   "lang_username": "שם משתמש",
-  "lang_will_be_saved": "יישמר"
+  "lang_will_be_saved": "יישמר",
+  "lang_intake_enter_stock_rows": "הזן שורות מלאי ספק",
+  "lang_intake_paste_mode": "הדבק שורות בגיליון אלקטרוני",
+  "lang_intake_quick_mode": "חזרה לשורות המוקלדות",
+  "lang_intake_row_no": "שׁוּרָה",
+  "lang_quick_item_purchase_hint": "שם, עלות רכישה ומחיר מכירה עכשיו - פרטים בכל עת מאוחר יותר"
 }

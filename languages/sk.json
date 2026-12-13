@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "existujúce",
   "lang_intake_existing_items_count": "{count} existujúcich",
   "lang_intake_grid_locked": "Táto mriežka je potvrdenou dávkou a teraz je len na čítanie. Začnite novú dávku pre ďalšiu faktúru.",
-  "lang_intake_hint": "Prilepte riadky tabuľky alebo naskenujte čiarové kódy. Nič sa nenapíše, kým si to neskontrolujete a nepotvrdíte.",
+  "lang_intake_hint": "Napíšte každý fyzický riadok tak, ako ho počítate. Enter sa presunie na ďalšie pole alebo riadok. Vkladanie riadkov tabuľky je stále k dispozícii. Nič sa nenapíše, kým si to neskontrolujete a nepotvrdíte.",
   "lang_intake_labels_load_failed": "Nepodarilo sa načítať smerodajné ceny položiek pre tlač štítkov.",
   "lang_intake_labels_unavailable": "Návrhár štítkov zatiaľ nie je v tejto inštalácii k dispozícii.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Použite túto sadzbu",
   "lang_use_this_suggestion": "Použite tento návrh",
   "lang_username": "Používateľské meno",
-  "lang_will_be_saved": "Bude zachránený"
+  "lang_will_be_saved": "Bude zachránený",
+  "lang_intake_enter_stock_rows": "Zadajte riadky zásob dodávateľa",
+  "lang_intake_paste_mode": "Prilepte riadky tabuľky",
+  "lang_intake_quick_mode": "Späť na zadané riadky",
+  "lang_intake_row_no": "riadok",
+  "lang_quick_item_purchase_hint": "Názov, nákupná cena a predajná cena teraz - podrobnosti kedykoľvek neskôr"
 }

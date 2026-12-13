@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "létező",
   "lang_intake_existing_items_count": "{count} létező",
   "lang_intake_grid_locked": "Ez a rács a lekötött köteg, és most csak olvasható. Indítson el egy új köteget a következő számlához.",
-  "lang_intake_hint": "Illessze be a táblázat sorait vagy olvassa be a vonalkódokat. Addig nem írnak semmit, amíg Ön át nem tekinti és el nem kötelezi magát.",
+  "lang_intake_hint": "Számlálás közben írja be az egyes fizikai sorokat. Az Enter a következő mezőre vagy sorra lép. A táblázatsorok beillesztése továbbra is elérhető. Addig nem írnak semmit, amíg Ön át nem tekinti és el nem kötelezi magát.",
   "lang_intake_labels_load_failed": "Nem sikerült betölteni a mérvadó cikkárakat a címkenyomtatáshoz.",
   "lang_intake_labels_unavailable": "A címketervező még nem érhető el ezen a telepítésen.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Használja ezt az arányt",
   "lang_use_this_suggestion": "Használja ezt a javaslatot",
   "lang_username": "Felhasználónév",
-  "lang_will_be_saved": "Meg lesz mentve"
+  "lang_will_be_saved": "Meg lesz mentve",
+  "lang_intake_enter_stock_rows": "Adja meg a szállítói készlet sorait",
+  "lang_intake_paste_mode": "Táblázatsorok beillesztése",
+  "lang_intake_quick_mode": "Vissza a gépelt sorokhoz",
+  "lang_intake_row_no": "Sor",
+  "lang_quick_item_purchase_hint": "Név, beszerzési költség és eladási ár most – részletek később"
 }

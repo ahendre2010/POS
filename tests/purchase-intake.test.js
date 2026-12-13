@@ -250,6 +250,8 @@ test('commit sends the review token back and renders the order plus label action
     assert.notEqual(done[0].style.display, 'none', 'done panel shown');
     assert.match(done.text(), /PO-000042/);
     assert.ok(done.find('a[href="#/purchaseorders/po-1"]').length, 'link into the order');
+    assert.equal($('#po_intake_rows select').first().prop('disabled'), true,
+      'the committed evidence grid is genuinely read-only');
   } finally { dom.window.close(); }
 });
 
@@ -285,6 +287,9 @@ test('printLabels uses the shelf-label injected-entry contract with ordered quan
     assert.equal(call.opts.entries.length, 1);
     assert.equal(call.opts.entries[0].copies, 24, 'ordered quantity before any receipt');
     assert.equal(call.opts.entries[0].item.barcode_id, '890');
+    var committedKey = PosnicPro.purchaseIntake._state.committed.rows[0].row_key;
+    assert.equal(call.opts.entries[0].sourceRow, Number(committedKey.replace(/^r/, '')),
+      'the physical intake row number travels to label selection');
   } finally { dom.window.close(); }
 });
 
@@ -317,4 +322,85 @@ test('a new batch never inherits generation consent', () => {
   } finally {
     dom.window.close();
   }
+});
+
+
+test('quick typed rows are the default mode, with paste as an explicit secondary mode', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    assert.ok($('#po_intake_grid').hasClass('po-intake-quick-mode'), 'quick mode is the default');
+    assert.equal($('#po_intake_grid td[data-quick-optional="1"]').length > 0, true,
+      'spreadsheet-only columns are marked out of the typed path');
+    assert.equal($('#po_intake_rows tr').first().find('.po-intake-row-number').text(), '1',
+      'the physical row number is prominent');
+    PosnicPro.purchaseIntake.toggleMode();
+    assert.ok(!$('#po_intake_grid').hasClass('po-intake-quick-mode'), 'paste mode shows the spreadsheet grid');
+    PosnicPro.purchaseIntake.toggleMode();
+    assert.ok($('#po_intake_grid').hasClass('po-intake-quick-mode'), 'and the operator can return to typed rows');
+  } finally { dom.window.close(); }
+});
+
+test('Enter walks the quick row field-to-field and sprouts the next physical row', () => {
+  const { dom, $, PosnicPro } = boot();
+  const enter = (el) => {
+    const event = $.Event('keydown');
+    event.key = 'Enter';
+    el.trigger(event);
+  };
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const before = $('#po_intake_rows tr').length;
+    const row = $('#po_intake_rows tr').last();
+    const type = row.find('select[data-col="item_type"]');
+    enter(type);
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'name');
+    enter($(dom.window.document.activeElement));
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'quantity');
+    enter($(dom.window.document.activeElement));
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'cost_price');
+    enter($(dom.window.document.activeElement));
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'selling_price');
+    enter($(dom.window.document.activeElement));
+    assert.ok($('#po_intake_rows tr').length > before, 'the next row sprouted without a mouse');
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'item_type');
+    assert.equal($(dom.window.document.activeElement).closest('tr').index(), before,
+      'focus lands at the start of the new physical row');
+  } finally { dom.window.close(); }
+});
+
+test('removing a mistaken line never renumbers the surviving physical rows', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const first = $('#po_intake_rows tr').eq(0);
+    const second = $('#po_intake_rows tr').eq(1);
+    first.find('input[data-col="name"]').val('Mistaken row');
+    second.find('input[data-col="name"]').val('Physical row two');
+    second.find('input[data-col="quantity"]').val('2');
+    PosnicPro.purchaseIntake.removeRow(first.find('button').first());
+    assert.equal($('#po_intake_rows tr').first().find('.po-intake-row-number').text(), '2',
+      'the piece physically marked 2 is still row 2');
+    const rows = PosnicPro.purchaseIntake.collectRows();
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].row_key, 'r2', 'the reviewed row key keeps the same physical correlation');
+  } finally { dom.window.close(); }
+});
+
+test('multi-line paste still works and automatically opens the spreadsheet grid', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    assert.ok($('#po_intake_grid').hasClass('po-intake-quick-mode'));
+    const first = $('#po_intake_rows input[data-col="barcode"]').first();
+    const event = $.Event('paste');
+    event.originalEvent = {
+      preventDefault: () => {},
+      clipboardData: { getData: () => '890\tSKU1\tSalt\t2\t10\t12\t12\tGrocery\tpiece\tGST' },
+    };
+    first.trigger(event);
+    assert.ok(!$('#po_intake_grid').hasClass('po-intake-quick-mode'),
+      'a real paste reveals the full spreadsheet columns rather than dropping data into hidden inputs');
+    assert.equal($('#po_intake_rows input[data-col="name"]').first().val(), 'Salt');
+  } finally { dom.window.close(); }
 });

@@ -68,6 +68,16 @@ function canonicalRow(raw, index) {
     category: text(row.category, 120),
     unit: text(row.unit, 120),
     tax: text(row.tax, 120),
+    item_type: text(row.item_type, 40),
+    attributes:
+      row.attributes && typeof row.attributes === 'object' && !Array.isArray(row.attributes)
+        ? Object.fromEntries(
+            Object.entries(row.attributes)
+              .slice(0, 20)
+              .map(([key, value]) => [text(key, 40).toLowerCase(), text(value, 100)])
+              .filter(([key]) => key)
+          )
+        : {},
     resolution: ['auto', 'create-item', 'attach-existing', 'use-existing'].includes(row.resolution)
       ? row.resolution
       : 'auto',
@@ -784,6 +794,9 @@ async function commit(db, payload, context, deps = {}) {
           unit: r.references.unit.id || r.normalized.unit,
           tax: r.references.tax.id || r.normalized.tax,
           supplier: reviewed.supplier.id || reviewed.supplier.name,
+          item_type: r.normalized.item_type,
+          attributes: r.normalized.attributes,
+          brand: (r.normalized.attributes || {}).brand || '',
           generate: r.normalized.generate,
         }));
         const created = await itemIntake.createBatch(createRows, context, {
@@ -858,6 +871,7 @@ async function commit(db, payload, context, deps = {}) {
             barcode_id: lineItem.barcode_id || r.normalized.barcode,
             qty_ordered: r.normalized.quantity,
             unit_cost: r.normalized.cost_price || 0,
+            intake_row_key: r.row_key,
           };
         });
         const result = await repository.upsertOrder(
@@ -902,7 +916,13 @@ async function commit(db, payload, context, deps = {}) {
         receive_now: reviewed.canonical.receive_now === true,
         receive_now_status:
           reviewed.canonical.receive_now === true ? 'manual-receiving-required' : 'not-requested',
-        rows: rowsResult,
+        /* Keep the operator's intake order end to end. Creation intentionally
+           runs after existing-item attachment, which can otherwise reorder
+           rowsResult and make printed labels disagree with the numbered
+           physical pieces the operator is holding. */
+        rows: reviewed.rows.map((reviewedRow) =>
+          rowsResult.find((resultRow) => resultRow.row_key === reviewedRow.row_key)
+        ).filter(Boolean),
       };
       return response;
     } catch (error) {

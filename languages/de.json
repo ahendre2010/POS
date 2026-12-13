@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "vorhanden",
   "lang_intake_existing_items_count": "{count} vorhanden",
   "lang_intake_grid_locked": "Dieses Raster ist der festgeschriebene Stapel und ist jetzt schreibgeschützt. Starten Sie einen neuen Stapel für die nächste Rechnung.",
-  "lang_intake_hint": "Fügen Sie Tabellenzeilen ein oder scannen Sie Barcodes. Nichts wird geschrieben, bis Sie es überprüfen und festlegen.",
+  "lang_intake_hint": "Geben Sie jede physische Zeile ein, während Sie sie zählen. Die Eingabetaste bewegt sich zum nächsten Feld oder zur nächsten Zeile. Das Einfügen von Tabellenzeilen ist weiterhin möglich. Nichts wird geschrieben, bis Sie es überprüfen und festlegen.",
   "lang_intake_labels_load_failed": "Die maßgeblichen Artikelpreise für den Etikettendruck konnten nicht geladen werden.",
   "lang_intake_labels_unavailable": "Der Etikettendesigner ist in dieser Installation noch nicht verfügbar.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "Nutzen Sie diesen Tarif",
   "lang_use_this_suggestion": "Nutzen Sie diesen Vorschlag",
   "lang_username": "Benutzername",
-  "lang_will_be_saved": "Wird gespeichert"
+  "lang_will_be_saved": "Wird gespeichert",
+  "lang_intake_enter_stock_rows": "Geben Sie Lieferantenbestandszeilen ein",
+  "lang_intake_paste_mode": "Tabellenzeilen einfügen",
+  "lang_intake_quick_mode": "Zurück zu den eingegebenen Zeilen",
+  "lang_intake_row_no": "Reihe",
+  "lang_quick_item_purchase_hint": "Name, Anschaffungs- und Verkaufspreis jetzt – Details jederzeit später"
 }

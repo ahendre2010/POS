@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "eksisterende",
   "lang_intake_existing_items_count": "{count} eksisterende",
   "lang_intake_grid_locked": "Dette rutenettet er den forpliktede batchen og er nå skrivebeskyttet. Start a new batch for the next invoice.",
-  "lang_intake_hint": "Paste spreadsheet rows or scan barcodes. Nothing is written until you review and commit.",
+  "lang_intake_hint": "Skriv inn hver fysisk rad mens du teller den. Enter går til neste felt eller rad. Liming av regnearkrader er fortsatt tilgjengelig. Ingenting er skrevet før du vurderer og forplikter deg.",
   "lang_intake_labels_load_failed": "Kunne ikke laste inn de autoritative vareprisene for etikettutskrift.",
   "lang_intake_labels_unavailable": "Etikettdesigneren er ikke tilgjengelig på denne installasjonen ennå.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Bruk denne prisen",
   "lang_use_this_suggestion": "Bruk dette forslaget",
   "lang_username": "Brukernavn",
-  "lang_will_be_saved": "Vil bli reddet"
+  "lang_will_be_saved": "Vil bli reddet",
+  "lang_intake_enter_stock_rows": "Angi leverandørlagerrader",
+  "lang_intake_paste_mode": "Lim inn regnearkrader",
+  "lang_intake_quick_mode": "Tilbake til maskinskrevne rader",
+  "lang_intake_row_no": "Rad",
+  "lang_quick_item_purchase_hint": "Navn, kjøpspris og salgspris nå - detaljer når som helst senere"
 }

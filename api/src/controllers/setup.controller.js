@@ -87,7 +87,31 @@ async function itemTypes(req, res) {
     .sort({ name: 1 })
     .limit(500)
     .toArray();
-  return ok(res, rows.map((r) => ({ ...r, _id: String(r._id) })));
+  /* A scheme segment is an intake question even when the field is not a
+     controlled variant master. Existing shops seeded before brand appeared
+     in variant_fields therefore still expose it here, derived from the
+     type's scheme (or the branch scheme when one has already been saved).
+     This is read-time presentation, not a migration or a rewrite of the
+     shop's catalog. */
+  const schemes = await db
+    .collection('sku_schemes')
+    .find({ ...wall, active: { $ne: false } }, { projection: { item_type: 1, template: 1 } })
+    .limit(500)
+    .toArray();
+  const schemeByType = new Map(schemes.map((scheme) => [String(scheme.item_type || ''), scheme.template]));
+  const fieldsInScheme = (template) => {
+    const fields = [];
+    for (const match of String(template || '').matchAll(/\{([a-z]+)(?::\d+)?\}/g)) {
+      if (!['type', 'seq'].includes(match[1]) && !fields.includes(match[1])) fields.push(match[1]);
+    }
+    return fields;
+  };
+  return ok(res, rows.map((r) => {
+    const template = schemeByType.get(String(r._id)) || r.sku_scheme || schemeByType.get('') || '';
+    const variantFields = Array.isArray(r.variant_fields) ? r.variant_fields : [];
+    const attributeFields = [...new Set([...fieldsInScheme(template), ...variantFields])];
+    return { ...r, _id: String(r._id), sku_scheme: template || r.sku_scheme, attribute_fields: attributeFields };
+  }));
 }
 
 module.exports = { catalogMenu, seedCatalog, itemTypes };

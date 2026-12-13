@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "obstoječih",
   "lang_intake_existing_items_count": "{count} obstoječih",
   "lang_intake_grid_locked": "Ta mreža je odobreni paket in je zdaj samo za branje. Začnite novo serijo za naslednji račun.",
-  "lang_intake_hint": "Prilepite vrstice preglednice ali skenirajte črtne kode. Nič ni napisano, dokler ne pregledate in se zavežete.",
+  "lang_intake_hint": "Vnesite vsako fizično vrstico, ko jo preštejete. Enter se premakne v naslednje polje ali vrstico. Lepljenje vrstic preglednice je še vedno na voljo. Nič ni napisano, dokler ne pregledate in se zavežete.",
   "lang_intake_labels_load_failed": "Ni bilo mogoče naložiti verodostojnih cen izdelkov za tiskanje etiket.",
   "lang_intake_labels_unavailable": "Oblikovalnik etiket še ni na voljo v tej namestitvi.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Uporabite to stopnjo",
   "lang_use_this_suggestion": "Uporabite ta predlog",
   "lang_username": "Uporabniško ime",
-  "lang_will_be_saved": "Bo shranjeno"
+  "lang_will_be_saved": "Bo shranjeno",
+  "lang_intake_enter_stock_rows": "Vnesite vrstice zaloge dobavitelja",
+  "lang_intake_paste_mode": "Prilepi vrstice preglednice",
+  "lang_intake_quick_mode": "Nazaj na tipkane vrstice",
+  "lang_intake_row_no": "Vrsti",
+  "lang_quick_item_purchase_hint": "Ime, nakupna cena in prodajna cena zdaj - podrobnosti kadar koli pozneje"
 }

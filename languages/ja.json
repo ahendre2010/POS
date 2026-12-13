@@ -5579,7 +5579,7 @@
   "lang_intake_existing_items": "既存の",
   "lang_intake_existing_items_count": "{count} が存在します",
   "lang_intake_grid_locked": "このグリッドはコミットされたバッチであり、現在は読み取り専用です。次の請求書用に新しいバッチを開始します。",
-  "lang_intake_hint": "スプレッドシートの行を貼り付けるか、バーコードをスキャンします。レビューしてコミットするまでは何も書き込まれません。",
+  "lang_intake_hint": "数えながら、各物理行を入力します。 Enter は次のフィールドまたは行に移動します。スプレッドシートの行を貼り付けることは引き続き可能です。レビューしてコミットするまでは何も書き込まれません。",
   "lang_intake_labels_load_failed": "ラベル印刷のための信頼できるアイテムの価格をロードできませんでした。",
   "lang_intake_labels_unavailable": "ラベル デザイナーはこのインストールではまだ使用できません。",
   "lang_intake_mrp": "MRP",
@@ -5772,5 +5772,10 @@
   "lang_use_this_rate": "このレートを使用してください",
   "lang_use_this_suggestion": "この提案を使用してください",
   "lang_username": "ユーザー名",
-  "lang_will_be_saved": "救われます"
+  "lang_will_be_saved": "救われます",
+  "lang_intake_enter_stock_rows": "サプライヤー在庫行を入力",
+  "lang_intake_paste_mode": "スプレッドシートの行を貼り付ける",
+  "lang_intake_quick_mode": "入力された行に戻る",
+  "lang_intake_row_no": "行",
+  "lang_quick_item_purchase_hint": "名前、購入価格、販売価格は今すぐ - 詳細は後ほど"
 }

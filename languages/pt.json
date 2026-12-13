@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "existente",
   "lang_intake_existing_items_count": "{count} existente",
   "lang_intake_grid_locked": "Esta grade é o lote confirmado e agora é somente leitura. Inicie um novo lote para a próxima fatura.",
-  "lang_intake_hint": "Cole linhas da planilha ou leia códigos de barras. Nada é escrito até que você revise e se comprometa.",
+  "lang_intake_hint": "Digite cada linha física à medida que a conta. Enter move para o próximo campo ou linha. A colagem de linhas da planilha ainda está disponível. Nada é escrito até que você revise e se comprometa.",
   "lang_intake_labels_load_failed": "Não foi possível carregar os preços oficiais dos itens para impressão de etiquetas.",
   "lang_intake_labels_unavailable": "O designer de etiquetas ainda não está disponível nesta instalação.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "Use esta taxa",
   "lang_use_this_suggestion": "Use esta sugestão",
   "lang_username": "Nome de usuário",
-  "lang_will_be_saved": "Será salvo"
+  "lang_will_be_saved": "Será salvo",
+  "lang_intake_enter_stock_rows": "Insira linhas de estoque do fornecedor",
+  "lang_intake_paste_mode": "Colar linhas da planilha",
+  "lang_intake_quick_mode": "Voltar às linhas digitadas",
+  "lang_intake_row_no": "Linha",
+  "lang_quick_item_purchase_hint": "Nome, custo de compra e preço de venda agora - detalhes a qualquer momento mais tarde"
 }

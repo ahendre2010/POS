@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "postojeći",
   "lang_intake_existing_items_count": "{count} postojeće",
   "lang_intake_grid_locked": "Ova mreža je predana grupa i sada je samo za čitanje. Započnite novu grupu za sljedeću fakturu.",
-  "lang_intake_hint": "Zalijepite redove tabele ili skenirajte bar kodove. Ništa nije napisano dok ne pregledate i ne izvršite.",
+  "lang_intake_hint": "Otkucajte svaki fizički red dok ga brojite. Enter prelazi na sljedeće polje ili red. Lijepljenje redova tabele je i dalje dostupno. Ništa nije napisano dok ne pregledate i ne izvršite.",
   "lang_intake_labels_load_failed": "Nije moguće učitati mjerodavne cijene artikala za ispis naljepnica.",
   "lang_intake_labels_unavailable": "Dizajner etiketa još nije dostupan na ovoj instalaciji.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Koristite ovu stopu",
   "lang_use_this_suggestion": "Iskoristite ovaj prijedlog",
   "lang_username": "Korisničko ime",
-  "lang_will_be_saved": "Biće spasen"
+  "lang_will_be_saved": "Biće spasen",
+  "lang_intake_enter_stock_rows": "Unesite redove zaliha dobavljača",
+  "lang_intake_paste_mode": "Zalijepi redove tabele",
+  "lang_intake_quick_mode": "Povratak na upisane redove",
+  "lang_intake_row_no": "Red",
+  "lang_quick_item_purchase_hint": "Naziv, nabavna cijena i prodajna cijena sada - detalji bilo kada kasnije"
 }

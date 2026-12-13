@@ -5579,7 +5579,7 @@
   "lang_intake_existing_items": "sedia ada",
   "lang_intake_existing_items_count": "{count} sedia ada",
   "lang_intake_grid_locked": "Grid ini ialah kumpulan komited dan kini dibaca sahaja. Mulakan kumpulan baharu untuk invois seterusnya.",
-  "lang_intake_hint": "Tampalkan baris hamparan atau imbas kod bar. Tiada apa-apa yang ditulis sehingga anda menyemak dan komited.",
+  "lang_intake_hint": "Taip setiap baris fizikal semasa anda mengiranya. Masukkan pergerakan ke medan atau baris seterusnya. Menampal baris hamparan masih tersedia. Tiada apa-apa yang ditulis sehingga anda menyemak dan komited.",
   "lang_intake_labels_load_failed": "Tidak dapat memuatkan harga item yang berwibawa untuk pencetakan label.",
   "lang_intake_labels_unavailable": "Pereka bentuk label belum tersedia pada pemasangan ini lagi.",
   "lang_intake_mrp": "MRP",
@@ -5772,5 +5772,10 @@
   "lang_use_this_rate": "Gunakan kadar ini",
   "lang_use_this_suggestion": "Gunakan cadangan ini",
   "lang_username": "Nama pengguna",
-  "lang_will_be_saved": "Akan diselamatkan"
+  "lang_will_be_saved": "Akan diselamatkan",
+  "lang_intake_enter_stock_rows": "Masukkan baris stok pembekal",
+  "lang_intake_paste_mode": "Tampal baris hamparan",
+  "lang_intake_quick_mode": "Kembali ke baris yang ditaip",
+  "lang_intake_row_no": "baris",
+  "lang_quick_item_purchase_hint": "Nama, kos pembelian dan harga jualan sekarang - butiran bila-bila masa kemudian"
 }

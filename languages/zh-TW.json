@@ -5579,7 +5579,7 @@
   "lang_intake_existing_items": "現有的",
   "lang_intake_existing_items_count": "{count}現有",
   "lang_intake_grid_locked": "該網格是已提交的批次，現在是唯讀的。為下一張發票開始新批次。",
-  "lang_intake_hint": "貼上電子表格行或掃描條碼。在您審閱並提交之前，不會編寫任何內容。",
+  "lang_intake_hint": "在計算時鍵入每個物理行。 Enter 移到下一個欄位或行。貼上電子表格行仍然可用。在您審閱並提交之前，不會編寫任何內容。",
   "lang_intake_labels_load_failed": "無法載入用於標籤列印的權威商品價格。",
   "lang_intake_labels_unavailable": "標籤設計器在此安裝中尚不可用。",
   "lang_intake_mrp": "MRP",
@@ -5772,5 +5772,10 @@
   "lang_use_this_rate": "使用此費率",
   "lang_use_this_suggestion": "使用這個建議",
   "lang_username": "使用者名稱",
-  "lang_will_be_saved": "將會被拯救"
+  "lang_will_be_saved": "將會被拯救",
+  "lang_intake_enter_stock_rows": "輸入供應商庫存行",
+  "lang_intake_paste_mode": "貼上電子表格行",
+  "lang_intake_quick_mode": "返回鍵入的行",
+  "lang_intake_row_no": "排",
+  "lang_quick_item_purchase_hint": "現在的名稱、購買成本和售價 - 稍後詳細信息"
 }

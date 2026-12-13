@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "ann cheana",
   "lang_intake_existing_items_count": "{count} atá ann",
   "lang_intake_grid_locked": "Is í an eangach seo an bhaisc tiomanta agus tá sí inléite amháin anois. Cuir tús le baisc nua don chéad sonrasc eile.",
-  "lang_intake_hint": "Greamaigh sraitheanna scarbhileog nó scanadh barrachóid. Níl aon rud scríofa go dtí go ndéanann tú athbhreithniú agus gealltanas.",
+  "lang_intake_hint": "Clóscríobh gach ró fhisiceach agus tú á áireamh. Iontráil bogann go dtí an chéad réimse nó sraith eile. Is féidir sraitheanna scarbhileog a ghreamú fós. Níl aon rud scríofa go dtí go ndéanann tú athbhreithniú agus gealltanas.",
   "lang_intake_labels_load_failed": "Níorbh fhéidir na praghsanna míreanna údarásacha a lódáil chun lipéad a phriontáil.",
   "lang_intake_labels_unavailable": "Níl an dearthóir lipéad ar fáil ar an tsuiteáil seo fós.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Bain úsáid as an ráta seo",
   "lang_use_this_suggestion": "Bain úsáid as an moladh seo",
   "lang_username": "Ainm úsáideora",
-  "lang_will_be_saved": "Beidh a shábháil"
+  "lang_will_be_saved": "Beidh a shábháil",
+  "lang_intake_enter_stock_rows": "Cuir isteach sraitheanna stoc an tsoláthraí",
+  "lang_intake_paste_mode": "Greamaigh sraitheanna scarbhileog",
+  "lang_intake_quick_mode": "Ar ais go sraitheanna clóscríofa",
+  "lang_intake_row_no": "Rae",
+  "lang_quick_item_purchase_hint": "Ainm, costas ceannaigh agus praghas díola anois - sonraí tráth ar bith níos déanaí"
 }

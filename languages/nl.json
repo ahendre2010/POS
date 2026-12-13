@@ -5703,7 +5703,7 @@
   "lang_intake_existing_items": "bestaande",
   "lang_intake_existing_items_count": "{count} bestaand",
   "lang_intake_grid_locked": "Dit raster is de vastgelegde batch en is nu alleen-lezen. Start een nieuwe batch voor de volgende factuur.",
-  "lang_intake_hint": "Plak spreadsheetrijen of scan streepjescodes. Er wordt niets geschreven totdat u het beoordeelt en vastlegt.",
+  "lang_intake_hint": "Typ elke fysieke rij terwijl u deze telt. Met Enter gaat u naar het volgende veld of de volgende rij. Het plakken van spreadsheetrijen is nog steeds mogelijk. Er wordt niets geschreven totdat u het beoordeelt en vastlegt.",
   "lang_intake_labels_load_failed": "Kan de gezaghebbende artikelprijzen voor het afdrukken van etiketten niet laden.",
   "lang_intake_labels_unavailable": "De labelontwerper is nog niet beschikbaar op deze installatie.",
   "lang_intake_mrp": "MRP",
@@ -5862,5 +5862,10 @@
   "lang_catalog_types_created": "itemtypen gemaakt",
   "lang_catalog_types_kept": "bestaande typen bleven onaangeroerd",
   "lang_gst_threshold_crossed_hint": "Deze prijs overschrijdt de GST-drempel van Rs.",
-  "lang_seed_selected": "Zaad geselecteerd"
+  "lang_seed_selected": "Zaad geselecteerd",
+  "lang_intake_enter_stock_rows": "Voer leveranciersvoorraadrijen in",
+  "lang_intake_paste_mode": "Plak spreadsheetrijen",
+  "lang_intake_quick_mode": "Terug naar getypte rijen",
+  "lang_intake_row_no": "Rij",
+  "lang_quick_item_purchase_hint": "Naam, aankoopkosten en verkoopprijs nu - details later"
 }

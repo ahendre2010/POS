@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "umiiral",
   "lang_intake_existing_items_count": "{count} umiiral",
   "lang_intake_grid_locked": "Ang grid na ito ay ang nakatuong batch at ngayon ay read-only. Magsimula ng bagong batch para sa susunod na invoice.",
-  "lang_intake_hint": "I-paste ang mga row ng spreadsheet o i-scan ang mga barcode. Walang nakasulat hangga't hindi ka nagre-review at nag-commit.",
+  "lang_intake_hint": "I-type ang bawat pisikal na row habang binibilang mo ito. Maglagay ng mga galaw sa susunod na field o row. Available pa rin ang pag-paste ng mga row ng spreadsheet. Walang nakasulat hangga't hindi ka nagre-review at nag-commit.",
   "lang_intake_labels_load_failed": "Hindi ma-load ang mga makapangyarihang presyo ng item para sa pag-print ng label.",
   "lang_intake_labels_unavailable": "Ang taga-disenyo ng label ay hindi pa available sa pag-install na ito.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Gamitin ang rate na ito",
   "lang_use_this_suggestion": "Gamitin ang mungkahing ito",
   "lang_username": "Username",
-  "lang_will_be_saved": "Ay maliligtas"
+  "lang_will_be_saved": "Ay maliligtas",
+  "lang_intake_enter_stock_rows": "Ipasok ang mga hilera ng stock ng supplier",
+  "lang_intake_paste_mode": "I-paste ang mga row ng spreadsheet",
+  "lang_intake_quick_mode": "Bumalik sa mga na-type na row",
+  "lang_intake_row_no": "hilera",
+  "lang_quick_item_purchase_hint": "Pangalan, halaga ng pagbili at presyo ng pagbebenta ngayon - mga detalye anumang oras mamaya"
 }

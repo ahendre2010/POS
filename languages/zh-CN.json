@@ -5579,7 +5579,7 @@
   "lang_intake_existing_items": "现有的",
   "lang_intake_existing_items_count": "{count}现有",
   "lang_intake_grid_locked": "该网格是已提交的批次，现在是只读的。为下一张发票开始新批次。",
-  "lang_intake_hint": "粘贴电子表格行或扫描条形码。在您审阅并提交之前，不会编写任何内容。",
+  "lang_intake_hint": "在计算时键入每个物理行。 Enter 移动到下一个字段或行。粘贴电子表格行仍然可用。在您审阅并提交之前，不会编写任何内容。",
   "lang_intake_labels_load_failed": "无法加载用于标签打印的权威商品价格。",
   "lang_intake_labels_unavailable": "标签设计器在此安装中尚不可用。",
   "lang_intake_mrp": "MRP",
@@ -5772,5 +5772,10 @@
   "lang_use_this_rate": "使用此费率",
   "lang_use_this_suggestion": "使用这个建议",
   "lang_username": "用户名",
-  "lang_will_be_saved": "将会被拯救"
+  "lang_will_be_saved": "将会被拯救",
+  "lang_intake_enter_stock_rows": "输入供应商库存行",
+  "lang_intake_paste_mode": "粘贴电子表格行",
+  "lang_intake_quick_mode": "返回键入的行",
+  "lang_intake_row_no": "排",
+  "lang_quick_item_purchase_hint": "现在的名称、购买成本和售价 - 稍后详细信息"
 }

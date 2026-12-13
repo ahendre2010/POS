@@ -2747,7 +2747,7 @@ PosnicPro.purchaseorders = {
                 (po.items || []).forEach(function (line) {
                     PosnicPro.purchaseorders._lines[String(line.item_id)] = {
                         name: line.item_name, barcode: line.barcode_id || '',
-                        stock: '', incoming: '',
+                        stock: '', incoming: '', intake_row_key: line.intake_row_key || '',
                         qty: line.qty_ordered, cost: Math.round((Number(line.unit_cost) || 0) * 100) / 100
                     };
                 });
@@ -2830,7 +2830,7 @@ PosnicPro.purchaseorders = {
         var id = $('#po_form_id').val();
         var items = Object.keys(PosnicPro.purchaseorders._lines).map(function (key) {
             var l = PosnicPro.purchaseorders._lines[key];
-            return { item_id: key, item_name: l.name, barcode_id: l.barcode, qty_ordered: Number(l.qty) || 0, unit_cost: Number(l.cost) || 0 };
+            return { item_id: key, item_name: l.name, barcode_id: l.barcode, qty_ordered: Number(l.qty) || 0, unit_cost: Number(l.cost) || 0, intake_row_key: l.intake_row_key || '' };
         });
         var costs = $('#po_cost_rows .po-cost-row').map(function () {
             return { label: $(this).find('.po-cost-label').val(), amount: Number($(this).find('.po-cost-amount').val()) || 0 };
@@ -2970,10 +2970,17 @@ PosnicPro.purchaseorders = {
                 var ordered = Number(line.qty_ordered) || 0;
                 var basis = received > 0 ? 'received' : 'ordered';
                 var qty = received > 0 ? received : ordered;
+                var sourceRow = Number(String(line.intake_row_key || '').replace(/^r/, '')) || null;
                 entries.push({
                     item: item,
                     copies: Math.max(1, Math.min(999, Math.ceil(qty || 1))),
-                    quantityBasis: basis
+                    quantityBasis: basis,
+                    /* Intake-created orders preserve the physical supplier row
+                       order as line order. Showing that number on the label
+                       screen lets the operator match a printed strip back to
+                       pieces already numbered on the receipt. Ordinary orders
+                       invent no such correlation. */
+                    sourceRow: sourceRow
                 });
             });
             if (!entries.length) {
@@ -3258,10 +3265,42 @@ $(document).ready(function () {
     $('#po_item_search').autocomplete({
         lookup: function (query, done) {
             PosnicPro.get({ url: 'items/getReceivingItemsAjaxList', data: 'query=' + encodeURIComponent(query) + '&type=normal' }, function (response) {
-                done({ suggestions: $.map(response.suggestions || [], function (d) { return { value: d.item_name, data: d }; }) });
+                var suggestions = $.map(response.suggestions || [], function (d) { return { value: d.item_name, data: d }; });
+                /* Stock entry cannot stop at the catalogue boundary: when
+                   the supplier's piece is not on file, the same typed words
+                   become a minimal item here instead of sending the operator
+                   away to the Items module. */
+                var typed = $.trim(query || '');
+                var exact = suggestions.some(function (suggestion) {
+                    return $.trim(suggestion.value || '').toLowerCase() === typed.toLowerCase();
+                });
+                var canCreateItem = typeof PosnicPro.checkAccess !== 'function' || PosnicPro.checkAccess('item', 'write');
+                /* Partial typeahead matches are still not the piece on the
+                   receipt: "Bra 32 Red" must not prevent creating "Bra 32
+                   Black". An exact match stays a plain picker. */
+                if (!exact && typed && canCreateItem) {
+                    suggestions.push({ value: query + ' ', data: { __action: 'create' } });
+                }
+                done({ suggestions: suggestions });
             }, function () { done({ suggestions: [] }); });
         },
         onSelect: function (suggestion) {
+            if (suggestion.data && suggestion.data.__action === 'create') {
+                var typed = (suggestion.value || '').trim();
+                $('#po_item_search').val('');
+                PosnicPro.quickitems.popup(typed, function (newId, f) {
+                    if (!newId) { return; }
+                    PosnicPro.purchaseorders.addLine({
+                        item_id: newId,
+                        item_name: f.name,
+                        company_price: f.company_price || 0,
+                        barcode_id: '',
+                        available_quantity: 0,
+                        incoming: ''
+                    });
+                }, { context: 'purchase' });
+                return;
+            }
             if (suggestion.data && suggestion.data.item_id) { PosnicPro.purchaseorders.addLine(suggestion.data); }
             var $box = $('#po_item_search');
             $box.val('');
@@ -3269,7 +3308,16 @@ $(document).ready(function () {
             setTimeout(function () { $box.focus(); }, 0);
         },
         autoSelectFirst: true,
-        triggerSelectOnValidInput: false
+        triggerSelectOnValidInput: false,
+        formatResult: function (suggestion, currentValue) {
+            if (suggestion.data && suggestion.data.__action === 'create') {
+                var typedName = $('<i>').text((suggestion.value || '').trim()).html();
+                return PosnicPro.sugActionRow('icon-plus-circle', 'create',
+                    PosnicPro.i18n.t('lang_create_item', 'Create item') + ' &quot;' + typedName + '&quot;',
+                    PosnicPro.i18n.t('lang_quick_item_purchase_hint', 'Name, purchase cost and selling price now - details anytime later'));
+            }
+            return $.Autocomplete.formatResult(suggestion, currentValue);
+        }
     });
 });
 

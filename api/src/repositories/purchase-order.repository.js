@@ -56,6 +56,8 @@ class PurchaseOrderRepository extends BaseModel {
       const cost = Number(row.unit_cost);
       if (!Number.isFinite(qty) || qty <= 0) continue;
       const unitCost = Number.isFinite(cost) && cost >= 0 ? cost : 0;
+      const intakeRowKey = String(row.intake_row_key || '').trim().slice(0, 80);
+      const hasIntakeRowKey = Object.prototype.hasOwnProperty.call(row, 'intake_row_key');
       lines.push({
         item_id: new ObjectId(String(row.item_id)),
         item_name: String(row.item_name || '').trim(),
@@ -64,6 +66,14 @@ class PurchaseOrderRepository extends BaseModel {
         qty_received: 0,
         unit_cost: unitCost,
         line_total: Math.round(qty * unitCost * 100) / 100,
+        /* Purchase-intake rows are physically numbered supplier rows. Keeping
+           the reviewed row key on the plan line is what lets labels printed
+           after receiving still name the piece the operator counted. Ordinary
+           hand-keyed lines simply carry no such claim. The presence marker is
+           repository-internal: an explicit empty key from a current client is
+           different from an older client that never knew the field. */
+        ...(intakeRowKey ? { intake_row_key: intakeRowKey } : {}),
+        ...(hasIntakeRowKey ? { intake_row_key_present: true } : {}),
       });
     }
     if (!lines.length) return { error: 'No valid lines - each needs an item and a quantity' };
@@ -129,7 +139,11 @@ class PurchaseOrderRepository extends BaseModel {
         notes: String(data.notes || '')
           .trim()
           .slice(0, 500),
-        items: parsed.lines,
+        items: parsed.lines.map((line) => {
+          const clean = { ...line };
+          delete clean.intake_row_key_present;
+          return clean;
+        }),
         additional_costs: additionalCosts,
         total,
         additional_total: additionalTotal,
@@ -157,10 +171,32 @@ class PurchaseOrderRepository extends BaseModel {
         const receivedByItem = new Map(
           (existing.items || []).map((l) => [String(l.item_id), Number(l.qty_received) || 0])
         );
-        doc.items = doc.items.map((l) => ({
-          ...l,
-          qty_received: receivedByItem.get(String(l.item_id)) || 0,
-        }));
+        const intakeKeysByItem = new Map();
+        for (const line of existing.items || []) {
+          if (!line.intake_row_key) continue;
+          const key = String(line.item_id);
+          if (!intakeKeysByItem.has(key)) intakeKeysByItem.set(key, []);
+          intakeKeysByItem.get(key).push(String(line.intake_row_key));
+        }
+        /* The initial doc stripped the presence marker, so derive the same
+           fact from the parsed lines before falling back for old clients. */
+        const explicitKeyByIndex = parsed.lines.map((line) => line.intake_row_key_present === true);
+        doc.items = doc.items.map((l, index) => {
+          const keyQueue = intakeKeysByItem.get(String(l.item_id)) || [];
+          const explicitEmpty = explicitKeyByIndex[index] === true && !l.intake_row_key;
+          let intakeRowKey = String(l.intake_row_key || '');
+          if (intakeRowKey) {
+            const at = keyQueue.indexOf(intakeRowKey);
+            if (at !== -1) keyQueue.splice(at, 1);
+          } else if (!explicitEmpty) {
+            intakeRowKey = keyQueue.shift() || '';
+          }
+          return {
+            ...l,
+            ...(intakeRowKey ? { intake_row_key: intakeRowKey } : {}),
+            qty_received: receivedByItem.get(String(l.item_id)) || 0,
+          };
+        });
         await collection.updateOne({ _id: existing._id }, { $set: doc });
         return {
           status: true,

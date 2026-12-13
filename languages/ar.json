@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "موجود",
   "lang_intake_existing_items_count": "{count} موجود",
   "lang_intake_grid_locked": "هذه الشبكة هي الدفعة الملتزم بها وهي الآن للقراءة فقط. ابدأ دفعة جديدة للفاتورة التالية.",
-  "lang_intake_hint": "لصق صفوف جدول البيانات أو مسح الرموز الشريطية. لا شيء يُكتب إلا بعد المراجعة والالتزام.",
+  "lang_intake_hint": "اكتب كل صف فعلي أثناء عده. أدخل التحركات إلى الحقل أو الصف التالي. لا يزال لصق صفوف جدول البيانات متاحًا. لا شيء يُكتب إلا بعد المراجعة والالتزام.",
   "lang_intake_labels_load_failed": "تعذر تحميل أسعار العناصر الموثوقة لطباعة الملصقات.",
   "lang_intake_labels_unavailable": "مصمم الملصقات غير متوفر في هذا التثبيت حتى الآن.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "استخدم هذا المعدل",
   "lang_use_this_suggestion": "استخدم هذا الاقتراح",
   "lang_username": "اسم المستخدم",
-  "lang_will_be_saved": "سيتم حفظها"
+  "lang_will_be_saved": "سيتم حفظها",
+  "lang_intake_enter_stock_rows": "أدخل صفوف مخزون الموردين",
+  "lang_intake_paste_mode": "لصق صفوف جدول البيانات",
+  "lang_intake_quick_mode": "العودة إلى الصفوف المكتوبة",
+  "lang_intake_row_no": "صف",
+  "lang_quick_item_purchase_hint": "الاسم وتكلفة الشراء وسعر البيع الآن - التفاصيل في أي وقت لاحق"
 }

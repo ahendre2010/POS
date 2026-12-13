@@ -31,7 +31,10 @@ PosnicPro.purchaseIntake = (function () {
         busy: false,
         itemTypes: null,     // seeded types from GET setup/item-types
         colourMaster: [],    // best-effort typeahead values, free entry regardless
-        generateTimers: {}   // row element key -> debounce handle
+        variantMasters: {},  // lowercase master name -> values; Brand included when one exists
+        generateTimers: {},  // stable row key -> debounce handle
+        nextRow: 1,          // physical supplier row numbers are stable; removal never renumbers survivors
+        mode: 'quick'        // quick typed rows are the default; paste is a mode, not the door
     };
 
     function t(key, english) {
@@ -60,6 +63,12 @@ PosnicPro.purchaseIntake = (function () {
     function newBatchId() {
         if (window.crypto && window.crypto.randomUUID) return 'pi-' + window.crypto.randomUUID();
         return 'pi-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    }
+
+    function invalidateReview() {
+        state.decisions = {};
+        state.reviewToken = null;
+        $('#po_intake_commit_btn').prop('disabled', true);
     }
 
     function resetBatch() {
@@ -109,6 +118,76 @@ PosnicPro.purchaseIntake = (function () {
         };
     }
 
+    function ensureModeStyle() {
+        if (document.getElementById('po-intake-mode-style')) return;
+        var style = document.createElement('style');
+        style.id = 'po-intake-mode-style';
+        style.textContent = '#po_intake_grid.po-intake-quick-mode th[data-quick-optional],'
+            + '#po_intake_grid.po-intake-quick-mode td[data-quick-optional]{display:none}'
+            + '#po_intake_grid .po-intake-row-no{width:42px;text-align:center;font-weight:700;color:#506fe4;background:#f7f9fc}'
+            + '#po_intake_grid .po-intake-row-no .po-intake-row-number{font-size:14px}';
+        document.head.appendChild(style);
+    }
+
+    function arrangeColumns() {
+        /* Paste must keep the spreadsheet column order forever - existing
+           TSV muscle memory is a contract. Typed mode is not a spreadsheet:
+           the type moves beside the row number so Enter reads exactly what
+           the eyes read (row -> type/attributes -> name -> qty -> cost). */
+        var quick = state.mode === 'quick';
+        var head = $('#po_intake_grid thead tr');
+        var typeHead = head.find('th[data-column="item_type"]');
+        if (quick) typeHead.insertAfter(head.find('th').first());
+        else typeHead.insertBefore(head.find('th').last());
+        $('#po_intake_rows tr').each(function () {
+            var rowEl = $(this);
+            var typeCell = rowEl.find('td[data-column="item_type"]');
+            if (quick) typeCell.insertAfter(rowEl.find('td').first());
+            else typeCell.insertBefore(rowEl.find('td').last());
+        });
+    }
+
+    function setMode(mode) {
+        state.mode = mode === 'paste' ? 'paste' : 'quick';
+        ensureModeStyle();
+        $('#po_intake_grid').toggleClass('po-intake-quick-mode', state.mode === 'quick');
+        arrangeColumns();
+        $('#po_intake_mode_btn').text(state.mode === 'quick'
+            ? t('lang_intake_paste_mode', 'Paste spreadsheet rows')
+            : t('lang_intake_quick_mode', 'Back to typed rows'));
+    }
+
+    function toggleMode() {
+        setMode(state.mode === 'quick' ? 'paste' : 'quick');
+        focusFirstField($('#po_intake_rows tr').first());
+    }
+
+    function quickFields(rowEl) {
+        /* The rapid path asks for the commercial minimum first: type and
+           attributes, what the piece is called, how many arrived, and what
+           they cost. Selling is visible because it is suggested, SKU and
+           barcode stay out of the way while the system generates them. */
+        var fields = [];
+        var type = $(rowEl).find('select[data-col="item_type"]');
+        if (type.length) fields.push(type[0]);
+        $(rowEl).find('.po-intake-attr').each(function () { fields.push(this); });
+        ['name', 'quantity', 'cost_price', 'selling_price'].forEach(function (col) {
+            var input = $(rowEl).find('input[data-col="' + col + '"]');
+            if (input.length) fields.push(input[0]);
+        });
+        return fields;
+    }
+
+    function focusFirstField(rowEl) {
+        if (!rowEl || !rowEl.length) return;
+        var fields = state.mode === 'quick'
+            ? quickFields(rowEl)
+            : $(rowEl).find('input[data-col],select[data-col],.po-intake-attr').filter(function () {
+                return !$(this).prop('disabled') && !$(this).prop('readonly') && $(this).is(':visible');
+            }).get();
+        if (fields.length) $(fields[0]).trigger('focus');
+    }
+
     function toggle() {
         var panel = $('#po_intake_panel');
         if (panel.is(':visible')) { panel.hide(); return; }
@@ -120,10 +199,12 @@ PosnicPro.purchaseIntake = (function () {
             return;
         }
         panel.show();
+        ensureModeStyle();
+        setMode(state.mode || 'quick');
         refreshGeneration();
         loadItemTypes();
         if (!$('#po_intake_rows tr').length) { for (var i = 0; i < 5; i++) addRow(); }
-        $('#po_intake_rows input').first().trigger('focus');
+        focusFirstField($('#po_intake_rows tr').first());
     }
 
     function rowInputs(rowEl) {
@@ -160,12 +241,22 @@ PosnicPro.purchaseIntake = (function () {
            always works without it. */
         if (!state.colourMaster.length) {
             PosnicPro.get({ url: 'variants', data: { limit: 100 } }, function (response) {
-                var rows = (response && response.data && (response.data.variants || response.data.rows || response.data.data)) || [];
-                if (!Array.isArray(rows) && response && Array.isArray(response.data)) rows = response.data;
+                var payload = response && response.data;
+                var rows = Array.isArray(payload)
+                    ? payload
+                    : ((payload && (payload.list || payload.variants || payload.rows || payload.data)) || []);
                 (rows || []).forEach(function (variant) {
-                    if (/^colou?r$/i.test(variant.name || '')) {
-                        state.colourMaster = (variant.fields || []).map(function (f) { return f.name; }).filter(Boolean);
-                    }
+                    var values = (variant.fields || []).map(function (f) { return f.name; }).filter(Boolean);
+                    state.variantMasters[String(variant.name || '').toLowerCase()] = values;
+                    if (/^colou?r$/i.test(variant.name || '')) state.colourMaster = values;
+                });
+                /* The master answer is asynchronous while the operator may
+                   already be typing the first physical row. Attach only the
+                   missing datalists in place - never redraw the row under the
+                   typing finger - so a Brand master that arrives a beat later
+                   still typeaheads. */
+                $('#po_intake_rows tr').each(function () {
+                    attachMissingAttributeSuggestions($(this));
                 });
             }, function () {});
         }
@@ -188,19 +279,79 @@ PosnicPro.purchaseIntake = (function () {
     function rebuildTypeSelects() {
         $('#po_intake_rows select[data-col="item_type"]').each(function () {
             var current = $(this).val();
-            $(this).replaceWith($(typeSelectHtml()).val(current));
+            var hadFocus = document.activeElement === this;
+            var replacement = $(typeSelectHtml()).val(current);
+            $(this).replaceWith(replacement);
+            /* The type master usually answers just after the panel opens.
+               Rebuilding options must not steal the first keystroke of the
+               keyboard-first flow it is there to serve. */
+            if (hadFocus) replacement.trigger('focus');
         });
     }
 
-    /* The attribute inputs a type needs, rendered under its select. Size and
-       colour typeahead from the seeded masters through a per-row datalist;
-       brand and any other field are plain free text. */
+    function schemeAttributeFields(template) {
+        var fields = [];
+        String(template || '').replace(/\{([a-z]+)(?::\d+)?\}/g, function (match, name) {
+            if (name !== 'type' && name !== 'seq' && fields.indexOf(name) === -1) fields.push(name);
+            return match;
+        });
+        return fields;
+    }
+
+    /* The questions come from the SELECTED TYPE'S SCHEME, not from the two
+       controlled variant masters. A scheme that says {brand} must ask for
+       brand even when brand is deliberately free text rather than a master;
+       controlled size/colour fields then join any scheme-only fields. The
+       API also sends attribute_fields for already-seeded catalogs, but the
+       client derives the same union so older servers cannot hide the input. */
+    function attributeFields(type) {
+        if (!type) return [];
+        var fields = [];
+        schemeAttributeFields(type.sku_scheme).forEach(function (field) {
+            if (fields.indexOf(field) === -1) fields.push(field);
+        });
+        var declared = Array.isArray(type.attribute_fields) && type.attribute_fields.length
+            ? type.attribute_fields
+            : (type.variant_fields || []);
+        declared.forEach(function (field) {
+            if (fields.indexOf(field) === -1) fields.push(field);
+        });
+        return fields;
+    }
+
+    function attributeSuggestions(type, field) {
+        if (field === 'size') return (type && type.sizes) || [];
+        if (field === 'colour') return state.colourMaster;
+        return state.variantMasters[field.toLowerCase()] || [];
+    }
+
+    function attachMissingAttributeSuggestions(rowEl) {
+        var type = itemTypeById($(rowEl).find('select[data-col="item_type"]').val());
+        if (!type) return;
+        var rowKey = $(rowEl).attr('data-row-key') || 'r' + ($(rowEl).index() + 1);
+        $(rowEl).find('.po-intake-attr').each(function () {
+            var input = $(this);
+            if (input.attr('list')) return;
+            var field = input.attr('data-attr');
+            var suggestions = attributeSuggestions(type, field);
+            if (!suggestions.length) return;
+            var listId = 'po_attr_dl_' + rowKey + '_' + field;
+            input.attr('list', listId);
+            var datalist = $('<datalist></datalist>').attr('id', listId);
+            suggestions.forEach(function (value) { datalist.append($('<option></option>').attr('value', value)); });
+            $(rowEl).find('.po-intake-attrs').append(datalist);
+        });
+    }
+
+    /* The attribute inputs a type needs, rendered under its select. Size,
+       colour and Brand typeahead from seeded masters when such a master
+       exists through a per-row datalist; every attribute remains free text. */
     function renderAttributes(rowEl) {
         var host = $(rowEl).find('.po-intake-attrs').empty();
         var type = itemTypeById($(rowEl).find('select[data-col="item_type"]').val());
         if (!type) return;
-        var rowKey = 'r' + ($(rowEl).index() + 1);
-        (type.variant_fields || []).forEach(function (field) {
+        var rowKey = $(rowEl).attr('data-row-key') || 'r' + ($(rowEl).index() + 1);
+        attributeFields(type).forEach(function (field) {
             var listId = 'po_attr_dl_' + rowKey + '_' + field;
             /* Literal translation keys: the coverage scanner cannot read a
                composed key, and an untranslated placeholder is what a shop
@@ -213,9 +364,7 @@ PosnicPro.purchaseIntake = (function () {
                 .attr('data-attr', field)
                 .attr('placeholder', label)
                 .attr('aria-label', label);
-            var suggestions = [];
-            if (field === 'size') suggestions = type.sizes || [];
-            if (field === 'colour') suggestions = state.colourMaster;
+            var suggestions = attributeSuggestions(type, field);
             if (suggestions.length) {
                 input.attr('list', listId);
                 var datalist = $('<datalist></datalist>').attr('id', listId);
@@ -224,14 +373,77 @@ PosnicPro.purchaseIntake = (function () {
             }
             host.append(input);
         });
+        refreshNameSuggestion(rowEl);
     }
 
     function rowAttributes(rowEl) {
         var out = {};
         $(rowEl).find('.po-intake-attr').each(function () {
-            out[$(this).attr('data-attr')] = $.trim($(this).val() || '');
+            var value = $.trim($(this).val() || '');
+            if (value) out[$(this).attr('data-attr')] = value;
         });
         return out;
+    }
+
+    function typeNameAndAttributes(rowEl) {
+        var type = itemTypeById($(rowEl).find('select[data-col="item_type"]').val());
+        if (!type) return '';
+        var attributes = rowAttributes(rowEl);
+        var parts = [type.name];
+        attributeFields(type).forEach(function (field) {
+            if (attributes[field]) parts.push(attributes[field]);
+        });
+        return parts.join(' ');
+    }
+
+    function generatedEditable(input) {
+        return !$.trim(input.val() || '') || input.attr('data-generated') === '1';
+    }
+
+    /* Names are suggested, never imposed: type plus the attributes already
+       typed (Bra Brand 34 Black) is enough for the rapid row, and the
+       operator can still replace it when the supplier's wording is better. */
+    function refreshNameSuggestion(rowEl) {
+        var input = $(rowEl).find('input[data-col="name"]');
+        if (!input.length || !generatedEditable(input)) return;
+        /* A bare type choice is still exploration, not a supplier line (the
+           review contract says so). The suggestion appears as soon as the
+           operator gives one real row signal - an attribute, a quantity or a
+           cost - so type+qty+cost remains enough without inventing rows. */
+        var attributes = rowAttributes(rowEl);
+        var signal = Object.keys(attributes).some(function (field) { return !!attributes[field]; })
+            || $.trim($(rowEl).find('input[data-col="quantity"]').val() || '')
+            || $.trim($(rowEl).find('input[data-col="cost_price"]').val() || '');
+        var suggestion = signal ? typeNameAndAttributes(rowEl) : '';
+        if (suggestion && input.val() !== suggestion) {
+            input.val(suggestion).attr('data-generated', '1');
+            invalidateReview(); // a programmatic fill still changes the reviewed payload
+        }
+    }
+
+    function branchMarginDefault() {
+        var settings = {};
+        try { settings = JSON.parse(PosnicPro.local.get('general_settings') || '{}') || {}; } catch (e) { settings = {}; }
+        return {
+            margin: settings.receiving_default_margin,
+            mode: settings.receiving_margin_mode === 'markup' ? 'markup' : 'margin'
+        };
+    }
+
+    /* Cost is part of the physical receipt, selling usually is not. The
+       branch's receiving margin default pre-suggests the sale price with the
+       exact shared server arithmetic; a typed price is never overwritten. */
+    function refreshSellingSuggestion(rowEl) {
+        var input = $(rowEl).find('input[data-col="selling_price"]');
+        var costInput = $(rowEl).find('input[data-col="cost_price"]');
+        if (!input.length || !generatedEditable(input) || !window.PosnicMarginPricing) return;
+        var defaults = branchMarginDefault();
+        if (defaults.margin === undefined || defaults.margin === null || defaults.margin === '') return;
+        var suggested = window.PosnicMarginPricing.suggest(defaults.mode, defaults.margin, Number(costInput.val()));
+        if (suggested != null && Number(input.val()) !== Number(suggested)) {
+            input.val(suggested).attr('data-generated', '1');
+            invalidateReview(); // a programmatic fill still changes the reviewed payload
+        }
     }
 
     function rowWarning(rowEl, message) {
@@ -258,7 +470,11 @@ PosnicPro.purchaseIntake = (function () {
         var type = itemTypeById(typeId);
         if (!type) return;
         var attributes = rowAttributes(rowEl);
-        var required = type.variant_fields || [];
+        /* Variant inputs help compose a readable item name, but they do not
+           gate a scheme that does not use them: a {type}-{brand}-{seq}
+           template must generate as soon as brand is known, without waiting
+           for a size or colour the SKU will never encode. */
+        var required = schemeAttributeFields(type.sku_scheme);
         var missing = required.filter(function (field) { return !attributes[field]; });
         if (missing.length) return;
         if (!skuFieldEditable(rowEl)) return;
@@ -273,6 +489,7 @@ PosnicPro.purchaseIntake = (function () {
             if (!skuFieldEditable(rowEl)) return; // the operator typed while the server thought
             var sku = $(rowEl).find('input[data-col="sku"]');
             sku.val(response.data.sku).attr('data-generated', '1');
+            invalidateReview(); // a programmatic fill still changes the reviewed payload
             rowWarning(rowEl, (response.data.warnings || []).join(' '));
         }, function () {
             rowWarning(rowEl, t('lang_intake_sku_generation_failed', 'SKU generation failed - type one instead.'));
@@ -280,23 +497,34 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     function scheduleGenerate(rowEl) {
-        var key = $(rowEl).index();
+        var key = $(rowEl).attr('data-row-key') || $(rowEl).index();
         clearTimeout(state.generateTimers[key]);
         state.generateTimers[key] = setTimeout(function () { maybeGenerate(rowEl); }, 400);
     }
 
+    function renumberRows() {
+        /* Physical row numbers are identities, not positions: deleting a
+           mistaken line must not turn physical piece 3 into label row 2.
+           Numbers are assigned once in addRow and survive removal. */
+    }
+
     function addRow(values) {
-        var html = '<tr>' + COLUMNS.map(function (col) {
+        var optional = ['barcode', 'sku', 'mrp_price', 'category', 'unit', 'tax'];
+        var rowNumber = state.nextRow;
+        state.nextRow += 1;
+        var html = '<tr data-row-key="r' + rowNumber + '"><td class="po-intake-row-no"><span class="po-intake-row-number">' + rowNumber + '</span></td>' + COLUMNS.map(function (col) {
             if (col === 'item_type') {
-                return '<td>' + typeSelectHtml() + '<span class="po-intake-attrs"></span></td>';
+                return '<td data-column="item_type">' + typeSelectHtml() + '<span class="po-intake-attrs"></span></td>';
             }
             var numeric = ['quantity', 'cost_price', 'selling_price', 'mrp_price'].includes(col);
-            return '<td><input type="text" class="form-control form-control-sm po-intake-cell" data-col="' + col + '"'
+            return '<td' + (optional.indexOf(col) !== -1 ? ' data-quick-optional="1"' : '') + '><input type="text" class="form-control form-control-sm po-intake-cell" data-col="' + col + '"'
                 + (numeric ? ' inputmode="decimal"' : '')
                 + ' aria-label="' + esc(col.replace(/_/g, ' ')) + '" autocomplete="off"></td>';
         }).join('') + '<td><button type="button" class="btn btn-sm btn-link text-danger px-1" onclick="PosnicPro.purchaseIntake.removeRow(this);" aria-label="Remove row" data-t-aria-label="lang_intake_remove_row">&times;</button></td></tr>';
         var rowEl = $(html);
         $('#po_intake_rows').append(rowEl);
+        arrangeColumns();
+        renumberRows();
         if (values) {
             COLUMNS.forEach(function (col, index) {
                 if (col === 'item_type') return;
@@ -308,9 +536,9 @@ PosnicPro.purchaseIntake = (function () {
 
     function removeRow(btn) {
         $(btn).closest('tr').remove();
-        /* Row keys are positional, so removing a row would otherwise move a
-           stored decision onto the next product. Choices never survive a
-           changed grid. */
+        renumberRows();
+        /* Row keys are stable, but a removed line still changes the batch the
+           server reviewed. Choices never survive a changed grid. */
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
@@ -318,6 +546,7 @@ PosnicPro.purchaseIntake = (function () {
 
     function clearRows() {
         $('#po_intake_rows').empty();
+        state.nextRow = 1;
         for (var i = 0; i < 5; i++) addRow();
         resetBatch();
     }
@@ -342,6 +571,7 @@ PosnicPro.purchaseIntake = (function () {
         var text = clipboard.getData('text/plain');
         if (!text || text.indexOf('\n') === -1 && text.indexOf('\t') === -1) return; // single cell: normal paste
         event.preventDefault();
+        setMode('paste');
         var rows = parsePaste(text);
         if (!rows.length) return;
         var startRow = $(event.target).closest('tr');
@@ -369,28 +599,61 @@ PosnicPro.purchaseIntake = (function () {
     function handleKeydown(event) {
         if (event.key !== 'Enter') return;
         var input = $(event.target);
-        if (input.data('col') !== 'barcode') return;
-        event.preventDefault();
         var rowEl = input.closest('tr');
+        if (!rowEl.length) return;
+        event.preventDefault();
+        /* Scanner mode keeps its cradle behaviour: Enter in a visible barcode
+           cell moves directly to the next row's barcode. Typed mode instead
+           walks field to field and sprouts the next physical row at the end. */
+        if (input.data('col') === 'barcode') {
+            var scanNext = rowEl.next('tr');
+            if (!scanNext.length) scanNext = addRow();
+            scanNext.find('input[data-col="barcode"]').trigger('focus');
+            return;
+        }
+        var fields = state.mode === 'quick'
+            ? quickFields(rowEl)
+            : $(rowEl).find('input[data-col],select[data-col],.po-intake-attr').filter(function () {
+                return !$(this).prop('disabled') && !$(this).prop('readonly') && $(this).is(':visible');
+            }).get();
+        var index = fields.indexOf(event.target);
+        if (index === -1) return;
+        if (index + 1 < fields.length) {
+            $(fields[index + 1]).trigger('focus');
+            return;
+        }
         var next = rowEl.next('tr');
         if (!next.length) next = addRow();
-        next.find('input[data-col="barcode"]').trigger('focus');
+        focusFirstField(next);
     }
 
     function collectRows() {
         var rows = [];
         $('#po_intake_rows tr').each(function (index) {
+            var rowEl = $(this);
             var values = rowInputs(this);
             /* A row carrying only a chosen type is not a supplier line: the
                emptiness test reads the pasted columns, not the picker. */
             var empty = COLUMNS.filter(function (col) { return col !== 'item_type'; })
-                .every(function (col) { return !$.trim(values[col] || ''); });
-            if (empty) return;
+                .every(function (col) {
+                    var value = $.trim(values[col] || '');
+                    if (!value) return true;
+                    /* System suggestions are not evidence that a physical
+                       piece exists. A fallback scheme can fill SKU the moment
+                       a type is chosen; without this distinction every barely
+                       touched row would become a quantity-less supplier line. */
+                    if (['name', 'sku', 'selling_price'].indexOf(col) !== -1
+                        && rowEl.find('input[data-col="' + col + '"]').attr('data-generated') === '1') {
+                        return true;
+                    }
+                    return false;
+                });
+            if (empty && !Object.keys(rowAttributes(this)).length) return;
             var number = function (v) {
                 var trimmed = $.trim(v || '');
                 return trimmed === '' ? null : Number(trimmed);
             };
-            var key = 'r' + (index + 1);
+            var key = $(this).attr('data-row-key') || 'r' + (index + 1);
             var decision = state.decisions[key] || {};
             var generation = generationChoice();
             rows.push({
@@ -589,6 +852,8 @@ PosnicPro.purchaseIntake = (function () {
        rows lock until "Start a new batch" rotates everything. */
     function lockCommittedGrid() {
         $('#po_intake_rows input').prop('readonly', true).css('background', '#f4f5f7');
+        $('#po_intake_rows select').prop('disabled', true);
+        $('#po_intake_rows button').prop('disabled', true);
     }
 
     /*
@@ -664,7 +929,7 @@ PosnicPro.purchaseIntake = (function () {
         }
         var quantities = {};
         $('#po_intake_rows tr').each(function (index) {
-            var key = 'r' + (index + 1);
+            var key = $(this).attr('data-row-key') || 'r' + (index + 1);
             var qty = Number(rowInputs(this).quantity);
             if (Number.isFinite(qty) && qty > 0) quantities[key] = qty;
         });
@@ -677,12 +942,18 @@ PosnicPro.purchaseIntake = (function () {
                 PosnicPro.alert('error', t('lang_intake_labels_load_failed', 'Could not load the authoritative item prices for label printing.'));
                 return;
             }
+            rows = rows.slice().sort(function (a, b) {
+                var ai = Number(String(a.row_key || '').replace(/^r/, '')) || 0;
+                var bi = Number(String(b.row_key || '').replace(/^r/, '')) || 0;
+                return ai - bi;
+            });
             var entries = rows.map(function (row) {
                 var item = byId[String(row.item_id)];
                 var qty = quantities[row.row_key] || 1;
                 return {
                     item: item,
-                    copies: Math.max(1, Math.min(999, Math.ceil(qty)))
+                    copies: Math.max(1, Math.min(999, Math.ceil(qty))),
+                    sourceRow: Number(String(row.row_key || '').replace(/^r/, '')) || null
                 };
             });
             window.PosnicShelfLabels.open(null, {
@@ -698,13 +969,13 @@ PosnicPro.purchaseIntake = (function () {
     /* Paste and scanner wiring is delegated once on the grid container so
        rows added later behave identically. */
     $(document).on('paste', '#po_intake_rows input', handlePaste);
-    $(document).on('keydown', '#po_intake_rows input', handleKeydown);
+    $(document).on('keydown', '#po_intake_rows input, #po_intake_rows select', handleKeydown);
     /* Any manual edit invalidates the review: committing a payload that
        differs from what was reviewed is exactly what the token prevents,
        so the UI forces a fresh review instead of failing later. */
     $(document).on('input', '#po_intake_rows input, #po_supplier_name, #po_expected_date', function () {
-        /* Positional row keys mean any edit can change which product a stored
-           decision belongs to. Never carry a decision across changed input. */
+        /* A stored decision belongs to the exact reviewed row content. Never
+           carry it across changed input, even though the row key itself is stable. */
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
@@ -722,19 +993,45 @@ PosnicPro.purchaseIntake = (function () {
     $(document).on('change', '#po_intake_rows select[data-col="item_type"]', function () {
         var rowEl = $(this).closest('tr');
         renderAttributes(rowEl);
+        refreshNameSuggestion(rowEl);
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
         scheduleGenerate(rowEl);
     });
     $(document).on('input', '#po_intake_rows .po-intake-attr', function () {
-        scheduleGenerate($(this).closest('tr'));
+        var rowEl = $(this).closest('tr');
+        refreshNameSuggestion(rowEl);
+        scheduleGenerate(rowEl);
+    });
+    $(document).on('input', '#po_intake_rows input[data-col="quantity"], #po_intake_rows input[data-col="cost_price"]', function () {
+        var rowEl = $(this).closest('tr');
+        refreshNameSuggestion(rowEl);
+        refreshSellingSuggestion(rowEl);
+    });
+    $(document).on('input', '#po_intake_rows input[data-col="name"], #po_intake_rows input[data-col="selling_price"]', function () {
+        $(this).attr('data-generated', $.trim($(this).val() || '') ? '' : '1');
     });
     /* A hand-edited SKU becomes the operator's own: the generator never
        overwrites it again on this row. Clearing the field back to blank
        hands control back - blank fields are exactly what generation fills. */
     $(document).on('input', '#po_intake_rows input[data-col="sku"]', function () {
         $(this).attr('data-generated', $.trim($(this).val() || '') ? '' : '1');
+    });
+    /* Consent often arrives after the first physical rows have already been
+       typed: ticking the box resolves every eligible row immediately. Unticking
+       withdraws only SKUs this module generated and the operator never edited;
+       a typed or hand-corrected SKU is the operator's own and is never cleared. */
+    $(document).on('change', '#po_intake_gen_sku', function () {
+        invalidateReview();
+        if ($(this).is(':checked')) {
+            $('#po_intake_rows tr').each(function () { scheduleGenerate($(this)); });
+            return;
+        }
+        $('#po_intake_rows input[data-col="sku"][data-generated="1"]').val('').removeAttr('data-generated');
+    });
+    $(document).on('change', '#po_intake_gen_barcode', function () {
+        invalidateReview();
     });
 
     return {
@@ -752,6 +1049,9 @@ PosnicPro.purchaseIntake = (function () {
         refreshGeneration: refreshGeneration,
         parsePaste: parsePaste,
         loadItemTypes: loadItemTypes,
+        setMode: setMode,
+        toggleMode: toggleMode,
+        attributeFields: attributeFields,
         renderAttributes: renderAttributes,
         rowAttributes: rowAttributes,
         maybeGenerate: maybeGenerate,

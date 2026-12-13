@@ -5579,7 +5579,7 @@
   "lang_intake_existing_items": "mevcut",
   "lang_intake_existing_items_count": "{count} mevcut",
   "lang_intake_grid_locked": "Bu ızgara taahhüt edilen toplu iştir ve artık salt okunurdur. Bir sonraki fatura için yeni bir toplu iş başlatın.",
-  "lang_intake_hint": "Elektronik tablo satırlarını yapıştırın veya barkodları tarayın. Siz inceleyip taahhüt edene kadar hiçbir şey yazılmaz.",
+  "lang_intake_hint": "Her fiziksel satırı saydıkça yazın. Enter tuşu bir sonraki alana veya satıra geçer. E-tablo satırlarını yapıştırma hâlâ kullanılabilir. Siz inceleyip taahhüt edene kadar hiçbir şey yazılmaz.",
   "lang_intake_labels_load_failed": "Etiket yazdırmaya ilişkin geçerli ürün fiyatları yüklenemedi.",
   "lang_intake_labels_unavailable": "Etiket tasarımcısı henüz bu kurulumda mevcut değil.",
   "lang_intake_mrp": "MRP",
@@ -5772,5 +5772,10 @@
   "lang_use_this_rate": "Bu oranı kullan",
   "lang_use_this_suggestion": "Bu öneriyi kullan",
   "lang_username": "Kullanıcı adı",
-  "lang_will_be_saved": "Kurtarılacak"
+  "lang_will_be_saved": "Kurtarılacak",
+  "lang_intake_enter_stock_rows": "Tedarikçi stok satırlarını girin",
+  "lang_intake_paste_mode": "E-tablo satırlarını yapıştır",
+  "lang_intake_quick_mode": "Yazılan satırlara dön",
+  "lang_intake_row_no": "Sıra",
+  "lang_quick_item_purchase_hint": "İsim, satın alma maliyeti ve satış fiyatı şimdi - ayrıntılar daha sonra herhangi bir zamanda"
 }

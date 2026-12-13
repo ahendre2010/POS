@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "eksisterende",
   "lang_intake_existing_items_count": "{count} eksisterende",
   "lang_intake_grid_locked": "Dette gitter er den forpligtede batch og er nu skrivebeskyttet. Start en ny batch til næste faktura.",
-  "lang_intake_hint": "Indsæt regnearksrækker eller scan stregkoder. Der er ikke skrevet noget, før du anmelder og forpligter dig.",
+  "lang_intake_hint": "Indtast hver fysisk række, mens du tæller den. Enter flytter til næste felt eller række. Det er stadig muligt at indsætte regnearksrækker. Der er ikke skrevet noget, før du anmelder og forpligter dig.",
   "lang_intake_labels_load_failed": "Kunne ikke indlæse de autoritative varepriser for etiketudskrivning.",
   "lang_intake_labels_unavailable": "Etiketdesigneren er endnu ikke tilgængelig på denne installation.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Brug denne sats",
   "lang_use_this_suggestion": "Brug dette forslag",
   "lang_username": "Brugernavn",
-  "lang_will_be_saved": "Vil blive reddet"
+  "lang_will_be_saved": "Vil blive reddet",
+  "lang_intake_enter_stock_rows": "Indtast leverandørlagerrækker",
+  "lang_intake_paste_mode": "Indsæt regnearksrækker",
+  "lang_intake_quick_mode": "Tilbage til maskinskrevne rækker",
+  "lang_intake_row_no": "Række",
+  "lang_quick_item_purchase_hint": "Navn, købspris og salgspris nu - detaljer når som helst senere"
 }

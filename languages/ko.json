@@ -5579,7 +5579,7 @@
   "lang_intake_existing_items": "기존",
   "lang_intake_existing_items_count": "{count} 기존",
   "lang_intake_grid_locked": "이 그리드는 커밋된 배치이며 이제 읽기 전용입니다. 다음 송장에 대한 새 배치를 시작합니다.",
-  "lang_intake_hint": "스프레드시트 행을 붙여넣거나 바코드를 스캔하세요. 검토하고 커밋할 때까지는 아무 것도 기록되지 않습니다.",
+  "lang_intake_hint": "계산할 때 각 실제 행을 입력합니다. Enter를 누르면 다음 필드나 행으로 이동합니다. 스프레드시트 행 붙여넣기는 계속 가능합니다. 검토하고 커밋할 때까지는 아무 것도 기록되지 않습니다.",
   "lang_intake_labels_load_failed": "라벨 인쇄에 대한 신뢰할 수 있는 항목 가격을 로드할 수 없습니다.",
   "lang_intake_labels_unavailable": "이 설치에서는 아직 라벨 디자이너를 사용할 수 없습니다.",
   "lang_intake_mrp": "MRP",
@@ -5772,5 +5772,10 @@
   "lang_use_this_rate": "이 환율을 사용하세요",
   "lang_use_this_suggestion": "이 제안을 사용하세요",
   "lang_username": "사용자 이름",
-  "lang_will_be_saved": "저장됩니다"
+  "lang_will_be_saved": "저장됩니다",
+  "lang_intake_enter_stock_rows": "공급업체 재고 행 입력",
+  "lang_intake_paste_mode": "스프레드시트 행 붙여넣기",
+  "lang_intake_quick_mode": "입력된 행으로 돌아가기",
+  "lang_intake_row_no": "열",
+  "lang_quick_item_purchase_hint": "이름, 구매 비용, 판매 가격은 지금 확인하세요. 자세한 내용은 나중에 언제든지 확인하세요."
 }

@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "පවතින",
   "lang_intake_existing_items_count": "{count} පවතී",
   "lang_intake_grid_locked": "මෙම ජාලකය කැපවූ කණ්ඩායම වන අතර එය දැන් කියවීමට පමණි. ඊළඟ ඉන්වොයිසිය සඳහා නව කණ්ඩායමක් ආරම්භ කරන්න.",
-  "lang_intake_hint": "පැතුරුම්පත් පේළි අලවන්න හෝ තීරු කේත ස්කෑන් කරන්න. ඔබ සමාලෝචනය කර කැපවන තුරු කිසිවක් ලියා නැත.",
+  "lang_intake_hint": "ඔබ ගණන් කරන විට එක් එක් භෞතික පේළිය ටයිප් කරන්න. ඊළඟ ක්ෂේත්‍රයට හෝ පේළියට චලනයන් ඇතුළත් කරන්න. පැතුරුම්පත් පේළි ඇලවීම තවමත් පවතී. ඔබ සමාලෝචනය කර කැපවන තුරු කිසිවක් ලියා නැත.",
   "lang_intake_labels_load_failed": "ලේබල් මුද්‍රණය සඳහා බලයලත් අයිතම මිල පූරණය කළ නොහැකි විය.",
   "lang_intake_labels_unavailable": "ලේබල් නිර්මාණකරු මෙම ස්ථාපනය මත තවම නොමැත.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "මෙම අනුපාතය භාවිතා කරන්න",
   "lang_use_this_suggestion": "මෙම යෝජනාව භාවිතා කරන්න",
   "lang_username": "පරිශීලක නාමය",
-  "lang_will_be_saved": "බේරෙනු ඇත"
+  "lang_will_be_saved": "බේරෙනු ඇත",
+  "lang_intake_enter_stock_rows": "සැපයුම්කරු කොටස් පේළි ඇතුළත් කරන්න",
+  "lang_intake_paste_mode": "පැතුරුම්පත් පේළි අලවන්න",
+  "lang_intake_quick_mode": "ටයිප් කළ පේළි වෙත ආපසු",
+  "lang_intake_row_no": "පේළිය",
+  "lang_quick_item_purchase_hint": "නම, මිලදී ගැනීමේ පිරිවැය සහ විකුණුම් මිල දැන් - විස්තර ඕනෑම වේලාවක පසුව"
 }

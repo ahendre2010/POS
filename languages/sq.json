@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "ekzistuese",
   "lang_intake_existing_items_count": "{count} ekzistues",
   "lang_intake_grid_locked": "Ky rrjet është grupi i kryer dhe tani është vetëm për lexim. Filloni një grup të ri për faturën tjetër.",
-  "lang_intake_hint": "Ngjitni rreshtat e fletëllogaritjes ose skanoni barkodet. Asgjë nuk shkruhet derisa të rishikoni dhe angazhoheni.",
+  "lang_intake_hint": "Shkruani çdo rresht fizik ndërsa e numëroni. Enter kalon në fushën ose rreshtin tjetër. Ngjitja e rreshtave të fletëllogaritjes është ende e disponueshme. Asgjë nuk shkruhet derisa të rishikoni dhe angazhoheni.",
   "lang_intake_labels_load_failed": "Çmimet autoritative të artikujve për printimin e etiketës nuk mund të ngarkoheshin.",
   "lang_intake_labels_unavailable": "Projektuesi i etiketës nuk është ende i disponueshëm në këtë instalim.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Përdorni këtë normë",
   "lang_use_this_suggestion": "Përdoreni këtë sugjerim",
   "lang_username": "Emri i përdoruesit",
-  "lang_will_be_saved": "Do të shpëtohet"
+  "lang_will_be_saved": "Do të shpëtohet",
+  "lang_intake_enter_stock_rows": "Futni rreshtat e aksioneve të furnizuesit",
+  "lang_intake_paste_mode": "Ngjit rreshtat e fletëllogaritëse",
+  "lang_intake_quick_mode": "Kthehu te rreshtat e shtypur",
+  "lang_intake_row_no": "Rreshti",
+  "lang_quick_item_purchase_hint": "Emri, kostoja e blerjes dhe çmimi i shitjes tani - detajet në çdo kohë më vonë"
 }

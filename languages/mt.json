@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "eżistenti",
   "lang_intake_existing_items_count": "{count} eżistenti",
   "lang_intake_grid_locked": "Din il-grilja hija l-lott impenjat u issa hija ta' qari biss. Ibda lott ġdid għall-fattura li jmiss.",
-  "lang_intake_hint": "Paste ringieli tal-ispreadsheet jew skennja l-barcodes. Xejn mhu miktub sakemm tirrevedi u timpenja ruħek.",
+  "lang_intake_hint": "Ittajpja kull ringiela fiżika kif tgħoddha. Daħħal iċ-ċaqliq għall-qasam jew ringiela li jmiss. It-twaħħil ta' ringieli tal-ispreadsheet għadu disponibbli. Xejn mhu miktub sakemm tirrevedi u timpenja ruħek.",
   "lang_intake_labels_load_failed": "Ma setgħetx tagħbija l-prezzijiet tal-oġġetti awtorevoli għall-istampar tat-tikketti.",
   "lang_intake_labels_unavailable": "Id-disinjatur tat-tikketta għadu mhux disponibbli fuq din l-installazzjoni.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Uża din ir-rata",
   "lang_use_this_suggestion": "Uża dan is-suġġeriment",
   "lang_username": "Isem tal-utent",
-  "lang_will_be_saved": "Se jiġu salvati"
+  "lang_will_be_saved": "Se jiġu salvati",
+  "lang_intake_enter_stock_rows": "Daħħal ringieli tal-istokk tal-fornitur",
+  "lang_intake_paste_mode": "Paste ringieli tal-ispreadsheet",
+  "lang_intake_quick_mode": "Lura għal ringieli ittajpjati",
+  "lang_intake_row_no": "Ringiela",
+  "lang_quick_item_purchase_hint": "Isem, l-ispiża tax-xiri u l-prezz tal-bejgħ issa - dettalji f'kull ħin aktar tard"
 }

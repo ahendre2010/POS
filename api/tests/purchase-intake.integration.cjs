@@ -447,6 +447,8 @@ test('commit creates items through the batch contract plus exactly one order', a
   assert.equal(orders[0].intake_batch_id, body.batch_id);
   assert.equal(orders[0].items.length, 1);
   assert.equal(orders[0].items[0].qty_ordered, 24);
+  assert.equal(orders[0].items[0].intake_row_key, 'r1',
+    'the physical supplier row survives on the plan line for labels after receiving');
   assert.equal(orders[0].status, 'ordered');
   /* The order line references the created item, and stock is untouched:
      no available_quantity anywhere, because intake never writes stock. */
@@ -652,4 +654,46 @@ test('tenant isolation: items from another branch never match', async () => {
   });
   const result = await intake.preview(db, payload([row({ barcode: '8901234567890' })]), context);
   assert.equal(result.rows[0].status, 'create-item');
+});
+
+test('scheme attributes survive review canonically and reach the catalog batch boundary', async () => {
+  const body = payload([
+    row({
+      row_key: 'r1',
+      name: 'Bra Amante 34',
+      item_type: 'type-bra',
+      attributes: { Brand: ' Amante ', size: '34', colour: 'Black' },
+      barcode: 'BRA-IN-1',
+    }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].normalized.item_type, 'type-bra');
+  assert.deepEqual(review.rows[0].normalized.attributes, { brand: 'Amante', size: '34', colour: 'Black' });
+  const itemIntake = mockItemIntake();
+  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(committed.ok, true, committed.error);
+  assert.equal(itemIntake.calls.length, 1);
+  assert.equal(itemIntake.calls[0].rows[0].item_type, 'type-bra');
+  assert.deepEqual(itemIntake.calls[0].rows[0].attributes, { brand: 'Amante', size: '34', colour: 'Black' });
+  assert.equal(itemIntake.calls[0].rows[0].brand, 'Amante');
+});
+
+test('committed row results stay in intake order even when existing items resolve before creations', async () => {
+  const existing = await seedItem({ name: 'Tata Salt 1kg', barcode_id: 'EXISTING-77', itemid: 'SALT-1' });
+  const body = payload([
+    row({ row_key: 'r1', name: 'New Bra 34', barcode: 'NEW-BRA-1' }),
+    row({ row_key: 'r2', name: 'Tata Salt 1kg', barcode: 'EXISTING-77' }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].status, 'create-item');
+  assert.equal(review.rows[1].status, 'use-existing');
+  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake: mockItemIntake(),
+  });
+  assert.equal(committed.ok, true, committed.error);
+  assert.deepEqual(committed.rows.map((r) => r.row_key), ['r1', 'r2'],
+    'label printing consumes this order against physically numbered pieces');
+  assert.equal(committed.rows[1].item_id, String(existing));
 });

@@ -51,6 +51,12 @@ function scope(branchId, licenseId) {
    branch-scoped. */
 const resolveReference = intakeReferences.resolveReference;
 
+function inputBrand(input) {
+  if (input && input.brand !== undefined) return input.brand;
+  const attrs = input && input.attributes;
+  return attrs && typeof attrs === 'object' && !Array.isArray(attrs) ? attrs.brand : '';
+}
+
 function cleanNumber(value) {
   if (value === '' || value === null || value === undefined) return NaN;
   const number = Number(value);
@@ -531,6 +537,10 @@ async function createBatch(rows, context = {}, options = {}) {
           supplier_id: refs.supplier?._id,
           supplier_name:
             refs.supplier?.name || refs.supplier?.supplier_name || text(row.input.supplier),
+          /* Intake attributes are item facts where the catalog already has
+             an honest home. Brand is one; size/colour stay generation inputs
+             until the variant family model can represent them truthfully. */
+          brand: text(inputBrand(row.input)),
           identifier_provenance: provenance,
         };
         const result = await repository.upsertItem(payload, '', {

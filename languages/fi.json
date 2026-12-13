@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "olemassa",
   "lang_intake_existing_items_count": "{count} olemassa",
   "lang_intake_grid_locked": "Tämä ruudukko on sitoutunut erä ja on nyt vain luku -tilassa. Aloita uusi erä seuraavaa laskua varten.",
-  "lang_intake_hint": "Liitä laskentataulukon rivejä tai skannaa viivakoodeja. Mitään ei kirjoiteta ennen kuin tarkistat ja sitoudut.",
+  "lang_intake_hint": "Kirjoita jokainen fyysinen rivi samalla kun lasket niitä. Enter siirtyy seuraavaan kenttään tai riviin. Laskentataulukon rivien liittäminen on edelleen käytettävissä. Mitään ei kirjoiteta ennen kuin tarkistat ja sitoudut.",
   "lang_intake_labels_load_failed": "Ei voitu ladata virallisia nimikehintoja tarratulostukseen.",
   "lang_intake_labels_unavailable": "Tarran suunnittelija ei ole vielä käytettävissä tässä asennuksessa.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Käytä tätä kurssia",
   "lang_use_this_suggestion": "Käytä tätä ehdotusta",
   "lang_username": "Käyttäjätunnus",
-  "lang_will_be_saved": "Pelastetaan"
+  "lang_will_be_saved": "Pelastetaan",
+  "lang_intake_enter_stock_rows": "Syötä toimittajan varastorivit",
+  "lang_intake_paste_mode": "Liitä laskentataulukon rivit",
+  "lang_intake_quick_mode": "Takaisin kirjoitettuihin riveihin",
+  "lang_intake_row_no": "Rivi",
+  "lang_quick_item_purchase_hint": "Nimi, ostohinta ja myyntihinta nyt - lisätietoja milloin tahansa myöhemmin"
 }

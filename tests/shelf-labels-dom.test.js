@@ -562,7 +562,7 @@ test('discount labels strike valid higher MRP only and print the precise savings
 test('supplied receiving entries start selected with explicit copies and quantity basis, without catalogue reconstruction', async () => {
     const { dom, w, $, requests, next, getPrint } = setup();
     const entries = [
-        { item: { _id: 'received-a', name: 'Received beans', barcode_id: '7622202828256', label_price: 2.5, label_currency_digits: 2 }, copies: 4 },
+        { item: { _id: 'received-a', name: 'Received beans', barcode_id: '7622202828256', label_price: 2.5, label_currency_digits: 2 }, copies: 4, sourceRow: 1 },
         { item: { _id: 'received-b', name: 'Unbarcoded rice', barcode_id: '', label_price: 3.25, label_currency_digits: 2 }, copies: 2 }
     ];
     await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'received', source: { type: 'purchase-intake', batch_id: 'batch-17' } });
@@ -577,9 +577,11 @@ test('supplied receiving entries start selected with explicit copies and quantit
     assert.equal(rows.eq(0).find('input[type=checkbox]').prop('checked'), true);
     assert.equal(rows.eq(0).find('input[type=number]').val(), '4');
     assert.match(rows.eq(0).text(), /Received quantity/);
+    assert.match(rows.eq(0).text(), /Row 1/, 'the physical intake row is visible in selection');
     assert.match($('#sl-selection-count').text(), /^1 products · 4 labels$/);
     next(); next(); next();
     assert.match($('#sl-plan-products').text(), /Received quantity/);
+    assert.match($('#sl-plan-products').text(), /Row 1/, 'the same correlation survives into the print plan');
     assert.equal($('#sl-status').text(), '', $('#sl-status').text());
     await w.PosnicShelfLabels.print(false);
     assert.match(getPrint().printable, /Received beans/);

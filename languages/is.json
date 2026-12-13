@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "fyrirliggjandi",
   "lang_intake_existing_items_count": "{count} fyrirliggjandi",
   "lang_intake_grid_locked": "Þetta hnitanet er skuldbundin lotan og er nú skrifvarinn. Byrjaðu nýja lotu fyrir næsta reikning.",
-  "lang_intake_hint": "Límdu töflureiknalínur eða skannaðu strikamerki. Ekkert er skrifað fyrr en þú skoðar og skuldbindur þig.",
+  "lang_intake_hint": "Sláðu inn hverja líkamlega línu um leið og þú telur hana. Enter færist í næsta reit eða línu. Enn er hægt að líma töflureiknalínur. Ekkert er skrifað fyrr en þú skoðar og skuldbindur þig.",
   "lang_intake_labels_load_failed": "Ekki tókst að hlaða löggiltu vöruverði fyrir merkimiðaprentun.",
   "lang_intake_labels_unavailable": "Merkihönnuður er ekki tiltækur á þessari uppsetningu ennþá.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Notaðu þetta gengi",
   "lang_use_this_suggestion": "Notaðu þessa tillögu",
   "lang_username": "Notendanafn",
-  "lang_will_be_saved": "Verður bjargað"
+  "lang_will_be_saved": "Verður bjargað",
+  "lang_intake_enter_stock_rows": "Sláðu inn birgðir birgja línur",
+  "lang_intake_paste_mode": "Límdu töflureiknalínur",
+  "lang_intake_quick_mode": "Aftur í vélritaðar línur",
+  "lang_intake_row_no": "Röð",
+  "lang_quick_item_purchase_hint": "Nafn, kaupkostnaður og söluverð núna - upplýsingar hvenær sem er síðar"
 }

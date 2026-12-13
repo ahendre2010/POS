@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "postojeći",
   "lang_intake_existing_items_count": "{count} postojećih",
   "lang_intake_grid_locked": "Ova rešetka je odobrena serija i sada je samo za čitanje. Započnite novu seriju za sljedeći račun.",
-  "lang_intake_hint": "Zalijepite retke proračunske tablice ili skenirajte crtične kodove. Ništa nije zapisano dok ne pregledate i ne obvežete se.",
+  "lang_intake_hint": "Upišite svaki fizički red dok ga brojite. Enter prelazi u sljedeće polje ili redak. Lijepljenje redaka proračunske tablice i dalje je dostupno. Ništa nije zapisano dok ne pregledate i ne obvežete se.",
   "lang_intake_labels_load_failed": "Nije moguće učitati mjerodavne cijene artikala za ispis naljepnica.",
   "lang_intake_labels_unavailable": "Dizajner naljepnica još nije dostupan za ovu instalaciju.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Koristite ovu stopu",
   "lang_use_this_suggestion": "Iskoristite ovaj prijedlog",
   "lang_username": "Korisničko ime",
-  "lang_will_be_saved": "Bit će spašeni"
+  "lang_will_be_saved": "Bit će spašeni",
+  "lang_intake_enter_stock_rows": "Unesite redove zaliha dobavljača",
+  "lang_intake_paste_mode": "Zalijepi retke proračunske tablice",
+  "lang_intake_quick_mode": "Povratak na upisane retke",
+  "lang_intake_row_no": "Red",
+  "lang_quick_item_purchase_hint": "Ime, nabavni trošak i prodajna cijena sada - detalji bilo kada kasnije"
 }

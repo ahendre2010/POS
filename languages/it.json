@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "esistente",
   "lang_intake_existing_items_count": "{count} esistente",
   "lang_intake_grid_locked": "Questa griglia è il batch impegnato ed è ora di sola lettura. Avvia un nuovo lotto per la fattura successiva.",
-  "lang_intake_hint": "Incolla righe del foglio di calcolo o scansiona codici a barre. Niente viene scritto finché non lo rivedi e ti impegni.",
+  "lang_intake_hint": "Digita ogni riga fisica mentre la conti. Invio si sposta al campo o alla riga successiva. È ancora possibile incollare righe del foglio di calcolo. Niente viene scritto finché non lo rivedi e ti impegni.",
   "lang_intake_labels_load_failed": "Impossibile caricare i prezzi degli articoli autorevoli per la stampa delle etichette.",
   "lang_intake_labels_unavailable": "Il designer di etichette non è ancora disponibile su questa installazione.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "Usa questa tariffa",
   "lang_use_this_suggestion": "Usa questo suggerimento",
   "lang_username": "Nome utente",
-  "lang_will_be_saved": "Verrà salvato"
+  "lang_will_be_saved": "Verrà salvato",
+  "lang_intake_enter_stock_rows": "Immettere le righe dello stock del fornitore",
+  "lang_intake_paste_mode": "Incolla le righe del foglio di calcolo",
+  "lang_intake_quick_mode": "Torniamo alle righe digitate",
+  "lang_intake_row_no": "Riga",
+  "lang_quick_item_purchase_hint": "Nome, costo di acquisto e prezzo di vendita adesso - dettagli in seguito"
 }

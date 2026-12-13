@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "zilizopo",
   "lang_intake_existing_items_count": "{count} iliyopo",
   "lang_intake_grid_locked": "Gridi hii ndiyo bechi iliyojitolea na sasa inasomwa tu. Anzisha kundi jipya la ankara inayofuata.",
-  "lang_intake_hint": "Bandika safu mlalo za lahajedwali au uchanganue misimbopau. Hakuna kinachoandikwa hadi uhakiki na kujitolea.",
+  "lang_intake_hint": "Andika kila safu mlalo unapoihesabu. Ingiza hatua hadi sehemu inayofuata au safu mlalo. Kubandika safu mlalo za lahajedwali bado kunapatikana. Hakuna kinachoandikwa hadi uhakiki na kujitolea.",
   "lang_intake_labels_load_failed": "Haikuweza kupakia bei za bidhaa zinazoidhinishwa kwa uchapishaji wa lebo.",
   "lang_intake_labels_unavailable": "Msanifu lebo bado hajapatikana kwenye usakinishaji huu.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "Tumia kiwango hiki",
   "lang_use_this_suggestion": "Tumia pendekezo hili",
   "lang_username": "Jina la mtumiaji",
-  "lang_will_be_saved": "Itaokolewa"
+  "lang_will_be_saved": "Itaokolewa",
+  "lang_intake_enter_stock_rows": "Weka safu mlalo za hisa za wasambazaji",
+  "lang_intake_paste_mode": "Bandika safu mlalo za lahajedwali",
+  "lang_intake_quick_mode": "Rudi kwenye safu mlalo zilizochapwa",
+  "lang_intake_row_no": "Safu",
+  "lang_quick_item_purchase_hint": "Jina, gharama ya ununuzi na bei ya kuuza sasa - maelezo wakati wowote baadaye"
 }

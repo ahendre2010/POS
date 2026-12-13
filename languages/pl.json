@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "istniejące",
   "lang_intake_existing_items_count": "{count} istniejące",
   "lang_intake_grid_locked": "Ta siatka jest zatwierdzoną partią i jest teraz tylko do odczytu. Rozpocznij nową partię dla następnej faktury.",
-  "lang_intake_hint": "Wklej wiersze arkusza kalkulacyjnego lub zeskanuj kody kreskowe. Nic nie jest napisane, dopóki nie przejrzysz i nie zatwierdzisz.",
+  "lang_intake_hint": "Wpisz każdy fizyczny wiersz podczas jego liczenia. Enter powoduje przejście do następnego pola lub wiersza. Wklejanie wierszy arkusza kalkulacyjnego jest nadal dostępne. Nic nie jest napisane, dopóki nie przejrzysz i nie zatwierdzisz.",
   "lang_intake_labels_load_failed": "Nie można wczytać wiarygodnych cen produktów do wydrukowania etykiet.",
   "lang_intake_labels_unavailable": "Projektant etykiet nie jest jeszcze dostępny w tej instalacji.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Skorzystaj z tej stawki",
   "lang_use_this_suggestion": "Skorzystaj z tej sugestii",
   "lang_username": "Nazwa użytkownika",
-  "lang_will_be_saved": "Zostanie uratowany"
+  "lang_will_be_saved": "Zostanie uratowany",
+  "lang_intake_enter_stock_rows": "Wprowadź wiersze zapasów dostawcy",
+  "lang_intake_paste_mode": "Wklej wiersze arkusza kalkulacyjnego",
+  "lang_intake_quick_mode": "Powrót do wpisanych wierszy",
+  "lang_intake_row_no": "Wiersz",
+  "lang_quick_item_purchase_hint": "Nazwa, koszt zakupu i cena sprzedaży teraz - szczegóły później"
 }

@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "olemasolevaid",
   "lang_intake_existing_items_count": "{count} olemas",
   "lang_intake_grid_locked": "See ruudustik on seotud pakett ja on nüüd kirjutuskaitstud. Alustage järgmise arve jaoks uut partiid.",
-  "lang_intake_hint": "Kleepige arvutustabeli ridu või skannige vöötkoode. Midagi pole kirjutatud enne, kui olete üle vaadanud ja pühendunud.",
+  "lang_intake_hint": "Sisestage iga füüsiline rida selle loendamise ajal. Enter liigub järgmisele väljale või reale. Arvutustabeli ridade kleepimine on endiselt saadaval. Midagi pole kirjutatud enne, kui olete üle vaadanud ja pühendunud.",
   "lang_intake_labels_load_failed": "Siltide printimiseks ei õnnestunud laadida usaldusväärseid kaubahindu.",
   "lang_intake_labels_unavailable": "Sildi kujundaja pole selle installi puhul veel saadaval.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Kasutage seda määra",
   "lang_use_this_suggestion": "Kasutage seda soovitust",
   "lang_username": "Kasutajanimi",
-  "lang_will_be_saved": "Saab päästetud"
+  "lang_will_be_saved": "Saab päästetud",
+  "lang_intake_enter_stock_rows": "Sisestage tarnija laovarude read",
+  "lang_intake_paste_mode": "Kleebi arvutustabeli read",
+  "lang_intake_quick_mode": "Tagasi trükitud ridade juurde",
+  "lang_intake_row_no": "Rida",
+  "lang_quick_item_purchase_hint": "Nimi, ostukulu ja müügihind praegu – üksikasjad igal ajal hiljem"
 }

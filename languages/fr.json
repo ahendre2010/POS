@@ -5657,7 +5657,7 @@
   "lang_intake_existing_items": "existant",
   "lang_intake_existing_items_count": "{count} existant",
   "lang_intake_grid_locked": "Cette grille est le lot validé et est désormais en lecture seule. Démarrez un nouveau lot pour la prochaine facture.",
-  "lang_intake_hint": "Collez les lignes d'une feuille de calcul ou numérisez des codes-barres. Rien n'est écrit tant que vous ne l'avez pas révisé et validé.",
+  "lang_intake_hint": "Tapez chaque ligne physique au fur et à mesure que vous la comptez. Entrez pour passer au champ ou à la ligne suivante. Le collage de lignes de feuille de calcul est toujours disponible. Rien n'est écrit tant que vous ne l'avez pas révisé et validé.",
   "lang_intake_labels_load_failed": "Impossible de charger les prix des articles faisant autorité pour l'impression d'étiquettes.",
   "lang_intake_labels_unavailable": "Le concepteur d'étiquettes n'est pas encore disponible sur cette installation.",
   "lang_intake_mrp": "MRP",
@@ -5850,5 +5850,10 @@
   "lang_use_this_rate": "Utilisez ce tarif",
   "lang_use_this_suggestion": "Utilisez cette suggestion",
   "lang_username": "Nom d'utilisateur",
-  "lang_will_be_saved": "Sera sauvé"
+  "lang_will_be_saved": "Sera sauvé",
+  "lang_intake_enter_stock_rows": "Saisir les lignes de stock fournisseur",
+  "lang_intake_paste_mode": "Coller les lignes d'une feuille de calcul",
+  "lang_intake_quick_mode": "Retour aux lignes saisies",
+  "lang_intake_row_no": "Rangée",
+  "lang_quick_item_purchase_hint": "Nom, coût d'achat et prix de vente maintenant - détails à tout moment plus tard"
 }

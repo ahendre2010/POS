@@ -5576,7 +5576,7 @@
   "lang_intake_existing_items": "befintliga",
   "lang_intake_existing_items_count": "{count} existerande",
   "lang_intake_grid_locked": "Detta rutnät är den engagerade batchen och är nu skrivskyddad. Starta en ny batch för nästa faktura.",
-  "lang_intake_hint": "Klistra in kalkylarksrader eller skanna streckkoder. Inget skrivs förrän du granskar och binder dig.",
+  "lang_intake_hint": "Skriv varje fysisk rad när du räknar den. Enter flyttar till nästa fält eller rad. Det går fortfarande att klistra in kalkylarksrader. Inget skrivs förrän du granskar och binder dig.",
   "lang_intake_labels_load_failed": "Det gick inte att ladda de auktoritativa artikelpriserna för etikettutskrift.",
   "lang_intake_labels_unavailable": "Etikettdesignern är inte tillgänglig för denna installation ännu.",
   "lang_intake_mrp": "MRP",
@@ -5769,5 +5769,10 @@
   "lang_use_this_rate": "Använd denna kurs",
   "lang_use_this_suggestion": "Använd detta förslag",
   "lang_username": "Användarnamn",
-  "lang_will_be_saved": "Kommer att sparas"
+  "lang_will_be_saved": "Kommer att sparas",
+  "lang_intake_enter_stock_rows": "Ange leverantörslagerrader",
+  "lang_intake_paste_mode": "Klistra in kalkylarksrader",
+  "lang_intake_quick_mode": "Tillbaka till maskinskrivna rader",
+  "lang_intake_row_no": "Rad",
+  "lang_quick_item_purchase_hint": "Namn, inköpskostnad och försäljningspris nu - detaljer när som helst senare"
 }
