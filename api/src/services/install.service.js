@@ -29,11 +29,57 @@ class InstallService {
   }
 
   /**
-   * Process installation and create new Posnic account
+   * Process installation and create new Posnic account.
+   *
+   * THE ATOMIC LOCK. The branch-count guard inside is a read-then-write: two
+   * submits arriving together (a double-clicked wizard, the wizard racing a
+   * provisioner's /install/add) both read "empty" and both install. The
+   * install_state lock is acquired before anything else, so exactly one
+   * installation is ever in flight on a database; the loser is refused with
+   * a plain answer rather than half a second shop. It is a lease, not a
+   * permanent marker - released here when the install ends, and a holder
+   * older than the lease is treated as crash debris (see the repository) -
+   * because the branch guard is what permanently protects an installed
+   * shop, and a lock that outlived its install would only lock out a shop
+   * that never finished installing.
+   *
    * @param {Object} data - Installation data from request
    * @returns {Promise<Object>}
    */
   async processInstallation(data) {
+    const canLock = typeof this.repository.acquireInstallLock === 'function';
+    let lockHeld = false;
+    if (canLock) {
+      /* An unanswerable lock - database unreachable - must not invent a
+         refusal; the install itself will meet the same database and fail
+         with the honest error. */
+      const lock = await this.repository.acquireInstallLock().catch(() => ({ acquired: true }));
+      if (!lock.acquired) {
+        return {
+          status: false,
+          code: 'install-in-progress',
+          message:
+            'Another installation is already in progress on this server. ' +
+            'Wait for it to finish, then sign in.',
+          data: null,
+        };
+      }
+      lockHeld = true;
+    }
+    try {
+      return await this.processInstallationUnlocked(data);
+    } finally {
+      if (lockHeld) {
+        await this.repository.releaseInstallLock().catch(() => {});
+      }
+    }
+  }
+
+  /**
+   * The installation itself. Never call directly - processInstallation is
+   * the entry point and holds the lock.
+   */
+  async processInstallationUnlocked(data) {
     try {
       /*
        * REFUSE TO INSTALL OVER A SHOP THAT ALREADY EXISTS.

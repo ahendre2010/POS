@@ -343,7 +343,12 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
 
 const canRead = (user) => allowed(user, 'item', 'read');
 const canGenerate = (user) => allowed(user, 'item', 'write');
-const canWrite = (user) => allowed(user, 'setting', 'write');
+/* Schemes are branch settings, and the matrix has no 'setting'/'settings'
+   module - a key that does not exist in roles.constants grants nothing, so
+   the old 'setting' check silently refused every non-owner. Branch
+   configuration writes in this codebase (branches.controller,
+   catalogue-sharing) guard on 'branch' write; this does the same. */
+const canWrite = (user) => allowed(user, 'branch', 'write');
 
 async function list(req) {
   if (!req.user || !canRead(req.user)) fail('Item permission is required.', 403);

@@ -83,7 +83,11 @@ before(async () => {
   BaseModel._connectedUri = process.env.MONGODB_URI;
 
   const app = require('express')();
-  app.set('trust proxy', 'loopback');
+  /* The PRODUCTION setting, deliberately: app.js sets `trust proxy: 1`
+     behind nginx, and the bootstrap-credentials spoofing regression only
+     exists under it. Testing against a friendlier setting would prove
+     nothing about the deployment that was attacked. */
+  app.set('trust proxy', 1);
   app.use(require('express').json());
   app.use('/api/install', require('../src/routes/install.routes'));
   server = app.listen(0, '127.0.0.1');
@@ -114,6 +118,29 @@ test('bootstrap-credentials answers on loopback before setup', async () => {
   const json = await res.json();
   assert.equal(json.data.key, POSNIC_KEY);
   assert.equal(json.data.secret, POSNIC_SECRET);
+});
+
+test('bootstrap-credentials refuses a spoofed X-Forwarded-For even from a loopback socket', async () => {
+  /* The attack: with `trust proxy: 1` a remote caller sending
+     X-Forwarded-For: 127.0.0.1 made req.ip read as loopback and was handed
+     the install key/secret. Two independent refusals now cover it:
+     the decision reads the real TCP peer (a header cannot forge it), and a
+     request carrying the header at all is treated as proxied - a proxied
+     request cannot prove its originator sits at this machine. Here the
+     socket genuinely IS loopback (the test client is), so a refusal can
+     only come from the spoofed-header logic. */
+  for (const spoofed of ['127.0.0.1', '::1', '127.0.0.1, 10.0.0.9']) {
+    const res = await fetch(base + '/api/install/bootstrap-credentials', {
+      headers: { 'X-Forwarded-For': spoofed },
+    });
+    assert.equal(res.status, 403, `spoofed ${spoofed} must be refused`);
+    const json = await res.json();
+    assert.equal(json.data, null, 'no credentials in a refusal');
+  }
+  /* The genuine local browser carries no forwarding header and is answered. */
+  const genuine = await fetch(base + '/api/install/bootstrap-credentials');
+  assert.equal(genuine.status, 200);
+  assert.equal((await genuine.json()).data.key, POSNIC_KEY);
 });
 
 test('install/catalog serves the vertical menu without authentication', async () => {
