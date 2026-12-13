@@ -148,6 +148,9 @@ const preferenceHandler = (fn) => async (req, res, next) => {
 };
 router.get('/stockPreference', preferenceHandler(stockPreference.read));
 router.put('/stockPreference', preferenceHandler(stockPreference.save));
+const internalIdentifierSettings = require('../services/internal-identifier-settings');
+router.get('/internalIdentifierSettings', preferenceHandler(internalIdentifierSettings.read));
+router.put('/internalIdentifierSettings', preferenceHandler(internalIdentifierSettings.save));
 const expiryReminders = require('../services/item-expiry-reminders');
 router.get('/expiryReminders/preference', preferenceHandler(expiryReminders.read));
 router.put('/expiryReminders/preference', preferenceHandler(expiryReminders.save));
@@ -224,6 +227,10 @@ router.get('/getDataChanges', bindController(itemsController.getDataChanges));
 
 // PHP: itemsImport() - Bulk import
 router.post('/itemsImport', bindController(itemsController.itemsImport));
+
+// Reviewed inventory-onboarding item batch. Declared long before '/:id' so
+// the parameterised item route can never read "intake-batches" as an item id.
+router.post('/intake-batches', bindController(itemsController.intakeBatch));
 
 // POST /api/items/aiDescription - draft a description for an item being
 // filled in. Writes nothing; the text lands in the form for a person to

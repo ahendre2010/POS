@@ -8,6 +8,30 @@
         $('.page-title-box,#' + id).show();
     }
     function failed() { PosnicPro.alert('error', PosnicPro.i18n.t('lang_expiry_load_failed', 'Could not load expiry reminders. Please try again.')); }
+    function identifiersFailed() { PosnicPro.alert('error', PosnicPro.i18n.t('lang_identifier_load_failed', 'Could not load item identifier settings. Please try again.')); }
+    function normalizeIdentifierSetting(value) {
+        value = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        return {
+            enabled: value.enabled === true,
+            generate_barcode: value.generate_barcode === true,
+            generate_sku: value.generate_sku === true
+        };
+    }
+    function renderIdentifierSetting(value, canManage) {
+        var setting = normalizeIdentifierSetting(value), canWrite = canManage === true;
+        $('#internal_identifiers_enabled').prop('checked', setting.enabled).prop('disabled', !canWrite);
+        $('#internal_generate_barcode').prop('checked', setting.generate_barcode).prop('disabled', !canWrite || !setting.enabled);
+        $('#internal_generate_sku').prop('checked', setting.generate_sku).prop('disabled', !canWrite || !setting.enabled);
+        $('#internal_identifiers_save').prop('disabled', !canWrite);
+        $('#internal_identifier_status').text(canWrite ? '' : PosnicPro.i18n.t('lang_item_settings_admin', 'An administrator can change item settings.'));
+    }
+    function loadIdentifierSetting() {
+        $('#internal_identifier_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
+        PosnicPro.get({ url: 'items/internalIdentifierSettings' }, function (response) {
+            if (response.type !== 'success' || !response.data) { $('#internal_identifier_status').text(''); identifiersFailed(); return; }
+            renderIdentifierSetting(response.data.values, response.data.canManage);
+        }, function () { $('#internal_identifier_status').text(''); identifiersFailed(); });
+    }
     PosnicPro.itemsettings = {
         showDataTablePage: function () {
             PosnicPro.local.set('posnic_core_tab', '#core-tab-inventory');
@@ -101,6 +125,28 @@
         if (!Number.isInteger(days) || days < 0 || days > 365 || $('#expiry_reminders_days').val() === '') { PosnicPro.alert('error', PosnicPro.i18n.t('lang_expiry_days_invalid', 'Choose a reminder period between 0 and 365 days.')); return; }
         button.prop('disabled', true);
         PosnicPro.put({url:'items/expiryReminders/preference',data:JSON.stringify({enabled:$('#expiry_reminders_enabled').prop('checked'),days:days})},function(r){button.prop('disabled',false);if(r.type!=='success'){failed();return;}PosnicPro.alert('success',PosnicPro.i18n.t('lang_expiry_preferences_saved','Expiry reminder settings saved.'));PosnicPro.expiryReminders.refresh();},function(){button.prop('disabled',false);failed();});
+    });
+    $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', loadIdentifierSetting);
+    $(document).on('change', '#internal_identifiers_enabled', function () {
+        var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_save').prop('disabled');
+        $('#internal_generate_barcode,#internal_generate_sku').prop('disabled', !canWrite || !enabled);
+    });
+    $(document).on('click', '#internal_identifiers_save', function () {
+        var button = $(this).prop('disabled', true);
+        var payload = {
+            enabled: $('#internal_identifiers_enabled').prop('checked'),
+            generate_barcode: $('#internal_generate_barcode').prop('checked'),
+            generate_sku: $('#internal_generate_sku').prop('checked')
+        };
+        PosnicPro.put({ url: 'items/internalIdentifierSettings', data: JSON.stringify(payload) }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success') { PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_identifier_save_failed', 'Could not save item identifier settings.')); return; }
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_identifier_settings_saved', 'Item identifier settings saved.'));
+            renderIdentifierSetting(response.data?.values || payload, response.data?.canManage);
+        }, function () {
+            button.prop('disabled', false);
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_identifier_save_failed', 'Could not save item identifier settings.'));
+        });
     });
 })();
 $(document).on('click', '#inventory_approval_save', function () {
