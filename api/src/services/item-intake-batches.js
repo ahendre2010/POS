@@ -162,7 +162,10 @@ async function createBatch(rows, context = {}, options = {}) {
       if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
         errors.push(err('selling_price', 'Enter a selling price of zero or more.'));
       }
-      const costPrice = cleanNumber(input.cost_price);
+      const costPrice =
+        input.cost_price === undefined || input.cost_price === ''
+          ? 0
+          : cleanNumber(input.cost_price);
       if (!Number.isFinite(costPrice) || costPrice < 0) {
         errors.push(err('cost_price', 'Enter a cost price of zero or more.'));
       }

@@ -141,6 +141,28 @@ test('identifier settings normalize, persist in preferences and mirror to the sy
   expect(invalid.status).toBe(false);
 });
 
+test('batch id, row count and repeated row keys reject before any write', async () => {
+  const badBatch = await create([row()], 'bad!');
+  expect(badBatch.status).toBe('rejected');
+  expect(badBatch.rows[0].errors[0].field).toBe('batch_id');
+
+  const tooMany = await intake.createBatch(
+    Array.from({ length: 501 }, (_, index) => row({ row_key: `r${index}` })),
+    ctx,
+    { batchId: 'batch-too-many', allowGeneration: true }
+  );
+  expect(tooMany.status).toBe('rejected');
+  expect(tooMany.rows[0].errors[0].field).toBe('rows');
+
+  const repeated = await create(
+    [row({ row_key: 'same' }), row({ row_key: 'same', name: 'Repeated key' })],
+    'batch-repeated-key'
+  );
+  expect(repeated.status).toBe('rejected');
+  expect(repeated.rows[1].errors[0].field).toBe('row_key');
+  expect(await db.collection('items').countDocuments()).toBe(0);
+});
+
 test('ordinary invalid rows write nothing and return row-specific errors', async () => {
   const result = await create([
     row({ row_key: 'bad-price', selling_price: 'oops' }),
@@ -182,20 +204,18 @@ test('generation composes the nested write lock without deadlock and fills only 
 });
 
 test('a simple name and price row can save without references or identifiers', async () => {
-  const result = await create(
-    [
-      row({
-        sku: '',
-        barcode: '',
-        category: '',
-        unit: '',
-        tax: '',
-        supplier: '',
-        generate: { sku: false, barcode: false },
-      }),
-    ],
-    'batch-simple'
-  );
+  const simple = row({
+    sku: '',
+    barcode: '',
+    category: '',
+    unit: '',
+    tax: '',
+    supplier: '',
+    generate: { sku: false, barcode: false },
+  });
+  delete simple.cost_price;
+  delete simple.mrp_price;
+  const result = await create([simple], 'batch-simple');
   expect(result.status).toBe('created');
   expect(result.rows[0].itemid).toBe('1');
   const item = await db.collection('items').findOne({ _id: new ObjectId(result.rows[0].item_id) });
@@ -215,20 +235,18 @@ test('operator and manufacturer identifiers are never replaced by generation', a
 });
 
 test('saved generation setting is required even when a row asks for generation', async () => {
-  await db
-    .collection('branches')
-    .updateOne(
-      { _id: ctx.branchId },
-      {
-        $set: {
-          inventory_internal_identifiers: {
-            enabled: false,
-            generate_barcode: true,
-            generate_sku: true,
-          },
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    {
+      $set: {
+        inventory_internal_identifiers: {
+          enabled: false,
+          generate_barcode: true,
+          generate_sku: true,
         },
-      }
-    );
+      },
+    }
+  );
   const result = await create(
     [row({ sku: '', barcode: '', generate: { sku: true, barcode: true } })],
     'batch-setting-off'
@@ -245,6 +263,18 @@ test('a retried batch reuses the row idempotency key instead of duplicating the 
   const second = await create([row()], 'batch-retry');
   expect(second.rows[0].status).toBe('existing');
   expect(second.rows[0].item_id).toBe(first.rows[0].item_id);
+  expect(await db.collection('items').countDocuments()).toBe(1);
+});
+
+test('concurrent retries of the same batch converge on one item', async () => {
+  const [first, second] = await Promise.all([
+    create([row()], 'batch-concurrent'),
+    create([row()], 'batch-concurrent'),
+  ]);
+  expect(first.status).toBe('created');
+  expect(second.status).toBe('created');
+  expect([first.rows[0].status, second.rows[0].status].sort()).toEqual(['created', 'existing']);
+  expect(first.rows[0].item_id).toBe(second.rows[0].item_id);
   expect(await db.collection('items').countDocuments()).toBe(1);
 });
 
