@@ -74,67 +74,139 @@ class InstallWizardService {
       };
     }
 
-    /* Refuse over an existing shop. processInstallation has its own branch
-       guard, but the wizard's contract is about ACCOUNTS and refuses with a
-       different, plainer answer - and it must refuse before doing anything,
-       not halfway in. */
+    /* Refuse over a FINISHED shop - and only a finished one. The trap this
+       replaces: the install commits its user accounts first and the catalog
+       seed afterwards, so a seed failure left users behind with no ledger
+       entry, and every retry met "setup is already complete" - a shop that
+       was installed but uncatalogued and a wizard refusing forever. The
+       ledger is the completion marker: accounts WITHOUT a completed
+       submission are a half-finished install, and the wizard resumes it
+       below instead of refusing. Accounts WITH one are a finished shop and
+       the wizard is done. */
     const users = await this.repository.countUsers().catch(() => 0);
+    let resume = false;
     if (users > 0) {
-      return {
-        status: false,
-        code: 'setup-complete',
-        message: 'Setup is already complete on this server. Sign in instead.',
-        data: null,
-      };
+      const completed = await this.repository.hasCompletedSetup().catch(() => true);
+      if (completed) {
+        return {
+          status: false,
+          code: 'setup-complete',
+          message: 'Setup is already complete on this server. Sign in instead.',
+          data: null,
+        };
+      }
+      resume = true;
     }
 
-    /* 1. The install itself - the same machinery /install/add uses, with the
-          same key/secret protection on the route and the same validation. */
-    const install = await this.installer.processInstallation(body);
-    if (!install.status) {
-      return { status: false, message: install.message, data: install.data || null };
-    }
+    let licenseId;
+    let branch;
+    let result;
 
-    const licenseId = new ObjectId(String(body.register_license));
-    const branch = await this.repository.findBranchByLicense(licenseId);
-    const result = {
-      username: String(body.register_username || '').trim(),
-      shop: String(body.register_companyname || '').trim(),
-      catalog: null,
-      printDesign: null,
-      recoveryCodes: install.data && install.data.recoveryCodes ? install.data.recoveryCodes : null,
-      recoveryAccount:
-        install.data && install.data.recoveryAccount ? install.data.recoveryAccount : null,
-    };
-
-    if (!branch) {
-      /* The install said success but the branch is not there - say so plainly
-         rather than seeding into the void. */
-      return {
-        status: false,
-        message: 'The shop was created but its branch could not be read back; setup is incomplete.',
-        data: null,
+    if (resume) {
+      /* Recovery: the accounts and the branch already exist - they are the
+         interrupted install's own - so nothing here creates them again. The
+         submit's register_license is a fresh random id that matches nothing;
+         the branch on disk carries the real one. */
+      branch = await this.repository.findFirstBranch().catch(() => null);
+      if (!branch) {
+        return {
+          status: false,
+          message:
+            'User accounts exist but the shop branch is missing; setup cannot resume. ' +
+            'Restore a backup or reinstall.',
+          data: null,
+        };
+      }
+      licenseId = branch.license;
+      result = {
+        username: String(body.register_username || '').trim(),
+        shop: String(branch.branch_name || body.register_companyname || '').trim(),
+        catalog: null,
+        printDesign: null,
+        /* Recovery codes were the interrupted install's secret, shown (or
+           lost) at its first attempt. A resume cannot mint them again - the
+           account already exists - so it says nothing about them rather
+           than handing out empty ones. */
+        recoveryCodes: null,
+        recoveryAccount: null,
+        resumed: true,
       };
+    } else {
+      /* 1. The install itself - the same machinery /install/add uses, with
+            the same key/secret protection on the route and the same
+            validation. */
+      const install = await this.installer.processInstallation(body);
+      if (!install.status) {
+        return { status: false, message: install.message, data: install.data || null };
+      }
+
+      licenseId = new ObjectId(String(body.register_license));
+      branch = await this.repository.findBranchByLicense(licenseId);
+      result = {
+        username: String(body.register_username || '').trim(),
+        shop: String(body.register_companyname || '').trim(),
+        catalog: null,
+        printDesign: null,
+        recoveryCodes:
+          install.data && install.data.recoveryCodes ? install.data.recoveryCodes : null,
+        recoveryAccount:
+          install.data && install.data.recoveryAccount ? install.data.recoveryAccount : null,
+      };
+
+      if (!branch) {
+        /* The install said success but the branch is not there - say so plainly
+           rather than seeding into the void. */
+        return {
+          status: false,
+          message:
+            'The shop was created but its branch could not be read back; setup is incomplete.',
+          data: null,
+        };
+      }
     }
 
     /* 2. The business-catalog seed. Same one entry point as the settings
-          re-seed: business-catalog.applyCatalog, idempotent by name. */
+          re-seed: business-catalog.applyCatalog, idempotent by name.
+
+          HONEST FAILURE. This used to write the seed's error into
+          result.catalog and then carry on to 'Your shop is ready' - a shop
+          with no catalog told it was finished, and (worse) the ledger entry
+          written below then locked the wizard out of ever completing it.
+          A failed seed is a failed setup: say so, write nothing to the
+          ledger, and let the operator retry. The retry lands in the resume
+          path above, because the accounts exist but no completed submission
+          does, and applyCatalog is idempotent by name so the partial seed is
+          completed rather than duplicated. */
     const db = await BaseModel.getDb();
-    const seed = await businessCatalog.applyCatalog(db, body.businessCategories, {
-      branchId: String(branch._id),
-      branchName: branch.branch_name || body.register_companyname || '',
-      licenseId: String(licenseId),
-      userName: body.register_username || 'setup',
-    });
-    result.catalog = seed.status
-      ? {
-          applied: seed.applied,
-          categories: seed.categories.created,
-          itemTypes: seed.itemTypes.created,
-          variants: seed.variants.created,
-          catalog_version: seed.catalog_version,
-        }
-      : { error: seed.message };
+    let seed;
+    try {
+      seed = await businessCatalog.applyCatalog(db, body.businessCategories, {
+        branchId: String(branch._id),
+        branchName: branch.branch_name || body.register_companyname || '',
+        licenseId: String(licenseId),
+        userName: body.register_username || 'setup',
+      });
+    } catch (error) {
+      seed = { status: false, message: error.message || 'The catalog seed failed.' };
+    }
+    if (!seed.status) {
+      return {
+        status: false,
+        code: 'catalog-seed-failed',
+        message:
+          'The catalog could not be seeded: ' +
+          String(seed.message || '').replace(/\.?\s*$/, '.') +
+          ' Nothing else was lost - submit the wizard again to finish setup.',
+        data: { catalog: { error: seed.message }, resumed: resume },
+      };
+    }
+    result.catalog = {
+      applied: seed.applied,
+      categories: seed.categories.created,
+      itemTypes: seed.itemTypes.created,
+      variants: seed.variants.created,
+      catalog_version: seed.catalog_version,
+    };
 
     /* 3. The print design. Paper width maps onto the branch print type the
           settings page edits (thermal is 'standard' there), header/footer are

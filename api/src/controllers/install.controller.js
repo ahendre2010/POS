@@ -168,10 +168,38 @@ class InstallController extends BaseController {
   async bootstrapCredentials(req, res) {
     try {
       res.set('Cache-Control', 'no-store');
-      const ip = req.ip || '';
-      const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip);
+      /*
+       * The peer address, never req.ip. In production app.js sets
+       * `trust proxy: 1` so nginx's X-Forwarded-For can mark a session as
+       * HTTPS - which also means req.ip is whatever the X-Forwarded-For
+       * header claims, and a remote caller sending `X-Forwarded-For:
+       * 127.0.0.1` would read as loopback and walk away with the install
+       * key/secret and the first-run wizard. req.socket.remoteAddress is
+       * the address of the actual TCP peer; a header cannot forge it.
+       *
+       * One hole remains in a proxied deployment: nginx itself IS a
+       * loopback peer, so every request it forwards arrives with a loopback
+       * socket address. That is what the x-forwarded-for refusal below is
+       * for. A request carrying the header passed through a proxy (or claims
+       * to have), and a proxied request cannot prove the originator sits at
+       * this machine - so it is refused whatever the header says. The
+       * genuine first-run browser talks to the server directly and carries
+       * no such header; a shopkeeper whose only path is the proxy still has
+       * the manual key/secret entry the wizard falls back to.
+       */
+      const rawPeer = String(req.socket?.remoteAddress || '');
+      const peer = rawPeer.startsWith('::ffff:') ? rawPeer.slice(7) : rawPeer;
+      const loopback =
+        peer === '::1' ||
+        peer === '127.0.0.1' ||
+        /^127\./.test(peer) ||
+        /* unique-local IPv6 (fc00::/7): the private-LAN forms a directly
+           connected machine can legitimately answer on. */
+        /^(fc|fd)[0-9a-f]{0,2}:/i.test(peer) ||
+        /^(fc|fd)[0-9a-f]{2}$/i.test(peer);
+      const proxied = Boolean(req.get('x-forwarded-for'));
       const users = await new InstallWizardService().userCount().catch(() => 1);
-      if (!loopback || users > 0) {
+      if (!loopback || proxied || users > 0) {
         return res.status(403).json({
           type: 'error',
           message: 'Setup credentials are only available on this machine before setup completes',

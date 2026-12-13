@@ -109,3 +109,55 @@ test('an empty or unknown selection refuses without writes', async () => {
   assert.equal(result.status, false);
   assert.equal(await db.collection('item_types').countDocuments(), before);
 });
+
+/* ------------------------------------------------ setup.controller keys */
+
+test('the seed-catalog endpoint authorizes on the branch write matrix key', async () => {
+  /* Regression: the guard keyed on 'settings', a module that does not exist
+     in the role matrix, so matrix-granted staff were silently refused and
+     only the owner shortcut ever passed. Branch configuration in this
+     codebase - branches.controller, catalogue-sharing - guards on 'branch'
+     write; this endpoint now does the same. */
+  const controller = require('../src/controllers/setup.controller');
+  const fakeRes = () => {
+    const out = { statusCode: 200, body: null };
+    out.status = (code) => {
+      out.statusCode = code;
+      return out;
+    };
+    out.json = (payload) => {
+      out.body = payload;
+      return out;
+    };
+    return out;
+  };
+  const reqFor = (user) => ({
+    db,
+    user,
+    body: { subcategories: ['inner-wear'] },
+    tenantContext: { branchId: String(branch), licenseId: String(license), branchName: 'Main' },
+  });
+
+  /* A module administrator seeds. */
+  const adminRes = fakeRes();
+  await controller.seedCatalog(reqFor({ usertype: 'admin', access: {} }), adminRes);
+  assert.equal(adminRes.statusCode, 200, JSON.stringify(adminRes.body));
+  assert.equal(adminRes.body.type, 'success');
+
+  /* Plain staff without branch write is refused. */
+  const staffRes = fakeRes();
+  await controller.seedCatalog(
+    reqFor({ usertype: 'staff', access: { item: { read: true, write: true }, branch: { read: true, write: false, delete: false } } }),
+    staffRes
+  );
+  assert.equal(staffRes.statusCode, 403);
+
+  /* Staff the matrix grants branch write seeds - the case 'settings' never
+     allowed, because the key was never in the matrix. */
+  const grantedRes = fakeRes();
+  await controller.seedCatalog(
+    reqFor({ usertype: 'staff', access: { branch: { read: true, write: true, delete: false } } }),
+    grantedRes
+  );
+  assert.equal(grantedRes.statusCode, 200, JSON.stringify(grantedRes.body));
+});

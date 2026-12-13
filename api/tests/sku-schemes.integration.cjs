@@ -232,7 +232,62 @@ test('the generate route requires item write permission', async () => {
   );
 });
 
-test('the update route requires settings write permission and validates', async () => {
+test('scheme management authorizes on the branch write matrix key, the settings pattern', async () => {
+  /* Regression: the check used to key on 'setting'/'settings', which does
+     not exist in the role matrix - so it silently granted module
+     administrators through the owner shortcut while refusing every
+     matrix-granted user. Branch configuration in this codebase guards on
+     'branch' write; schemes now do the same. */
+  const schemes = await skuSchemes.seedSchemes(db, context);
+  const scheme = schemes.find((s) => String(s.item_type) === String(typeId));
+
+  /* A module administrator manages schemes even with an empty matrix -
+     the owner shortcut, unchanged. */
+  const admin = await skuSchemes.update(
+    fakeReq({
+      user: { usertype: 'admin', access: {} },
+      params: { id: String(scheme._id) },
+      body: { template: '{type}-{seq:3}' },
+    })
+  );
+  assert.equal(admin.scheme.template, '{type}-{seq:3}');
+
+  /* A plain staff user without branch write cannot. */
+  await assert.rejects(
+    skuSchemes.update(
+      fakeReq({
+        user: { usertype: 'staff', access: { item: { read: true, write: true }, branch: { read: true, write: false } } },
+        params: { id: String(scheme._id) },
+        body: { template: '{type}-{seq:3}' },
+      })
+    ),
+    /administrator/
+  );
+
+  /* And a staff user the matrix grants branch write CAN - the proof the
+     key now exists in the matrix, because this is the case 'setting'
+     silently refused. */
+  const granted = await skuSchemes.update(
+    fakeReq({
+      user: { usertype: 'staff', access: { branch: { read: true, write: true, delete: false } } },
+      params: { id: String(scheme._id) },
+      body: { template: '{type}-{seq:4}' },
+    })
+  );
+  assert.equal(granted.scheme.template, '{type}-{seq:4}');
+
+  /* canManage on the list route follows the same key. */
+  const staffList = await skuSchemes.list(
+    fakeReq({ user: { usertype: 'staff', access: { item: { read: true }, branch: { read: true, write: false } } } })
+  );
+  assert.equal(staffList.canManage, false);
+  const grantedList = await skuSchemes.list(
+    fakeReq({ user: { usertype: 'staff', access: { item: { read: true }, branch: { read: true, write: true } } } })
+  );
+  assert.equal(grantedList.canManage, true);
+});
+
+test('the update route requires branch write permission and validates', async () => {
   const schemes = await skuSchemes.seedSchemes(db, context);
   const scheme = schemes.find((s) => String(s.item_type) === String(typeId));
   await assert.rejects(

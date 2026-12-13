@@ -35,7 +35,7 @@ async function catalogMenu(req, res) {
 }
 
 async function seedCatalog(req, res) {
-  if (!matrix.checkPermission('settings', 'write', req.user)) {
+  if (!matrix.checkPermission('branch', 'write', req.user)) {
     return fail(res, 'You do not have permission to seed the business catalog', 403);
   }
   const selection = Array.isArray(req.body?.subcategories) ? req.body.subcategories : [];
