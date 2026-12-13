@@ -1,0 +1,219 @@
+'use strict';
+
+/*
+ * The first-run wizard against a real in-memory MongoDB and a real HTTP
+ * server: the full flow, the idempotent replay, the register_state crash
+ * regression, and the permission surface around every setup endpoint.
+ */
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+const POSNIC_KEY = crypto.randomBytes(24).toString('hex');
+const POSNIC_SECRET = crypto.randomBytes(24).toString('hex');
+process.env.POSNIC_KEY = POSNIC_KEY;
+process.env.POSNIC_SECRET = POSNIC_SECRET;
+/* Desktop mode so recovery codes are generated - POSNIC_KEY alone resolves
+   the runtime to 'cloud', where the existing install behaviour is no codes. */
+process.env.POSNIC_DESKTOP = '1';
+
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoClient, ObjectId } = require('mongodb');
+
+let mongo, client, db, server, base;
+
+function wizardPayload(overrides = {}) {
+  return {
+    setup_id: 'setup-' + crypto.randomBytes(8).toString('hex'),
+    key: POSNIC_KEY,
+    secret: POSNIC_SECRET,
+    shop: {
+      name: 'Corner Textiles',
+      address: '12 Bazaar Street',
+      phone: '9876543210',
+      country: 'India',
+      country_id: '101',
+      /* register_state deliberately absent: validation marks it optional and
+         the install service used to crash on exactly this. */
+      currency: 'INR',
+    },
+    admin: {
+      firstname: 'Asha',
+      lastname: 'Rao',
+      username: 'ashaowner',
+      email: 'asha@example.invalid',
+      password: 'Owner!pass194',
+      password_confirm: 'Owner!pass194',
+    },
+    businessCategories: ['inner-wear'],
+    printDesign: { paper: 'thermal', header: 'Corner Textiles', footer: 'Thank you!' },
+    ...overrides,
+  };
+}
+
+async function post(path, body) {
+  const res = await fetch(base + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, json: await res.json() };
+}
+
+async function get(path) {
+  const res = await fetch(base + path);
+  return { status: res.status, json: await res.json() };
+}
+
+before(async () => {
+  const binary = process.env.MONGOMS_SYSTEM_BINARY;
+  mongo = await MongoMemoryServer.create({ binary: binary ? { systemBinary: binary } : {} });
+  process.env.MONGODB_URI = mongo.getUri('install_wizard_test');
+  client = new MongoClient(process.env.MONGODB_URI);
+  await client.connect();
+  db = client.db('install_wizard_test');
+
+  /* Point the repositories at the in-memory server. initializeDB honours the
+     URI set above; the statics pin it down so nothing reconnects elsewhere. */
+  const BaseModel = require('../src/models/base.model');
+  BaseModel.database = db;
+  BaseModel.mongoClient = client;
+  BaseModel._connectedUri = process.env.MONGODB_URI;
+
+  const app = require('express')();
+  app.set('trust proxy', 'loopback');
+  app.use(require('express').json());
+  app.use('/api/install', require('../src/routes/install.routes'));
+  server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  base = 'http://127.0.0.1:' + server.address().port;
+});
+
+after(async () => {
+  if (server) {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+  if (client) await client.close();
+  if (mongo) await mongo.stop();
+});
+
+test('install/status answers only the count and needsSetup before setup', async () => {
+  const { status, json } = await get('/api/install/status');
+  assert.equal(status, 200);
+  assert.deepEqual(json.data, { users: 0, needsSetup: true });
+});
+
+test('bootstrap-credentials answers on loopback before setup', async () => {
+  /* The test server listens on 127.0.0.1 and we fetch from it, so req.ip is
+     loopback; no user exists yet. */
+  const res = await fetch(base + '/api/install/bootstrap-credentials');
+  assert.equal(res.status, 200);
+  const json = await res.json();
+  assert.equal(json.data.key, POSNIC_KEY);
+  assert.equal(json.data.secret, POSNIC_SECRET);
+});
+
+test('install/catalog serves the vertical menu without authentication', async () => {
+  const { status, json } = await get('/api/install/catalog');
+  assert.equal(status, 200);
+  assert.equal(json.data.verticals.length, 7);
+  assert.ok(json.data.verticals[0].subcategories.length > 0);
+});
+
+test('the wizard refuses without the install key and secret', async () => {
+  const payload = wizardPayload();
+  delete payload.key;
+  delete payload.secret;
+  const { status } = await post('/api/install/wizard', payload);
+  assert.equal(status, 401);
+});
+
+test('the wizard validates the payload before installing anything', async () => {
+  const bad = wizardPayload({ businessCategories: [] });
+  const res = await post('/api/install/wizard', bad);
+  assert.equal(res.status, 400);
+
+  const mismatch = wizardPayload();
+  mismatch.admin.password_confirm = 'different-password';
+  const res2 = await post('/api/install/wizard', mismatch);
+  assert.equal(res2.status, 400);
+  assert.equal(await db.collection('users').countDocuments(), 0, 'nothing half-written');
+});
+
+test('full wizard flow: user, branch, catalog seed and print design, no register_state crash', async () => {
+  const payload = wizardPayload();
+  const { status, json } = await post('/api/install/wizard', payload);
+  assert.equal(status, 200, JSON.stringify(json));
+  assert.equal(json.type, 'success');
+  assert.equal(json.data.username, 'ashaowner');
+  assert.ok(Array.isArray(json.data.recoveryCodes) && json.data.recoveryCodes.length > 0,
+    'recovery codes are in the first answer');
+
+  const user = await db.collection('users').findOne({ username: 'ashaowner' });
+  assert.ok(user, 'admin user exists');
+  const branch = await db.collection('branches').findOne({ license: user.license });
+  assert.ok(branch, 'branch exists');
+  assert.equal(branch.branch_name, 'Corner Textiles');
+  assert.equal(branch.state, '', 'absent register_state installs as empty, no crash');
+
+  /* The register_state regression precisely: default customer/supplier carry
+     the optional state without throwing. */
+  const customer = await db.collection('customers').findOne({ branch_id: branch._id });
+  assert.equal(customer.state, '');
+  const supplier = await db.collection('suppliers').findOne({ branch_id: branch._id });
+  assert.equal(supplier.state, '');
+
+  /* Catalog seeding landed. */
+  assert.ok(json.data.catalog.itemTypes >= 7, 'inner-wear item types seeded');
+  const bra = await db.collection('item_types').findOne({ name: 'Bra', branch_id: branch._id });
+  assert.ok(bra, 'catalog item types in the new branch');
+
+  /* Print design landed on the branch. */
+  assert.equal(branch.print_type, 'standard', 'thermal paper maps onto the standard print type');
+  assert.equal(branch.header_print, 'Corner Textiles');
+  assert.equal(branch.footer_print, 'Thank you!');
+
+  /* Status flips once a user exists. */
+  const after1 = await get('/api/install/status');
+  assert.deepEqual(after1.json.data, { users: 1, needsSetup: false });
+});
+
+test('a repeated setup_id replays the original result and creates nothing twice', async () => {
+  const ledger = await db.collection('setup_submissions').findOne({});
+  assert.ok(ledger, 'the first submit was recorded');
+  assert.equal(ledger.result.recoveryCodes, null, 'plaintext recovery codes are not kept');
+
+  /* The same setup_id coming back over HTTP - the double-clicked submit. It
+     replays even though a user now exists, because that user is its own. */
+  const usersBefore = await db.collection('users').countDocuments();
+  const branchesBefore = await db.collection('branches').countDocuments();
+  const again = await post('/api/install/wizard', { ...wizardPayload(), setup_id: ledger.setup_id });
+  assert.equal(again.status, 200, JSON.stringify(again.json));
+  assert.equal(again.json.data.replayed, true);
+  assert.equal(again.json.data.recoveryCodes, null, 'codes are shown once, never replayed');
+  assert.match(again.json.data.recoveryNote, /shown once/);
+  assert.equal(await db.collection('users').countDocuments(), usersBefore);
+  assert.equal(await db.collection('branches').countDocuments(), branchesBefore);
+});
+
+test('once any user exists the wizard refuses with 403', async () => {
+  const { status, json } = await post('/api/install/wizard', wizardPayload());
+  assert.equal(status, 403);
+  assert.match(json.message, /already complete/i);
+  assert.equal(await db.collection('users').countDocuments(), 1, 'no second account');
+  assert.equal(await db.collection('branches').countDocuments(), 1, 'no second branch');
+});
+
+test('bootstrap-credentials is loopback-only and dies after setup', async () => {
+  /* After setup it refuses even from loopback. */
+  const res = await fetch(base + '/api/install/bootstrap-credentials');
+  assert.equal(res.status, 403);
+});
+
+test('status never leaks shop details', async () => {
+  const { json } = await get('/api/install/status');
+  assert.deepEqual(Object.keys(json.data).sort(), ['needsSetup', 'users']);
+});
