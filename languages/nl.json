@@ -5848,5 +5848,19 @@
   "lang_use_this_rate": "Dit tarief gebruiken",
   "lang_use_this_suggestion": "Deze suggestie gebruiken",
   "lang_username": "Gebruikersnaam",
-  "lang_will_be_saved": "Wordt opgeslagen"
+  "lang_will_be_saved": "Wordt opgeslagen",
+  "lang_apply_catalog_seed": "Cataloguszaaien toepassen",
+  "lang_business_catalog": "Zakelijke catalogus",
+  "lang_business_catalog_help": "Zaad de producttypen, categorieën, maten en kleurmodellen van de bedrijven die deze winkel runt in. Reeds gezaaide soorten zijn gemarkeerd; Seeding is additief: het hernoemt of vervangt nooit iets in de winkel, en maten worden samengevoegd in de bestaande variantmasters in plaats van ze te dupliceren.",
+  "lang_catalog_already_seeded": "al gezaaid",
+  "lang_catalog_categories_created": "categorieën gemaakt",
+  "lang_catalog_load_failed": "Kan de bedrijfscatalogus niet laden. Probeer het opnieuw.",
+  "lang_catalog_pick_one": "Kies ten minste één bedrijfssubcategorie om te plaatsen.",
+  "lang_catalog_seed_failed": "Kan de catalogus niet seeden.",
+  "lang_catalog_seed_summary": "Zaaien toegepast.",
+  "lang_catalog_seeded": "Cataloguszaaien toegepast.",
+  "lang_catalog_types_created": "itemtypen gemaakt",
+  "lang_catalog_types_kept": "bestaande typen bleven onaangeroerd",
+  "lang_gst_threshold_crossed_hint": "Deze prijs overschrijdt de GST-drempel van Rs.",
+  "lang_seed_selected": "Zaad geselecteerd"
 }
