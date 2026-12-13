@@ -37,13 +37,21 @@ function load() {
   if (cache) return cache;
   const master = JSON.parse(fs.readFileSync(MASTER_PATH, 'utf8'));
   const rateTable = JSON.parse(fs.readFileSync(RATES_PATH, 'utf8'));
+  /* The lowercase form is computed ONCE here, at load. Lowercasing every
+     description on every keystroke (search is a typeahead) was twenty-two
+     thousand string allocations per keypress for a scan whose input never
+     changes. SAC rows carry kind 'sac' so a typeahead can label them; HSN
+     rows are the default and carry no marker. */
   const hsn = master.hsn.map(([code, description]) => ({
     code: String(code),
     description: String(description),
+    lower: String(description).toLowerCase(),
   }));
   const sac = master.sac.map(([code, description]) => ({
     code: String(code),
     description: String(description),
+    lower: String(description).toLowerCase(),
+    kind: 'sac',
   }));
   cache = { hsn, sac, rateTable, source: master.source };
   return cache;
@@ -54,21 +62,36 @@ const MAX_RESULTS = 25;
 /*
  * Search by code prefix first, then description substring. A numeric query is
  * almost always a code being typed; a word is almost always a description.
- * Both are capped - the typeahead never needs more than a screenful.
+ * Both are capped - the typeahead never needs more than a screenful. SAC rows
+ * are searched too: they were loaded but invisible, and a service shop typing
+ * its accounting code deserves the same typeahead a goods shop gets. HSN
+ * rows rank before SAC rows inside each bucket because goods are the common
+ * case in a retail POS.
  */
 function search(query, { limit = MAX_RESULTS } = {}) {
-  const { hsn } = load();
+  const { hsn, sac } = load();
   const q = String(query || '').trim().toLowerCase();
   if (!q) return [];
   const cap = Math.min(Math.max(Number(limit) || MAX_RESULTS, 1), 50);
   const codePrefix = [];
   const descHits = [];
+  const sacPrefix = [];
+  const sacDesc = [];
   for (const row of hsn) {
     if (row.code.startsWith(q)) codePrefix.push(row);
-    else if (row.description.toLowerCase().includes(q)) descHits.push(row);
+    else if (row.lower.includes(q)) descHits.push(row);
     if (codePrefix.length >= cap && descHits.length >= cap) break;
   }
-  return codePrefix.concat(descHits).slice(0, cap);
+  for (const row of sac) {
+    if (row.code.startsWith(q)) sacPrefix.push(row);
+    else if (row.lower.includes(q)) sacDesc.push(row);
+    if (sacPrefix.length >= cap && sacDesc.length >= cap) break;
+  }
+  const strip = (row) => ({ code: row.code, description: row.description, ...(row.kind ? { kind: row.kind } : {}) });
+  return codePrefix
+    .concat(descHits, sacPrefix, sacDesc)
+    .slice(0, cap)
+    .map(strip);
 }
 
 function lookup(code) {

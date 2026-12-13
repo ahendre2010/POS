@@ -149,6 +149,9 @@ PosnicPro.receivings = {
                     selling: prior.selling,
                     mrp: prior.mrp,
                     dirty: true,
+                    hsn: String(detail.hsncode || ''),
+                    baselineSelling: prior.baselineSelling !== undefined ? prior.baselineSelling : selling,
+                    thresholdHint: prior.thresholdHint || '',
                 };
             }
             return {
@@ -160,6 +163,9 @@ PosnicPro.receivings = {
                 selling: selling,
                 mrp: mrp || '',
                 dirty: false,
+                hsn: String(detail.hsncode || ''),
+                baselineSelling: selling,
+                thresholdHint: '',
             };
         },
         suggestion: function (cost) {
@@ -191,7 +197,8 @@ PosnicPro.receivings = {
                     '<td class="text-right receiving-pricing-suggested">' + suggestedText + '</td>' +
                     '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-mrp" data-item="' + row.itemId + '" value="' + (row.mrp === '' ? '' : Number(row.mrp)) + '" placeholder="—"></td>' +
                     '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-selling" data-item="' + row.itemId + '" value="' + Number(row.selling || 0) + '"></td>' +
-                    '<td class="text-center">' + (row.dirty ? '<i class="feather icon-check text-success" data-toggle="tooltip" title="Will be saved" data-t-title="lang_will_be_saved"></i>' : '') + '</td>' +
+                    '<td class="text-center">' + (row.dirty ? '<i class="feather icon-check text-success" data-toggle="tooltip" title="Will be saved" data-t-title="lang_will_be_saved"></i>' : '') +
+                        (row.thresholdHint ? '<i class="feather icon-alert-triangle text-warning receiving-pricing-threshold-hint" data-toggle="tooltip" title="' + $('<div>').text(row.thresholdHint).html() + '"></i>' : '') + '</td>' +
                     '</tr>';
                 $tbody.append(html);
             });
@@ -205,6 +212,43 @@ PosnicPro.receivings = {
             row.mrp = mrpVal === '' ? '' : parseFloat(mrpVal);
             row.dirty = true;
             $('#' + row.key).addClass('receiving-pricing-dirty');
+            this.checkThreshold(row);
+        },
+        /*
+         * GST price-threshold hint (apparel/footwear chapters 61-64 rate
+         * rules). When an edit moves the selling price across the rule's
+         * threshold, the rate the item currently carries may now be wrong -
+         * so the panel says so, once per price decision, in the row itself.
+         * Non-blocking by contract: pricing is the operator's call and the
+         * tax rate is theirs too; the hint only makes the consequence
+         * visible. One rate-suggestion lookup per edit, only for rows whose
+         * item carries an HSN at all, and only when the answer actually
+         * carries a threshold - chapters without one never produce noise.
+         */
+        checkThreshold: function (row) {
+            if (!row || !row.hsn) return;
+            var selling = Number(row.selling);
+            var baseline = Number(row.baselineSelling);
+            if (!Number.isFinite(selling) || !Number.isFinite(baseline) || selling === baseline) {
+                row.thresholdHint = '';
+                return;
+            }
+            var generation = this._generation;
+            PosnicPro.get({ url: 'hsn/rate-suggestion?hsn=' + encodeURIComponent(row.hsn) + '&saleValue=' + encodeURIComponent(selling) }, function (response) {
+                var d = response && response.data;
+                if (!d || d.thresholdSaleValue == null || !Number.isFinite(Number(d.thresholdSaleValue))) return;
+                var threshold = Number(d.thresholdSaleValue);
+                var crossed = (baseline <= threshold) !== (selling <= threshold);
+                row.thresholdHint = crossed
+                    ? PosnicPro.i18n.t('lang_gst_threshold_crossed_hint', 'This price crosses the GST threshold of Rs.' + threshold + ' for its HSN - the suggested tax rate changes from ' + d.lowRate + '% to ' + d.highRate + '% here. Review the item tax rate.')
+                    : '';
+                var cell = $('#' + row.key + ' td').last();
+                if (!cell.length) return;
+                cell.find('.receiving-pricing-threshold-hint').remove();
+                if (row.thresholdHint) {
+                    cell.append($('<i class="feather icon-alert-triangle text-warning receiving-pricing-threshold-hint" data-toggle="tooltip"></i>').attr('title', row.thresholdHint));
+                }
+            }, function () { /* a missing suggestion never blocks pricing */ });
         },
         /* Explicit operator action: suggestions prefill the selling price of
            every row that HAS a suggestion. Explicitly chosen, visibly shown -
@@ -228,6 +272,8 @@ PosnicPro.receivings = {
                 applied += 1;
             });
             this.render();
+            var self = this;
+            (this.rows || []).forEach(function (row) { if (row.dirty) self.checkThreshold(row); });
             if (!applied) {
                 PosnicPro.alert('warning', PosnicPro.i18n.t('lang_no_cost_no_suggestion', 'No line has a cost to base a suggestion on.'));
             }

@@ -182,6 +182,76 @@
             PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
         });
     });
+
+    /* ---------------------------------------------------------------
+       Business catalog seeding (existing installations). The first-run
+       wizard seeds a NEW shop; this tab is how an EXISTING shop seeds the
+       same catalog later - a second vertical, a vertical added after
+       signup. It lives here on the inventory settings page because that is
+       where item types belong, never in a Features card. The tree is the
+       catalog's own verticals and subcategories; a subcategory the branch
+       already carries is pre-marked and disabled, because seeding is
+       additive and re-seeding it changes nothing. */
+    function catalogFailed() {
+        PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_load_failed', 'Could not load the business catalog. Please try again.'));
+    }
+    function renderCatalogTree(menu) {
+        var host = $('#catalog_seed_tree').empty();
+        (menu.verticals || []).forEach(function (vertical) {
+            var box = $('<div class="catalog-vertical mb-2"></div>').appendTo(host);
+            $('<div class="font-weight-bold"></div>').text(vertical.label).appendTo(box);
+            (vertical.subcategories || []).forEach(function (sub) {
+                var label = $('<label class="d-block ml-3 catalog-subcategory"></label>').appendTo(box);
+                var checkbox = $('<input type="checkbox" class="catalog-seed-check">').val(sub.id).prependTo(label);
+                label.append(document.createTextNode(' ' + sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
+                if (sub.seeded) {
+                    checkbox.prop('disabled', true).prop('checked', true);
+                    label.addClass('text-muted catalog-seeded');
+                    label.append($('<small class="ml-1"></small>').text(PosnicPro.i18n.t('lang_catalog_already_seeded', 'already seeded')));
+                }
+            });
+        });
+    }
+    function loadCatalogTree() {
+        if (!$('#catalog_seed_tree').length) return;
+        $('#catalog_seed_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
+        PosnicPro.get({ url: 'setup/catalog' }, function (response) {
+            if (response.type !== 'success' || !response.data) { $('#catalog_seed_status').text(''); catalogFailed(); return; }
+            $('#catalog_seed_status').text('');
+            renderCatalogTree(response.data);
+        }, function () { $('#catalog_seed_status').text(''); catalogFailed(); });
+    }
+    function renderCatalogResult(result) {
+        var host = $('#catalog_seed_result').empty();
+        if (!result) return;
+        var summary = PosnicPro.i18n.t('lang_catalog_seed_summary', 'Seeding applied.')
+            + ' ' + (result.categories.created || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_categories_created', 'categories created') + ', '
+            + (result.itemTypes.created || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_types_created', 'item types created') + ', '
+            + (result.itemTypes.existing || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_types_kept', 'existing types kept untouched');
+        $('<div class="small text-muted catalog-seed-summary"></div>').text(summary).appendTo(host);
+    }
+    $(document).on('shown.bs.tab', 'a[href="#inv-sub-catalog"]', loadCatalogTree);
+    $(document).on('click', '#catalog_seed_apply', function () {
+        var selected = $('.catalog-seed-check:checked:not(:disabled)').map(function () { return $(this).val(); }).get();
+        if (!selected.length) {
+            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_catalog_pick_one', 'Choose at least one business subcategory to seed.'));
+            return;
+        }
+        var button = $(this).prop('disabled', true);
+        PosnicPro.post({ url: 'setup/seed-catalog', data: JSON.stringify({ subcategories: selected }) }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success') {
+                PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
+                return;
+            }
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_catalog_seeded', 'Catalog seeding applied.'));
+            renderCatalogResult(response.data);
+            loadCatalogTree();
+        }, function () {
+            button.prop('disabled', false);
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
+        });
+    });
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', loadIdentifierSetting);
     $(document).on('change', '#internal_identifiers_enabled', function () {
         var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_save').prop('disabled');

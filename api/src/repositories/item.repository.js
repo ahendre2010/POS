@@ -1750,6 +1750,7 @@ class ItemRepository extends BaseModel {
           available_quantity: 1,
           track_inventory: 1,
           barcode_id: 1,
+          hsncode: 1,
         },
       })
       .sort({ variant_value: 1 })
@@ -1768,6 +1769,7 @@ class ItemRepository extends BaseModel {
         available_quantity: r.available_quantity || 0,
         track_inventory: r.track_inventory === true,
         barcode_id: r.barcode_id || '',
+        hsncode: r.hsncode || '',
       })),
       message: 'success',
     };
@@ -3802,6 +3804,9 @@ class ItemRepository extends BaseModel {
         // Additive: the receiving pricing panel prices what arrived and
         // expands a variant family into one row per member.
         mrp_price: item.mrp_price || 0,
+        // Additive: the pricing panel's GST-threshold hint needs the item's
+        // HSN to ask the rate-suggestion endpoint.
+        hsncode: item.hsncode || '',
         variant_group_id: item.variant_group_id ? String(item.variant_group_id) : '',
         variant_value: item.variant_value || '',
         variant_axis: item.variant_axis || '',

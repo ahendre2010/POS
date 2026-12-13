@@ -32,7 +32,7 @@ after(async () => {
 
 let typeId;
 beforeEach(async () => {
-  for (const name of ['sku_schemes', 'item_types', 'items', 'branches']) {
+  for (const name of ['sku_schemes', 'sku_scheme_counters', 'item_types', 'items', 'branches']) {
     await db.collection(name).deleteMany({});
   }
   await db.collection('branches').insertOne({ _id: branch, license, branch_name: 'Main' });
@@ -152,7 +152,10 @@ test('concurrent generation never hands out the same sequence twice', async () =
   const skus = runs.map((r) => r.sku);
   assert.equal(new Set(skus).size, 12, `12 concurrent generations, ${new Set(skus).size} distinct SKUs`);
   const scheme = await db.collection('sku_schemes').findOne({ item_type: String(typeId) });
-  assert.equal(scheme.next_seq, 13, 'the sequence advanced exactly once per generation');
+  const lane = await db.collection('sku_scheme_counters').findOne({ scheme_id: scheme._id });
+  assert.ok(lane, 'the installation-local lane exists');
+  assert.equal(lane.next_seq, 13, 'the lane advanced exactly once per generation');
+  assert.equal(scheme.next_seq, 1, 'the embedded legacy counter is never incremented after lane seeding');
 });
 
 test('a SKU collision with an existing item burns the sequence and moves on', async () => {
@@ -317,4 +320,50 @@ test('the list route seeds and presents schemes with a next-sequence preview', a
   assert.equal(typed.item_type_name, 'Shirt');
   assert.equal(typeof typed.next_seq, 'number');
   assert.equal(result.canManage, true);
+});
+
+/* ----------------------------------------------------- lane sync shape */
+
+test('an upgrading installation continues its sequence from the embedded counter', async () => {
+  /* Legacy state: a scheme whose embedded next_seq reached 41 under the old
+     synced-counter design, with no lane yet. */
+  const schemes = await skuSchemes.seedSchemes(db, context);
+  const scheme = schemes.find((s) => String(s.item_type) === String(typeId));
+  await db.collection('sku_schemes').updateOne({ _id: scheme._id }, { $set: { next_seq: 41 } });
+  await db.collection('sku_scheme_counters').deleteMany({});
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { colour: 'Black', size: '42' },
+  });
+  assert.ok(result.sku.endsWith('-041'), `migration seeds the lane from 41, got ${result.sku}`);
+  assert.equal(result.sequence, 41);
+});
+
+test('two installations sharing a scheme never clobber each other\'s counter', async () => {
+  /* Simulate sync convergence: both installations hold the SAME scheme doc
+     (same _id, synced template data) but each keeps its own local lane. The
+     shared embedded next_seq freezes at seed time; neither installation
+     rewrites it. */
+  const schemes = await skuSchemes.seedSchemes(db, context);
+  const scheme = schemes.find((s) => String(s.item_type) === String(typeId));
+
+  /* Installation A allocates twice. */
+  await skuSchemes.generateSku(db, context, { itemType: String(typeId), attributes: { colour: 'Black', size: '42' } });
+  await skuSchemes.generateSku(db, context, { itemType: String(typeId), attributes: { colour: 'Black', size: '42' } });
+
+  /* A "sync" of the scheme document - last-writer-wins on template data -
+     must not move the local counter. Simulate by rewriting the embedded
+     next_seq backwards, exactly what an old peer's clobbering write did. */
+  await db.collection('sku_schemes').updateOne({ _id: scheme._id }, { $set: { next_seq: 1 } });
+
+  const third = await skuSchemes.generateSku(db, context, { itemType: String(typeId), attributes: { colour: 'Black', size: '42' } });
+  assert.equal(third.sequence, 3, `the lane is authoritative; a clobbered embedded value cannot rewind allocation, got ${third.sequence}`);
+  assert.equal(third.sku, 'SHT-BK-42-003');
+});
+
+test('the list route presents the lane value, not the frozen embedded one', async () => {
+  await skuSchemes.generateSku(db, context, { itemType: String(typeId), attributes: { colour: 'Black', size: '42' } });
+  const result = await skuSchemes.list(fakeReq());
+  const typed = result.schemes.find((s) => s.item_type === String(typeId));
+  assert.equal(typed.next_seq, 2, 'next allocation preview comes from the lane');
 });

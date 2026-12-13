@@ -36,4 +36,9 @@ module.exports = [
         require('../../services/search-providers').providers.filter((p) => p.route === 'users')
       ),
   },
+  {
+    id: '005-sku-scheme-backstops',
+    description: 'Collapse duplicate SKU schemes, add unique backstops, seed local sequence lanes',
+    up: require('./sku-scheme-backstops'),
+  },
 ];

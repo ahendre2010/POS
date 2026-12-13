@@ -14,6 +14,30 @@
  * The endpoint only ever SUGGESTS: it fills blank intake fields and the
  * operator can edit the result. Nothing here writes an item.
  *
+ * SYNC SHAPE (see api/src/sync/collections.json and docs/PURCHASE_INTAKE.md):
+ * the scheme document - license, branch, item type, template, active flag -
+ * is shared business data and syncs. The sequence counter does NOT. A synced
+ * `next_seq` is a last-writer-wins integer: two installations allocating
+ * offline both win their own write, one clobbered update is lost on sync,
+ * and the loser re-hands numbers it already used. So the counter lives in
+ * the installation-local `sku_scheme_counters` lane collection, one lane per
+ * scheme per installation, and allocation increments only the local lane.
+ *
+ * That split does NOT make cross-installation collisions impossible - two
+ * tills offline at once can still render the same number from the same
+ * template, because neither can see the other's items. Correctness there is
+ * exactly what it always was: the branch-scoped uniqueness check inside
+ * generation (a collision burns the number and retries), and the startup
+ * health scan of barcodes/SKUs after catalogues converge. What the split
+ * removes is the certain, systematic re-collision that a synced counter
+ * guaranteed on every convergence. Gaps in a sequence cost nothing; a
+ * duplicated SKU costs a miscounted shelf.
+ *
+ * The legacy embedded `next_seq` field is still written on new scheme docs
+ * (mixed-version installations read it) and serves once as the seed value
+ * of the local lane (migration 005). After seeding it is never incremented
+ * by this version and syncs as inert template data.
+ *
  * Template rules from the benchmark: uppercase letters/digits/dashes only;
  * letters O and I are dropped from attribute-derived fragments because
  * digits 0 and 1 legitimately appear in sizes and sequences and a printed
@@ -27,6 +51,11 @@ const internalIdentifiers = require('./internal-identifiers');
 const { allowed, fail } = require('../utils/branch-access');
 
 const COLLECTION = 'sku_schemes';
+/* Installation-local sequence lanes. NEVER synced - see the header. One lane
+   per scheme per installation, keyed (license, branch_id, scheme_id); the
+   installation dimension is inherent because the collection itself does not
+   travel. */
+const COUNTERS_COLLECTION = 'sku_scheme_counters';
 const MAX_ATTEMPTS = 25;
 const LENGTH_GUIDANCE = 16;
 const TOKEN_RE = /\{([a-z]+)(?::(\d+))?\}/g;
@@ -260,19 +289,76 @@ async function seedSchemesUnlocked(db, context) {
   return existing;
 }
 
-function presentScheme(scheme) {
+
+/* ------------------------------------------------------------ generation */
+
+/*
+ * Allocate the next sequence value from the installation-local lane.
+ *
+ * The lane is seeded once from the scheme's embedded `next_seq` (written by
+ * this or an older version), so an installation upgrading in place continues
+ * where it left off instead of restarting at 1 and burning its way through
+ * every SKU it ever generated. After seeding the embedded field is inert.
+ *
+ * Callers already hold the license-scoped write lock, so the read-seed-inc
+ * sequence cannot race within a process. Across processes on one database
+ * (a cloud deployment serving the same shop twice) the unique lane key is
+ * the backstop: a losing seed insert hits duplicate-key and retries as an
+ * ordinary increment. Migration 005 creates that index; the retry here
+ * costs nothing when it is absent because the insert simply wins.
+ */
+async function allocateSequence(db, wall, scheme) {
+  const counters = db.collection(COUNTERS_COLLECTION);
+  const key = { license: wall.license, branch_id: wall.branch_id, scheme_id: scheme._id };
+  for (let tries = 0; tries < 3; tries += 1) {
+    const result = await counters.findOneAndUpdate(
+      key,
+      { $inc: { next_seq: 1 }, $set: { updated_date: new Date() } },
+      { returnDocument: 'before' }
+    );
+    const lane = result && (result.value || result);
+    if (lane && lane._id) return lane.next_seq;
+    const seed = Number(scheme.next_seq) || 1;
+    try {
+      await counters.insertOne({
+        ...key,
+        next_seq: seed + 1,
+        seeded_from: 'scheme-next-seq',
+        created_date: new Date(),
+      });
+      return seed;
+    } catch (error) {
+      if (error && error.code === 11000) continue;
+      throw error;
+    }
+  }
+  const error = new Error('Could not allocate a SKU sequence lane.');
+  error.code = 'lane-exhausted';
+  throw error;
+}
+
+/* Read the lane values for display; a scheme never allocated on this
+   installation falls back to its embedded seed. */
+async function laneValues(db, wall, schemes) {
+  if (!schemes.length) return new Map();
+  const lanes = await db
+    .collection(COUNTERS_COLLECTION)
+    .find({ license: wall.license, branch_id: wall.branch_id, scheme_id: { $in: schemes.map((s) => s._id) } })
+    .toArray();
+  return new Map(lanes.map((lane) => [String(lane.scheme_id), lane.next_seq]));
+}
+
+function presentScheme(scheme, laneNext) {
   return {
     id: String(scheme._id),
     item_type: scheme.item_type || null,
     item_type_name: scheme.item_type_name || '',
     item_type_code: scheme.item_type_code || '',
     template: scheme.template,
-    next_seq: scheme.next_seq,
+    next_seq: laneNext != null ? laneNext : scheme.next_seq,
     active: scheme.active !== false,
   };
 }
-
-/* ------------------------------------------------------------ generation */
 
 /*
  * Allocate the sequence and render inside the shared license-scoped write
@@ -302,16 +388,12 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
     : null;
   const typeCode = scheme.item_type_code || (typeDoc && typeDoc.code) || '';
   const collection = db.collection('items');
-  const schemesCol = db.collection(COLLECTION);
 
   return itemBarcodes.withWriteLock(context, async () => {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const allocated = await schemesCol.findOneAndUpdate(
-        { _id: scheme._id, ...wall },
-        { $inc: { next_seq: 1 } },
-        { returnDocument: 'before' }
-      );
-      const seq = (allocated && (allocated.value || allocated).next_seq) || scheme.next_seq;
+      /* The sequence comes from the installation-local lane, never from the
+         synced scheme document - see the module header for why. */
+      const seq = await allocateSequence(db, wall, scheme);
       const sku = render(scheme.template, { typeCode, attributes, seq });
       if (!sku) continue;
       const clash = await internalIdentifiers.skuConflict(collection, sku, {
@@ -355,8 +437,10 @@ async function list(req) {
   const c = await require('../utils/branch-access').context(req);
   const context = { branchId: c.branchId, licenseId: c.license };
   const schemes = await seedSchemes(req.db, context);
+  const wall = schemeWall(context);
+  const lanes = await laneValues(req.db, wall, schemes);
   return {
-    schemes: schemes.map(presentScheme),
+    schemes: schemes.map((s) => presentScheme(s, lanes.get(String(s._id)))),
     canManage: canWrite(req.user),
   };
 }
@@ -418,6 +502,8 @@ async function generate(req) {
 
 module.exports = {
   COLLECTION,
+  COUNTERS_COLLECTION,
+  allocateSequence,
   parseTemplate,
   validateTemplate,
   fragment,

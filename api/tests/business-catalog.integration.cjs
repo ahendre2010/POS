@@ -161,3 +161,39 @@ test('the seed-catalog endpoint authorizes on the branch write matrix key', asyn
   );
   assert.equal(grantedRes.statusCode, 200, JSON.stringify(grantedRes.body));
 });
+
+
+test('the catalog menu annotates seeded subcategories for the settings tree', async () => {
+  const controller = require('../src/controllers/setup.controller');
+  await db.collection('item_types').deleteMany({});
+  await catalog.applyCatalog(db, ['inner-wear'], context);
+  const req = {
+    db,
+    user: { license, branch_id: branch, username: 'owner' },
+    tenantContext: { licenseId: String(license), branchId: String(branch), branchName: 'Main' },
+  };
+  const response = await new Promise((resolve) => {
+    controller.catalogMenu(req, { json: resolve, status: () => ({ json: resolve }) });
+  });
+  const verticals = response.data.verticals;
+  const clothing = verticals.find((v) => v.id === 'clothing-women') || verticals.flatMap((v) => v.subcategories).find((s) => s.id === 'inner-wear');
+  const inner = verticals.flatMap((v) => v.subcategories).find((s) => s.id === 'inner-wear');
+  assert.equal(inner.seeded, true, 'a seeded subcategory is marked');
+  const others = verticals.flatMap((v) => v.subcategories).filter((s) => s.id !== 'inner-wear');
+  assert.ok(others.every((s) => !s.seeded), 'unseeded subcategories carry no mark');
+});
+
+test('concurrent seeding of the same selection cannot duplicate records', async () => {
+  await db.collection('item_types').deleteMany({});
+  await db.collection('categories').deleteMany({});
+  await db.collection('variants').deleteMany({});
+  /* The write lock serializes the find-then-insert pairs: twelve parallel
+     applications of the same subcategory create exactly one set. */
+  const results = await Promise.all(
+    Array.from({ length: 6 }, () => catalog.applyCatalog(db, ['inner-wear'], context))
+  );
+  const bras = await db.collection('item_types').countDocuments({ name: 'Bra' });
+  assert.equal(bras, 1, 'no duplicate types however parallel the seeding');
+  assert.equal(results.filter((r) => r.status).length, 6, 'every caller gets an honest answer');
+  assert.ok(results.some((r) => r.itemTypes.created > 0), 'one of them did the creating');
+});

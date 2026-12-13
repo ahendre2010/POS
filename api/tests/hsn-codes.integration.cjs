@@ -96,3 +96,21 @@ test('excluded headings do not match the made-up-textiles threshold rule', () =>
   const out = hsn.suggestRate('6309', 100);
   assert.equal(out.ruleId !== 'made-up-textiles-threshold' || out.found === false, true);
 });
+
+test('SAC rows are searched too and carry their kind marker', () => {
+  const { sac } = hsn.load();
+  const sample = sac[0];
+  const byCode = hsn.search(sample.code);
+  assert.ok(byCode.some((r) => r.code === sample.code && r.kind === 'sac'), 'a SAC code prefix finds the SAC row');
+  const word = sample.description.split(/\s+/).find((w) => w.length > 4);
+  if (word) {
+    const byDesc = hsn.search(word.toLowerCase());
+    assert.ok(byDesc.length <= 25, 'the cap still holds with SAC rows included');
+  }
+});
+
+test('search results do not leak the precomputed lowercase key', () => {
+  const rows = hsn.search('shirt');
+  assert.ok(rows.length > 0);
+  assert.ok(rows.every((r) => r.lower === undefined), 'lower is an internal scan aid, not response data');
+});
