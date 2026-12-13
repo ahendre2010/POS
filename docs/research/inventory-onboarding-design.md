@@ -427,18 +427,21 @@ New item provenance fields (`intake_batch_id`, `intake_row_key`,
 `identifier_provenance`) ride the existing `items` branch lane and require no
 new collection lane. Generated identifiers are ordinary item fields after write.
 
-`purchase_orders` is currently listed as undecided even though receivings sync.
-This work does not silently solve that lane. The implementation must either:
-
-- classify/configure purchase orders consistently in POS and document the exact
-  private Gateway/agent rollout required outside this repository, or
-- explicitly document that the existing purchase-order feature remains local in
-  the current sync configuration and that intake does not worsen it.
+`purchase_orders` is classified as branch-scoped shared business data, matching
+`receivings`: an order raised on one authorized installation is commercial
+truth the rest of the shop needs to see, and deleting a draft uses the existing
+branch-scoped recycle-bin path. The POS manifest therefore contains the lane,
+but the private Gateway and sync-agent must add/ship the matching lane before a
+cloud-enabled installer can claim end-to-end delivery. That rollout order is an
+explicit external deployment requirement, not something this public repository
+can satisfy by copying private code into the build.
 
 Intake preview state, label selections, printer settings and print jobs are
 installation-local by design. No print/payment/stock command journal may be
 replicated for replay. Stock movement remains in `receivings` / stock logs and
-uses their existing lanes.
+uses their existing lanes. The intake implementation intentionally does not
+write stock itself: `receive_now` routes the operator into normal receiving
+until receiving writes gain batch-level idempotency.
 
 ## Implementation ownership boundaries
 

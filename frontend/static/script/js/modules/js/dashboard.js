@@ -954,9 +954,12 @@ PosnicPro.dashboard.INVENTORY_STEPS = [
     { key: 'supplier', live: 'suppliers', hash: '#/suppliers/new', module: 'supplier', access: 'write',
       label: '<lang class="lang_inventory_step_supplier">Add your supplier</lang>',
       hint: '<lang class="lang_inventory_step_supplier_hint">Purchases and receiving need the supplier the stock came from</lang>' },
+    { key: 'purchase', live: 'purchaseOrders', hash: '#/purchaseorders/new', module: 'receiving', access: 'write',
+      label: '<lang class="lang_inventory_step_purchase">Paste your first purchase intake</lang>',
+      hint: '<lang class="lang_inventory_step_purchase_hint">Open a new purchase order and use Paste or scan supplier lines - review writes catalog and order together</lang>' },
     { key: 'receiving', live: 'receiving', hash: '#/receivings/new', module: 'receiving', access: 'write',
       label: '<lang class="lang_inventory_step_receiving">Receive your first stock</lang>',
-      hint: '<lang class="lang_inventory_step_receiving_hint">Enter the supplier invoice or packing-list lines, then save the receiving</lang>' },
+      hint: '<lang class="lang_inventory_step_receiving_hint">Confirm the physical quantities on the committed order or in the receiving flow - stock changes only here</lang>' },
     { key: 'labels', local: true, hash: '#/items', module: 'item', access: 'read', action: 'open-labels',
       label: '<lang class="lang_print_shelf_labels">Print shelf / product labels</lang>',
       hint: '<lang class="lang_inventory_step_labels_hint">Choose the label design and printer, then print one test label</lang>' },
@@ -987,10 +990,13 @@ PosnicPro.dashboard.canOpenInventoryStep = function (step) {
        is not offered a page they cannot use. */
     if (!PosnicPro.aclLoaded || !PosnicPro.aclLoaded()) { return true; }
     if (!PosnicPro.checkAccess(step.module, step.access)) { return false; }
-    if (step.key === 'receiving') {
+    if (step.key === 'receiving' || step.key === 'purchase') {
         var pos = (PosnicPro.userACL || {}).pos || {};
         var owner = PosnicPro.authority && PosnicPro.authority.moduleAdmin(PosnicPro.local.get('usertype'));
         if (pos.purchase_receive === false && !owner) { return false; }
+        /* Purchase intake writes catalog items as well as the order, so the
+           step also needs item write - the same rule the server enforces. */
+        if (step.key === 'purchase' && !PosnicPro.checkAccess('item', 'write')) { return false; }
     }
     return true;
 };

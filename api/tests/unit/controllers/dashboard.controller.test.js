@@ -145,7 +145,7 @@ describe('receipt setup checklist', () => {
 
   test('returns non-demo inventory onboarding progress with branch-scoped supplier access', async () => {
     const BaseModel = require('../../../src/models/base.model');
-    const queries = { items: [], suppliers: [], receivings: [] };
+    const queries = { items: [], suppliers: [], receivings: [], purchase_orders: [] };
     BaseModel.prototype.getCollection = jest.fn().mockImplementation(async (name) => ({
       findOne: jest.fn().mockResolvedValue({ logo: '/uploads/shop.png' }),
       countDocuments: jest.fn().mockImplementation((filter) => {
@@ -163,7 +163,12 @@ describe('receipt setup checklist', () => {
       const payload = res.json.mock.calls[0][0];
 
       expect(payload.type).toBe('success');
-      expect(payload.data.inventory).toEqual({ items: true, suppliers: true, receiving: true });
+      expect(payload.data.inventory).toEqual({
+        items: true,
+        suppliers: true,
+        purchaseOrders: false,
+        receiving: true,
+      });
       expect(queries.items).toHaveLength(2);
       expect(queries.items[1].demo_pack).toEqual({ $exists: false });
       expect(queries.items[1].is_deleted).toEqual({ $ne: true });
@@ -177,6 +182,8 @@ describe('receipt setup checklist', () => {
       expect(queries.receivings[0].receiving_id.$not).toBeInstanceOf(RegExp);
       expect(queries.receivings[0].$or[0].receiving_status.$in).toContain('Received');
       expect(queries.receivings[0].$or.some((clause) => clause.status === 'received')).toBe(true);
+      expect(queries.purchase_orders[0].branch_id).toBeDefined();
+      expect(queries.purchase_orders[0].license).toBeDefined();
       expect(dataSharing.scopeBranch).toHaveBeenCalledWith(
         'suppliers',
         expect.anything(),

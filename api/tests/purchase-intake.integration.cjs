@@ -51,14 +51,20 @@ beforeEach(async () => {
   categoryId = new ObjectId();
   unitId = new ObjectId();
   taxId = new ObjectId();
+  /* Branch-owned references: sharing defaults OFF, so intake resolution -
+     exactly like supplier reads everywhere - sees only this branch's rows. */
+  const owned = { branch_id: branch, branch_access: [{ branch_id: branch }] };
   await db.collection('suppliers').insertOne({
     _id: supplierId,
     license,
     supplier_name: 'ABC Traders',
+    ...owned,
   });
-  await db.collection('categories').insertOne({ _id: categoryId, license, category_name: 'Grocery' });
-  await db.collection('unit').insertOne({ _id: unitId, license, unit_name: 'piece' });
-  await db.collection('grouptax').insertOne({ _id: taxId, license, tax_name: 'GST 5%' });
+  await db
+    .collection('categories')
+    .insertOne({ _id: categoryId, license, category_name: 'Grocery', ...owned });
+  await db.collection('unit').insertOne({ _id: unitId, license, unit_name: 'piece', ...owned });
+  await db.collection('grouptax').insertOne({ _id: taxId, license, tax_name: 'GST 5%', ...owned });
 });
 
 function payload(rows, extra = {}) {
@@ -111,7 +117,7 @@ function mockItemIntake(behavior) {
           branch_access: [{ branch_id: branch }],
           name: r.name,
           itemid: r.sku || '',
-          barcode_id: r.barcode || '',
+          barcode_id: r.barcode || (r.generate && r.generate.barcode ? 'GEN-' + r.row_key : ''),
           intake_batch_id: options.batchId,
           intake_row_key: r.row_key,
           del_status: 0,
@@ -145,33 +151,217 @@ async function seedItem(fields) {
 }
 
 test('preview matches an exact barcode authoritatively and writes nothing', async () => {
-  const existing = await seedItem({ name: 'Tata Salt 1kg', barcode_id: '8901234567890', itemid: 'SKU1' });
-  const result = await intake.preview(
-    db,
-    payload([row({ barcode: '8901234567890' })]),
-    context
-  );
+  const existing = await seedItem({
+    name: 'Tata Salt 1kg',
+    barcode_id: '8901234567890',
+    itemid: 'SKU1',
+  });
+  const result = await intake.preview(db, payload([row({ barcode: '8901234567890' })]), context);
   assert.equal(result.ok, true);
   assert.equal(result.rows[0].status, 'use-existing');
   assert.equal(result.rows[0].match.strategy, 'barcode');
   assert.equal(result.rows[0].match.item_id, String(existing));
-  assert.equal(await db.collection('items').countDocuments({ intake_batch_id: result.batch_id }), 0);
+  assert.equal(
+    await db.collection('items').countDocuments({ intake_batch_id: result.batch_id }),
+    0
+  );
   assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
 });
 
 test('preview matches a barcode stored as an alternate, not only the primary', async () => {
-  const existing = await seedItem({ name: 'Other', barcode_id: '111', barcodes: ['222'], itemid: 'SKU2' });
+  const existing = await seedItem({
+    name: 'Other',
+    barcode_id: '111',
+    barcodes: ['222'],
+    itemid: 'SKU2',
+  });
   const result = await intake.preview(db, payload([row({ barcode: '222' })]), context);
   assert.equal(result.rows[0].status, 'use-existing');
   assert.equal(result.rows[0].match.item_id, String(existing));
 });
 
-test('preview falls back to exact SKU when barcode does not match', async () => {
+test('a SKU match whose pasted barcode is unknown needs explicit review, not silent reuse', async () => {
   const existing = await seedItem({ name: 'X', barcode_id: '999', itemid: 'SKU9' });
   const result = await intake.preview(db, payload([row({ sku: 'SKU9', barcode: '000' })]), context);
-  assert.equal(result.rows[0].status, 'use-existing');
+  assert.equal(result.rows[0].status, 'needs-review');
   assert.equal(result.rows[0].match.strategy, 'sku');
   assert.equal(result.rows[0].match.item_id, String(existing));
+  assert.ok(result.rows[0].warnings.some((w) => w.field === 'barcode'));
+  /* A SKU match with NO pasted barcode is plain use-existing, and one whose
+     barcode is already on the item is too - only the unknown-code case is
+     a decision. */
+  const bare = await intake.preview(db, payload([row({ sku: 'SKU9', barcode: '' })]), context);
+  assert.equal(bare.rows[0].status, 'use-existing');
+  const onItem = await intake.preview(db, payload([row({ sku: 'SKU9', barcode: '999' })]), context);
+  assert.equal(onItem.rows[0].status, 'use-existing');
+});
+
+test('a barcode and a SKU matching DIFFERENT items is a named cross-identifier conflict', async () => {
+  const a = await seedItem({ name: 'Product A', barcode_id: 'BC-A', itemid: 'SKU-A' });
+  const b = await seedItem({ name: 'Product B', barcode_id: 'BC-B', itemid: 'SKU-B' });
+  const result = await intake.preview(
+    db,
+    payload([row({ barcode: 'BC-A', sku: 'SKU-B', name: 'Whatever' })]),
+    context
+  );
+  assert.equal(result.rows[0].status, 'needs-review');
+  assert.equal(result.rows[0].match.strategy, 'conflict');
+  assert.equal(result.rows[0].match.conflict.barcode_item_id, String(a));
+  assert.equal(result.rows[0].match.conflict.sku_item_id, String(b));
+  assert.ok(
+    result.rows[0].warnings.some(
+      (w) => w.message.includes('Product A') && w.message.includes('Product B')
+    )
+  );
+  /* The same item hit by both codes is not a conflict. */
+  const c = await seedItem({ name: 'Product C', barcode_id: 'BC-C', itemid: 'SKU-C' });
+  const same = await intake.preview(
+    db,
+    payload([row({ barcode: 'BC-C', sku: 'SKU-C', name: 'Product C' })]),
+    context
+  );
+  assert.equal(same.rows[0].status, 'use-existing');
+  assert.equal(same.rows[0].match.item_id, String(c));
+});
+
+test('the same product name pasted on two rows is a blocking duplicate, not silent repetition', async () => {
+  const result = await intake.preview(
+    db,
+    payload([
+      row({ row_key: 'r1', name: 'Tata Salt 1kg', barcode: '' }),
+      row({ row_key: 'r2', name: '  tata salt  1kg', barcode: '777', quantity: 12 }),
+    ]),
+    context
+  );
+  assert.equal(result.rows[0].status, 'error');
+  assert.equal(result.rows[1].status, 'error');
+  assert.ok(
+    result.rows.every((r) =>
+      r.errors.some((e) => e.field === 'name' && e.message.includes('combine'))
+    )
+  );
+});
+
+test('an ambiguous reference name is needs-review like the catalog batch, never first-wins', async () => {
+  await db.collection('categories').insertOne({
+    license,
+    branch_id: branch,
+    branch_access: [{ branch_id: branch }],
+    category_name: 'Grocery',
+  });
+  const result = await intake.preview(db, payload([row({ barcode: '881' })]), context);
+  assert.equal(result.rows[0].status, 'needs-review');
+  assert.ok(
+    result.rows[0].warnings.some(
+      (w) => w.field === 'category' && w.message.includes('More than one')
+    )
+  );
+});
+
+test('blank selling price blocks in review exactly as the catalog batch rejects it', async () => {
+  const result = await intake.preview(
+    db,
+    payload([row({ barcode: '882', selling_price: null })]),
+    context
+  );
+  assert.equal(result.rows[0].status, 'error');
+  assert.ok(result.rows[0].errors.some((e) => e.field === 'selling_price'));
+  const negative = await intake.preview(
+    db,
+    payload([row({ barcode: '883', selling_price: -1 })]),
+    context
+  );
+  assert.equal(negative.rows[0].status, 'error');
+  /* Rows reusing an existing item are not asked for a price. */
+  await seedItem({ name: 'Priced', barcode_id: '884', itemid: 'P1' });
+  const reuse = await intake.preview(
+    db,
+    payload([row({ barcode: '884', selling_price: null })]),
+    context
+  );
+  assert.equal(reuse.rows[0].status, 'use-existing');
+});
+
+test('an explicit target from another branch can never be matched or attached', async () => {
+  const otherBranch = new ObjectId();
+  const foreign = new ObjectId();
+  await db.collection('items').insertOne({
+    _id: foreign,
+    license,
+    branch_id: otherBranch,
+    branch_access: [{ branch_id: otherBranch }],
+    del_status: 0,
+    name: 'Foreign Item',
+    barcode_id: 'FB-1',
+    itemid: 'FSKU',
+  });
+  const body = payload([
+    row({
+      name: 'Foreign Item',
+      barcode: 'X-1',
+      resolution: 'attach-existing',
+      existing_item_id: String(foreign),
+    }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.notEqual(review.rows[0].status, 'attach-existing');
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake: mockItemIntake(),
+  });
+  assert.equal(result.ok, false);
+  const unchanged = await db.collection('items').findOne({ _id: foreign });
+  assert.deepEqual(unchanged.barcodes || [], []);
+});
+
+test('order lines snapshot an existing item barcode through branch_access, not legacy branch_id', async () => {
+  const shared = await seedItem({
+    name: 'Shared Item',
+    barcode_id: 'SHARED-BC',
+    itemid: 'SHARED-SKU',
+  });
+  /* Multi-branch catalog truth lives in branch_access; legacy branch_id can
+     be absent or stale. The order line must still carry the authoritative
+     barcode, or labels/scan-back silently lose a valid item. */
+  await db.collection('items').updateOne({ _id: shared }, { $unset: { branch_id: '' } });
+  const itemIntake = mockItemIntake();
+  const body = payload([row({ name: 'Shared Item', barcode: 'SHARED-BC', sku: 'SHARED-SKU' })]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].status, 'use-existing');
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(result.ok, true, result.error);
+  const order = await db
+    .collection('purchase_orders')
+    .findOne({ intake_batch_id: result.batch_id });
+  assert.equal(order.items[0].barcode_id, 'SHARED-BC');
+});
+
+test('order lines snapshot the GENERATED barcode, never the blank pasted one', async () => {
+  const itemIntake = mockItemIntake();
+  const body = payload([
+    row({
+      row_key: 'gen1',
+      barcode: '',
+      sku: '',
+      generate: { sku: false, barcode: true },
+      selling_price: 28,
+    }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].status, 'create-item');
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(result.ok, true, result.error);
+  const order = await db
+    .collection('purchase_orders')
+    .findOne({ intake_batch_id: result.batch_id });
+  const item = await db
+    .collection('items')
+    .findOne({ intake_batch_id: result.batch_id, intake_row_key: 'gen1' });
+  assert.equal(item.barcode_id, 'GEN-gen1');
+  assert.equal(order.items[0].barcode_id, 'GEN-gen1');
 });
 
 test('an exact name is only a reviewable candidate, never authoritative', async () => {
@@ -286,7 +476,11 @@ test('a retried commit reuses the batch order and items instead of duplicating t
 });
 
 test('use-existing rows reuse the matched item and never hit the item service', async () => {
-  const existing = await seedItem({ name: 'Tata Salt 1kg', barcode_id: '8901234567890', itemid: 'SKU1' });
+  const existing = await seedItem({
+    name: 'Tata Salt 1kg',
+    barcode_id: '8901234567890',
+    itemid: 'SKU1',
+  });
   const itemIntake = mockItemIntake();
   const body = payload([row({ barcode: '8901234567890' })]);
   const review = await intake.preview(db, body, context);
@@ -300,7 +494,11 @@ test('use-existing rows reuse the matched item and never hit the item service', 
 });
 
 test('attach-existing adds the scanned code as an alternate and never overwrites the primary', async () => {
-  const existing = await seedItem({ name: 'Tata Salt', barcode_id: 'MANUFACTURER-1', itemid: 'SKU1' });
+  const existing = await seedItem({
+    name: 'Tata Salt',
+    barcode_id: 'MANUFACTURER-1',
+    itemid: 'SKU1',
+  });
   const body = payload([
     row({
       barcode: 'SCANNED-ALT-9',
@@ -330,16 +528,19 @@ test('attaching a code another item already owns is a conflict, not a silent mer
     }),
   ]);
   /* Note: the barcode matches the owner authoritatively, but the operator
-     explicitly chose attach onto a DIFFERENT item - commit must refuse
-     because the code belongs elsewhere. */
+     explicitly chose attach onto a DIFFERENT item - the review already
+     flags it, so commit refuses BEFORE anything is written (stronger than
+     the old mid-commit partial failure). */
   const review = await intake.preview(db, body, context);
+  assert.notEqual(review.rows[0].status, 'attach-existing');
   const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
     itemIntake: mockItemIntake(),
   });
   assert.equal(result.ok, false);
-  assert.equal(result.code, 'partial-failure');
+  assert.equal(result.code, 'rows-unresolved');
   const unchanged = await db.collection('items').findOne({ _id: target });
   assert.deepEqual(unchanged.barcodes || [], []);
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
   void owner;
 });
 
@@ -387,9 +588,14 @@ test('blank category, unit, tax and SKU stay valid and never block the fast path
   assert.equal(result.rows[0].warnings.length, 0);
   const body = payload([row({ category: '', unit: '', tax: '', sku: '', barcode: '' })]);
   const review = await intake.preview(db, body, context);
-  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
-    itemIntake: mockItemIntake(),
-  });
+  const committed = await intake.commit(
+    db,
+    { ...body, review_token: review.review_token },
+    context,
+    {
+      itemIntake: mockItemIntake(),
+    }
+  );
   assert.equal(committed.ok, true, committed.error);
 });
 
@@ -401,9 +607,14 @@ test('a blank supplier stops the commit before anything is written, with a named
   assert.equal(review.supplier.status, 'blank');
   /* Rows are unaffected by the missing batch supplier - the fast path stays light. */
   assert.equal(review.rows[0].status, 'create-item');
-  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
-    itemIntake: mockItemIntake(),
-  });
+  const committed = await intake.commit(
+    db,
+    { ...body, review_token: review.review_token },
+    context,
+    {
+      itemIntake: mockItemIntake(),
+    }
+  );
   assert.equal(committed.ok, false);
   assert.equal(committed.code, 'supplier-required');
   assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
@@ -415,9 +626,14 @@ test('a supplied supplier name that resolves to nothing is missing, not blank', 
   body.supplier = { id: '', name: 'No Such Supplier' };
   const review = await intake.preview(db, body, context);
   assert.equal(review.supplier.status, 'missing');
-  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
-    itemIntake: mockItemIntake(),
-  });
+  const committed = await intake.commit(
+    db,
+    { ...body, review_token: review.review_token },
+    context,
+    {
+      itemIntake: mockItemIntake(),
+    }
+  );
   assert.equal(committed.ok, false);
   assert.equal(committed.code, 'supplier-missing');
 });

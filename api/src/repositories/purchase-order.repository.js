@@ -340,14 +340,27 @@ class PurchaseOrderRepository extends BaseModel {
         return { status: false, data: null, message: 'Invalid purchase order id' };
       }
       const collection = await this.getCollection(this.collectionName);
-      const result = await collection.deleteOne({
+      const draft = await collection.findOne({
         _id: new ObjectId(String(id)),
         ...wall,
         status: 'draft',
       });
-      if (result.deletedCount !== 1) {
+      if (!draft) {
         return { status: false, data: null, message: 'Only drafts can be deleted' };
       }
+      /* purchase_orders sync branch-scoped, so a delete cannot be a silent
+         hard delete: the recycle_bin lane is how synchronized collections in
+         Posnic carry deletions (the same pattern receivings use). */
+      const recycleCollection = await this.getCollection('recycle_bin');
+      await recycleCollection.insertOne({
+        collection_name: 'purchase_orders',
+        document: draft,
+        deleted_date: new Date(),
+        deleted_by: BaseModel.loggedUserName || 'system',
+        deleted_by_id: BaseModel.loggedUser || null,
+        license: wall.license || BaseModel.license,
+      });
+      await collection.deleteOne({ _id: draft._id });
       return { status: true, data: { deleted: 1 }, message: 'Draft deleted' };
     } catch (error) {
       console.error('Error in PurchaseOrderRepository.deleteOrder:', error);

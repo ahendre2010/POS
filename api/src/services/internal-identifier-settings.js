@@ -11,11 +11,20 @@
 const { context, allowed, fail } = require('../utils/branch-access');
 const { normalizeSetting } = require('./internal-identifiers');
 
-const canRead = (user) => allowed(user, 'setting', 'read');
+/*
+ * Read boundary: the same as the sibling stock preference - item.read. The
+ * values are three non-sensitive booleans, and the operators who scan items
+ * into the intake grids are exactly the people who need to know whether the
+ * generation boxes exist; most of them hold item permission, not settings
+ * permission. Writing stays behind setting.write, and generation itself is
+ * enforced server-side against the stored branch document, so reading can
+ * never invent consent.
+ */
+const canRead = (user) => allowed(user, 'item', 'read');
 const canWrite = (user) => allowed(user, 'setting', 'write');
 
 async function read(req) {
-  if (!req.user || !canRead(req.user)) fail('Settings permission is required.', 403);
+  if (!req.user || !canRead(req.user)) fail('Item permission is required.', 403);
   const c = await context(req);
   return {
     values: normalizeSetting(c.branch.inventory_internal_identifiers),

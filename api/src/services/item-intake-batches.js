@@ -14,6 +14,7 @@ const BaseModel = require('../models/base.model');
 const ItemRepository = require('../repositories/item.repository');
 const itemBarcodes = require('../utils/item-barcodes');
 const internalIdentifiers = require('./internal-identifiers');
+const intakeReferences = require('./intake-references');
 
 const MAX_ROWS = 500;
 const BATCH_ID = /^[A-Za-z0-9_-]{8,100}$/;
@@ -44,46 +45,11 @@ function scope(branchId, licenseId) {
   };
 }
 
-function inactiveSafe(query = {}) {
-  return {
-    ...query,
-    is_deleted: { $ne: true },
-    del_status: { $nin: [1, '1', true] },
-  };
-}
-
-function exactName(value) {
-  return new RegExp(`^${String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
-}
-
-async function resolveReference(collection, input, { branchId, licenseId, nameFields = ['name'] }) {
-  const raw = text(input);
-  if (!raw) return null;
-  const branch = asObjectId(branchId);
-  const license = asObjectId(licenseId);
-  const branchFilter = {
-    $or: [{ branch_id: branch }, { 'branch_access.branch_id': branch }],
-  };
-  const base = inactiveSafe({ license });
-  const scoped = (extra) => inactiveSafe({ ...base, ...extra, $and: [branchFilter] });
-
-  let rows;
-  if (ObjectId.isValid(raw)) {
-    rows = await collection
-      .find(scoped({ _id: new ObjectId(raw) }))
-      .limit(2)
-      .toArray();
-    if (rows.length) return { document: rows[0], ambiguous: false };
-  }
-
-  const nameQueries = nameFields.map((field) => ({ [field]: exactName(raw) }));
-  rows = await collection
-    .find(inactiveSafe({ ...base, $and: [branchFilter, { $or: nameQueries }] }))
-    .limit(3)
-    .toArray();
-  const exact = rows.filter((row) => nameFields.some((field) => text(row[field]) === raw));
-  return { document: exact[0] || null, ambiguous: exact.length > 1 };
-}
+/* Reference resolution is shared with purchase intake (intake-references)
+   so the preview can never approve a reference this service then refuses.
+   Suppliers follow the account sharing setting; other references stay
+   branch-scoped. */
+const resolveReference = intakeReferences.resolveReference;
 
 function cleanNumber(value) {
   if (value === '' || value === null || value === undefined) return NaN;
@@ -291,12 +257,14 @@ async function createBatch(rows, context = {}, options = {}) {
       };
       for (const row of normalized) {
         if (row.errors.length || existingByKey.has(row.rowKey)) continue;
-        const specs = [
-          ['category', row.input.category, ['name']],
-          ['unit', row.input.unit, ['value', 'name']],
-          ['tax', row.input.tax, ['name']],
-          ['supplier', row.input.supplier, ['name', 'company_name']],
-        ];
+        /* The shared spec map: purchase preview resolves with exactly these
+           collections and field names, so its verdict is this commit's
+           verdict. */
+        const specs = ['category', 'unit', 'tax', 'supplier'].map((field) => [
+          field,
+          row.input[field],
+          intakeReferences.REFERENCE_SPECS[field].nameFields,
+        ]);
         row.references = {};
         for (const [field, value, names] of specs) {
           // Blank references are valid, exactly as on the ordinary item form.
@@ -306,6 +274,7 @@ async function createBatch(rows, context = {}, options = {}) {
             branchId: context.branchId,
             licenseId: context.licenseId,
             nameFields: names,
+            entity: field === 'supplier' ? 'suppliers' : field,
           });
           if (resolved?.ambiguous) {
             row.errors.push(
@@ -340,12 +309,24 @@ async function createBatch(rows, context = {}, options = {}) {
       const generated = { sku: { values: {}, errors: {} }, barcode: { values: {}, errors: {} } };
       for (const kind of ['sku', 'barcode']) {
         if (!generationRequests[kind].length) continue;
-        generated[kind] = await internalIdentifiers.generateValues({
-          collection,
-          branchId: asObjectId(context.branchId),
-          licenseId: asObjectId(context.licenseId),
-          requests: generationRequests[kind],
-        });
+        /* generateValues accepts at most 100 requests per call while a batch
+           allows 500 rows. Chunk the requests and carry the values already
+           handed out as exclusions: they are not in the database yet, so
+           without the exclusion two chunks could mint the same value. */
+        const assigned = [];
+        for (let start = 0; start < generationRequests[kind].length; start += 100) {
+          const chunk = generationRequests[kind].slice(start, start + 100);
+          const part = await internalIdentifiers.generateValues({
+            collection,
+            branchId: asObjectId(context.branchId),
+            licenseId: asObjectId(context.licenseId),
+            requests: chunk,
+            exclude: assigned,
+          });
+          Object.assign(generated[kind].values, part.values);
+          Object.assign(generated[kind].errors, part.errors);
+          for (const key of Object.keys(part.values)) assigned.push(part.values[key].value);
+        }
       }
 
       for (const row of normalized) {
@@ -539,15 +520,17 @@ async function createBatch(rows, context = {}, options = {}) {
           available_quantity: 0,
           inventory: false,
           category_id: refs.category?._id,
-          category_name: refs.category?.name || text(row.input.category),
-          unit: refs.unit?.value || refs.unit?.name || text(row.input.unit),
+          category_name:
+            refs.category?.name || refs.category?.category_name || text(row.input.category),
+          unit: refs.unit?.value || refs.unit?.name || refs.unit?.unit_name || text(row.input.unit),
           unit_id: refs.unit?._id ? String(refs.unit._id) : '',
           tax_id: refs.tax?._id,
-          tax_name: refs.tax?.name || text(row.input.tax),
+          tax_name: refs.tax?.name || refs.tax?.tax_name || text(row.input.tax),
           tax: Number(refs.tax?.rate ?? refs.tax?.tax_value ?? 0),
           tax_type: row.taxType,
           supplier_id: refs.supplier?._id,
-          supplier_name: refs.supplier?.name || text(row.input.supplier),
+          supplier_name:
+            refs.supplier?.name || refs.supplier?.supplier_name || text(row.input.supplier),
           identifier_provenance: provenance,
         };
         const result = await repository.upsertItem(payload, '', {

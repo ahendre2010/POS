@@ -85,6 +85,17 @@ function boot(options = {}) {
   dom.window.PosnicPro = PosnicPro;
   dom.window.PosnicShelfLabels = {
     open: (id, opts) => labelCalls.push({ id, opts }),
+    /* Faithful to the real chunked loader: resolves the requested ids with
+       authoritative label pricing, the way the items API answers. */
+    loadLabelPricedItems: (ids, done) => {
+      done(ids.map((id, index) => ({
+        _id: id,
+        name: 'Item ' + id,
+        barcode_id: '890',
+        label_price: 28,
+        label_currency_digits: 2,
+      })));
+    },
   };
 
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
@@ -181,6 +192,49 @@ test('rows needing review keep commit locked until the operator decides', () => 
   } finally { dom.window.close(); }
 });
 
+test('review decisions are delegated buttons, never row-key inline JavaScript', () => {
+  const preview = {
+    batch_id: 'pi-test',
+    review_token: 'token-review',
+    supplier: { status: 'existing', id: 'sup1', name: 'ABC Traders' },
+    rows: [{
+      row_key: 'r1',
+      status: 'needs-review',
+      match: {
+        strategy: 'name',
+        item_id: 'item-1',
+        item_name: 'Tata Salt',
+        ambiguous: false,
+        barcode_on_item: false,
+      },
+      normalized: { name: 'Tata Salt', barcode: '890', quantity: 24 },
+      errors: [],
+      warnings: [],
+    }],
+    counts: { create: 0, existing: 0, errors: 0, warnings: 1 },
+  };
+  const { dom, $, PosnicPro, posts } = boot({ preview });
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const first = $('#po_intake_rows tr').first();
+    first.find('input[data-col="barcode"]').val('890');
+    first.find('input[data-col="name"]').val('Tata Salt');
+    first.find('input[data-col="quantity"]').val('24');
+    first.find('input[data-col="cost_price"]').val('24');
+    first.find('input[data-col="selling_price"]').val('28');
+    PosnicPro.purchaseIntake.review();
+    const button = $('#po_intake_review .po-intake-decide').first();
+    assert.ok(button.length, 'decision button rendered');
+    assert.equal(button.attr('onclick'), undefined, 'no row key is interpolated into inline JavaScript');
+    assert.equal(button.attr('data-row-key'), 'r1');
+    button.trigger('click');
+    const previews = posts.filter((post) => post.url.includes('intake/preview'));
+    assert.equal(previews.length, 2, 'the decision causes a fresh server review');
+    assert.equal(previews[1].body.rows[0].resolution, 'attach-existing');
+    assert.equal(previews[1].body.rows[0].existing_item_id, 'item-1');
+  } finally { dom.window.close(); }
+});
+
 test('commit sends the review token back and renders the order plus label action', () => {
   const { dom, $, PosnicPro, posts } = boot();
   try {
@@ -206,8 +260,11 @@ test('editing a cell after review invalidates the token and locks commit again',
     PosnicPro.purchaseIntake.addRow(['890', '', 'Salt', '24', '', '', '', '', '', '']);
     PosnicPro.purchaseIntake.review();
     assert.equal($('#po_intake_commit_btn').prop('disabled'), false);
+    PosnicPro.purchaseIntake._state.decisions.r1 = { resolution: 'use-existing', existing_item_id: 'item-1' };
     $('#po_intake_rows input[data-col="quantity"]').first().val('99').trigger('input');
     assert.equal($('#po_intake_commit_btn').prop('disabled'), true);
+    assert.deepEqual(PosnicPro.purchaseIntake._state.decisions, {},
+      'positional row-key decisions never survive a changed grid');
   } finally { dom.window.close(); }
 });
 
@@ -244,4 +301,20 @@ test('a partial failure is surfaced honestly, never as success', () => {
     assert.ok(alerts.some((a) => /reuses them|could not be committed/.test(a)), 'the message names the reuse behavior');
     assert.ok(!alerts.some((a) => a.startsWith('success')), 'never a false success');
   } finally { dom.window.close(); }
+});
+
+test('a new batch never inherits generation consent', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    $('#po_intake_gen_barcode').prop('checked', true);
+    $('#po_intake_gen_sku').prop('checked', true);
+    PosnicPro.purchaseIntake.clearRows();
+    assert.equal($('#po_intake_gen_barcode').is(':checked'), false,
+      'barcode generation consent resets with the batch');
+    assert.equal($('#po_intake_gen_sku').is(':checked'), false,
+      'SKU generation consent resets with the batch');
+  } finally {
+    dom.window.close();
+  }
 });

@@ -29,7 +29,10 @@ function boot(options = {}) {
   const local = Object.assign({}, options.local || {});
 
   const PosnicPro = {
-    local: { get: (key) => (key in local ? local[key] : null) },
+    local: {
+      get: (key) => (key in local ? local[key] : null),
+      set: (key, value) => { local[key] = typeof value === 'string' ? value : JSON.stringify(value); },
+    },
     alert: () => {},
     i18n: { t: (key, english) => english },
     HideSideBarModal: () => {},
@@ -43,6 +46,12 @@ function boot(options = {}) {
       }
       if (url.includes('getTaxAll')) {
         return ok({ data: [{ tax_id: 't1', tax_name: 'GST 5%', tax_value: 5 }] });
+      }
+      if (url.includes('internalIdentifierSettings')) {
+        if (options.identifierSettings) {
+          return ok({ type: 'success', data: { values: options.identifierSettings } });
+        }
+        return ok({ type: 'success', data: { values: { enabled: false, generate_barcode: false, generate_sku: false } } });
       }
       return ok({ type: 'success', data: [] });
     },
@@ -63,6 +72,14 @@ function boot(options = {}) {
       return ok({ type: 'success', data: { id: 'legacy' + legacyPosts.length } });
     },
   };
+
+  dom.window.PosnicPro = PosnicPro;
+  /* The REAL settings helper, not a reimplementation: the grids read it
+     through window.PosnicIdentifierSettings in production, so the tests
+     drive the same code path. */
+  new dom.window.Function('window', 'module',
+    fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/core/identifier-settings.js'), 'utf8')
+  )(dom.window, undefined);
 
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
@@ -367,11 +384,7 @@ test('generation controls stay hidden and flags false while the setting is off',
 
 test('generation fills blanks only, and only when setting and operator both opt in', () => {
   const { $, PosnicPro, batches } = boot({
-    local: {
-      inventory_internal_identifiers: JSON.stringify({
-        enabled: true, generate_barcode: true, generate_sku: true,
-      }),
-    },
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
   });
   showGrid(PosnicPro);
 
@@ -399,11 +412,7 @@ test('generation fills blanks only, and only when setting and operator both opt 
 
 test('a scanned or typed code is never handed back for replacement', () => {
   const { $, PosnicPro, batches } = boot({
-    local: {
-      inventory_internal_identifiers: JSON.stringify({
-        enabled: true, generate_barcode: true, generate_sku: true,
-      }),
-    },
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
   });
   showGrid(PosnicPro);
   $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', true);
@@ -418,6 +427,7 @@ test('a scanned or typed code is never handed back for replacement', () => {
 test('an unreadable setting means no generation - ambiguity is not consent', () => {
   const { $, PosnicPro, batches } = boot({
     local: { inventory_internal_identifiers: '{not json' },
+    identifierSettings: null,
   });
   showGrid(PosnicPro);
   assert.strictEqual($('#bulk_generate_box')[0].style.display, 'none');
@@ -445,4 +455,35 @@ test('clearing the grid resets unsaved rows and their keys for a genuinely fresh
   assert.strictEqual(batches.length, 2);
   assert.strictEqual(batches[1].rows.length, 1);
   assert.strictEqual(batches[1].rows[0].name, 'Replacement');
+});
+
+test('a finished batch never carries generation consent into the next one', () => {
+  const { $, PosnicPro } = boot({
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
+  });
+  showGrid(PosnicPro);
+  $('#bulk_gen_barcode').prop('checked', true);
+  $('#bulk_gen_sku').prop('checked', true);
+  fillRow($, 0, { name: 'Consent Reset Rice', selling_price: '60', company_price: '50' });
+
+  PosnicPro.bulkitems.saveAll();
+
+  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), false,
+    'barcode generation consent resets after a fully answered batch');
+  assert.strictEqual($('#bulk_gen_sku').is(':checked'), false,
+    'SKU generation consent resets after a fully answered batch');
+});
+
+test('clearing the grid never carries generation consent into the next batch', () => {
+  const { $, PosnicPro } = boot({
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
+  });
+  showGrid(PosnicPro);
+  $('#bulk_gen_barcode').prop('checked', true);
+  fillRow($, 0, { name: 'Unsaved Row', selling_price: '10' });
+
+  PosnicPro.bulkitems.clear();
+
+  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), false,
+    'a fresh grid starts without inherited barcode generation consent');
 });

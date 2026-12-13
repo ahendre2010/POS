@@ -48,11 +48,9 @@ Search by the native name, English name or language code (for example Dutch,
 Nederlands, or nl).
 
 - English is the source language. Tamil is the existing reviewed pack.
-- The AWS-supported non-English packs now answer all 4,517 current main POS
-  UI keys. Existing translations were retained; missing entries were filled
-  with Amazon Translate on 2026-10-07. Coverage is not native-speaker review.
-- Nepali retains its existing translations and English fallback for missing
-  entries because Amazon Translate does not support it.
+- The non-English packs now answer all 5,470 current main POS UI keys.
+  Existing translations were retained; missing entries were machine-translated.
+  Coverage is not native-speaker review.
 - The former starter packs remain unreviewed/beta. Never fill missing entries
   with English merely to raise the coverage figure.
 
@@ -103,9 +101,14 @@ existing values as coverage improves; never lower existing baselines to pass CI.
 
 The original packs were seeded from the glossary and expanded with machine
 translation on 2026-09-02. On 2026-10-07, Amazon Translate filled missing main
-POS labels and the 946-message server catalog across its 56 supported app
-languages. Existing nonempty translations were preserved. The new wording
-still needs review in screen context; no review flags were promoted.
+POS labels and the then-current server catalog across its supported app
+languages. On 2026-12-13, a missing-only machine pass filled the remaining UI
+keys and complete server sentences while the purchase-driven inventory
+onboarding workflow was added. Existing nonempty translations were preserved.
+The new wording still needs review in screen context; no review flags were
+promoted. Server messages built by concatenating field or item names still
+need proper parameterized source strings before they can be translated
+honestly.
 
 To repeat the missing-only pass (requires boto3 and an authorized AWS profile):
 

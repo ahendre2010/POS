@@ -53,7 +53,7 @@ async function skuConflict(collection, value, { branchId, licenseId } = {}) {
   );
 }
 
-async function generateValues({ collection, branchId, licenseId, requests } = {}) {
+async function generateValues({ collection, branchId, licenseId, requests, exclude } = {}) {
   if (!collection) throw new Error('The items collection is required');
   if (!branchId || !licenseId) throw new Error('Branch and license context required');
   if (!Array.isArray(requests) || requests.length > MAX_REQUESTS) {
@@ -62,7 +62,18 @@ async function generateValues({ collection, branchId, licenseId, requests } = {}
 
   const values = {};
   const errors = {};
+  /* Values a caller already assigned in an earlier chunked call of the same
+     batch. They are not in the database yet, so the collision query cannot
+     see them; without this two chunks of one batch could hand out the same
+     random value. Barcode and sku ranges never overlap (2/9 prefixes), so a
+     bare-value exclusion set is safe across kinds. */
   const used = new Set();
+  if (exclude) {
+    for (const value of exclude) {
+      used.add(`barcode:${String(value)}`);
+      used.add(`sku:${String(value)}`);
+    }
+  }
   const rowKeyCounts = new Map();
   for (const request of requests) {
     const rowKey = String(request?.rowKey || request?.row_key || '').trim();

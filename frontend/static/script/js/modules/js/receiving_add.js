@@ -2406,6 +2406,15 @@ PosnicPro.purchaseorders = {
         PosnicPro.purchaseorders.renderLines();
         $('#po_list_section,#po_view_section,#po_receive_section').hide();
         $('#po_form_section').show();
+        /* Intake writes catalog plus exactly one NEW order in a batch. While
+           editing an existing order that promise would be a lie - committing
+           would create a second order rather than editing this one - so the
+           entry point exists only on the create form. It also writes ITEMS,
+           so an operator without item write never sees it - the server
+           enforces the same rule either way. */
+        var intakeAllowed = !id && PosnicPro.checkAccess('item', 'write');
+        $('#po_intake_panel_wrap').toggle(intakeAllowed);
+        if (!intakeAllowed && $('#po_intake_panel').is(':visible')) { $('#po_intake_panel').hide(); }
         if (id) {
             PosnicPro.get({ url: 'purchaseOrders/' + id, data: '' }, function (response) {
                 var po = response && response.data;
@@ -2606,58 +2615,62 @@ PosnicPro.purchaseorders = {
         });
     },
     /*
-     * Bulk labels from the open order (Loyverse study L3): one label per
-     * ordered unit, name + barcode, rendered with the bundled JsBarcode and
-     * printed from a plain window. Lines without any code are skipped and
-     * counted honestly; the sheet caps at 500 labels so a typo in a
-     * quantity cannot hang the browser.
+     * Labels from the open order, through the ONE label designer
+     * (docs/research/inventory-onboarding-design.md): the weaker bespoke
+     * sheet that used to live here is gone. Entries carry authoritative
+     * label pricing fresh from the items API; lines without a barcode are
+     * EXCLUDED BY THE DESIGNER with their names shown, never silently
+     * skipped.
+     *
+     * Quantity basis is explicit per line rather than one silent rule:
+     * a line already (part-)received prints for its RECEIVED quantity -
+     * the goods physically here - and a line still on order prints for
+     * its ORDERED quantity. The wizard shows the basis on every row and
+     * the operator can correct copies before anything prints.
      */
     printLabels: function () {
         var po = PosnicPro.purchaseorders._detail;
         if (!po) { return; }
-        var labels = [];
-        var skipped = 0;
-        (po.items || []).forEach(function (line) {
-            var code = String(line.barcode_id || '').trim();
-            if (!code) { skipped += 1; return; }
-            var copies = Math.max(1, Math.round(Number(line.qty_ordered) || 1));
-            for (var c = 0; c < copies && labels.length < 500; c++) {
-                labels.push({ name: line.item_name, code: code });
-            }
-        });
-        if (!labels.length) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_no_lines_with_a_barcode_to_print', 'No lines with a barcode to print'));
+        if (!window.PosnicShelfLabels || typeof window.PosnicShelfLabels.open !== 'function') {
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_intake_labels_unavailable', 'The label designer is not available on this installation yet.'));
             return;
         }
-        // Render each unique code once, reuse the SVG per copy.
-        var svgByCode = {};
-        var $work = $('<div style="position:absolute;left:-9999px;top:0;"></div>').appendTo('body');
-        Object.keys(labels.reduce(function (acc, l) { acc[l.code] = 1; return acc; }, {})).forEach(function (code) {
-            var $svg = $('<svg></svg>').appendTo($work);
-            try {
-                $svg.JsBarcode(code, { format: 'CODE128', height: 40, width: 1.6, fontSize: 12, margin: 4, displayValue: true });
-                svgByCode[code] = $work.children().last().prop('outerHTML');
-            } catch (e) { svgByCode[code] = ''; }
+        var lines = (po.items || []).filter(function (line) { return line.item_id; });
+        if (!lines.length) { return; }
+        var ids = lines.map(function (line) { return String(line.item_id); });
+        window.PosnicShelfLabels.loadLabelPricedItems(ids, function (list) {
+            var byId = {};
+            list.forEach(function (item) { byId[String(item._id)] = item; });
+            var entries = [];
+            var missing = 0;
+            lines.forEach(function (line) {
+                var item = byId[String(line.item_id)];
+                if (!item) { missing += 1; return; }
+                var received = Number(line.qty_received) || 0;
+                var ordered = Number(line.qty_ordered) || 0;
+                var basis = received > 0 ? 'received' : 'ordered';
+                var qty = received > 0 ? received : ordered;
+                entries.push({
+                    item: item,
+                    copies: Math.max(1, Math.min(999, Math.ceil(qty || 1))),
+                    quantityBasis: basis
+                });
+            });
+            if (!entries.length) {
+                PosnicPro.alert('warning', PosnicPro.i18n.t('lang_intake_labels_load_failed', 'Could not load the authoritative item prices for label printing.'));
+                return;
+            }
+            if (missing > 0) {
+                PosnicPro.alert('info', PosnicPro.i18n.t('lang_po_label_lines_unavailable_count', '{count} line(s) could not be loaded for label printing').replace('{count}', missing));
+            }
+            window.PosnicShelfLabels.open(null, {
+                entries: entries,
+                quantityBasis: 'ordered',
+                source: { type: 'purchase-order', batch_id: po.po_id || String(po._id) }
+            });
+        }, function () {
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_intake_labels_load_failed', 'Could not load the authoritative item prices for label printing.'));
         });
-        $work.remove();
-        var cells = labels.map(function (l) {
-            return '<div class="lbl"><div class="lbl-name">' + $('<span>').text(l.name).html() + '</div>' + (svgByCode[l.code] || '') + '</div>';
-        }).join('');
-        var w = window.open('', '_blank');
-        if (!w) { PosnicPro.alert('error', PosnicPro.i18n.t('lang_allow_pop_ups_to_print_labels', 'Allow pop-ups to print labels')); return; }
-        w.document.write('<html><head><title>Labels ' + (po.po_id || '') + '</title><style>' +
-            'body{margin:0;font-family:sans-serif;}' +
-            '.sheet{display:flex;flex-wrap:wrap;}' +
-            '.lbl{width:38mm;padding:2mm;border:1px dotted #ccc;text-align:center;page-break-inside:avoid;}' +
-            '.lbl-name{font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}' +
-            'svg{max-width:100%;}' +
-            '@media print{.lbl{border:none;}}' +
-            '</style></head><body><div class="sheet">' + cells + '</div></body></html>');
-        w.document.close();
-        setTimeout(function () { w.print(); }, 400);
-        if (skipped > 0) {
-            PosnicPro.alert('info', skipped + ' line(s) had no barcode and were skipped');
-        }
     },
     /*
      * Receive: open the ORDINARY receiving screen pre-filled with the

@@ -24,6 +24,7 @@
     "customers": "branch",
     "suppliers": "branch",
     "receivings": "branch",
+    "purchase_orders": "branch",
     "expenses": "branch",
     "inventoryitems": "branch",
     "easytables": "branch",
@@ -159,7 +160,6 @@
     "denomination": "cash denominations set in one place do not reach the other",
     "branch_preferences": "per-branch preferences set in one place do not reach the other",
     "transaction": "customer credit transactions on the till are unknown to the cloud",
-    "payment": "payment records on the till are unknown to the cloud",
-    "purchase_orders": "a purchase order raised on the till is unknown to the cloud, and the reverse; receivings already sync"
+    "payment": "payment records on the till are unknown to the cloud"
   }
 }

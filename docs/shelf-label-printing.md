@@ -71,6 +71,19 @@ records, are not added to sync collections, and are never replayed on another
 till. Product and barcode data continue to use the existing item lanes. No
 Gateway or sync-agent change is required for this renderer entry point.
 
+
+## Purchase-order label entry point
+
+The purchase-order **Print labels** action uses this same designer rather than
+a separate purchase-only sheet. It reloads the line items with authoritative
+label pricing in chunks of at most 100 ids, starts each line at its received
+quantity when stock has already been received against that order and otherwise
+at its ordered quantity, and marks a manually edited copy count as `custom`.
+The source context carries the purchase-order or intake batch id. Missing or
+unusable barcodes are visibly excluded as described above; they are never
+silently skipped. This entry point does not change stock, sync lanes or print
+job replication rules.
+
 ## Printing MRP
 
 In Items, open Print labels, select products, then enable **MRP from item

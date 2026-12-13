@@ -69,19 +69,22 @@ function hrefs($) {
 
 test('the guide stays inside the setup checklist and links the inventory sequence to owning flows', () => {
   const { $, PosnicPro } = boot();
-  render($, PosnicPro, { items: false, suppliers: false, receiving: false });
+  render($, PosnicPro, { items: false, suppliers: false, receiving: false, purchaseOrders: false });
 
   assert.notStrictEqual($('#setup_checklist_strip')[0].style.display, 'none');
   assert.notStrictEqual($('#inventory_onboarding_guide')[0].style.display, 'none');
+  /* The purchase-driven sequence: catalogue -> supplier -> purchase intake
+     -> receive -> labels -> scan-back. */
   assert.deepStrictEqual(hrefs($), [
     '#/bulkitems',
     '#/suppliers/new',
+    '#/purchaseorders/new',
     '#/receivings/new',
     '#/items',
     '#/sales/new',
   ]);
   assert.strictEqual($('[data-inventory-action="open-labels"]').attr('href'), '#/items');
-  assert.strictEqual($('#inventory_onboarding_progress').text(), '0 of 5 done');
+  assert.strictEqual($('#inventory_onboarding_progress').text(), '0 of 6 done');
 });
 
 test('ordinary setup cards still render beside the optional inventory guide', () => {
@@ -109,9 +112,12 @@ test('a restricted user is offered only the inventory destinations their ACL all
   });
   render($, PosnicPro, { items: false, suppliers: false, receiving: false });
 
+  /* item write is missing, so catalogue AND the catalog-writing purchase
+     intake step are both hidden - only the read-level label step remains. */
   assert.deepStrictEqual(hrefs($), ['#/items']);
+  assert.strictEqual($('.inventory-onboarding-step[data-step="purchase"]').length, 0);
   assert.strictEqual($('.inventory-onboarding-step[data-step="labels"]').length, 1);
-  assert.strictEqual($('.inventory-onboarding-step[data-step="labels"] .badge').text(), '4');
+  assert.strictEqual($('.inventory-onboarding-step[data-step="labels"] .badge').text(), '5');
   assert.strictEqual($('#inventory_onboarding_progress').text(), '0 of 1 done');
 });
 
@@ -133,7 +139,7 @@ test('the receiving link respects the granular goods-receipt gate', () => {
 
 test('an already stocked shop is not newly nagged about physical checks', () => {
   const { $, PosnicPro } = boot();
-  render($, PosnicPro, { items: true, suppliers: true, receiving: true });
+  render($, PosnicPro, { items: true, suppliers: true, receiving: true, purchaseOrders: true });
 
   assert.strictEqual($('#inventory_onboarding_guide')[0].style.display, 'none');
   assert.strictEqual($('#setup_checklist_strip')[0].style.display, 'none');
@@ -143,13 +149,13 @@ test('catalogue, supplier and receiving progress come from live state rather tha
   const { $, PosnicPro } = boot({
     storage: { 'inventory_onboarding_guide_started:branch-test': 'true' },
   });
-  render($, PosnicPro, { items: true, suppliers: true, receiving: true });
+  render($, PosnicPro, { items: true, suppliers: true, receiving: true, purchaseOrders: true });
 
-  for (const key of ['catalogue', 'supplier', 'receiving']) {
+  for (const key of ['catalogue', 'supplier', 'purchase', 'receiving']) {
     assert.strictEqual($(`.inventory-onboarding-step[data-step="${key}"] .icon-check-circle`).length, 1,
       `${key} should be shown complete`);
   }
-  assert.strictEqual($('#inventory_onboarding_progress').text(), '3 of 5 done');
+  assert.strictEqual($('#inventory_onboarding_progress').text(), '4 of 6 done');
   assert.strictEqual($('[data-inventory-guide-done]').length, 2,
     'only test printing and scan-back need an explicit local confirmation');
 });
@@ -170,12 +176,12 @@ test('the label step uses the existing Items flow and opens its shelf-label wiza
 
 test('physical-step confirmation and guide dismissal persist in browser-local state', () => {
   const { $, PosnicPro, storage } = boot();
-  render($, PosnicPro, { items: false, suppliers: false, receiving: false });
+  render($, PosnicPro, { items: false, suppliers: false, receiving: false, purchaseOrders: false });
   assert.strictEqual(storage['inventory_onboarding_guide_started:branch-test'], 'true');
 
   $('[data-inventory-guide-done="labels"]').trigger('click');
   assert.strictEqual(JSON.parse(storage['inventory_onboarding_guide_progress:branch-test']).labels, true);
-  assert.strictEqual($('#inventory_onboarding_progress').text(), '1 of 5 done');
+  assert.strictEqual($('#inventory_onboarding_progress').text(), '1 of 6 done');
   assert.strictEqual($('[data-inventory-guide-done="labels"]').length, 0);
   assert.strictEqual($('[data-inventory-guide-done="scan"]').length, 1);
 

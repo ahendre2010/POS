@@ -133,27 +133,40 @@ function scopeWall(context) {
   return wall;
 }
 
-/* Exact-name reference resolution inside the tenant scope: valid ObjectId
-   first, then exact active name. Never a guess, never a fuzzy match. */
+/*
+ * Reference resolution is SHARED with the catalog batch service
+ * (services/intake-references.js): same branch scope, same field names,
+ * same exact-name rule. The review verdict must be the commit verdict - a
+ * reference the preview resolves but item creation cannot would surface
+ * only mid-commit as a partial failure, which is exactly the dishonesty
+ * this workflow exists to prevent. Suppliers follow the account sharing
+ * setting; everything else stays branch-scoped.
+ */
+const intakeReferences = require('./intake-references');
+
 async function resolveReference(db, collectionName, input, context, nameFields) {
   const value = text(input, 120);
   if (!value) return { status: 'blank', id: null, name: '' };
   const collection = db.collection(collectionName);
-  const license = objectIdOrNull(context.licenseId);
-  const scope = license ? { license } : {};
-  const byId = objectIdOrNull(value);
-  if (byId) {
-    const doc = await collection.findOne({ _id: byId, ...scope });
-    if (doc) {
-      return { status: 'resolved', id: String(doc._id), name: pickName(doc, nameFields) };
-    }
-  }
-  const doc = await collection.findOne({
-    ...scope,
-    del_status: { $nin: [1, '1', true] },
-    $or: nameFields.map((f) => ({ [f]: value })),
+  const resolved = await intakeReferences.resolveReference(collection, value, {
+    branchId: context.branchId,
+    licenseId: context.licenseId,
+    nameFields,
+    entity: collectionName === 'suppliers' ? 'suppliers' : collectionName,
   });
-  if (doc) return { status: 'resolved', id: String(doc._id), name: pickName(doc, nameFields) };
+  if (resolved && resolved.document && resolved.ambiguous) {
+    /* Several active rows share this exact name. Picking the first would be
+       an arbitrary decision the catalog batch service refuses to make - the
+       review verdict must match the commit verdict, so this is surfaced. */
+    return { status: 'ambiguous', id: null, name: value };
+  }
+  if (resolved && resolved.document) {
+    return {
+      status: 'resolved',
+      id: String(resolved.document._id),
+      name: pickName(resolved.document, nameFields),
+    };
+  }
   return { status: 'missing', id: null, name: value };
 }
 
@@ -165,42 +178,21 @@ function pickName(doc, nameFields) {
 }
 
 async function resolveSupplier(db, supplier, context) {
-  const collection = db.collection('suppliers');
-  const license = objectIdOrNull(context.licenseId);
-  const branch = objectIdOrNull(context.branchId);
-  const scope = {};
-  if (license) scope.license = license;
-  const byId = objectIdOrNull(supplier.id);
-  if (byId) {
-    const doc = await collection.findOne({ _id: byId, ...scope });
-    if (doc) {
-      return {
-        status: 'existing',
-        id: String(doc._id),
-        name: text(doc.supplier_name || doc.name, 200),
-      };
-    }
-  }
-  if (supplier.name) {
-    const doc = await collection.findOne({
-      ...scope,
-      del_status: { $nin: [1, '1', true] },
-      $or: [{ supplier_name: supplier.name }, { name: supplier.name }],
-    });
-    if (doc) {
-      return {
-        status: 'existing',
-        id: String(doc._id),
-        name: text(doc.supplier_name || doc.name, 200),
-      };
-    }
-  }
-  void branch;
   /* Blank is not missing: an operator who has not chosen a supplier yet is
      in a different position from one who typed a name that does not exist.
      Blank is a warning at worst; a wrong supplied name needs a decision. */
   if (!supplier.id && !supplier.name) return { status: 'blank', id: null, name: '' };
-  return { status: 'missing', id: null, name: supplier.name };
+  /* A chosen id wins; when it resolves to nothing the typed name still gets
+     its chance, exactly like the reference picker on the order form. */
+  const fields = ['supplier_name', 'name', 'company_name'];
+  for (const candidate of [supplier.id, supplier.name]) {
+    if (!text(candidate)) continue;
+    const resolved = await resolveReference(db, 'suppliers', candidate, context, fields);
+    if (resolved.status === 'resolved') {
+      return { status: 'existing', id: resolved.id, name: resolved.name };
+    }
+  }
+  return { status: 'missing', id: null, name: supplier.name || supplier.id };
 }
 
 /*
@@ -321,6 +313,7 @@ async function preview(db, payload, context) {
      them silently would hide a supplier-invoice mistake. */
   const seenBarcodes = new Map();
   const seenSkus = new Map();
+  const seenNames = new Map();
   for (const row of canonical.rows) {
     if (row.barcode) {
       if (seenBarcodes.has(row.barcode)) {
@@ -332,6 +325,15 @@ async function preview(db, payload, context) {
     if (row.sku) {
       if (seenSkus.has(row.sku)) seenSkus.get(row.sku).push(row.row_key);
       else seenSkus.set(row.sku, [row.row_key]);
+    }
+    /* Posnic has no lot/batch merge semantics: the same product name on two
+       rows cannot become two catalog entries or silently repeated order
+       lines. The operator combines or renames them deliberately. Matching
+       is the same trimmed lowercase comparison exact-name matching uses. */
+    if (row.name) {
+      const nameKey = normalizeName(row.name);
+      if (seenNames.has(nameKey)) seenNames.get(nameKey).push(row.row_key);
+      else seenNames.set(nameKey, [row.row_key]);
     }
   }
 
@@ -355,6 +357,13 @@ async function preview(db, payload, context) {
     if (row.sku && (seenSkus.get(row.sku) || []).length > 1) {
       errors.push({ field: 'sku', message: 'This SKU appears on more than one pasted row.' });
     }
+    if (row.name && (seenNames.get(normalizeName(row.name)) || []).length > 1) {
+      errors.push({
+        field: 'name',
+        message:
+          'This product name appears on more than one pasted row - combine the rows or rename one.',
+      });
+    }
 
     /* Operator-explicit resolutions win, but the target item is re-verified
        server-side - never trust a client-computed item id. */
@@ -364,9 +373,13 @@ async function preview(db, payload, context) {
         errors.push({ field: 'existing_item_id', message: 'Choose the existing item first.' });
       } else {
         const license = objectIdOrNull(context.licenseId);
+        const branchId = objectIdOrNull(context.branchId);
         const target = await db.collection('items').findOne({
           _id: targetId,
           ...(license ? { license } : {}),
+          /* A guessed ObjectId from ANOTHER branch is not a valid target:
+             the same branch wall the commit attach lookup uses. */
+          ...(branchId ? { $and: [itemBarcodes.branchScope(branchId)] } : {}),
           del_status: { $nin: [1, '1', true] },
         });
         if (!target) {
@@ -378,9 +391,31 @@ async function preview(db, payload, context) {
             item_name: itemBarcodes.label(target),
             ambiguous: false,
           };
-          if (row.resolution === 'attach-existing' && row.barcode) {
+          if (row.barcode) {
             if (itemBarcodes.codes(target).includes(row.barcode)) {
-              warnings.push({ field: 'barcode', message: 'That barcode is already on this item.' });
+              if (row.resolution === 'attach-existing') {
+                warnings.push({
+                  field: 'barcode',
+                  message: 'That barcode is already on this item.',
+                });
+              }
+            } else {
+              /* The confirmed item does not carry this barcode yet, so commit
+                 will attach it as a reviewed alternate. A code that belongs
+                 to a DIFFERENT item can never be attached - catch that here,
+                 before anything is written, rather than as a partial failure
+                 mid-commit. */
+              const other = matches.byBarcode.get(row.barcode) || [];
+              const conflict = other.find((item) => String(item._id) !== String(target._id));
+              if (conflict) {
+                errors.push({
+                  field: 'barcode',
+                  message:
+                    'This barcode already belongs to "' +
+                    itemBarcodes.label(conflict) +
+                    '" - it cannot be attached here.',
+                });
+              }
             }
           }
           if (row.resolution === 'attach-existing' && !row.barcode) {
@@ -389,8 +424,32 @@ async function preview(db, payload, context) {
         }
       }
     } else {
-      /* Contract order: barcode, then SKU, then name-as-candidate. */
-      if (row.barcode && matches.byBarcode.has(row.barcode)) {
+      /* Contract order: barcode, then SKU, then name-as-candidate - with one
+         cross-identifier guard: when the barcode and the SKU each match a
+         DIFFERENT existing item, neither may win silently. That row is a
+         conflict the operator resolves by hand. */
+      const barcodeHit = row.barcode ? matches.byBarcode.get(row.barcode) : null;
+      const skuHit = row.sku ? matches.bySku.get(row.sku) : null;
+      if (
+        barcodeHit &&
+        barcodeHit.length === 1 &&
+        skuHit &&
+        skuHit.length === 1 &&
+        String(barcodeHit[0]._id) !== String(skuHit[0]._id)
+      ) {
+        match = {
+          strategy: 'conflict',
+          item_id: null,
+          item_name: itemBarcodes.label(barcodeHit[0]) + ' / ' + itemBarcodes.label(skuHit[0]),
+          ambiguous: false,
+          conflict: {
+            barcode_item_id: String(barcodeHit[0]._id),
+            barcode_item_name: itemBarcodes.label(barcodeHit[0]),
+            sku_item_id: String(skuHit[0]._id),
+            sku_item_name: itemBarcodes.label(skuHit[0]),
+          },
+        };
+      } else if (row.barcode && matches.byBarcode.has(row.barcode)) {
         const list = matches.byBarcode.get(row.barcode);
         match = {
           strategy: 'barcode',
@@ -405,6 +464,7 @@ async function preview(db, payload, context) {
           item_id: String(list[0]._id),
           item_name: itemBarcodes.label(list[0]),
           ambiguous: list.length > 1,
+          barcode_on_item: !row.barcode || itemBarcodes.codes(list[0]).includes(row.barcode),
         };
       } else if (row.name && matches.byName.has(normalizeName(row.name))) {
         const list = matches.byName.get(normalizeName(row.name));
@@ -413,6 +473,7 @@ async function preview(db, payload, context) {
           item_id: String(list[0]._id),
           item_name: itemBarcodes.label(list[0]),
           ambiguous: list.length > 1,
+          barcode_on_item: !row.barcode || itemBarcodes.codes(list[0]).includes(row.barcode),
         };
       }
     }
@@ -421,12 +482,15 @@ async function preview(db, payload, context) {
        guess - the operator picks an existing one or creates it in the
        owning module. */
     const refs = {};
-    for (const [field, collectionName, nameFields] of [
-      ['category', 'categories', ['category_name', 'name']],
-      ['unit', 'unit', ['unit_name', 'name']],
-      ['tax', 'grouptax', ['tax_name', 'name', 'group_name']],
-    ]) {
-      const resolved = await resolveReference(db, collectionName, row[field], context, nameFields);
+    for (const field of ['category', 'unit', 'tax']) {
+      const spec = intakeReferences.REFERENCE_SPECS[field];
+      const resolved = await resolveReference(
+        db,
+        spec.collection,
+        row[field],
+        context,
+        spec.nameFields
+      );
       refs[field] = resolved;
       if (resolved.status === 'missing') {
         warnings.push({
@@ -435,11 +499,33 @@ async function preview(db, payload, context) {
             'No ' + field + ' named "' + resolved.name + '" exists - choose one or create it.',
         });
       }
+      if (resolved.status === 'ambiguous') {
+        warnings.push({
+          field,
+          message:
+            'More than one active ' +
+            field +
+            ' is named "' +
+            resolved.name +
+            '" - merge or rename one in the owning module first.',
+        });
+      }
     }
 
     let status;
     if (errors.length) {
       status = 'error';
+    } else if (match.strategy === 'conflict') {
+      status = 'needs-review';
+      warnings.push({
+        field: 'barcode',
+        message:
+          'The barcode belongs to "' +
+          (match.conflict ? match.conflict.barcode_item_name : '') +
+          '" but the SKU belongs to "' +
+          (match.conflict ? match.conflict.sku_item_name : '') +
+          '" - choose which item this row really is, or fix the pasted codes.',
+      });
     } else if (match.ambiguous) {
       status = 'needs-review';
       warnings.push({
@@ -452,6 +538,28 @@ async function preview(db, payload, context) {
         field: 'name',
         message: 'An item with this exact name exists - confirm it is the same product.',
       });
+      if (row.barcode && match.barcode_on_item === false) {
+        warnings.push({
+          field: 'barcode',
+          message:
+            'This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.',
+        });
+      }
+    } else if (
+      match.strategy === 'sku' &&
+      !match.ambiguous &&
+      row.barcode &&
+      match.barcode_on_item === false
+    ) {
+      /* A SKU says one thing and the barcode says nothing yet: either the
+         supplier changed packaging (attach as alternate, reviewed) or these
+         are different products (create). Never merge this silently. */
+      status = 'needs-review';
+      warnings.push({
+        field: 'barcode',
+        message:
+          'The SKU matches an existing item, but this barcode is not on it - confirm the same product to attach the barcode, or create a new item.',
+      });
     } else if (match.strategy === 'attach') {
       status = 'attach-existing';
     } else if (
@@ -463,14 +571,29 @@ async function preview(db, payload, context) {
     } else if (row.resolution === 'create-item' || row.resolution === 'auto') {
       status = 'create-item';
       if (
-        refs.category.status === 'missing' ||
-        refs.unit.status === 'missing' ||
-        refs.tax.status === 'missing'
+        ['missing', 'ambiguous'].includes(refs.category.status) ||
+        ['missing', 'ambiguous'].includes(refs.unit.status) ||
+        ['missing', 'ambiguous'].includes(refs.tax.status)
       ) {
         status = 'needs-review';
       }
     } else {
       status = 'create-item';
+    }
+
+    /* A row that will CREATE a catalog item needs a selling price: the
+       ordinary item form requires one unless the item is explicitly
+       open-price, and intake has no open-price concept. The catalog batch
+       service rejects a blank selling price, so the review must reject it
+       too - otherwise the row would sail through review and fail only
+       mid-commit as a partial failure. Rows that use an existing item
+       already carry their shop price and are not asked again. */
+    if (
+      status === 'create-item' &&
+      (row.selling_price == null || !Number.isFinite(row.selling_price) || row.selling_price < 0)
+    ) {
+      errors.push({ field: 'selling_price', message: MESSAGES.price });
+      status = 'error';
     }
 
     fingerprint[row.row_key] = status + ':' + (match.item_id || '');
@@ -602,6 +725,12 @@ async function commit(db, payload, context, deps = {}) {
               }
             );
           }
+          /* Attach-reviewed scanned codes as ALTERNATES only, and only for
+             rows the operator explicitly reviewed as attachments (the UI
+             sends attach-existing for a confirmed name match whose barcode
+             is not on file). A plain use-existing never attaches: a SKU
+             match carrying an unknown barcode is an identifier conflict the
+             review surfaces, never something to merge silently. */
           if (row.status === 'attach-existing') {
             const target = await itemsCollection.findOne({ _id: targetId, ...wallFilter(wall) });
             if (!target) {
@@ -702,13 +831,35 @@ async function commit(db, payload, context, deps = {}) {
           typeof PurchaseOrderRepository === 'function'
             ? new PurchaseOrderRepository()
             : PurchaseOrderRepository;
-        const lines = reviewed.rows.map((r) => ({
-          item_id: itemIdByRow[r.row_key],
-          item_name: r.normalized.name || r.match.item_name,
-          barcode_id: r.normalized.barcode,
-          qty_ordered: r.normalized.quantity,
-          unit_cost: r.normalized.cost_price || 0,
-        }));
+        /* Snapshot the AUTHORITATIVE barcode from the written/matched items,
+           not the pasted row: a row whose barcode was generated during the
+           catalog batch has a blank normalized barcode, and the order line
+           must carry the same code the label and scan-back will use. */
+        const lineItemIds = [
+          ...new Set(
+            Object.values(itemIdByRow)
+              .map((id) => objectIdOrNull(id))
+              .filter(Boolean)
+          ),
+        ];
+        const lineItems = lineItemIds.length
+          ? await itemsCollection
+              .find({ _id: { $in: lineItemIds }, ...wallFilter(wall) })
+              .project({ barcode_id: 1, name: 1 })
+              .toArray()
+          : [];
+        const lineItemById = {};
+        for (const it of lineItems) lineItemById[String(it._id)] = it;
+        const lines = reviewed.rows.map((r) => {
+          const lineItem = lineItemById[itemIdByRow[r.row_key]] || {};
+          return {
+            item_id: itemIdByRow[r.row_key],
+            item_name: r.normalized.name || r.match.item_name,
+            barcode_id: lineItem.barcode_id || r.normalized.barcode,
+            qty_ordered: r.normalized.quantity,
+            unit_cost: r.normalized.cost_price || 0,
+          };
+        });
         const result = await repository.upsertOrder(
           {
             supplier_id: reviewed.supplier.id,

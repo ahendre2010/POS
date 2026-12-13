@@ -2221,7 +2221,10 @@ class ItemsController extends BaseController {
    */
   async intakeBatch(req, res) {
     try {
-      if (req.user?.access?.item?.write === false) {
+      /* The same rule as itemsImport: the resolved permission matrix is the
+         authority. A missing or undefined grant is NOT consent - only the
+         explicit matrix answer (or an administrator) may write items. */
+      if (!this.checkPermission('item', 'write', req.user)) {
         return this.error(res, ERROR_MESSAGES.UNAUTHORIZED, 403);
       }
       await this.ensureContext(req);

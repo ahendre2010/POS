@@ -118,6 +118,7 @@
             "static/script/js/modules/js/item-settings-report.js",
             "static/script/js/modules/js/device-notifications.js",
             "static/script/js/modules/js/item-translations.js",
+            "static/script/js/core/identifier-settings.js",
             "static/script/js/modules/js/quick_items.js",
             "static/script/js/modules/js/item-translations-v2.js",
             "static/script/js/modules/js/items-v2-details.js",

@@ -11410,6 +11410,51 @@
         "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
       }
     },
+    "/items/internalIdentifierSettings": {
+      "get": {
+        "summary": "read",
+        "operationId": "get_items_internalIdentifierSettings",
+        "tags": [
+          "Items"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      },
+      "put": {
+        "summary": "save",
+        "operationId": "put_items_internalIdentifierSettings",
+        "tags": [
+          "Items"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
     "/items/expiryReminders/preference": {
       "get": {
         "summary": "read",
@@ -12007,6 +12052,30 @@
       "post": {
         "summary": "itemsImport",
         "operationId": "post_items_itemsImport",
+        "tags": [
+          "Items"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/items/intake-batches": {
+      "post": {
+        "summary": "intakeBatch",
+        "operationId": "post_items_intake_batches",
         "tags": [
           "Items"
         ],
@@ -15833,6 +15902,54 @@
             "description": "Server error"
           }
         }
+      }
+    },
+    "/purchaseOrders/intake/preview": {
+      "post": {
+        "summary": "intakePreview",
+        "operationId": "post_purchaseOrders_intake_preview",
+        "tags": [
+          "Purchase orders"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/purchaseOrders/intake/commit": {
+      "post": {
+        "summary": "intakeCommit",
+        "operationId": "post_purchaseOrders_intake_commit",
+        "tags": [
+          "Purchase orders"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
       }
     },
     "/purchaseOrders/{id}/bills": {

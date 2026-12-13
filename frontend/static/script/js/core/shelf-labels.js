@@ -196,8 +196,11 @@
     function $() { return root.jQuery.apply(null, arguments); }
     function t(key, fallback) { return root.PosnicPro?.i18n?.t(key, fallback) || fallback; }
     function quantityBasisLabel(basis) {
-        var labels = { ordered: 'Ordered quantity', received: 'Received quantity', stock: 'Stock quantity', custom: 'Custom quantity' };
-        return t('lang_sl_quantity_basis_' + basis, labels[basis] || basis);
+        if (basis === 'ordered') return t('lang_sl_quantity_basis_ordered', 'Ordered quantity');
+        if (basis === 'received') return t('lang_sl_quantity_basis_received', 'Received quantity');
+        if (basis === 'stock') return t('lang_sl_quantity_basis_stock', 'Stock quantity');
+        if (basis === 'custom') return t('lang_sl_quantity_basis_custom', 'Custom quantity');
+        return basis;
     }
     function filters() {
         var result = Object.assign({}, state.filters), search = String($('#sl-search').val() || '').trim();
@@ -317,7 +320,13 @@
         var host = $('#sl-plan-products').empty();
         entries.forEach(function (e) {
             var input = $('<input type="number" class="sl-input" min="1" max="999">').val(e.copies).attr('aria-label', t('lang_print_copies', 'Copies') + ' ' + e.item.name);
-            input.on('change', function () { e.copies = Number(this.value); $('#sl-from').val(1); state.page = 0; refresh(); });
+            input.on('change', function () {
+                e.copies = Number(this.value);
+                /* Same rule as the selection row: a hand-edited count is a
+                   custom quantity, whatever basis it started from. */
+                e.quantityBasis = 'custom';
+                $('#sl-from').val(1); state.page = 0; refresh();
+            });
             var name = $('<span>').text(e.item.name);
             if (state.injected && e.quantityBasis) name.append($('<small class="sl-product-basis">').text(quantityBasisLabel(e.quantityBasis)));
             host.append($('<label class="sl-plan-row">').append(name, input));
@@ -450,14 +459,21 @@
             });
             var money = Number.isFinite(e.item.label_price) ? (root.PosnicPro.local.get('currencySign') || '') + ' ' + e.item.label_price.toFixed(e.item.label_currency_digits ?? 2) : '—';
             var copies = $('<input type="number" min="1" max="999" class="sl-input">').val(e.copies).prop('disabled', excluded).attr('aria-label', t('lang_print_copies', 'Copies') + ' ' + e.item.name);
-            copies.on('change', function () { e.copies = Number(this.value); state.page = 0; state.furthestStep = 0; refresh(); });
+            copies.on('change', function () {
+                e.copies = Number(this.value);
+                /* A hand-edited count is no longer the ordered/received/stock
+                   quantity it started as - the basis label must not keep
+                   claiming otherwise. */
+                e.quantityBasis = 'custom';
+                state.page = 0; state.furthestStep = 0; refresh();
+            });
             row.append(checked, name, $('<div class="sl-product-price">').text(money), copies); body.append(row);
         });
         if (!current.length) body.append($('<div class="sl-empty">').text(state.loading ? t('lang_sl_loading_products', 'Loading products…') : t('lang_sl_no_matches', 'No matching products.')));
         var missing = state.injected ? state.entries.filter(function (e) { return e.excluded; }) : [];
         var missingHost = $('#sl-excluded').empty().prop('hidden', !missing.length);
         if (missing.length) {
-            missingHost.append($('<strong>').text(missing.length + ' ' + t('lang_sl_missing_barcode_excluded', 'product(s) excluded because no barcode is available.')));
+            missingHost.append($('<strong>').text(t('lang_sl_missing_barcode_excluded_count', '{count} product(s) excluded because no barcode is available.').replace('{count}', missing.length)));
             var list = $('<ul>');
             missing.forEach(function (e) { list.append($('<li>').text(e.item.name)); });
             missingHost.append(list, $('<span>').text(t('lang_sl_return_to_generate_barcode', 'Return to the receiving review to generate or add a barcode before printing labels for these products.')));
@@ -753,10 +769,54 @@
         $(root).on('resize', function () { if (state.step > 0) refresh(); });
     }
     init();
+    /*
+     * Authoritative label-priced items for a set of ids, in as few requests
+     * as the API allows. The items list caps a page at 100 while an intake
+     * batch can hold 500 rows, so the id list is chunked and the responses
+     * merged - without this every row past the hundredth would falsely
+     * report missing. Callback style matches the callers: done(items),
+     * fail().
+     */
+    function loadLabelPricedItems(ids, done, fail) {
+        var unique = [];
+        (ids || []).forEach(function (id) {
+            id = String(id || '');
+            if (id && unique.indexOf(id) === -1) unique.push(id);
+        });
+        if (!unique.length) { done([]); return; }
+        var chunks = [];
+        for (var start = 0; start < unique.length; start += 100) chunks.push(unique.slice(start, start + 100));
+        var merged = [];
+        var failed = false;
+        var remaining = chunks.length;
+        chunks.forEach(function (chunk) {
+            root.PosnicPro.get({
+                url: 'items',
+                data: {
+                    page: 1,
+                    limit: Math.min(chunk.length, 100),
+                    label_pricing: 'true',
+                    filters: JSON.stringify({ saleItems: chunk })
+                }
+            }, function (response) {
+                if (failed) return;
+                if (!response || response.type !== 'success' || !response.data) {
+                    failed = true; fail(); return;
+                }
+                merged = merged.concat(response.data.list || []);
+                remaining -= 1;
+                if (remaining === 0) done(merged);
+            }, function () {
+                if (failed) return;
+                failed = true; fail();
+            });
+        });
+    }
     return {
         geometry: geometry, count: count, slots: slots, css: css, label: label, sheet: sheet, open: open, print: print, refresh: refresh,
         quantityBases: quantityBases, validateCopyCount: validateCopyCount, normalizeQuantityBasis: normalizeQuantityBasis,
         quantityForBasis: quantityForBasis, copiesForQuantity: copiesForQuantity, copiesForBasis: copiesForBasis,
-        partitionMissingBarcode: partitionMissingBarcode, normalizeLabelEntries: normalizeLabelEntries
+        partitionMissingBarcode: partitionMissingBarcode, normalizeLabelEntries: normalizeLabelEntries,
+        loadLabelPricedItems: loadLabelPricedItems
     };
 });

@@ -749,6 +749,7 @@ class DashboardController extends BaseController {
       const taxes = await store.getCollection('grouptax');
       const suppliers = await store.getCollection('suppliers');
       const receivings = await store.getCollection('receivings');
+      const purchaseOrders = await store.getCollection('purchase_orders');
       const demoData = require('../services/demo-data');
       const dataSharing = require('../services/data-sharing');
       const { withBranchScope } = require('../services/branch-scope');
@@ -816,15 +817,27 @@ class DashboardController extends BaseController {
         receivingFilter.license = license;
       }
 
-      const [itemCount, userCount, taxCount, inventoryItemCount, supplierCount, receivingCount] =
-        await Promise.all([
-          items.countDocuments(itemFilter),
-          users.countDocuments(userFilter),
-          taxes.countDocuments(taxFilter),
-          items.countDocuments(inventoryItemFilter),
-          suppliers.countDocuments(supplierFilter),
-          receivings.countDocuments(receivingFilter),
-        ]);
+      const purchaseOrderFilter = Object.assign(
+        { branch_id: branchId },
+        license ? { license } : {}
+      );
+      const [
+        itemCount,
+        userCount,
+        taxCount,
+        inventoryItemCount,
+        supplierCount,
+        receivingCount,
+        purchaseOrderCount,
+      ] = await Promise.all([
+        items.countDocuments(itemFilter),
+        users.countDocuments(userFilter),
+        taxes.countDocuments(taxFilter),
+        items.countDocuments(inventoryItemFilter),
+        suppliers.countDocuments(supplierFilter),
+        receivings.countDocuments(receivingFilter),
+        purchaseOrders.countDocuments(purchaseOrderFilter),
+      ]);
 
       const checks = [
         {
@@ -849,6 +862,7 @@ class DashboardController extends BaseController {
           inventory: {
             items: inventoryItemCount > 0,
             suppliers: supplierCount > 0,
+            purchaseOrders: purchaseOrderCount > 0,
             receiving: receivingCount > 0,
           },
         },

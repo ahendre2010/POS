@@ -351,24 +351,30 @@
     /*
      * The inventory setting that permits internal identifier generation.
      *
-     * It may be cached on its own key or inside general_settings depending on
-     * how the owning settings page saves it; either way, anything unreadable
-     * or absent means the same thing as "off" - generation is opt-in, and an
-     * ambiguous answer is not consent.
+     * The authoritative answer is the branch document, served by
+     * items/internalIdentifierSettings and shared through
+     * PosnicIdentifierSettings - NOT a browser cache that nothing in the
+     * settings flow was writing. An unreadable or absent answer means the
+     * same thing as "off": generation is opt-in, an ambiguous answer is not
+     * consent, and the server re-checks the stored setting before
+     * generating a single value regardless of what any grid believed.
      */
     function identifierSettings() {
-        var raw = null;
-        try { raw = PosnicPro.local.get('inventory_internal_identifiers'); } catch (e) { /* no cache */ }
-        if (!raw) {
-            try {
-                var general = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
-                raw = general.inventory_internal_identifiers;
-            } catch (e) { /* defaults */ }
+        return window.PosnicIdentifierSettings ? window.PosnicIdentifierSettings.cached() : null;
+    }
+
+    function refreshIdentifierSettings() {
+        if (window.PosnicIdentifierSettings) {
+            window.PosnicIdentifierSettings.refresh(function () {
+                PosnicPro.bulkitems.applyGenerationSetting();
+            });
         }
-        if (typeof raw === 'string') {
-            try { raw = JSON.parse(raw); } catch (e) { raw = null; }
-        }
-        return (raw && typeof raw === 'object') ? raw : null;
+    }
+
+    function fill(template, values) {
+        return String(template).replace(/\{([a-z_]+)\}/g, function (match, key) {
+            return values[key] === undefined ? match : values[key];
+        });
     }
 
     PosnicPro.bulkitems = {
@@ -404,6 +410,7 @@
 
             if (categoryIndex === null) loadCategoryIndex();
             PosnicPro.bulkitems.applyGenerationSetting();
+            refreshIdentifierSettings();
             if (!$('#bulk_rows tr').length) PosnicPro.bulkitems.addRows(8);
             $('#bulk_rows tr:first input:first').focus();
         },
@@ -571,10 +578,10 @@
             PosnicPro.bulkitems.inFlight = true;
             $('#bulk_save').prop('disabled', true);
             entries.forEach(function (e) {
-                e.$tr.find('.bulk-status').text('checking...').css('color', '#6c757d');
+                e.$tr.find('.bulk-status').text(PosnicPro.i18n.t('lang_bulk_checking_row', 'checking...')).css('color', '#6c757d');
             });
             PosnicPro.bulkitems.status('info',
-                PosnicPro.i18n.t('lang_bulk_checking_rows', 'Checking ' + rows.length + ' rows...'));
+                fill(PosnicPro.i18n.t('lang_bulk_checking_rows_count', 'Checking {count} rows...'), { count: rows.length }));
 
             PosnicPro.request({
                 url: 'items/intake-batches',
@@ -677,7 +684,7 @@
             entries.forEach(function (e) {
                 e.$tr.find('.bulk-status').text('').removeAttr('title');
                 if (!e.fields.name) {
-                    mark(e, 'name', PosnicPro.i18n.t('lang_an_item_needs_a_name', 'an item needs a name'));
+                    mark(e, 'name', PosnicPro.i18n.t('lang_an_item_needs_a_name', 'An item needs a name.'));
                     return;
                 }
                 NUMERIC_COLUMNS.forEach(function (col) {
@@ -688,7 +695,7 @@
                 if (e.fields.barcode) {
                     var b = e.fields.barcode;
                     if (barcodeRows[b]) {
-                        mark(e, 'barcode', PosnicPro.i18n.t('lang_bulk_same_as_row', 'same as row ') + barcodeRows[b]);
+                        mark(e, 'barcode', fill(PosnicPro.i18n.t('lang_bulk_same_as_row', 'same as row {row}'), { row: barcodeRows[b] }));
                     } else {
                         barcodeRows[b] = e.rowNum;
                     }
@@ -696,7 +703,7 @@
                 if (e.fields.sku) {
                     var s = e.fields.sku;
                     if (skuRows[s]) {
-                        mark(e, 'sku', PosnicPro.i18n.t('lang_bulk_same_as_row', 'same as row ') + skuRows[s]);
+                        mark(e, 'sku', fill(PosnicPro.i18n.t('lang_bulk_same_as_row', 'same as row {row}'), { row: skuRows[s] }));
                     } else {
                         skuRows[s] = e.rowNum;
                     }
@@ -798,32 +805,40 @@
                  * the server recognise them instead of writing twice.
                  */
                 PosnicPro.bulkitems.status('error',
-                    created + PosnicPro.i18n.t('lang_bulk_partial_failure',
-                        ' written before the batch stopped - the rest were NOT written. Fix the marked rows and save again; finished rows cannot be written twice.'));
+                    fill(PosnicPro.i18n.t('lang_bulk_partial_failure',
+                        '{created} written before the batch stopped - the rest were NOT written. Fix the marked rows and save again; finished rows cannot be written twice.'),
+                        { created: created }));
                 return;
             }
 
             // A definite answer - all written, or validation rejected before
             // any write - means the next grid is a new batch, not a retry.
+            // Generation consent is per batch, so the boxes reset with it.
             PosnicPro.bulkitems.batchId = null;
+            $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', false);
 
             if (!rejected) {
-                var msg = created + PosnicPro.i18n.t('lang_bulk_created_count', ' created');
-                if (existing) {
-                    msg += PosnicPro.i18n.t('lang_bulk_existing_count', ', ') + existing
-                        + PosnicPro.i18n.t('lang_bulk_already_on_file_count', ' already on file');
-                }
-                PosnicPro.bulkitems.status('success', msg + '.');
+                var msg = existing
+                    ? fill(PosnicPro.i18n.t('lang_bulk_created_existing_count',
+                        '{created} created; {existing} already on file.'), { created: created, existing: existing })
+                    : fill(PosnicPro.i18n.t('lang_bulk_created_count', '{created} created.'), { created: created });
+                PosnicPro.bulkitems.status('success', msg);
             } else if (!created && !existing) {
                 PosnicPro.bulkitems.status('error',
                     PosnicPro.i18n.t('lang_bulk_rejected_nothing_written',
                         'Nothing was written - see the Status column, fix the rows and save again.'));
             } else {
+                var mixedMessage = existing
+                    ? PosnicPro.i18n.t('lang_bulk_mixed_existing_rejected',
+                        '{created} created; {existing} already on file; {rejected} need attention - see the Status column.')
+                    : PosnicPro.i18n.t('lang_bulk_mixed_rejected',
+                        '{created} created; {rejected} need attention - see the Status column.');
                 PosnicPro.bulkitems.status('error',
-                    created + PosnicPro.i18n.t('lang_bulk_created_count', ' created')
-                        + (existing ? ', ' + existing + PosnicPro.i18n.t('lang_bulk_already_on_file_count', ' already on file') : '')
-                        + PosnicPro.i18n.t('lang_bulk_and_rejected_count', ', ') + rejected
-                        + PosnicPro.i18n.t('lang_bulk_rejected_suffix', ' need attention - see the Status column.'));
+                    fill(mixedMessage, {
+                        created: created,
+                        existing: existing,
+                        rejected: rejected
+                    }));
             }
         },
 
@@ -837,13 +852,17 @@
          */
         saveAllLegacy: function (entries) {
             PosnicPro.bulkitems.status('info',
-                PosnicPro.i18n.t('lang_bulk_legacy_saving', 'Saving ' + entries.length + ' items one at a time (older server)...'));
+                fill(PosnicPro.i18n.t('lang_bulk_legacy_saving_count', 'Saving {count} items one at a time (older server)...'), { count: entries.length }));
 
             var saved = 0, failed = 0;
             function next(i) {
                 if (i >= entries.length) {
+                    var doneMessage = failed
+                        ? PosnicPro.i18n.t('lang_bulk_legacy_done_failed',
+                            '{saved} saved; {failed} need attention - see the Status column.')
+                        : PosnicPro.i18n.t('lang_bulk_legacy_done', '{saved} saved.');
                     PosnicPro.bulkitems.status(failed ? 'error' : 'success',
-                        saved + ' saved' + (failed ? ', ' + failed + ' need attention - see the Status column' : '') + '.');
+                        fill(doneMessage, { saved: saved, failed: failed }));
                     return;
                 }
                 var e = entries[i];
@@ -941,8 +960,9 @@
                 $(this).removeData('rowKey');
             });
             // Whatever the cleared rows were part of no longer exists; a fresh
-            // grid is a fresh batch.
+            // grid is a fresh batch, and generation consent does not carry over.
             PosnicPro.bulkitems.batchId = null;
+            $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', false);
             PosnicPro.bulkitems.status('info', 'Unsaved rows cleared. Items already saved are untouched.');
         }
     };
