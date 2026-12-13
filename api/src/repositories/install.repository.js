@@ -33,6 +33,56 @@ class InstallRepository extends BaseModel {
   }
 
   /**
+   * How many user accounts this database holds.
+   *
+   * The first-run wizard's one question: zero means the shop has never been
+   * set up and setup.html may run; anything more means setup is finished and
+   * every setup endpoint refuses. Deliberately separate from
+   * countExistingBranches: a cloud-provisioned shop can have a branch before
+   * its first user signs in, but the wizard is about accounts.
+   *
+   * @returns {Promise<number>}
+   */
+  async countUsers() {
+    const users = await this.getCollection('users');
+    return users.countDocuments({});
+  }
+
+  /**
+   * The first branch of a license, for the wizard's post-install steps
+   * (catalog seeding and print design need the branch the install just made).
+   */
+  async findBranchByLicense(licenseId) {
+    const branches = await this.getCollection('branches');
+    return branches.findOne({ license: licenseId });
+  }
+
+  /**
+   * Idempotency ledger for the first-run wizard.
+   *
+   * A wizard submit carries a client-generated setup_id; the finished result
+   * is recorded here under it. A repeated submit - double-click, retry after
+   * a dropped connection, browser refresh on the finish step - finds the
+   * record and returns the original result instead of installing twice.
+   */
+  async findSetupSubmission(setupId) {
+    const col = await this.getCollection('setup_submissions');
+    return col.findOne({ setup_id: String(setupId) });
+  }
+
+  async recordSetupSubmission(setupId, record) {
+    const col = await this.getCollection('setup_submissions');
+    await col.createIndex({ setup_id: 1 }, { unique: true });
+    try {
+      await col.insertOne({ setup_id: String(setupId), created_date: new Date(), ...record });
+      return { inserted: true };
+    } catch (error) {
+      if (error && error.code === 11000) return { inserted: false };
+      throw error;
+    }
+  }
+
+  /**
    * Check if user already exists by username, email, or license
    * @param {Object} params
    * @param {string} params.username

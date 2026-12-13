@@ -43,6 +43,7 @@ function listVerticals() {
   const cat = catalog();
   return {
     version: cat.version,
+    defaultSkuScheme: cat.defaultSkuScheme,
     verticals: cat.verticals.map((v) => ({
       id: v.id,
       label: v.label,
@@ -51,6 +52,15 @@ function listVerticals() {
         label: s.label,
         itemTypeCount: (s.itemTypes || []).length,
         categories: s.categories,
+        /* The recommended SKU scheme, so the wizard's review step can show
+           what it is about to seed. Read-only there; editable later in
+           settings. */
+        skuScheme: s.skuScheme || cat.defaultSkuScheme,
+        itemTypes: (s.itemTypes || []).map((t) => ({
+          name: t.name,
+          code: t.code,
+          variantFields: t.variantFields || [],
+        })),
       })),
     })),
   };

@@ -431,5 +431,17 @@
         "static/script/js/modules/js/report_gstrthree.js",
         "static/script/js/modules/js/report_gstrnine.js",
         "static/script/js/modules/js/report_kiosk.js"
-    ]
+    ],
+    "setup": {
+        "js": [
+            "static/script/js/setup-wizard.js"
+        ],
+        "css": [
+            "static/style/css/bootstrap.min.css",
+            "static/style/css/icons.min.css",
+            "static/style/css/modules/font.css",
+            "static/style/scss/style.scss",
+            "static/style/css/rtl.css"
+        ]
+    }
 }

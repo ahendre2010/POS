@@ -1073,6 +1073,7 @@
     "src/services/user.service.js"
   ],
   "Installation is not configured on this server": [
+    "src/controllers/install.controller.js",
     "src/middleware/install.validation.js"
   ],
   "Insufficient loyalty points": [
@@ -1446,6 +1447,9 @@
   ],
   "No items to import": [
     "src/repositories/item.repository.js"
+  ],
+  "No matching catalog subcategories in the selection": [
+    "src/services/business-catalog.js"
   ],
   "No matching expenses found": [
     "src/models/expense.model.js"
@@ -2150,6 +2154,12 @@
   "Session filter debug completed": [
     "src/controllers/dashboard.controller.js"
   ],
+  "Setup credentials are only available on this machine before setup completes": [
+    "src/controllers/install.controller.js"
+  ],
+  "Setup is already complete on this server. Sign in instead.": [
+    "src/services/install-wizard.service.js"
+  ],
   "Share recorded": [
     "src/repositories/invoice.repository.js",
     "src/repositories/quote.repository.js"
@@ -2462,6 +2472,9 @@
   "The shop has turned this phone off. Sign in again to use it.": [
     "src/middleware/auth.js"
   ],
+  "The shop was created but its branch could not be read back; setup is incomplete.": [
+    "src/services/install-wizard.service.js"
+  ],
   "The signed-in owner must remain active.": [
     "src/models/user.model.js"
   ],
@@ -2634,6 +2647,9 @@
   "This reset link has expired or was already used. Request a new link.": [
     "src/controllers/users.controller.js",
     "src/repositories/user.repository.js"
+  ],
+  "This setup was already completed.": [
+    "src/services/install-wizard.service.js"
   ],
   "This shop has no active managed AI allowance.": [
     "src/services/managed-ai-credits.service.js"
@@ -3058,6 +3074,9 @@
   ],
   "Your session security token is missing or expired. Refresh and try again.": [
     "src/middleware/csrf.js"
+  ],
+  "Your shop is ready.": [
+    "src/services/install-wizard.service.js"
   ],
   "Your token has expired! Please log in again.": [
     "src/controllers/auth.controller.js"

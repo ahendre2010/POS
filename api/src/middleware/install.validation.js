@@ -152,8 +152,87 @@ const verifyInstallationCredentials = (req, res, next) => {
   next();
 };
 
+/**
+ * Map the first-run wizard payload onto the install shape.
+ *
+ * The wizard speaks in the operator's words - shop, admin, categories - and
+ * the install service speaks in register_* fields. Translating here, in the
+ * middleware, means the wizard is checked by exactly the same chains that
+ * guard /install/add: one password rule, one email rule, one place a limit
+ * lives. A second validator drifting from the first is how setup ends up
+ * accepting what login rejects.
+ */
+const mapWizardPayload = (req, _res, next) => {
+  const body = req.body || {};
+  const shop = body.shop || {};
+  const admin = body.admin || {};
+
+  /* The license is the shop's own identity. A self-hosted first run has no
+     license server to ask, so the server mints one; the wizard never sends it. */
+  const { ObjectId: WizardObjectId } = require('mongodb');
+  req.body = {
+    ...body,
+    register_license: body.register_license || String(new WizardObjectId()),
+    register_companyname: typeof shop.name === 'string' ? shop.name : '',
+    register_address: typeof shop.address === 'string' ? shop.address : '',
+    register_fullnumber: typeof shop.phone === 'string' ? shop.phone : '',
+    register_userphone: typeof shop.phone === 'string' ? shop.phone : '',
+    register_country: typeof shop.country === 'string' ? shop.country : '',
+    register_countryid: typeof shop.country_id === 'string' ? shop.country_id : '',
+    register_state: typeof shop.state === 'string' ? shop.state : '',
+    register_city: typeof shop.city === 'string' ? shop.city : '',
+    register_currency: typeof shop.currency === 'string' ? shop.currency : '',
+    register_timezone: typeof shop.timezone === 'string' ? shop.timezone : '',
+    register_username: typeof admin.username === 'string' ? admin.username : '',
+    register_useremail: typeof admin.email === 'string' ? admin.email : '',
+    register_userpassword: typeof admin.password === 'string' ? admin.password : undefined,
+    register_password_confirm:
+      typeof admin.password_confirm === 'string' ? admin.password_confirm : undefined,
+    register_firstname: typeof admin.firstname === 'string' ? admin.firstname : '',
+    register_lastname: typeof admin.lastname === 'string' ? admin.lastname : '',
+    /* The catalog seed is the wizard's starter data; demo packs stay opt-in
+       through the legacy install path. */
+    register_demo: false,
+    businessType: '',
+  };
+  next();
+};
+
+/**
+ * Wizard-specific validation, run before validateInstallation. The install
+ * chains check the mapped register_* fields; these check what only the
+ * wizard carries.
+ */
+const validateWizard = [
+  body('setup_id')
+    .isString()
+    .withMessage('setup_id is required')
+    .trim()
+    .isLength({ min: 8, max: 128 })
+    .withMessage('setup_id must be between 8 and 128 characters'),
+
+  body('businessCategories')
+    .isArray({ min: 1 })
+    .withMessage('Choose at least one business category'),
+  body('businessCategories.*')
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 100 })
+    .withMessage('Business category ids must be short strings'),
+
+  body('printDesign').optional({ nullable: true }).isObject(),
+  body('printDesign.paper')
+    .optional()
+    .isIn(['thermal', 'a4'])
+    .withMessage('printDesign.paper must be thermal or a4'),
+  body('printDesign.header').optional().isString().isLength({ max: 500 }),
+  body('printDesign.footer').optional().isString().isLength({ max: 500 }),
+];
+
 module.exports = {
   validateInstallation,
   validateCleanup,
+  validateWizard,
+  mapWizardPayload,
   verifyInstallationCredentials,
 };
