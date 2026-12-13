@@ -2139,6 +2139,25 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     const itemsCollection = await baseModel.getCollection('items');
     const taxCollection = await baseModel.getCollection('grouptax');
 
+    /*
+     * Pricing panel decisions (retail-onboarding design §4), validated BEFORE
+     * anything is written. Every row is re-checked against the live catalog -
+     * the client computes nothing authoritative here. A selling price above
+     * the MRP is a blocking error for the whole save: the receiving is not
+     * written either, so the goods receipt and the price decision never
+     * disagree about which of them happened. Rows the operator never touched
+     * are absent from price_updates and stay exactly what they were.
+     */
+    const receivingPricing = require('../services/receiving-pricing');
+    const pricingCheck = await receivingPricing.validate(data.price_updates, {
+      itemsCollection,
+      license,
+      branchId: currentBranch,
+    });
+    if (pricingCheck.error) {
+      return { status: false, data: null, message: pricingCheck.message };
+    }
+
     // Process each item
     for (const item of items) {
       let itemId = item.item_id;
@@ -2665,12 +2684,23 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         }
       }
 
+      // Reviewed price decisions write through the item update path, after
+      // the receipt itself is saved. Validation already ran before any
+      // write; a row refused here (a price hold landing in between) is
+      // reported by name, never silently dropped.
+      const priceResults = await receivingPricing.apply(pricingCheck.rows, {
+        licenseId: license,
+        userName: loggedUserName,
+        userId: loggedUser,
+      });
+
       return {
         status: true,
         data: {
           print: false, // Should come from settings
           receiving_id: insertResult.insertedId.toString(),
           receiving_status: updateData.receiving_status,
+          price_results: priceResults,
         },
         message: 'Receiving added successfully',
       };
@@ -2853,9 +2883,17 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         { $set: updateData }
       );
 
+      // Same pricing write as the insert branch - reviewed rows only, through
+      // the item update path, reported by name when one is refused.
+      const priceResults = await receivingPricing.apply(pricingCheck.rows, {
+        licenseId: license,
+        userName: loggedUserName,
+        userId: loggedUser,
+      });
+
       return {
         status: true,
-        data: updateResult.modifiedCount,
+        data: { modified: updateResult.modifiedCount, price_results: priceResults },
         message: 'Receiving updated successfully',
       };
     }

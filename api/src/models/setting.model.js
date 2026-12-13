@@ -1592,6 +1592,22 @@ class SettingModel extends BaseModel {
           : {}),
         indian_gst: data.indian_gst,
         receiving_prefix: data.receiving_prefix,
+        /* Receiving price suggestions (retail-onboarding design §4): the
+           margin the receiving panel starts with. Presence-gated; blank is a
+           real answer and means "no suggestion until the operator picks", so
+           an explicitly saved blank must survive upgrades and partial saves
+           exactly as blank. */
+        ...(data.receiving_default_margin !== undefined
+          ? {
+              receiving_default_margin:
+                data.receiving_default_margin === '' || data.receiving_default_margin === null
+                  ? ''
+                  : Math.max(0, Math.min(999, Number(data.receiving_default_margin) || 0)),
+            }
+          : {}),
+        ...(data.receiving_margin_mode !== undefined
+          ? { receiving_margin_mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin' }
+          : {}),
         branch_gstin_number: data.branch_gstin_number || '',
         roundOff: roundOff,
         receipt_barcode: barcode,
