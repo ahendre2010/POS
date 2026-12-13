@@ -35,6 +35,7 @@ const receivingsRoutes = require('./receivings.routes');
 const handsetsRoutes = require('./handsets.routes');
 const hsnRoutes = require('./hsn.routes');
 const setupRoutes = require('./setup.routes');
+const skuSchemesRoutes = require('./sku-schemes.routes');
 const registersRoutes = require('./registers.routes');
 const rolesRoutes = require('./roles.routes');
 const authorizationsRoutes = require('./authorizations.routes');
@@ -95,6 +96,10 @@ router.use('/expenses', expensesRoutes);
 router.use('/install', installRoutes);
 router.use('/invoices', invoicesRoutes);
 router.use('/inventory-counts', inventoryCountsRoutes);
+/* Fixed SKU paths share the legacy /items URL prefix. They must enter the
+   pipeline first: items.routes.js ends in a parameterised '/:id' route that
+   would otherwise claim GET /items/skuSchemes before this router saw it. */
+router.use('/items', skuSchemesRoutes);
 router.use('/items', itemsRoutes);
 router.use('/online-ordering', onlineOrderingRoutes);
 router.use('/loyalty', loyaltyRoutes);
