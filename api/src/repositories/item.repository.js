@@ -2059,6 +2059,22 @@ class ItemRepository extends BaseModel {
         unit_id: data.unit_id || '',
       };
 
+      /* Reviewed intake idempotency/provenance is accepted only when the
+         intake service explicitly puts the keys in context. Ordinary item
+         forms cannot accidentally rewrite another row's batch identity. */
+      if (context.intakeBatchId && context.intakeRowKey) {
+        updateData.intake_batch_id = String(context.intakeBatchId).slice(0, 100);
+        updateData.intake_row_key = String(context.intakeRowKey).slice(0, 80);
+      }
+      if (data.identifier_provenance && typeof data.identifier_provenance === 'object') {
+        const clean = (value) =>
+          ['generated-internal', 'operator', 'imported'].includes(value) ? value : null;
+        updateData.identifier_provenance = {
+          sku: clean(data.identifier_provenance.sku),
+          barcode: clean(data.identifier_provenance.barcode),
+        };
+      }
+
       /*
        * Open price (IC1): the deliberate ask-at-the-till state. Presence-
        * gated - clients that predate the checkbox omit the key and never
@@ -2245,7 +2261,7 @@ class ItemRepository extends BaseModel {
         // log when track_inventory is true; stock_management_log only controls
         // whether opening/closing balances are numeric vs 'N/A'. Do not gate
         // on branch stock_management here.
-        if (insertData.track_inventory === true) {
+        if (insertData.track_inventory === true && context.suppressItemCreationStockLog !== true) {
           const stockLogsRepository = new StockLogsRepository();
           const count = 0;
 

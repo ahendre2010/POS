@@ -1,0 +1,191 @@
+// Focused inventory-onboarding intake contract tests. Uses an in-memory Mongo
+// database only; no shop database or customer records are involved.
+const { test, before: beforeAll, after: afterAll, beforeEach } = require('node:test');
+const { expect } = require('expect');
+const jest = require('jest-mock');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoClient, ObjectId } = require('mongodb');
+const BaseModel = require('../src/models/base.model');
+const Branch = require('../src/models/branch.model');
+const intake = require('../src/services/item-intake-batches');
+const internalIdentifiers = require('../src/services/internal-identifiers');
+
+let mem;
+let client;
+let db;
+let ctx;
+
+const references = async () => {
+  const docs = {};
+  for (const [name, doc] of Object.entries({
+    categories: { name: 'Grocery' },
+    unit: { name: 'piece', value: 'piece' },
+    grouptax: { name: 'GST 5%', rate: 5, tax_group: 'yes', tax_fields: [] },
+    suppliers: { name: 'ABC Traders' },
+  })) {
+    const result = await db.collection(name).insertOne({
+      ...doc,
+      branch_id: ctx.branchId,
+      license: ctx.licenseId,
+      created_date: new Date(),
+      updated_date: new Date(),
+    });
+    docs[name] = result.insertedId;
+  }
+  return docs;
+};
+
+const row = (overrides = {}) => ({
+  row_key: 'r1',
+  name: 'Tata Salt 1kg',
+  sku: '91123456',
+  barcode: '8901234567890',
+  alternate_barcodes: [],
+  selling_price: 28,
+  cost_price: 24,
+  mrp_price: 30,
+  category: 'Grocery',
+  unit: 'piece',
+  tax: 'GST 5%',
+  supplier: 'ABC Traders',
+  generate: { sku: false, barcode: false },
+  ...overrides,
+});
+
+const create = (rows, batchId = 'batch-test-1', options = {}) =>
+  intake.createBatch(rows, ctx, { batchId, allowGeneration: true, ...options });
+
+beforeAll(
+  async () => {
+    mem = await MongoMemoryServer.create();
+    client = await MongoClient.connect(mem.getUri());
+    db = client.db('item-intake-test');
+    BaseModel.database = db;
+    jest.spyOn(Branch, 'findOne').mockImplementation((filter) => ({
+      select: () => ({ lean: () => db.collection('branches').findOne(filter) }),
+    }));
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+  },
+  { timeout: 120000 }
+);
+
+beforeEach(async () => {
+  await db.dropDatabase();
+  ctx = {
+    branchId: new ObjectId(),
+    licenseId: new ObjectId(),
+    userName: 'Test operator',
+    userId: new ObjectId(),
+  };
+  await db.collection('branches').insertOne({
+    _id: ctx.branchId,
+    license: ctx.licenseId,
+    branch_name: 'Main',
+    item_stock_default: 'track_quantities',
+    inventory_internal_identifiers: {
+      enabled: true,
+      generate_barcode: true,
+      generate_sku: true,
+    },
+  });
+  await references();
+});
+
+afterAll(async () => {
+  Branch.findOne.mockRestore();
+  console.log.mockRestore();
+  BaseModel.database = null;
+  await client?.close();
+  await mem?.stop();
+});
+
+test('identifier candidates use the internal non-sequential eight-digit ranges', () => {
+  for (let i = 0; i < 30; i += 1) {
+    expect(internalIdentifiers.candidate('barcode')).toMatch(/^2\d{7}$/);
+    expect(internalIdentifiers.candidate('sku')).toMatch(/^9\d{7}$/);
+  }
+});
+
+test('ordinary invalid rows write nothing and return row-specific errors', async () => {
+  const result = await create([
+    row({ row_key: 'bad-price', selling_price: 'oops' }),
+    row({ row_key: 'bad-reference', category: 'No such category' }),
+    row({ row_key: 'dupe-a', sku: 'SAME', barcode: 'SAMEBC' }),
+    row({ row_key: 'dupe-b', sku: 'SAME', barcode: 'SAMEBC', name: 'Other' }),
+  ]);
+  expect(result.status).toBe('rejected');
+  expect(result.rows.find((r) => r.row_key === 'bad-price').errors[0].field).toBe('selling_price');
+  expect(result.rows.find((r) => r.row_key === 'bad-reference').errors[0].field).toBe('category');
+  expect(result.rows.find((r) => r.row_key === 'dupe-b').errors.length).toBeGreaterThan(0);
+  expect(await db.collection('items').countDocuments()).toBe(0);
+  expect(await db.collection('stocklogs').countDocuments()).toBe(0);
+});
+
+test('generation fills only blank identifiers after setting and row opt-in', async () => {
+  const result = await create([
+    row({
+      sku: '',
+      barcode: '',
+      generate: { sku: true, barcode: true },
+    }),
+  ], 'batch-generate');
+  expect(result.status).toBe('created');
+  expect(result.rows[0].itemid).toMatch(/^9\d{7}$/);
+  expect(result.rows[0].barcode_id).toMatch(/^2\d{7}$/);
+  const item = await db.collection('items').findOne({ _id: new ObjectId(result.rows[0].item_id) });
+  expect(item.available_quantity).toBe(0);
+  expect(item.intake_batch_id).toBe('batch-generate');
+  expect(item.intake_row_key).toBe('r1');
+  expect(item.identifier_provenance).toEqual({
+    sku: 'generated-internal',
+    barcode: 'generated-internal',
+  });
+  expect(await db.collection('stocklogs').countDocuments()).toBe(0);
+});
+
+test('operator and manufacturer identifiers are never replaced by generation', async () => {
+  const result = await create([
+    row({ generate: { sku: true, barcode: true } }),
+  ], 'batch-preserve');
+  expect(result.status).toBe('created');
+  expect(result.rows[0].itemid).toBe('91123456');
+  expect(result.rows[0].barcode_id).toBe('8901234567890');
+  const item = await db.collection('items').findOne({ itemid: '91123456' });
+  expect(item.identifier_provenance).toEqual({ sku: 'operator', barcode: 'operator' });
+});
+
+test('saved generation setting is required even when a row asks for generation', async () => {
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    { $set: { inventory_internal_identifiers: { enabled: false, generate_barcode: true, generate_sku: true } } }
+  );
+  const result = await create([
+    row({ sku: '', barcode: '', generate: { sku: true, barcode: true } }),
+  ], 'batch-setting-off');
+  expect(result.status).toBe('rejected');
+  expect(result.rows[0].errors.some((e) => e.field === 'generate.sku')).toBe(true);
+  expect(result.rows[0].errors.some((e) => e.field === 'generate.barcode')).toBe(true);
+  expect(await db.collection('items').countDocuments()).toBe(0);
+});
+
+test('a retried batch reuses the row idempotency key instead of duplicating the item', async () => {
+  const first = await create([row()], 'batch-retry');
+  expect(first.status).toBe('created');
+  const second = await create([row()], 'batch-retry');
+  expect(second.rows[0].status).toBe('existing');
+  expect(second.rows[0].item_id).toBe(first.rows[0].item_id);
+  expect(await db.collection('items').countDocuments()).toBe(1);
+});
+
+test('database barcode and SKU conflicts reject the batch before writing', async () => {
+  const first = await create([row()], 'batch-first');
+  expect(first.status).toBe('created');
+  const conflict = await create([
+    row({ row_key: 'r2', name: 'Barcode clash', sku: 'DIFFERENT' }),
+    row({ row_key: 'r3', name: 'Sku clash', barcode: 'DIFFERENTBC' }),
+  ], 'batch-conflict');
+  expect(conflict.status).toBe('rejected');
+  expect(conflict.rows.find((r) => r.row_key === 'r2').errors[0].field).toBe('barcode');
+  expect(conflict.rows.find((r) => r.row_key === 'r3').errors[0].field).toBe('sku');
+  expect(await db.collection('items').countDocuments()).toBe(1);
+});

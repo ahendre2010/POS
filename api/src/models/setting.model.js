@@ -1579,6 +1579,17 @@ class SettingModel extends BaseModel {
               quote_default_signature: String(data.quote_default_signature || '').slice(0, 400000),
             }
           : {}),
+        /* Presence-gated inventory intake policy. The owning screen saves it
+           through the preferences group; this keeps any legacy settings write
+           that carries the same object from silently discarding it. */
+        ...(data.inventory_internal_identifiers !== undefined
+          ? {
+              inventory_internal_identifiers:
+                require('../services/internal-identifiers').normalizeSetting(
+                  data.inventory_internal_identifiers
+                ),
+            }
+          : {}),
         indian_gst: data.indian_gst,
         receiving_prefix: data.receiving_prefix,
         branch_gstin_number: data.branch_gstin_number || '',
