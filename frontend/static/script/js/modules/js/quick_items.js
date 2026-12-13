@@ -287,7 +287,19 @@
      * Bulk Item Add: a grid that grows, and takes a paste from a spreadsheet.
      * ------------------------------------------------------------------ */
 
-    var COLUMNS = ['name', 'selling_price', 'company_price', 'quantity', 'barcode', 'category'];
+    /*
+     * Grid and paste column order, fixed and documented on the page.
+     *
+     * Name and selling price lead because they are the two things every item
+     * needs; the intake columns a supplier sheet carries - barcode, SKU, unit,
+     * tax, MRP, supplier - follow behind "More columns" so the normal path
+     * stays two boxes wide. There is deliberately no quantity column: a
+     * catalogue intake batch creates items only, and stock that arrives with
+     * a supplier belongs to a purchase/receiving, where it is counted once.
+     */
+    var COLUMNS = ['name', 'selling_price', 'company_price', 'barcode', 'category',
+        'sku', 'unit', 'tax', 'mrp_price', 'supplier'];
+    var NUMERIC_COLUMNS = ['selling_price', 'company_price', 'mrp_price'];
 
     /*
      * Categories the shop already has, so a typed name can become a real one.
@@ -319,6 +331,44 @@
         if (!categoryIndex) return { id: '', name: typed };
         var hit = categoryIndex[String(typed).trim().toLowerCase()];
         return hit ? { id: hit.id, name: hit.name } : { id: '', name: typed, unknown: true };
+    }
+
+    /*
+     * A batch id is the grid's half of the idempotency contract: random,
+     * URL-safe, and meaningless beyond recognising a retry.
+     */
+    function newBatchId() {
+        if (window.crypto && window.crypto.getRandomValues) {
+            var bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            return Array.from(bytes, function (b) {
+                return ('0' + b.toString(16)).slice(-2);
+            }).join('');
+        }
+        return 'batch' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    }
+
+    /*
+     * The inventory setting that permits internal identifier generation.
+     *
+     * It may be cached on its own key or inside general_settings depending on
+     * how the owning settings page saves it; either way, anything unreadable
+     * or absent means the same thing as "off" - generation is opt-in, and an
+     * ambiguous answer is not consent.
+     */
+    function identifierSettings() {
+        var raw = null;
+        try { raw = PosnicPro.local.get('inventory_internal_identifiers'); } catch (e) { /* no cache */ }
+        if (!raw) {
+            try {
+                var general = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
+                raw = general.inventory_internal_identifiers;
+            } catch (e) { /* defaults */ }
+        }
+        if (typeof raw === 'string') {
+            try { raw = JSON.parse(raw); } catch (e) { raw = null; }
+        }
+        return (raw && typeof raw === 'object') ? raw : null;
     }
 
     PosnicPro.bulkitems = {
@@ -353,6 +403,7 @@
             $('#v-pills-inventory').addClass('show active');
 
             if (categoryIndex === null) loadCategoryIndex();
+            PosnicPro.bulkitems.applyGenerationSetting();
             if (!$('#bulk_rows tr').length) PosnicPro.bulkitems.addRows(8);
             $('#bulk_rows tr:first input:first').focus();
         },
@@ -375,12 +426,20 @@
                     + ' data-col="selling_price"></td>'
                     + '<td class="bulk-extra"' + hidden + '><input type="number" step="0.01" min="0"'
                     + ' class="form-control form-control-sm bulk-cell" data-col="company_price"></td>'
-                    + '<td class="bulk-extra"' + hidden + '><input type="number" step="0.001" min="0"'
-                    + ' class="form-control form-control-sm bulk-cell" data-col="quantity"></td>'
                     + '<td class="bulk-extra"' + hidden + '><input type="text"'
                     + ' class="form-control form-control-sm bulk-cell" data-col="barcode" maxlength="100"></td>'
                     + '<td class="bulk-extra"' + hidden + '><input type="text"'
                     + ' class="form-control form-control-sm bulk-cell" data-col="category" maxlength="100"></td>'
+                    + '<td class="bulk-extra"' + hidden + '><input type="text"'
+                    + ' class="form-control form-control-sm bulk-cell" data-col="sku" maxlength="100"></td>'
+                    + '<td class="bulk-extra"' + hidden + '><input type="text"'
+                    + ' class="form-control form-control-sm bulk-cell" data-col="unit" maxlength="50"></td>'
+                    + '<td class="bulk-extra"' + hidden + '><input type="text"'
+                    + ' class="form-control form-control-sm bulk-cell" data-col="tax" maxlength="100"></td>'
+                    + '<td class="bulk-extra"' + hidden + '><input type="number" step="0.01" min="0"'
+                    + ' class="form-control form-control-sm bulk-cell" data-col="mrp_price"></td>'
+                    + '<td class="bulk-extra"' + hidden + '><input type="text"'
+                    + ' class="form-control form-control-sm bulk-cell" data-col="supplier" maxlength="100"></td>'
                     + '<td class="bulk-status text-muted" style="font-size:12px;"></td>'
                     + '</tr>';
             }
@@ -477,70 +536,348 @@
         },
 
         /*
-         * Save every row that has a name.
+         * Validate every row, then write them as one reviewed batch.
          *
-         * One at a time rather than all at once: fifty parallel writes would
-         * race each other for the duplicate check, and the point of the status
-         * column is that a failure names the row it belongs to. Rows that
-         * succeed are locked so a second press cannot enter them twice.
+         * The batch endpoint checks all rows before it writes the first one,
+         * so a bad row stops the batch instead of leaving half of it behind.
+         * The checks here in the grid are the same ones a person can see -
+         * a missing name, a price that is not a number, a barcode or SKU typed
+         * twice - because waiting for the server to say "row 4, barcode" is a
+         * slower way to learn what the grid already knows. The server repeats
+         * every check itself; these exist for speed, not for trust.
          */
         saveAll: function () {
-            var pending = [];
-            $('#bulk_rows tr').each(function () {
-                var $tr = $(this);
-                if ($tr.data('saved')) return;
-                var f = PosnicPro.bulkitems.rowFields($tr);
-                if (f.name) pending.push({ $tr: $tr, fields: f });
-            });
+            if (PosnicPro.bulkitems.inFlight) return;
 
-            if (!pending.length) {
-                PosnicPro.bulkitems.status('error', 'Nothing to save - every row with a name is already in.');
+            var entries = PosnicPro.bulkitems.collectEntries();
+            if (!entries.length) {
+                PosnicPro.bulkitems.status('error',
+                    PosnicPro.i18n.t('lang_bulk_nothing_to_save', 'Nothing to save - every row with a name is already in.'));
                 return;
             }
 
-            $('#bulk_save').prop('disabled', true);
-            PosnicPro.bulkitems.status('info', 'Saving ' + pending.length + ' items...');
+            if (PosnicPro.bulkitems.markInvalidEntries(entries)) {
+                PosnicPro.bulkitems.status('error',
+                    PosnicPro.i18n.t('lang_bulk_fix_rows_first', 'Fix the rows marked in the Status column - nothing has been written yet.'));
+                return;
+            }
 
-            var done = 0, saved = 0, failed = 0;
+            var generate = PosnicPro.bulkitems.generationChoice();
+            var rows = entries.map(function (e) {
+                return PosnicPro.bulkitems.batchRow(e, generate);
+            });
+            var batchId = PosnicPro.bulkitems.ensureBatchId();
+
+            PosnicPro.bulkitems.inFlight = true;
+            $('#bulk_save').prop('disabled', true);
+            entries.forEach(function (e) {
+                e.$tr.find('.bulk-status').text('checking...').css('color', '#6c757d');
+            });
+            PosnicPro.bulkitems.status('info',
+                PosnicPro.i18n.t('lang_bulk_checking_rows', 'Checking ' + rows.length + ' rows...'));
+
+            PosnicPro.request({
+                url: 'items/intake-batches',
+                method: 'POST',
+                data: JSON.stringify({ batch_id: batchId, rows: rows })
+            }, function (response) {
+                PosnicPro.bulkitems.finishFlight();
+                PosnicPro.bulkitems.handleBatchResponse(entries, response);
+            }, function (xhr) {
+                /*
+                 * A validation rejection is an ordinary answer, not a transport
+                 * failure - it carries the same row review in its body, just
+                 * with a 4xx status. Only when the body is not a review at all
+                 * is this a real failure.
+                 */
+                var body = null;
+                try { body = JSON.parse(xhr.responseText); } catch (e) { /* not a review */ }
+                if (body && (body.rows || (body.data && body.data.rows))) {
+                    PosnicPro.bulkitems.finishFlight();
+                    PosnicPro.bulkitems.handleBatchResponse(entries, body.data && body.data.rows ? body.data : body);
+                    return;
+                }
+                if (xhr.status === 404) {
+                    /*
+                     * An older API does not know the batch endpoint yet. The
+                     * row-at-a-time write this page used before still works
+                     * there; it is weaker (a failure mid-list leaves the rows
+                     * before it written), and the Status column says so row by
+                     * row exactly as it always did.
+                     */
+                    PosnicPro.bulkitems.finishFlight();
+                    PosnicPro.bulkitems.saveAllLegacy(entries);
+                    return;
+                }
+                PosnicPro.bulkitems.finishFlight();
+                entries.forEach(function (e) {
+                    e.$tr.find('.bulk-status').text('not written').css('color', '#721c24');
+                });
+                /*
+                 * The batch id is kept: if the server did write some of this
+                 * batch before the connection dropped, the retry is recognised
+                 * as the same batch rather than written again. Rotating the id
+                 * here is what would create duplicates.
+                 */
+                PosnicPro.bulkitems.status('error',
+                    PosnicPro.i18n.t('lang_bulk_save_no_response',
+                        'No answer from the server - nothing in the grid has changed. Try again; a retry cannot double-enter these rows.')
+                        + ' (' + (xhr.status || 'no response') + ')');
+            });
+        },
+
+        inFlight: false,
+        finishFlight: function () {
+            PosnicPro.bulkitems.inFlight = false;
+            $('#bulk_save').prop('disabled', false);
+        },
+
+        /*
+         * Rows worth writing: unsaved, with something typed in them.
+         *
+         * A row key is stable for the life of the row (rows are only ever
+         * appended, never removed), and it is the idempotency handle the
+         * server uses to recognise a retried row.
+         */
+        collectEntries: function () {
+            var entries = [];
+            $('#bulk_rows tr').each(function (index) {
+                var $tr = $(this);
+                if ($tr.data('saved')) return;
+                var f = PosnicPro.bulkitems.rowFields($tr);
+                var hasContent = COLUMNS.some(function (col) { return f[col]; });
+                if (!hasContent) return;
+                var key = $tr.data('rowKey');
+                if (!key) {
+                    key = 'r' + (index + 1);
+                    $tr.data('rowKey', key);
+                }
+                entries.push({ $tr: $tr, fields: f, key: key, rowNum: index + 1 });
+            });
+            return entries;
+        },
+
+        /*
+         * Mark every row a person can fix without the server, and answer
+         * whether any row was bad. Nothing is written when this is nonzero.
+         */
+        markInvalidEntries: function (entries) {
+            var bad = 0;
+            var barcodeRows = {};
+            var skuRows = {};
+
+            function mark(e, field, message) {
+                bad++;
+                e.$tr.find('.bulk-status')
+                    .text(field + ': ' + message)
+                    .css('color', '#721c24')
+                    .attr('title', 'row ' + e.rowNum + ' · ' + field + ': ' + message);
+            }
+
+            entries.forEach(function (e) {
+                e.$tr.find('.bulk-status').text('').removeAttr('title');
+                if (!e.fields.name) {
+                    mark(e, 'name', PosnicPro.i18n.t('lang_an_item_needs_a_name', 'an item needs a name'));
+                    return;
+                }
+                NUMERIC_COLUMNS.forEach(function (col) {
+                    if (e.fields[col] && isNaN(parseFloat(e.fields[col]))) {
+                        mark(e, col, PosnicPro.i18n.t('lang_bulk_not_a_number', 'not a number'));
+                    }
+                });
+                if (e.fields.barcode) {
+                    var b = e.fields.barcode;
+                    if (barcodeRows[b]) {
+                        mark(e, 'barcode', PosnicPro.i18n.t('lang_bulk_same_as_row', 'same as row ') + barcodeRows[b]);
+                    } else {
+                        barcodeRows[b] = e.rowNum;
+                    }
+                }
+                if (e.fields.sku) {
+                    var s = e.fields.sku;
+                    if (skuRows[s]) {
+                        mark(e, 'sku', PosnicPro.i18n.t('lang_bulk_same_as_row', 'same as row ') + skuRows[s]);
+                    } else {
+                        skuRows[s] = e.rowNum;
+                    }
+                }
+            });
+            return bad;
+        },
+
+        /*
+         * The row shape of the intake batch contract. References travel as
+         * the exact names the operator typed; the server resolves them to real
+         * records or names the row that does not match. Generation flags go
+         * only on rows whose value is blank - a typed or scanned code is
+         * never handed back to be replaced.
+         */
+        batchRow: function (e, generate) {
+            var f = e.fields;
+            return {
+                row_key: e.key,
+                name: f.name,
+                sku: f.sku || '',
+                barcode: f.barcode || '',
+                alternate_barcodes: [],
+                selling_price: parseFloat(f.selling_price) || 0,
+                cost_price: parseFloat(f.company_price) || 0,
+                mrp_price: parseFloat(f.mrp_price) || 0,
+                category: f.category || '',
+                unit: f.unit || '',
+                tax: f.tax || '',
+                supplier: f.supplier || '',
+                generate: {
+                    sku: !!(generate.sku && !f.sku),
+                    barcode: !!(generate.barcode && !f.barcode)
+                }
+            };
+        },
+
+        /*
+         * Apply the server's row review to the grid.
+         *
+         * Created rows lock with their status cleared - the greyed, readonly
+         * row is the lasting evidence, and a stale "saved" label must not
+         * survive into the next batch. Rows the server already knew are
+         * locked too, but keep their "already on file" note because nothing
+         * was written for them and the operator deserves to know which rows
+         * those were. Rejected rows stay editable with the server's own
+         * field-level message.
+         */
+        handleBatchResponse: function (entries, response) {
+            var rows = (response && response.rows) || [];
+            var byKey = {};
+            rows.forEach(function (r) { byKey[r.row_key] = r; });
+
+            var created = 0, existing = 0, rejected = 0;
+            entries.forEach(function (e) {
+                var r = byKey[e.key];
+                if (!r) {
+                    // A row the review does not mention was not written.
+                    e.$tr.find('.bulk-status').text('not written').css('color', '#721c24');
+                    rejected++;
+                    return;
+                }
+                if (r.status === 'created' || r.status === 'existing') {
+                    e.$tr.data('saved', true);
+                    e.$tr.find('.bulk-cell').prop('readonly', true).css('background', '#f6f6f6');
+                    if (r.status === 'created') {
+                        created++;
+                        e.$tr.find('.bulk-status').text('').removeAttr('title');
+                    } else {
+                        existing++;
+                        e.$tr.find('.bulk-status')
+                            .text(PosnicPro.i18n.t('lang_bulk_already_on_file', 'already on file'))
+                            .css('color', '#856404');
+                    }
+                    return;
+                }
+                rejected++;
+                var errors = (r.errors && r.errors.length ? r.errors : null);
+                var text, title;
+                if (errors) {
+                    text = errors.map(function (err) {
+                        return (typeof err === 'object' && err)
+                            ? ((err.field ? err.field + ': ' : '') + (err.message || ''))
+                            : String(err);
+                    }).join('; ');
+                    title = 'row ' + e.rowNum + ' · ' + text;
+                } else {
+                    text = PosnicPro.i18n.t('lang_bulk_rejected_row', 'rejected');
+                    title = 'row ' + e.rowNum;
+                }
+                e.$tr.find('.bulk-status').text(text).css('color', '#721c24').attr('title', title);
+            });
+
+            var overall = response && response.status;
+            if (overall === 'partial-failure') {
+                /*
+                 * The batch id is deliberately kept: rows the server finished
+                 * are keyed to it, and retrying under the same id is what lets
+                 * the server recognise them instead of writing twice.
+                 */
+                PosnicPro.bulkitems.status('error',
+                    created + PosnicPro.i18n.t('lang_bulk_partial_failure',
+                        ' written before the batch stopped - the rest were NOT written. Fix the marked rows and save again; finished rows cannot be written twice.'));
+                return;
+            }
+
+            // A definite answer - all written, or validation rejected before
+            // any write - means the next grid is a new batch, not a retry.
+            PosnicPro.bulkitems.batchId = null;
+
+            if (!rejected) {
+                var msg = created + PosnicPro.i18n.t('lang_bulk_created_count', ' created');
+                if (existing) {
+                    msg += PosnicPro.i18n.t('lang_bulk_existing_count', ', ') + existing
+                        + PosnicPro.i18n.t('lang_bulk_already_on_file_count', ' already on file');
+                }
+                PosnicPro.bulkitems.status('success', msg + '.');
+            } else if (!created && !existing) {
+                PosnicPro.bulkitems.status('error',
+                    PosnicPro.i18n.t('lang_bulk_rejected_nothing_written',
+                        'Nothing was written - see the Status column, fix the rows and save again.'));
+            } else {
+                PosnicPro.bulkitems.status('error',
+                    created + PosnicPro.i18n.t('lang_bulk_created_count', ' created')
+                        + (existing ? ', ' + existing + PosnicPro.i18n.t('lang_bulk_already_on_file_count', ' already on file') : '')
+                        + PosnicPro.i18n.t('lang_bulk_and_rejected_count', ', ') + rejected
+                        + PosnicPro.i18n.t('lang_bulk_rejected_suffix', ' need attention - see the Status column.'));
+            }
+        },
+
+        /*
+         * Row-at-a-time writing for an API that predates the batch endpoint.
+         *
+         * This is the page's old behaviour kept for mixed-version tills: each
+         * row is its own write, a failure stops nothing, and the Status column
+         * carries the outcome per row. References are resolved here because
+         * the old endpoint does not resolve names.
+         */
+        saveAllLegacy: function (entries) {
+            PosnicPro.bulkitems.status('info',
+                PosnicPro.i18n.t('lang_bulk_legacy_saving', 'Saving ' + entries.length + ' items one at a time (older server)...'));
+
+            var saved = 0, failed = 0;
             function next(i) {
-                if (i >= pending.length) {
-                    $('#bulk_save').prop('disabled', false);
+                if (i >= entries.length) {
                     PosnicPro.bulkitems.status(failed ? 'error' : 'success',
                         saved + ' saved' + (failed ? ', ' + failed + ' need attention - see the Status column' : '') + '.');
                     return;
                 }
-                var row = pending[i];
-                row.$tr.find('.bulk-status').text('saving...').css('color', '#6c757d');
+                var e = entries[i];
+                e.$tr.find('.bulk-status').text('saving...').css('color', '#6c757d');
 
-                var category = resolveCategory(row.fields.category);
+                var category = resolveCategory(e.fields.category);
                 if (category.unknown) {
                     failed++;
-                    row.$tr.find('.bulk-status')
-                        .text('no category "' + row.fields.category + '"')
+                    e.$tr.find('.bulk-status')
+                        .text('no category "' + e.fields.category + '"')
                         .css('color', '#856404');
                     next(i + 1);
                     return;
                 }
 
                 createItem({
-                    name: row.fields.name,
-                    selling_price: parseFloat(row.fields.selling_price) || 0,
-                    company_price: parseFloat(row.fields.company_price) || 0,
-                    quantity: parseFloat(row.fields.quantity) || 0,
-                    barcode: row.fields.barcode || '',
+                    name: e.fields.name,
+                    selling_price: parseFloat(e.fields.selling_price) || 0,
+                    company_price: parseFloat(e.fields.company_price) || 0,
+                    mrp_price: parseFloat(e.fields.mrp_price) || 0,
+                    barcode: e.fields.barcode || '',
+                    sku: e.fields.sku || '',
                     category_id: category.id,
                     category_name: category.name,
                     inventory: true
                 }, function (result) {
-                    done++;
                     if (result.ok) {
                         saved++;
-                        row.$tr.data('saved', true);
-                        row.$tr.find('.bulk-cell').prop('readonly', true).css('background', '#f6f6f6');
-                        row.$tr.find('.bulk-status').text('saved').css('color', '#155724');
+                        e.$tr.data('saved', true);
+                        e.$tr.find('.bulk-cell').prop('readonly', true).css('background', '#f6f6f6');
+                        e.$tr.find('.bulk-status').text('').removeAttr('title');
                     } else {
                         failed++;
-                        row.$tr.find('.bulk-status')
+                        e.$tr.find('.bulk-status')
                             .text(result.duplicate ? 'already exists' : result.message)
                             .css('color', result.duplicate ? '#856404' : '#721c24');
                     }
@@ -550,14 +887,62 @@
             next(0);
         },
 
+        /*
+         * One batch id per logical batch.
+         *
+         * The id rotates after a definite answer (everything written, or
+         * validation rejected before any write) and survives a lost
+         * connection or a partial failure, because in both of those the
+         * server may already hold some of these rows under this id and only
+         * the same id protects the retry from writing them again.
+         */
+        batchId: null,
+        ensureBatchId: function () {
+            if (!PosnicPro.bulkitems.batchId) {
+                PosnicPro.bulkitems.batchId = newBatchId();
+            }
+            return PosnicPro.bulkitems.batchId;
+        },
+
+        /*
+         * Identifier generation is a shop setting plus a fresh decision each
+         * time. With the setting off there are no boxes and the flags are
+         * always false; with it on, a box still starts unticked, because the
+         * person who scanned fifty manufacturer barcodes did not ask for fifty
+         * invented ones. Only blanks are ever filled.
+         */
+        applyGenerationSetting: function () {
+            var s = identifierSettings();
+            var on = !!(s && s.enabled);
+            $('#bulk_generate_box').toggle(on);
+            $('#bulk_gen_barcode_wrap').toggle(on && !!s.generate_barcode);
+            $('#bulk_gen_sku_wrap').toggle(on && !!s.generate_sku);
+            if (!on) {
+                $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', false);
+            }
+        },
+
+        generationChoice: function () {
+            var s = identifierSettings();
+            var on = !!(s && s.enabled);
+            return {
+                barcode: !!(on && s.generate_barcode && $('#bulk_gen_barcode').is(':checked')),
+                sku: !!(on && s.generate_sku && $('#bulk_gen_sku').is(':checked'))
+            };
+        },
+
         clear: function () {
             // Only the rows that have not been written yet: clearing the grid
             // must never suggest that saved items were undone.
             $('#bulk_rows tr').each(function () {
                 if ($(this).data('saved')) return;
-                $(this).find('.bulk-cell').val('');
-                $(this).find('.bulk-status').text('');
+                $(this).find('.bulk-cell').val('').prop('readonly', false).css('background', '');
+                $(this).find('.bulk-status').text('').removeAttr('title');
+                $(this).removeData('rowKey');
             });
+            // Whatever the cleared rows were part of no longer exists; a fresh
+            // grid is a fresh batch.
+            PosnicPro.bulkitems.batchId = null;
             PosnicPro.bulkitems.status('info', 'Unsaved rows cleared. Items already saved are untouched.');
         }
     };
