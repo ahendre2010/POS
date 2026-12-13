@@ -31,7 +31,33 @@ const fail = (res, message, code = 400) =>
 const ok = (res, data, message = 'OK') => res.json({ type: 'success', message, data });
 
 async function catalogMenu(req, res) {
-  return ok(res, businessCatalog.listVerticals());
+  const menu = businessCatalog.listVerticals();
+  /* Annotate each subcategory with whether THIS branch already carries its
+     seed, so the settings page can render "already seeded" honestly instead
+     of letting a shop guess. Seed provenance is the subcategory id the
+     seeder writes onto every item type it creates. */
+  try {
+    const ctx = contextOf(req);
+    if (req.db && ctx.licenseId) {
+      const { ObjectId } = require('mongodb');
+      const wall = {};
+      if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
+      if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
+      const seeded = await req.db
+        .collection('item_types')
+        .distinct('subcategory_id', { ...wall, subcategory_id: { $exists: true, $ne: '' }, del_status: { $nin: [1, '1', true] } });
+      const seededSet = new Set((seeded || []).map((s) => String(s)));
+      for (const vertical of menu.verticals) {
+        for (const sub of vertical.subcategories) {
+          sub.seeded = seededSet.has(sub.id);
+        }
+      }
+    }
+  } catch (error) {
+    /* The menu itself is static reference data; a missing annotation must
+       never take it down. */
+  }
+  return ok(res, menu);
 }
 
 async function seedCatalog(req, res) {

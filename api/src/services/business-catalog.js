@@ -102,8 +102,26 @@ function wallFor(context) {
  * per entity, separating created from already-present so the UI can say
  * honestly what happened. Never throws for an existing-but-different record -
  * seeding is additive by contract.
+ *
+ * THE RACE BACKSTOP IS THE LOCK, NOT AN INDEX. The find-then-insert pairs
+ * below race when two operators seed at once (or the wizard and the settings
+ * page race), so the whole application runs inside the shared license-scoped
+ * write lock - the same ordering item imports and SKU generation observe. A
+ * case-insensitive unique index on (license, branch, name) was assessed and
+ * rejected: MongoDB uniqueness with a collation applies collection-wide, so
+ * every pre-existing hand-typed case-variant pair ("Shirt" / "SHIRT") and
+ * every soft-deleted duplicate would either block the index build or force
+ * destructive merging of records the shop may still reference. The lock
+ * prevents new races without touching legacy data; a startup unique index
+ * remains possible for a future cleanup migration, not for this one.
  */
 async function applyCatalog(db, selection, context = {}) {
+  const itemBarcodes = require('../utils/item-barcodes');
+  const key = { licenseId: context.licenseId || 'no-license' };
+  return itemBarcodes.withWriteLock(key, () => applyCatalogUnlocked(db, selection, context));
+}
+
+async function applyCatalogUnlocked(db, selection, context = {}) {
   const wall = wallFor(context);
   const branchId = context.branchId ? new ObjectId(String(context.branchId)) : null;
   const licenseId = context.licenseId ? new ObjectId(String(context.licenseId)) : null;

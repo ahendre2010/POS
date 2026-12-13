@@ -85,11 +85,35 @@ Implementation of section 3 of
 server-side with an atomic sequence.
 
 - **Storage**: the branch-scoped `sku_schemes` collection —
-  `{ branch_id, license, item_type, template, next_seq, active }`. One
-  scheme per item type (`item_type` is the type document id as a string);
-  the branch default (`item_type: null`) applies to types without their own
-  scheme. Schemes are seeded lazily from `item_types.sku_scheme` on first
-  read and never overwrite an edited scheme.
+  `{ branch_id, license, item_type, template, active }` plus the legacy
+  embedded `next_seq`. One scheme per item type (`item_type` is the type
+  document id as a string); the branch default (`item_type: null`) applies
+  to types without their own scheme. Schemes are seeded lazily from
+  `item_types.sku_scheme` on first read and never overwrite an edited
+  scheme. A unique index on `(license, branch_id, item_type)` — migration
+  005 — backstops the one-scheme-per-type invariant; MongoDB indexes null
+  as a value, so the single branch default needs no sentinel. The write
+  lock remains the primary ordering; the index catches what a second cloud
+  process or a future bug would otherwise write.
+- **Sync shape — template syncs, the counter never does**: `sku_schemes`
+  syncs branch-scoped because two installations must render the same
+  template, but the sequence lives in the installation-local
+  `sku_scheme_counters` collection, one lane per scheme keyed
+  `(license, branch_id, scheme_id)`, explicitly excluded from sync in
+  `api/src/sync/collections.json`. A synced counter is a last-writer-wins
+  integer: two installations allocating offline each win locally, one
+  increment is lost on convergence, and the loser re-hands numbers it
+  already used — a *systematic* re-collision on every sync. The lane split
+  cannot eliminate cross-installation duplication outright (two tills
+  offline at once can still render the same number, each unable to see the
+  other's items); correctness there is exactly what it always was — the
+  burn-and-retry uniqueness check inside generation covers everything the
+  local database can see, and the startup health scan catches what only
+  becomes visible after catalogues converge. What the split removes is the
+  certain re-collision a shared counter guaranteed. Migration 005 seeds
+  each existing scheme's lane once from its embedded `next_seq`, and
+  allocation self-seeds on first use otherwise, so an upgraded installation
+  continues its sequence instead of restarting at 1.
 - **Template**: `{type}` item-type code, `{brand}`, `{colour}`, `{size}`,
   `{seq:n}` zero-padded atomic sequence, constant text. Validation refuses
   templates without exactly one sequence segment and constant characters
@@ -121,6 +145,24 @@ server-side with an atomic sequence.
   SKU field editable, marked as generated until the operator edits it, and
   never overwritten afterwards. A generation failure is a row warning and
   never blocks a typed SKU.
+
+## Seeding the catalog after signup
+
+`POST /api/setup/seed-catalog` was wizard-only in practice because nothing in
+the app called it after first run. The inventory settings page now carries a
+**Business catalog** tab (never a Features card — settings live on their
+own module's page) listing every vertical and subcategory from
+`GET /api/setup/catalog` as a checkbox tree. The endpoint annotates each
+subcategory with `seeded` when the branch already carries its item types;
+seeded boxes render checked and disabled. The section states the contract in
+the operator's words: seeding is additive, never renames or replaces anything,
+and sizes merge into the existing variant masters. Applying posts the
+unseeded selection to the same endpoint the wizard uses — there is one way to
+seed. The concurrent-seeding race (find-then-insert) is serialized through
+the shared license-scoped write lock rather than a case-insensitive unique
+index, because a collation-unique index would apply collection-wide and
+legacy hand-typed case-variant duplicates or soft-deleted rows would block
+its build or force destructive merging.
 
 ## receive_now: the honest limitation
 
