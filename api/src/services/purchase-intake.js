@@ -770,8 +770,11 @@ async function commit(db, payload, context, deps = {}) {
 }
 
 function wallFilter(wall) {
+  /* License plus branch, matching every other item lookup in this service -
+     an explicit operator choice is still scoped to their own branch. */
   const filter = {};
   if (wall.license) filter.license = wall.license;
+  if (wall.branch_id) filter.$and = [itemBarcodes.branchScope(wall.branch_id)];
   return filter;
 }
 
