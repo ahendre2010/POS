@@ -205,11 +205,16 @@ Semantics:
   values and database conflicts for every row before the first write. A
   validation failure writes nothing and returns row/column-specific errors.
 - References resolve by valid ObjectId first, then exact active name in the
-  current tenant/branch. Missing references are blocking row errors in this
-  catalog endpoint; purchase intake may offer a reviewed resolution before it
-  calls this boundary.
+  current tenant/branch. Blank category, unit, tax or supplier values remain
+  valid because the existing item form does not require them; a supplied value
+  that cannot be resolved is a blocking row error rather than a guess.
 - Blank barcode remains valid. Generation fills only blank values and only when
-  both the setting and row/options opt in.
+  both the setting and row/options opt in. Blank SKU/item code also remains
+  valid for backwards-compatible catalog intake: the existing repository assigns
+  its branch-unique numeric item code exactly as the ordinary item form does.
+  The new `9`-prefixed internal SKU generation is an opt-in enhancement for
+  operators who want recognizably internal, non-sequential values; it is not a
+  reason to make the fast bulk path heavier.
 - Persist `intake_batch_id` and `intake_row_key` on created items. They are
   catalog provenance fields, covered by the existing `items` branch sync lane.
   They are the idempotency key: a retry first reuses an item with the same
@@ -297,10 +302,12 @@ Preview writes nothing. Matching rules:
 5. Duplicate pasted rows for the same authoritative item are not merged
    silently. They are errors unless the UI intentionally combines them before
    preview.
-6. Category, unit, tax and supplier resolve exactly as in the catalog batch.
-   Missing references are `needs-review` rows. The first implementation may ask
-   the operator to choose an existing reference or create it through the owning
-   module; it must not guess.
+6. Category, unit, tax and supplier resolve exactly as in the catalog batch:
+   blank is allowed, but a supplied value that matches nothing is
+   `needs-review`; the operator chooses an existing reference or creates it
+   through the owning module. Review warnings should still make blank reference
+   fields visible so the operator can improve incomplete supplier data without
+   being forced to fill every optional field.
 7. Quantity must be positive. Fractional quantities are allowed only when the
    resolved unit/item already supports fractional sale/receiving; otherwise the
    row is blocking. Do not copy Square's integer-only rule if Posnic units
