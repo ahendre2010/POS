@@ -111,6 +111,13 @@ class PurchaseOrderRepository extends BaseModel {
       const now = new Date();
       const collection = await this.getCollection(this.collectionName);
 
+      /* Intake batches (docs/research/inventory-onboarding-design.md): the
+         batch id is the idempotency key that lets a retried purchase-intake
+         commit reuse this order instead of planning it twice. */
+      const intakeBatchId = String((data && data.intake_batch_id) || '')
+        .trim()
+        .slice(0, 100);
+
       const doc = {
         branch_id: wall.branch_id,
         branch_name: String(context.branchName || '').trim(),
@@ -132,6 +139,7 @@ class PurchaseOrderRepository extends BaseModel {
         updated_by_id: context.userId || null,
       };
       if (wall.license) doc.license = wall.license;
+      if (intakeBatchId) doc.intake_batch_id = intakeBatchId;
 
       if (id && ObjectId.isValid(String(id))) {
         const existing = await collection.findOne({ _id: new ObjectId(String(id)), ...wall });
@@ -225,6 +233,24 @@ class PurchaseOrderRepository extends BaseModel {
       };
     } catch (error) {
       console.error('Error in PurchaseOrderRepository.listOrders:', error);
+      return { status: false, data: null, message: error.message };
+    }
+  }
+
+  /* Batch reuse for purchase intake: a retried commit must find the order
+     its first attempt created, scoped to the same tenant wall. */
+  async findByIntakeBatchId(batchId, context = {}) {
+    try {
+      const wall = this._wall(context);
+      if (!wall) return { status: false, data: null, message: 'Branch ID not found' };
+      const key = String(batchId || '').trim();
+      if (!key) return { status: false, data: null, message: 'Batch id required' };
+      const collection = await this.getCollection(this.collectionName);
+      const po = await collection.findOne({ intake_batch_id: key, ...wall });
+      if (!po) return { status: false, data: null, message: 'No purchase order for this batch' };
+      return { status: true, data: po, message: 'success' };
+    } catch (error) {
+      console.error('Error in PurchaseOrderRepository.findByIntakeBatchId:', error);
       return { status: false, data: null, message: error.message };
     }
   }
