@@ -78,6 +78,50 @@ license and branch.
   `available_quantity` is touched anywhere in this flow. Deleting a draft
   purchase order uses the recycle-bin path rather than hard deletion.
 
+## Scheme-driven SKU generation
+
+Implementation of section 3 of
+`retail-onboarding-design.md`: per-item-type SKU templates rendered
+server-side with an atomic sequence.
+
+- **Storage**: the branch-scoped `sku_schemes` collection —
+  `{ branch_id, license, item_type, template, next_seq, active }`. One
+  scheme per item type (`item_type` is the type document id as a string);
+  the branch default (`item_type: null`) applies to types without their own
+  scheme. Schemes are seeded lazily from `item_types.sku_scheme` on first
+  read and never overwrite an edited scheme.
+- **Template**: `{type}` item-type code, `{brand}`, `{colour}`, `{size}`,
+  `{seq:n}` zero-padded atomic sequence, constant text. Validation refuses
+  templates without exactly one sequence segment and constant characters
+  outside letters/digits/dashes. Letters O and I are dropped from
+  attribute-derived fragments so a printed tag is never confused with
+  digits 0 and 1; a rendered SKU beyond 16 characters earns a warning, not
+  an error. A colour matching the seeded colour master uses the master's
+  hand-chosen code.
+- **`POST /api/items/generate-sku`** `{ item_type, attributes }` renders
+  the scheme, allocates the sequence inside the shared license-scoped write
+  lock (`utils/item-barcodes.js`), and checks branch-scoped SKU uniqueness
+  exactly like intake matching before answering. Collisions burn the
+  sequence and retry — gaps cost nothing, a duplicated SKU costs a
+  miscounted shelf. The endpoint writes no item and refuses any call that
+  already carries a SKU: generation fills blank fields only. Item write
+  permission is required.
+- **Settings**: `GET /api/items/skuSchemes` lists the branch's schemes with
+  their next sequence (item read); `PUT /api/items/skuSchemes/:id` updates
+  template and active flag behind settings write, validating the template
+  before saving. The editing UI lives on the inventory settings page as the
+  **SKU schemes** tab, never a Features card.
+- **Intake UI**: the grid gains an item-type column backed by
+  `GET /api/setup/item-types`, appended after the pasted columns so existing
+  spreadsheet layouts are undisturbed. Selecting a type reveals the
+  attribute inputs its variant fields require, with size/colour typeaheads
+  from the seeded masters and free entry throughout. Once the required
+  attributes are filled and the batch carries generation consent, the
+  generator is asked live (debounced); the suggestion lands in the row's
+  SKU field editable, marked as generated until the operator edits it, and
+  never overwritten afterwards. A generation failure is a row warning and
+  never blocks a typed SKU.
+
 ## receive_now: the honest limitation
 
 `receive_now` defaults to false. When set, commit returns the purchase order
@@ -142,6 +186,18 @@ jobs remain installation-local operational data.
   matching `purchase_orders` branch lane before a cloud-enabled installer can
   honestly claim end-to-end synchronization. The public open-source build uses
   the signed-agent-after-activation path and is not blocked by the private lane.
+- `sku_schemes` and the `item_types` they seed from are classified as
+  branch-scoped shared business data in `api/src/sync/collections.json`,
+  joining the same lane decision as `purchase_orders`. **This repository
+  alone does not deploy that lane either:** the private Gateway and bundled
+  sync-agent need the matching `sku_schemes` and `item_types` branch lanes
+  before a cloud-enabled installer can honestly claim end-to-end
+  synchronization of schemes and types. Until they land, two independently
+  offline tills can allocate the same scheme sequence; the write-time
+  branch uniqueness check and the duplicate health scan remain the
+  reconciliation mechanism, exactly as documented above for barcodes. The
+  public open-source build uses the signed-agent-after-activation path and
+  is not blocked by the private lane.
 - Internal identifier settings live on the synchronized branch document. Read
   access is ordinary item read access because intake operators need to know
   whether the generation boxes exist; write access remains settings write
@@ -155,6 +211,16 @@ jobs remain installation-local operational data.
 
 ## Tests
 
+- `api/tests/sku-schemes.integration.cjs` — 18 tests against a real in-memory
+  MongoDB: template validation, ambiguity stripping, lazy seeding that never
+  overwrites, atomic sequence allocation under twelve-way concurrency,
+  branch-scoped collision skipping, the sibling-branch boundary, the length
+  warning, route permissions and the never-overwrite refusal.
+- `tests/purchase-intake-sku.test.js` — 12 DOM tests driving the shipped
+  panel: the item-type column and its paste-order stability, attribute
+  inputs per variant field, size typeahead, debounced live generation with
+  and without batch consent, typed-SKU and edited-suggestion protection,
+  failure-as-warning and the empty-row rule.
 - `api/tests/purchase-intake.integration.cjs` — 27 tests against a real
   in-memory MongoDB: authoritative matching, cross-identifier conflicts,
   duplicate pasted names/codes, ambiguous references, generated-barcode order

@@ -1447,6 +1447,9 @@
   "No items to import": [
     "src/repositories/item.repository.js"
   ],
+  "No matching catalog subcategories in the selection": [
+    "src/services/business-catalog.js"
+  ],
   "No matching expenses found": [
     "src/models/expense.model.js"
   ],
