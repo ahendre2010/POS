@@ -178,6 +178,24 @@ Response:
 }
 ```
 
+Service boundary for server-side consumers (especially purchase intake):
+
+```js
+const itemIntake = require("../services/item-intake-batches");
+const result = await itemIntake.createBatch(
+  rows, // canonical row array above
+  context, // { branchId, branchName, licenseId, user, userName, userId }
+  options, // { batchId, allowGeneration: false }
+);
+```
+
+`createBatch` returns the response object described here and never throws for
+ordinary row validation failures. It is the only supported way for purchase
+intake to create missing catalog rows; purchase code must not duplicate barcode
+validation, SKU generation or item construction. `item-intake-batches` may
+compose existing item repository methods, but it owns intake validation,
+batch/row idempotency and generation orchestration.
+
 Semantics:
 
 - Maximum 500 rows, matching the purchase-order line ceiling.
