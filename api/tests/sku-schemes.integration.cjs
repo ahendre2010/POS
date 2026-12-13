@@ -137,7 +137,7 @@ test('unknown item types fall back to the branch default scheme', async () => {
     itemType: String(new ObjectId()),
     attributes: {},
   });
-  assert.ok(result.sku.includes('-0001'), `default {type}-{seq:4} shape, got ${result.sku}`);
+  assert.equal(result.sku, '0001', `empty type fragment leaves no dangling separator, got ${result.sku}`);
 });
 
 test('concurrent generation never hands out the same sequence twice', async () => {

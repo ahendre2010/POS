@@ -20,6 +20,12 @@
   "A parked cart is not a sale": [
     "src/services/invoice-sync.js"
   ],
+  "A pricing row does not name a valid item.": [
+    "src/services/receiving-pricing.js"
+  ],
+  "A pricing row names an item that is not in this shop.": [
+    "src/services/receiving-pricing.js"
+  ],
   "A print job needs a branch": [
     "src/repositories/print-job.repository.js"
   ],
@@ -1249,6 +1255,9 @@
   "Item not found in inventory": [
     "src/models/inventory.model.js"
   ],
+  "Item not found in this branch": [
+    "src/repositories/item.repository.js"
+  ],
   "Item not found or selling price is held. Review it in Edit prices.": [
     "src/repositories/item.repository.js"
   ],
@@ -1583,6 +1592,9 @@
   "Not a valid family id": [
     "src/repositories/item.repository.js"
   ],
+  "Not a valid item id": [
+    "src/repositories/item.repository.js"
+  ],
   "Not available instock": [
     "src/repositories/sale.repository.js"
   ],
@@ -1628,6 +1640,7 @@
     "src/repositories/item.repository.js"
   ],
   "Nothing to write": [
+    "src/repositories/item.repository.js",
     "src/repositories/settings.repository.js"
   ],
   "Nothing usable to store": [
@@ -1845,6 +1858,12 @@
   ],
   "Price list saved": [
     "src/models/setting.model.js"
+  ],
+  "Price updated": [
+    "src/repositories/item.repository.js"
+  ],
+  "Pricing context unavailable.": [
+    "src/services/receiving-pricing.js"
   ],
   "Pricing settings could not be loaded. Try again before placing the order.": [
     "src/repositories/sale.repository.js"
@@ -3179,6 +3198,9 @@
   ],
   "preview": [
     "src/repositories/item.repository.js"
+  ],
+  "price_updates must be a list of reviewed rows.": [
+    "src/services/receiving-pricing.js"
   ],
   "profit summary": [
     "src/models/dashboard.model.js"

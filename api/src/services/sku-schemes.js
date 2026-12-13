@@ -167,7 +167,12 @@ function renderSegments(segments, { typeCode, attributes = {}, seq }) {
 }
 
 function render(template, input) {
-  return renderSegments(parseTemplate(template), input);
+  /* Blank optional attributes (an unbranded piece, a one-size item) must not
+     leave doubled separators behind: fragments never contain dashes, so a
+     dash run is always an empty segment's artefact. */
+  return renderSegments(parseTemplate(template), input)
+    .replace(/-{2,}/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 function lengthWarning(sku) {

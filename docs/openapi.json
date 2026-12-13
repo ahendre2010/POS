@@ -138,6 +138,10 @@
       "description": "Mounted at /handsets"
     },
     {
+      "name": "Hsn",
+      "description": "Mounted at /hsn"
+    },
+    {
       "name": "Install",
       "description": "Mounted at /install"
     },
@@ -220,6 +224,10 @@
     {
       "name": "Settings",
       "description": "Mounted at /settings"
+    },
+    {
+      "name": "Setup",
+      "description": "Mounted at /setup"
     },
     {
       "name": "Shifts",
@@ -9938,6 +9946,268 @@
         "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
       }
     },
+    "/hsn/search": {
+      "get": {
+        "summary": "search",
+        "operationId": "get_hsn_search",
+        "tags": [
+          "Hsn"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/hsn/rate-suggestion": {
+      "get": {
+        "summary": "rateSuggestion",
+        "operationId": "get_hsn_rate_suggestion",
+        "tags": [
+          "Hsn"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/install/status": {
+      "get": {
+        "summary": "status",
+        "operationId": "get_install_status",
+        "tags": [
+          "Install"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/install/catalog": {
+      "get": {
+        "summary": "catalog",
+        "operationId": "get_install_catalog",
+        "tags": [
+          "Install"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/install/bootstrap-credentials": {
+      "get": {
+        "summary": "bootstrapCredentials",
+        "operationId": "get_install_bootstrap_credentials",
+        "tags": [
+          "Install"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/install/wizard": {
+      "post": {
+        "summary": "wizard",
+        "operationId": "post_install_wizard",
+        "tags": [
+          "Install"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "setup_id": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128,
+                    "description": "setup_id is required"
+                  },
+                  "businessCategories": {
+                    "type": "array",
+                    "description": "Choose at least one business category"
+                  },
+                  "businessCategories.*": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Business category ids must be short strings"
+                  },
+                  "printDesign": {
+                    "type": "object"
+                  },
+                  "printDesign.paper": {
+                    "type": "string",
+                    "enum": [
+                      "thermal",
+                      "a4"
+                    ],
+                    "description": "printDesign.paper must be thermal or a4"
+                  },
+                  "printDesign.header": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "printDesign.footer": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "register_companyname": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  },
+                  "register_username": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 50,
+                    "description": "Username must be between 3 and 50 characters"
+                  },
+                  "register_useremail": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 100,
+                    "description": "Email must not exceed 100 characters"
+                  },
+                  "register_userphone": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "register_userpasswordhash": {
+                    "type": "string",
+                    "description": "register_userpasswordhash must be a bcrypt hash"
+                  },
+                  "register_license": {
+                    "type": "string",
+                    "description": "License ID is required"
+                  },
+                  "register_firstname": {
+                    "type": "string"
+                  },
+                  "register_lastname": {
+                    "type": "string"
+                  },
+                  "register_address": {
+                    "type": "string"
+                  },
+                  "register_fullnumber": {
+                    "type": "string"
+                  },
+                  "register_country": {
+                    "type": "string"
+                  },
+                  "register_countryid": {
+                    "type": "string"
+                  },
+                  "register_state": {
+                    "type": "string"
+                  },
+                  "register_timezone": {
+                    "type": "string"
+                  },
+                  "register_demo": {
+                    "type": "string"
+                  },
+                  "businessType": {
+                    "type": "string",
+                    "enum": [
+                      "icecream",
+                      "cafe",
+                      "bakery",
+                      "supermarket",
+                      "kirana",
+                      "grocery",
+                      "textile",
+                      "electrical",
+                      "hardware"
+                    ],
+                    "description": "Business type must be one of: supermarket, textile, electrical, hardware, cafe, bakery, icecream"
+                  }
+                },
+                "required": [
+                  "register_companyname",
+                  "register_username",
+                  "register_useremail",
+                  "register_license"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "/install/add": {
       "post": {
         "summary": "add",
@@ -11435,6 +11705,87 @@
       "put": {
         "summary": "save",
         "operationId": "put_items_internalIdentifierSettings",
+        "tags": [
+          "Items"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/items/skuSchemes": {
+      "get": {
+        "summary": "list",
+        "operationId": "get_items_skuSchemes",
+        "tags": [
+          "Items"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/items/skuSchemes/{id}": {
+      "put": {
+        "summary": "update",
+        "operationId": "put_items_skuSchemes_id",
+        "tags": [
+          "Items"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/items/generate-sku": {
+      "post": {
+        "summary": "generate",
+        "operationId": "post_items_generate_sku",
         "tags": [
           "Items"
         ],
@@ -24918,6 +25269,76 @@
           }
         },
         "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/setup/catalog": {
+      "get": {
+        "summary": "catalogMenu",
+        "operationId": "get_setup_catalog",
+        "tags": [
+          "Setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/setup/seed-catalog": {
+      "post": {
+        "summary": "seedCatalog",
+        "operationId": "post_setup_seed_catalog",
+        "tags": [
+          "Setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/setup/item-types": {
+      "get": {
+        "summary": "itemTypes",
+        "operationId": "get_setup_item_types",
+        "tags": [
+          "Setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
       }
     },
     "/shifts/current": {

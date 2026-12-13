@@ -53,6 +53,15 @@ function openRoutes(file) {
  * what strangers may do to a shop's data, so it should take a code review.
  */
 const ALLOWED_ANONYMOUS = {
+  'install.routes.js': [
+    // First-run setup metadata only: /status answers a bounded user count and
+    // the yes/no needsSetup flag, never account data. /catalog is static
+    // reference data (the business-category menu) identical for every install.
+    // /bootstrap-credentials is loopback-only and pre-setup-only - once any
+    // user exists it refuses, and the wizard POST itself still verifies the
+    // install key/secret like /install/add. See install.controller.js.
+    '/status', '/catalog', '/bootstrap-credentials',
+  ],
   // Login screens and their static scripts contain no account data. Actions
   // authenticate the dedicated credential in the service before any operation.
   'maintenance.routes.js': ['/panel', '/panel.js', '/actions/:action'],
