@@ -17,8 +17,8 @@
             generate_sku: value.generate_sku === true
         };
     }
-    function renderIdentifierSetting(value) {
-        var setting = normalizeIdentifierSetting(value), canWrite = PosnicPro.checkAccess('setting', 'write');
+    function renderIdentifierSetting(value, canManage) {
+        var setting = normalizeIdentifierSetting(value), canWrite = canManage === true;
         $('#internal_identifiers_enabled').prop('checked', setting.enabled).prop('disabled', !canWrite);
         $('#internal_generate_barcode').prop('checked', setting.generate_barcode).prop('disabled', !canWrite || !setting.enabled);
         $('#internal_generate_sku').prop('checked', setting.generate_sku).prop('disabled', !canWrite || !setting.enabled);
@@ -27,10 +27,9 @@
     }
     function loadIdentifierSetting() {
         $('#internal_identifier_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
-        PosnicPro.get({ url: 'settings/group/preferences' }, function (response) {
+        PosnicPro.get({ url: 'items/internalIdentifierSettings' }, function (response) {
             if (response.type !== 'success' || !response.data) { $('#internal_identifier_status').text(''); identifiersFailed(); return; }
-            var values = response.data.values || response.data;
-            renderIdentifierSetting(values.inventory_internal_identifiers);
+            renderIdentifierSetting(response.data.values, response.data.canManage);
         }, function () { $('#internal_identifier_status').text(''); identifiersFailed(); });
     }
     PosnicPro.itemsettings = {
@@ -129,23 +128,21 @@
     });
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', loadIdentifierSetting);
     $(document).on('change', '#internal_identifiers_enabled', function () {
-        var enabled = $(this).prop('checked'), canWrite = PosnicPro.checkAccess('setting', 'write');
+        var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_save').prop('disabled');
         $('#internal_generate_barcode,#internal_generate_sku').prop('disabled', !canWrite || !enabled);
     });
     $(document).on('click', '#internal_identifiers_save', function () {
         var button = $(this).prop('disabled', true);
         var payload = {
-            inventory_internal_identifiers: {
-                enabled: $('#internal_identifiers_enabled').prop('checked'),
-                generate_barcode: $('#internal_generate_barcode').prop('checked'),
-                generate_sku: $('#internal_generate_sku').prop('checked')
-            }
+            enabled: $('#internal_identifiers_enabled').prop('checked'),
+            generate_barcode: $('#internal_generate_barcode').prop('checked'),
+            generate_sku: $('#internal_generate_sku').prop('checked')
         };
-        PosnicPro.put({ url: 'settings/group/preferences', data: JSON.stringify(payload) }, function (response) {
+        PosnicPro.put({ url: 'items/internalIdentifierSettings', data: JSON.stringify(payload) }, function (response) {
             button.prop('disabled', false);
             if (response.type !== 'success') { PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_identifier_save_failed', 'Could not save item identifier settings.')); return; }
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_identifier_settings_saved', 'Item identifier settings saved.'));
-            renderIdentifierSetting(response.data?.values?.inventory_internal_identifiers || payload.inventory_internal_identifiers);
+            renderIdentifierSetting(response.data?.values || payload, response.data?.canManage);
         }, function () {
             button.prop('disabled', false);
             PosnicPro.alert('error', PosnicPro.i18n.t('lang_identifier_save_failed', 'Could not save item identifier settings.'));

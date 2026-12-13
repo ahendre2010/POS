@@ -9,8 +9,11 @@ const path = require('node:path');
 test('POST /intake-batches is registered before parameterized item routes', () => {
   const source = fs.readFileSync(path.join(__dirname, '../src/routes/items.routes.js'), 'utf8');
   const intake = source.indexOf("router.post('/intake-batches'");
+  const settings = source.indexOf("router.put('/internalIdentifierSettings'");
   const parameterized = source.indexOf("router.get('/:id'");
   expect(intake).toBeGreaterThan(-1);
+  expect(settings).toBeGreaterThan(-1);
   expect(parameterized).toBeGreaterThan(-1);
   expect(intake).toBeLessThan(parameterized);
+  expect(settings).toBeLessThan(parameterized);
 });

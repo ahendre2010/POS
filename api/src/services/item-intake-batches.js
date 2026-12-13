@@ -12,7 +12,6 @@
 const { ObjectId } = require('mongodb');
 const BaseModel = require('../models/base.model');
 const ItemRepository = require('../repositories/item.repository');
-const SettingsRepository = require('../repositories/settings.repository');
 const itemBarcodes = require('../utils/item-barcodes');
 const internalIdentifiers = require('./internal-identifiers');
 
@@ -96,16 +95,20 @@ function response(batchId, status, rows) {
   return { batch_id: batchId, status, rows };
 }
 
-async function loadSetting(context) {
-  const repository = new SettingsRepository();
-  const resolved = await repository.resolveGroup('preferences', context);
-  if (!resolved.status) {
-    return { error: resolved.message || 'Could not read inventory identifier settings.' };
-  }
+async function loadSetting(db, context) {
+  // The branch document is the synchronized authority for this policy. The
+  // grouped branch_preferences rows are installation-local during the settings
+  // migration and must not shadow it on one till.
+  const branch = await db.collection('branches').findOne(
+    {
+      _id: asObjectId(context.branchId),
+      license: asObjectId(context.licenseId),
+    },
+    { projection: { inventory_internal_identifiers: 1 } }
+  );
+  if (!branch) return { error: 'Could not read inventory identifier settings.' };
   return {
-    setting: internalIdentifiers.normalizeSetting(
-      resolved.data?.values?.inventory_internal_identifiers
-    ),
+    setting: internalIdentifiers.normalizeSetting(branch.inventory_internal_identifiers),
   };
 }
 
@@ -136,7 +139,7 @@ async function createBatch(rows, context = {}, options = {}) {
     const db = await BaseModel.getDb();
     const collection = db.collection('items');
     const scoped = scope(context.branchId, context.licenseId);
-    const { setting, error: settingError } = await loadSetting(context);
+    const { setting, error: settingError } = await loadSetting(db, context);
     if (settingError) {
       return response(batchId, 'rejected', [rowError('', [err('settings', settingError)])]);
     }
@@ -335,6 +338,7 @@ async function createBatch(rows, context = {}, options = {}) {
 
       const barcodeOwners = new Map();
       const skuOwners = new Map();
+      const exactOwners = new Map();
       for (const row of normalized) {
         if (row.errors.length) continue;
         const existing = existingByKey.get(row.rowKey) || null;
@@ -354,6 +358,23 @@ async function createBatch(rows, context = {}, options = {}) {
           if (skuOwners.has(key))
             row.errors.push(err('sku', `SKU "${key}" is repeated in this batch.`));
           else skuOwners.set(key, row.rowKey);
+        }
+
+        // The repository also refuses an exact catalog duplicate (name,
+        // barcode and the three prices). Detect it during validation too,
+        // otherwise that ordinary input could surface only after earlier rows
+        // had already written and falsely become a partial infrastructure failure.
+        const exactKey = JSON.stringify([
+          row.name,
+          row.barcode,
+          row.mrpPrice,
+          row.costPrice,
+          row.sellingPrice,
+        ]);
+        if (exactOwners.has(exactKey)) {
+          row.errors.push(err('name', 'This item details already exist in this batch.'));
+        } else {
+          exactOwners.set(exactKey, row.rowKey);
         }
         if (row.errors.length) continue;
 
@@ -384,6 +405,24 @@ async function createBatch(rows, context = {}, options = {}) {
               )
             );
           }
+        }
+        if (row.errors.length) continue;
+
+        const exactClash = await collection.findOne(
+          {
+            ...scoped,
+            name: row.name,
+            barcode_id: row.barcode,
+            mrp_price: row.mrpPrice,
+            company_price: row.costPrice,
+            selling_price: row.sellingPrice,
+            del_status: { $nin: [1, '1', true] },
+            ...(existing ? { _id: { $ne: existing._id } } : {}),
+          },
+          { projection: { _id: 1, name: 1 } }
+        );
+        if (exactClash) {
+          row.errors.push(err('name', 'This item details already exist in our system'));
         }
       }
 
@@ -470,7 +509,7 @@ async function createBatch(rows, context = {}, options = {}) {
           category_id: refs.category?._id,
           category_name: refs.category?.name || text(row.input.category),
           unit: refs.unit?.value || refs.unit?.name || text(row.input.unit),
-          unit_id: refs.unit?._id || '',
+          unit_id: refs.unit?._id ? String(refs.unit._id) : '',
           tax_id: refs.tax?._id,
           tax_name: refs.tax?.name || text(row.input.tax),
           tax: Number(refs.tax?.rate ?? refs.tax?.tax_value ?? 0),

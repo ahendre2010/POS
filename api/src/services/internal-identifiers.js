@@ -63,6 +63,11 @@ async function generateValues({ collection, branchId, licenseId, requests } = {}
   const values = {};
   const errors = {};
   const used = new Set();
+  const rowKeyCounts = new Map();
+  for (const request of requests) {
+    const rowKey = String(request?.rowKey || request?.row_key || '').trim();
+    if (rowKey) rowKeyCounts.set(rowKey, (rowKeyCounts.get(rowKey) || 0) + 1);
+  }
 
   for (const [index, request] of requests.entries()) {
     const rowKey = String(request?.rowKey || request?.row_key || '').trim();
@@ -72,6 +77,16 @@ async function generateValues({ collection, branchId, licenseId, requests } = {}
       errors[key] = {
         code: 'invalid-request',
         message: 'Each identifier request needs a row key and kind barcode or sku.',
+      };
+      continue;
+    }
+    if (rowKeyCounts.get(rowKey) > 1) {
+      // The documented result is keyed by rowKey and holds one kind. Generate
+      // SKU and barcode in separate calls rather than letting one overwrite
+      // the other here.
+      errors[rowKey] = {
+        code: 'invalid-request',
+        message: 'A row key can appear only once in one identifier generation call.',
       };
       continue;
     }

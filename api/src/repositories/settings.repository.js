@@ -406,18 +406,6 @@ class SettingsRepository extends BaseModel {
             };
           }
           accepted[key] = value;
-        } else if (key === 'inventory_internal_identifiers') {
-          if (value !== null && (typeof value !== 'object' || Array.isArray(value))) {
-            return {
-              status: false,
-              data: null,
-              message: 'Internal identifier settings must be an object.',
-            };
-          }
-          accepted[key] =
-            value === null
-              ? null
-              : require('../services/internal-identifiers').normalizeSetting(value);
         } else if (key === 'analytics_enable') {
           /* same string-boolean trap as the feature toggles */
           accepted[key] = coerceFeatureToggle(value);

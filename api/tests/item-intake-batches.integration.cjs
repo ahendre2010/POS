@@ -7,7 +7,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 const BaseModel = require('../src/models/base.model');
 const Branch = require('../src/models/branch.model');
-const SettingsRepository = require('../src/repositories/settings.repository');
+const identifierSettings = require('../src/services/internal-identifier-settings');
 const intake = require('../src/services/item-intake-batches');
 const internalIdentifiers = require('../src/services/internal-identifiers');
 
@@ -100,6 +100,25 @@ afterAll(async () => {
   await mem?.stop();
 });
 
+test('the HTTP controller refuses callers without item write permission', async () => {
+  const controller = require('../src/controllers/items.controller');
+  const res = {
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.payload = payload;
+      return this;
+    },
+  };
+  await controller.intakeBatch(
+    { user: { access: { item: { write: false } } }, body: { rows: [] } },
+    res
+  );
+  expect(res.statusCode).toBe(403);
+});
+
 test('identifier candidates use the internal non-sequential eight-digit ranges', () => {
   for (let i = 0; i < 30; i += 1) {
     expect(internalIdentifiers.candidate('barcode')).toMatch(/^2\d{7}$/);
@@ -107,38 +126,46 @@ test('identifier candidates use the internal non-sequential eight-digit ranges',
   }
 });
 
-test('identifier settings normalize, persist in preferences and mirror to the synced branch document', async () => {
-  const repository = new SettingsRepository();
-  const saved = await repository.saveGroup(
-    'preferences',
-    {
-      inventory_internal_identifiers: {
-        enabled: true,
-        generate_barcode: true,
-        generate_sku: false,
-      },
-    },
-    ctx
-  );
-  expect(saved.status).toBe(true);
-  const grouped = await db.collection('branch_preferences').findOne({
-    license: ctx.licenseId,
-    branch_id: ctx.branchId,
+test('direct identifier generation refuses duplicate row keys rather than overwriting a value', async () => {
+  const result = await internalIdentifiers.generateValues({
+    collection: db.collection('items'),
+    branchId: ctx.branchId,
+    licenseId: ctx.licenseId,
+    requests: [
+      { rowKey: 'same-row', kind: 'sku' },
+      { rowKey: 'same-row', kind: 'barcode' },
+    ],
   });
-  expect(grouped.inventory_internal_identifiers).toEqual({
-    enabled: true,
-    generate_barcode: true,
-    generate_sku: false,
-  });
-  const branch = await db.collection('branches').findOne({ _id: ctx.branchId });
-  expect(branch.inventory_internal_identifiers.generate_barcode).toBe(true);
+  expect(result.values['same-row']).toBeUndefined();
+  expect(result.errors['same-row'].code).toBe('invalid-request');
+});
 
-  const invalid = await repository.saveGroup(
-    'preferences',
-    { inventory_internal_identifiers: 'yes' },
-    ctx
+test('identifier settings normalize and persist on the synchronized branch document', async () => {
+  const req = {
+    db,
+    tenantContext: { branchId: ctx.branchId, licenseId: ctx.licenseId },
+    user: { usertype: 'admin', access: { setting: { read: true, write: true } } },
+    body: { enabled: true, generate_barcode: true, generate_sku: false },
+  };
+  const saved = await identifierSettings.save(req);
+  expect(saved.values).toEqual({ enabled: true, generate_barcode: true, generate_sku: false });
+  expect(await db.collection('branch_preferences').countDocuments()).toBe(0);
+  const branch = await db.collection('branches').findOne({ _id: ctx.branchId });
+  expect(branch.inventory_internal_identifiers).toEqual(saved.values);
+
+  const loaded = await identifierSettings.read(req);
+  expect(loaded.values).toEqual(saved.values);
+  expect(loaded.canManage).toBe(true);
+
+  await expect(identifierSettings.save({ ...req, body: 'yes' })).rejects.toThrow(
+    'Internal identifier settings must be an object.'
   );
-  expect(invalid.status).toBe(false);
+  await expect(
+    identifierSettings.save({
+      ...req,
+      user: { usertype: 'cashier', access: { setting: { read: true, write: false } } },
+    })
+  ).rejects.toThrow('An administrator must choose the item identifier settings.');
 });
 
 test('batch id, row count and repeated row keys reject before any write', async () => {
@@ -194,6 +221,7 @@ test('generation composes the nested write lock without deadlock and fills only 
   expect(result.rows[0].barcode_id).toMatch(/^2\d{7}$/);
   const item = await db.collection('items').findOne({ _id: new ObjectId(result.rows[0].item_id) });
   expect(item.available_quantity).toBe(0);
+  expect(typeof item.unit_id).toBe('string');
   expect(item.intake_batch_id).toBe('batch-generate');
   expect(item.intake_row_key).toBe('r1');
   expect(item.identifier_provenance).toEqual({
@@ -232,6 +260,19 @@ test('operator and manufacturer identifiers are never replaced by generation', a
   expect(result.rows[0].barcode_id).toBe('8901234567890');
   const item = await db.collection('items').findOne({ itemid: '91123456' });
   expect(item.identifier_provenance).toEqual({ sku: 'operator', barcode: 'operator' });
+});
+
+test('generation is off when the setting has never been saved', async () => {
+  await db
+    .collection('branches')
+    .updateOne({ _id: ctx.branchId }, { $unset: { inventory_internal_identifiers: '' } });
+  const result = await create(
+    [row({ sku: '', barcode: '', generate: { sku: true, barcode: true } })],
+    'batch-setting-unset'
+  );
+  expect(result.status).toBe('rejected');
+  expect(result.rows[0].errors.some((e) => e.field === 'generate.sku')).toBe(true);
+  expect(await db.collection('items').countDocuments()).toBe(0);
 });
 
 test('saved generation setting is required even when a row asks for generation', async () => {
@@ -275,6 +316,35 @@ test('concurrent retries of the same batch converge on one item', async () => {
   expect(second.status).toBe('created');
   expect([first.rows[0].status, second.rows[0].status].sort()).toEqual(['created', 'existing']);
   expect(first.rows[0].item_id).toBe(second.rows[0].item_id);
+  expect(await db.collection('items').countDocuments()).toBe(1);
+});
+
+test('exact catalogue duplicates reject during validation rather than after earlier writes', async () => {
+  const inBatch = await create(
+    [
+      row({ row_key: 'same-a', sku: 'EXACTA', barcode: '' }),
+      row({ row_key: 'same-b', sku: 'EXACTB', barcode: '' }),
+    ],
+    'batch-exact-in-batch'
+  );
+  expect(inBatch.status).toBe('rejected');
+  expect(inBatch.rows[1].errors.some((e) => e.field === 'name')).toBe(true);
+  expect(await db.collection('items').countDocuments()).toBe(0);
+
+  const first = await create(
+    [row({ row_key: 'first-copy', sku: 'EXACTA', barcode: '' })],
+    'batch-exact-first'
+  );
+  expect(first.status).toBe('created');
+  const secondBatch = await create(
+    [
+      row({ row_key: 'new-batch-copy', sku: 'EXACTB', barcode: '' }),
+      row({ row_key: 'clean-row', name: 'Clean row', sku: 'CLEAN', barcode: 'CLEANBC' }),
+    ],
+    'batch-exact-second'
+  );
+  expect(secondBatch.status).toBe('rejected');
+  expect(secondBatch.rows[0].errors.some((e) => e.field === 'name')).toBe(true);
   expect(await db.collection('items').countDocuments()).toBe(1);
 });
 

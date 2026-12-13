@@ -148,6 +148,9 @@ const preferenceHandler = (fn) => async (req, res, next) => {
 };
 router.get('/stockPreference', preferenceHandler(stockPreference.read));
 router.put('/stockPreference', preferenceHandler(stockPreference.save));
+const internalIdentifierSettings = require('../services/internal-identifier-settings');
+router.get('/internalIdentifierSettings', preferenceHandler(internalIdentifierSettings.read));
+router.put('/internalIdentifierSettings', preferenceHandler(internalIdentifierSettings.save));
 const expiryReminders = require('../services/item-expiry-reminders');
 router.get('/expiryReminders/preference', preferenceHandler(expiryReminders.read));
 router.put('/expiryReminders/preference', preferenceHandler(expiryReminders.save));

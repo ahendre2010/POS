@@ -135,10 +135,6 @@ const PREFERENCES = [
   'invoice_prefix',
   'invoice_due_days',
   'notification_range',
-  /* Internal SKU/barcode generation for reviewed inventory intake. It is a
-     preference object, never a Features switch: enabled/generate_barcode/
-     generate_sku all default off until the shop opts in on Inventory settings. */
-  'inventory_internal_identifiers',
   'discount_percentage',
   'discount_amount',
   'indian_gst',
