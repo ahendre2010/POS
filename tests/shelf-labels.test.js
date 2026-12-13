@@ -74,6 +74,8 @@ test('entry normalization validates copies, records basis and partitions missing
     const normalized = labels.normalizeLabelEntries([withBarcode, missing], { quantityBasis: 'received' });
     assert.equal(normalized.length, 2);
     assert.deepEqual(normalized.map(entry => [entry.copies, entry.quantityBasis, entry.selected, entry.excluded]), [[4, 'received', true, false], [2, 'received', false, true]]);
+    const numbered = labels.normalizeLabelEntries([{ ...withBarcode, sourceRow: 7 }], { quantityBasis: 'received' });
+    assert.equal(numbered[0].sourceRow, 7, 'intake row correlation survives entry normalization');
     assert.notEqual(normalized[0].key, normalized[1].key);
     assert.equal(labels.normalizeLabelEntries([{ ...withBarcode, quantityBasis: 'custom' }], 'received')[0].quantityBasis, 'custom');
     const partition = labels.partitionMissingBarcode(normalized);

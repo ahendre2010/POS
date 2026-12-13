@@ -1612,6 +1612,7 @@
               "name": "Mobile Cover",
               "code": "CVR",
               "variantFields": [
+                "brand",
                 "model"
               ],
               "sizes": [],
@@ -1621,7 +1622,9 @@
             {
               "name": "Charger & Cable",
               "code": "CHG",
-              "variantFields": [],
+              "variantFields": [
+                "brand"
+              ],
               "sizes": [],
               "hsn": "8504",
               "gstRule": "electronics-18"
@@ -1629,7 +1632,9 @@
             {
               "name": "Earphones",
               "code": "EAR",
-              "variantFields": [],
+              "variantFields": [
+                "brand"
+              ],
               "sizes": [],
               "hsn": "8518",
               "gstRule": "electronics-18"
@@ -2547,7 +2552,9 @@
             {
               "name": "Sunglasses",
               "code": "SUN",
-              "variantFields": [],
+              "variantFields": [
+                "brand"
+              ],
               "sizes": [],
               "hsn": "9004",
               "gstRule": "standard-18"

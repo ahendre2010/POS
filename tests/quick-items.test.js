@@ -282,3 +282,34 @@ test('clearing the grid leaves saved rows alone', () => {
     'a saved row must not be blanked - that would suggest it was undone');
   assert.strictEqual($('#bulk_rows tr').last().find('[data-col="name"]').val(), '');
 });
+
+
+test('purchase quick-create asks cost and selling but never writes opening stock', () => {
+  const { $, dom, PosnicPro, sent } = boot();
+  $.fn.modal = function () { return this; };
+  let created = null;
+  PosnicPro.quickitems.popup('Bra 32 Black', (id, fields) => { created = { id, fields }; }, { context: 'purchase' });
+  assert.equal($('#quick_item_cost_wrap').css('display') !== 'none', true, 'purchase cost is asked inline');
+  assert.equal($('#quick_item_qty').css('display'), 'none', 'a purchase order is not opening stock');
+  assert.equal($('#quick_item_name').val(), 'Bra 32 Black');
+  $('#quick_item_cost').val('200');
+  const enter = $.Event('keydown'); enter.key = 'Enter';
+  $('#quick_item_cost').trigger(enter);
+  assert.equal(dom.window.document.activeElement, $('#quick_item_price')[0],
+    'Enter in purchase cost advances to selling instead of saving a priceless item');
+  $('#quick_item_price').val('280');
+  PosnicPro.quickitems._popupSave();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].name, 'Bra 32 Black');
+  assert.equal(sent[0].company_price, 200);
+  assert.equal(sent[0].selling_price, 280);
+  assert.equal(sent[0].available_quantity, 0,
+    'quantity belongs on the purchase line and stock still enters only through receiving');
+  assert.equal(created.fields.company_price, 200);
+
+  PosnicPro.quickitems.popup('Till item', () => {});
+  assert.equal($('#quick_item_cost_wrap').css('display'), 'none',
+    'the shared popup must not keep purchase cost open for sale quick-create');
+  assert.equal($('#quick_item_qty').css('display') !== 'none', true,
+    'sale quick-create keeps its opening-stock question');
+});

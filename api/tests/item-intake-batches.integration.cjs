@@ -416,3 +416,16 @@ test('database barcode and SKU conflicts reject the batch before writing', async
   expect(conflict.rows.find((r) => r.row_key === 'r3').errors[0].field).toBe('sku');
   expect(await db.collection('items').countDocuments()).toBe(1);
 });
+
+test('a brand supplied as a scheme attribute is written to the item brand field', async () => {
+  const result = await create([
+    row({
+      row_key: 'brand-row',
+      name: 'Bra Amante 34',
+      attributes: { brand: 'Amante', size: '34' },
+    }),
+  ], 'batch-brand-attribute');
+  expect(result.status).toBe('created');
+  const item = await db.collection('items').findOne({ _id: new ObjectId(result.rows[0].item_id) });
+  expect(item.brand).toBe('Amante');
+});

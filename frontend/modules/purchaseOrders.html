@@ -92,31 +92,33 @@
                     <div class="mb-3" id="po_intake_panel_wrap">
                         <button type="button" class="btn btn-sm btn-outline-primary" id="po_intake_toggle"
                             onclick="PosnicPro.purchaseIntake.toggle();">
-                            <i class="feather icon-clipboard mr-1" aria-hidden="true"></i><lang class="lang_intake_paste_supplier_lines">Paste or scan supplier lines</lang>
+                            <i class="feather icon-edit-3 mr-1" aria-hidden="true"></i><lang class="lang_intake_enter_stock_rows">Enter supplier stock rows</lang>
                         </button>
                         <div id="po_intake_panel" style="display:none;" class="mt-2 border rounded p-3">
                             <div class="d-flex align-items-center flex-wrap mb-2" style="gap:10px;">
                                 <strong><lang class="lang_intake_title">Supplier line intake</lang></strong>
-                                <small class="text-muted"><lang class="lang_intake_hint">Paste spreadsheet rows or scan barcodes. Nothing is written until you review and commit.</lang></small>
+                                <small class="text-muted"><lang class="lang_intake_hint">Type each physical row as you count it. Enter moves to the next field or row. Pasting spreadsheet rows is still available. Nothing is written until you review and commit.</lang></small>
                                 <span class="ml-auto"></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="po_intake_mode_btn" onclick="PosnicPro.purchaseIntake.toggleMode();"><lang class="lang_intake_paste_mode">Paste spreadsheet rows</lang></button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.addRow();">+ <lang class="lang_intake_add_row">Row</lang></button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.clearRows();"><lang class="lang_intake_clear">Clear</lang></button>
                             </div>
                             <div style="overflow-x:auto;">
-                                <table class="table table-sm table-bordered mb-2" id="po_intake_grid">
+                                <table class="table table-sm table-bordered mb-2 po-intake-quick-mode" id="po_intake_grid">
                                     <thead>
                                         <tr>
-                                            <th style="min-width:130px;"><lang class="lang_barcode_title">Barcode</lang></th>
-                                            <th style="min-width:100px;"><lang class="lang_intake_sku">SKU</lang></th>
+                                            <th class="po-intake-row-no" style="width:42px;"><lang class="lang_intake_row_no">Row</lang></th>
+                                            <th data-quick-optional="1" style="min-width:130px;"><lang class="lang_barcode_title">Barcode</lang></th>
+                                            <th data-quick-optional="1" style="min-width:100px;"><lang class="lang_intake_sku">SKU</lang></th>
                                             <th style="min-width:180px;"><lang class="lang_intake_product_name">Product name</lang></th>
                                             <th style="min-width:70px;"><lang class="lang_intake_qty">Qty</lang></th>
                                             <th style="min-width:90px;"><lang class="lang_intake_cost">Cost</lang></th>
                                             <th style="min-width:90px;"><lang class="lang_intake_selling">Selling</lang></th>
-                                            <th style="min-width:80px;"><lang class="lang_intake_mrp">MRP</lang></th>
-                                            <th style="min-width:110px;"><lang class="lang_category_title">Category</lang></th>
-                                            <th style="min-width:80px;"><lang class="lang_unit_title">Unit</lang></th>
-                                            <th style="min-width:90px;"><lang class="lang_module_tax">Tax</lang></th>
-                                            <th style="min-width:150px;"><lang class="lang_intake_item_type">Item type</lang></th>
+                                            <th data-quick-optional="1" style="min-width:80px;"><lang class="lang_intake_mrp">MRP</lang></th>
+                                            <th data-quick-optional="1" style="min-width:110px;"><lang class="lang_category_title">Category</lang></th>
+                                            <th data-quick-optional="1" style="min-width:80px;"><lang class="lang_unit_title">Unit</lang></th>
+                                            <th data-quick-optional="1" style="min-width:90px;"><lang class="lang_module_tax">Tax</lang></th>
+                                            <th data-column="item_type" style="min-width:150px;"><lang class="lang_intake_item_type">Item type</lang></th>
                                             <th style="width:30px;"></th>
                                         </tr>
                                     </thead>

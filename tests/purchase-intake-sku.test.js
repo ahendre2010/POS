@@ -18,8 +18,9 @@ const PAGE = path.join(ROOT, 'frontend/modules/purchaseOrders.html');
 const MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/purchase_intake.js');
 
 const TYPES = [
-  { _id: 'type-shirt', name: 'Shirt', code: 'SHT', variant_fields: ['size', 'colour'], sizes: ['38', '40', '42'] },
+  { _id: 'type-shirt', name: 'Shirt', code: 'SHT', variant_fields: ['size', 'colour'], sizes: ['38', '40', '42'], sku_scheme: '{type}-{colour}-{size}-{seq:4}' },
   { _id: 'type-rice', name: 'Rice', code: 'RIC', variant_fields: [], sizes: [] },
+  { _id: 'type-bra', name: 'Bra', code: 'BRA', variant_fields: [], sizes: [], sku_scheme: '{type}-{brand}-{seq:3}' },
 ];
 
 function boot(options = {}) {
@@ -32,7 +33,7 @@ function boot(options = {}) {
   const posts = [];
   const gets = [];
   const PosnicPro = {
-    local: { get: () => null },
+    local: { get: (key) => key === 'general_settings' ? JSON.stringify(options.settings || {}) : null },
     alert: () => {},
     i18n: { t: (key, english) => english },
     HideSideBarModal: () => {},
@@ -53,13 +54,17 @@ function boot(options = {}) {
       gets.push(params.url);
       if (params.url === 'setup/item-types') return ok({ type: 'success', data: TYPES });
       if (params.url === 'variants') {
-        return ok({ type: 'success', data: [{ name: 'Colour', fields: [{ name: 'Black' }, { name: 'Navy' }] }] });
+        return ok({ type: 'success', data: { list: [
+          { name: 'Colour', fields: [{ name: 'Black' }, { name: 'Navy' }] },
+          { name: 'Brand', fields: [{ name: 'Jockey' }, { name: 'Amante' }] },
+        ] } });
       }
       return ok({ type: 'success', data: {} });
     },
   };
 
   dom.window.PosnicPro = PosnicPro;
+  dom.window.PosnicMarginPricing = require('../api/src/helpers/margin-pricing');
   /* The generation consent stack: the branch setting exists and is on, so
      the batch checkbox is the only remaining decision. */
   dom.window.PosnicIdentifierSettings = {
@@ -97,12 +102,18 @@ test('rows carry an item-type select backed by the seeded types', () => {
   } finally { dom.window.close(); }
 });
 
-test('the item type header is the last grid column, after tax', () => {
-  const { dom, $ } = boot();
+test('paste markup keeps item type last while quick mode brings it beside the row number', () => {
+  const { dom, $, PosnicPro } = boot();
   try {
-    const headers = $('#po_intake_grid thead th').map((i, el) => $(el).text().trim()).get();
-    assert.equal(headers[headers.length - 2], 'Item type', 'type column is last before the remove cell');
-    assert.equal(headers[headers.length - 3], 'Tax', 'paste column order is undisturbed');
+    const shippedHeaders = $('#po_intake_grid thead th').map((i, el) => $(el).text().trim()).get();
+    assert.equal(shippedHeaders[shippedHeaders.length - 2], 'Item type', 'the static spreadsheet contract is unchanged');
+    assert.equal(shippedHeaders[shippedHeaders.length - 3], 'Tax', 'paste column order is undisturbed');
+    openPanel({ $, dom });
+    let headers = $('#po_intake_grid thead th').map((i, el) => $(el).text().trim()).get();
+    assert.equal(headers[1], 'Item type', 'quick mode asks type immediately after the physical row number');
+    PosnicPro.purchaseIntake.setMode('paste');
+    headers = $('#po_intake_grid thead th').map((i, el) => $(el).text().trim()).get();
+    assert.equal(headers[headers.length - 2], 'Item type', 'paste mode restores the spreadsheet layout exactly');
   } finally { dom.window.close(); }
 });
 
@@ -163,6 +174,29 @@ test('generation is never asked without the per-batch consent', async () => {
     row.find('.po-intake-attr[data-attr="colour"]').val('Navy').trigger('input');
     await wait(500);
     assert.equal(posts.filter((p) => p.url.includes('generate-sku')).length, 0);
+  } finally { dom.window.close(); }
+});
+
+test('ticking consent resolves waiting rows and unticking withdraws only unedited generated SKUs', async () => {
+  const { dom, $, posts } = boot();
+  try {
+    openPanel({ $, dom });
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-shirt').trigger('change');
+    row.find('.po-intake-attr[data-attr="size"]').val('40').trigger('input');
+    row.find('.po-intake-attr[data-attr="colour"]').val('Navy').trigger('input');
+    await wait(500);
+    assert.equal(posts.filter((p) => p.url.includes('generate-sku')).length, 0);
+    $('#po_intake_gen_sku').prop('checked', true).trigger('change');
+    await wait(500);
+    assert.equal(row.find('input[data-col="sku"]').val(), 'SHT-NV-40-001', 'existing typed rows generate when consent arrives');
+    $('#po_intake_gen_sku').prop('checked', false).trigger('change');
+    assert.equal(row.find('input[data-col="sku"]').val(), '', 'an unedited generated SKU is withdrawn with consent');
+    $('#po_intake_gen_sku').prop('checked', true).trigger('change');
+    await wait(500);
+    row.find('input[data-col="sku"]').val('OWNED').trigger('input');
+    $('#po_intake_gen_sku').prop('checked', false).trigger('change');
+    assert.equal(row.find('input[data-col="sku"]').val(), 'OWNED', 'a hand-edited SKU is never cleared');
   } finally { dom.window.close(); }
 });
 
@@ -258,5 +292,100 @@ test('a row with only a type chosen is not a supplier line', () => {
     openPanel({ $, dom });
     firstRow($).find('select[data-col="item_type"]').val('type-shirt').trigger('change');
     assert.equal(dom.window.PosnicPro.purchaseIntake.collectRows().length, 0);
+  } finally { dom.window.close(); }
+});
+
+
+test('a generated fallback SKU alone still does not make a bare type a supplier line', async () => {
+  const { dom, $ } = boot();
+  try {
+    openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', true);
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-rice').trigger('change');
+    await wait(500);
+    assert.ok(row.find('input[data-col="sku"]').val(), 'the scheme did generate');
+    assert.equal(dom.window.PosnicPro.purchaseIntake.collectRows().length, 0,
+      'but generation itself is not a counted physical row');
+  } finally { dom.window.close(); }
+});
+
+test('a scheme {brand} segment asks for brand with master typeahead and generates with it', async () => {
+  const { dom, $, posts } = boot();
+  try {
+    openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', true);
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    const brand = row.find('.po-intake-attr[data-attr="brand"]');
+    assert.equal(brand.length, 1, 'the scheme segment becomes an input even without a variant field');
+    const list = row.find('datalist#' + brand.attr('list'));
+    assert.ok(list.find('option[value="Amante"]').length, 'the Brand master feeds typeahead when it exists');
+    brand.val('Amante').trigger('input');
+    await wait(500);
+    const calls = posts.filter((p) => p.url.includes('generate-sku'));
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].body.attributes, { brand: 'Amante' });
+  } finally { dom.window.close(); }
+});
+
+test('Enter walks a scheme-driven brand attribute before name quantity and cost', () => {
+  const { dom, $ } = boot();
+  const enter = (el) => {
+    const event = $.Event('keydown');
+    event.key = 'Enter';
+    el.trigger(event);
+  };
+  try {
+    openPanel({ $, dom });
+    const row = firstRow($);
+    const select = row.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    enter(select);
+    assert.equal(dom.window.document.activeElement.getAttribute('data-attr'), 'brand');
+    enter($(dom.window.document.activeElement));
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'name');
+    enter($(dom.window.document.activeElement));
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'quantity');
+    enter($(dom.window.document.activeElement));
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'cost_price');
+  } finally { dom.window.close(); }
+});
+
+test('generation waits only for attributes the scheme itself encodes', async () => {
+  TYPES.push({ _id: 'type-scarf', name: 'Scarf', code: 'SCF', variant_fields: ['size'], sizes: [], sku_scheme: '{type}-{brand}-{seq:3}' });
+  const { dom, $, posts } = boot();
+  try {
+    openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', true);
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-scarf').trigger('change');
+    row.find('.po-intake-attr[data-attr="brand"]').val('SilkCo').trigger('input');
+    await wait(430);
+    const generation = posts.find((post) => post.url.includes('generate-sku'));
+    assert.ok(generation, 'size is a naming input here, not a gate on a scheme that never uses it');
+    assert.deepEqual(generation.body.attributes, { brand: 'SilkCo' });
+  } finally {
+    TYPES.pop();
+    dom.window.close();
+  }
+});
+
+test('typed rapid rows suggest name from type attributes and selling from the branch margin', () => {
+  const { dom, $ } = boot({ settings: { receiving_default_margin: 40, receiving_margin_mode: 'markup' } });
+  try {
+    openPanel({ $, dom });
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    /* A bare type is not yet a supplier line and therefore not yet a name. */
+    assert.equal(row.find('input[data-col="name"]').val(), '');
+    row.find('.po-intake-attr[data-attr="brand"]').val('Amante').trigger('input');
+    assert.equal(row.find('input[data-col="name"]').val(), 'Bra Amante');
+    row.find('input[data-col="cost_price"]').val('200').trigger('input');
+    assert.equal(row.find('input[data-col="selling_price"]').val(), '280',
+      '40% markup on cost 200 is the same server arithmetic receiving uses');
+    /* The operator's own selling price is never overwritten by later cost edits. */
+    row.find('input[data-col="selling_price"]').val('299').trigger('input');
+    row.find('input[data-col="cost_price"]').val('250').trigger('input');
+    assert.equal(row.find('input[data-col="selling_price"]').val(), '299');
   } finally { dom.window.close(); }
 });

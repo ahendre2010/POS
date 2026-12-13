@@ -972,7 +972,7 @@
      * searches open it when a typed name matches nothing. Name and price
      * now, everything else later on the Items page.
      */
-    PosnicPro.quickitems.popup = function (name, onCreated) {
+    PosnicPro.quickitems.popup = function (name, onCreated, options) {
         if (!$('#quick_item_modal').length) {
             $('body').append(
                 '<div class="modal fade" id="quick_item_modal" tabindex="-1" role="dialog" aria-hidden="true">' +
@@ -982,6 +982,10 @@
                 '<div class="modal-body">' +
                 '<label class="mb-0 small text-muted" for="quick_item_name"><lang class="lang_name_title">Name</lang></label>' +
                 '<input type="text" class="form-control mb-2" id="quick_item_name" maxlength="100" autocomplete="off">' +
+                '<span id="quick_item_cost_wrap">' +
+                '<label class="mb-0 small text-muted" for="quick_item_cost"><lang class="lang_po_cost">Purchase cost</lang></label>' +
+                '<input type="number" min="0" step="any" class="form-control mb-2 text-right" id="quick_item_cost" placeholder="0.00" autocomplete="off">' +
+                '</span>' +
                 '<label class="mb-0 small text-muted" for="quick_item_price"><lang class="lang_selling_price_2">Selling price</lang></label>' +
                 '<input type="number" min="0" step="any" class="form-control mb-2 text-right" id="quick_item_price" placeholder="0.00" autocomplete="off">' +
                 '<label class="mb-0 small text-muted" for="quick_item_qty"><lang class="lang_stock_on_hand">Stock on hand</lang></label>' +
@@ -992,23 +996,46 @@
                 '<button type="button" class="btn btn-secondary-rgba" data-dismiss="modal"><lang class="lang_cancel_title">Cancel</lang></button>' +
                 '<button type="button" class="btn btn-primary" id="quick_item_save"><lang class="lang_save_item">Save item</lang></button>' +
                 '</div></div></div></div>');
-            $('#quick_item_price,#quick_item_qty').on('keydown', function (e) {
-                if (e.key === 'Enter') { e.preventDefault(); $('#quick_item_save').click(); }
+            $('#quick_item_name').on('keydown', function (e) {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                var purchasing = PosnicPro.quickitems._popupOptions && PosnicPro.quickitems._popupOptions.context === 'purchase';
+                $(purchasing ? '#quick_item_cost' : '#quick_item_price').focus();
+            });
+            $('#quick_item_cost,#quick_item_price,#quick_item_qty').on('keydown', function (e) {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                var purchasing = PosnicPro.quickitems._popupOptions && PosnicPro.quickitems._popupOptions.context === 'purchase';
+                if (purchasing && this.id === 'quick_item_cost') { $('#quick_item_price').focus(); return; }
+                $('#quick_item_save').click();
             });
             $('#quick_item_save').on('click', function () { PosnicPro.quickitems._popupSave(); });
         }
         PosnicPro.quickitems._onCreated = onCreated || null;
+        PosnicPro.quickitems._popupOptions = options || {};
+        var purchasing = PosnicPro.quickitems._popupOptions.context === 'purchase';
+        $('#quick_item_cost_wrap').toggle(purchasing);
+        $('#quick_item_qty').toggle(!purchasing);
+        $('label[for="quick_item_qty"]').toggle(!purchasing);
         $('#quick_item_name').val(name || '');
-        $('#quick_item_price,#quick_item_qty').val('');
+        $('#quick_item_cost,#quick_item_price,#quick_item_qty').val('');
         $('#quick_item_modal').modal('show');
-        setTimeout(function () { $(name ? '#quick_item_price' : '#quick_item_name').focus(); }, 400);
+        setTimeout(function () {
+            var target = name ? (purchasing ? '#quick_item_cost' : '#quick_item_price') : '#quick_item_name';
+            $(target).focus();
+        }, 400);
     };
 
     PosnicPro.quickitems._popupSave = function () {
         var name = $.trim($('#quick_item_name').val());
         if (!name) { $('#quick_item_name').focus(); return; }
         var price = parseFloat($('#quick_item_price').val());
-        var qty = parseFloat($('#quick_item_qty').val());
+        var cost = parseFloat($('#quick_item_cost').val());
+        var purchasing = PosnicPro.quickitems._popupOptions && PosnicPro.quickitems._popupOptions.context === 'purchase';
+        /* A purchase order is the commercial plan, not physical stock. The
+           quick-created catalog row therefore starts at zero here; the order
+           line carries the quantity and receiving writes stock later. */
+        var qty = purchasing ? 0 : parseFloat($('#quick_item_qty').val());
         // The sale page caches the shop default tax for quick sales - a new
         // item born at the till inherits it when available.
         var t = (PosnicPro.sales && PosnicPro.sales.quickSale && PosnicPro.sales.quickSale._tax) || null;
@@ -1016,6 +1043,7 @@
         createItem({
             name: name,
             selling_price: isNaN(price) ? 0 : price,
+            company_price: isNaN(cost) ? 0 : cost,
             mrp_price: isNaN(price) ? 0 : price,
             quantity: isNaN(qty) ? 0 : qty,
             tax_id: (t && t.id) || '',
@@ -1037,6 +1065,7 @@
                 cb(id, {
                     name: name,
                     selling_price: isNaN(price) ? 0 : price,
+                    company_price: isNaN(cost) ? 0 : cost,
                     quantity: isNaN(qty) ? 0 : qty
                 });
             }
