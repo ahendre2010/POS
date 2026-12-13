@@ -19,7 +19,11 @@ const MAX_COLLISIONS = 25;
 const KINDS = new Set(['barcode', 'sku']);
 
 const objectId = (value) =>
-  value instanceof ObjectId ? value : ObjectId.isValid(String(value)) ? new ObjectId(String(value)) : value;
+  value instanceof ObjectId
+    ? value
+    : ObjectId.isValid(String(value))
+      ? new ObjectId(String(value))
+      : value;
 
 function candidate(kind) {
   // Seven random digits after the fixed internal-use prefix. randomInt is

@@ -21,7 +21,11 @@ const BATCH_ID = /^[A-Za-z0-9_-]{8,100}$/;
 const TAX_TYPES = new Set(['inclusive', 'exclusive']);
 
 const asObjectId = (value) =>
-  value instanceof ObjectId ? value : ObjectId.isValid(String(value)) ? new ObjectId(String(value)) : value;
+  value instanceof ObjectId
+    ? value
+    : ObjectId.isValid(String(value))
+      ? new ObjectId(String(value))
+      : value;
 const text = (value) => String(value ?? '').trim();
 const err = (field, message) => ({ field, message });
 const rowError = (rowKey, message) => ({
@@ -64,7 +68,7 @@ async function resolveReference(collection, input, { branchId, licenseId, nameFi
   const base = inactiveSafe({ license });
   const scoped = (extra) => inactiveSafe({ ...base, ...extra, $and: [branchFilter] });
 
-  let rows = [];
+  let rows;
   if (ObjectId.isValid(raw)) {
     rows = await collection
       .find(scoped({ _id: new ObjectId(raw) }))
@@ -162,7 +166,10 @@ async function createBatch(rows, context = {}, options = {}) {
       if (!Number.isFinite(costPrice) || costPrice < 0) {
         errors.push(err('cost_price', 'Enter a cost price of zero or more.'));
       }
-      const mrpPrice = input.mrp_price === undefined || input.mrp_price === '' ? sellingPrice : cleanNumber(input.mrp_price);
+      const mrpPrice =
+        input.mrp_price === undefined || input.mrp_price === ''
+          ? sellingPrice
+          : cleanNumber(input.mrp_price);
       if (!Number.isFinite(mrpPrice) || mrpPrice < 0) {
         errors.push(err('mrp_price', 'MRP must be zero or more.'));
       }
@@ -175,7 +182,9 @@ async function createBatch(rows, context = {}, options = {}) {
           ? input.barcodes
           : [];
       const alternateBarcodes = [
-        ...new Set(alternates.map(itemBarcodes.normalize).filter((code) => code && code !== barcode)),
+        ...new Set(
+          alternates.map(itemBarcodes.normalize).filter((code) => code && code !== barcode)
+        ),
       ];
       for (const code of [barcode, ...alternateBarcodes].filter(Boolean)) {
         if (code.length > 64) errors.push(err('barcode', 'A barcode cannot exceed 64 characters.'));
@@ -189,11 +198,13 @@ async function createBatch(rows, context = {}, options = {}) {
         errors.push(err('generate.sku', 'Internal SKU generation is not enabled for this shop.'));
       }
       if (wantsBarcode && (!generationAllowed || !setting.enabled || !setting.generate_barcode)) {
-        errors.push(err('generate.barcode', 'Internal barcode generation is not enabled for this shop.'));
+        errors.push(
+          err('generate.barcode', 'Internal barcode generation is not enabled for this shop.')
+        );
       }
-      if (!sku && !wantsSku) {
-        errors.push(err('sku', 'Enter a SKU or choose internal SKU generation for this row.'));
-      }
+      /* Blank SKU remains valid for compatibility with the ordinary item
+         form. The repository assigns its existing branch-unique numeric
+         itemid unless the row opted into the new 9-prefix generation. */
 
       const taxType = text(input.tax_type).toLowerCase() || 'exclusive';
       if (!TAX_TYPES.has(taxType)) {
@@ -237,10 +248,9 @@ async function createBatch(rows, context = {}, options = {}) {
       ];
       row.references = {};
       for (const [field, value, names] of specs) {
-        if (!text(value)) {
-          row.errors.push(err(field, `Choose an existing ${field}.`));
-          continue;
-        }
+        // Blank references are valid, exactly as on the ordinary item form.
+        // Only a supplied value that cannot be resolved blocks the batch.
+        if (!text(value)) continue;
         const resolved = await resolveReference(collections[field], value, {
           branchId: context.branchId,
           licenseId: context.licenseId,
@@ -249,7 +259,9 @@ async function createBatch(rows, context = {}, options = {}) {
         if (resolved?.ambiguous) {
           row.errors.push(err(field, `More than one active ${field} is named "${text(value)}".`));
         } else if (!resolved?.document) {
-          row.errors.push(err(field, `No active ${field} named "${text(value)}" exists in this branch.`));
+          row.errors.push(
+            err(field, `No active ${field} named "${text(value)}" exists in this branch.`)
+          );
         } else {
           row.references[field] = resolved.document;
         }
@@ -281,13 +293,16 @@ async function createBatch(rows, context = {}, options = {}) {
             )
             .toArray()
         : [];
-      const existingByKey = new Map(existingRows.map((item) => [String(item.intake_row_key), item]));
+      const existingByKey = new Map(
+        existingRows.map((item) => [String(item.intake_row_key), item])
+      );
 
       const generationRequests = { sku: [], barcode: [] };
       for (const row of normalized) {
         if (row.errors.length || existingByKey.has(row.rowKey)) continue;
         if (row.wantsSku) generationRequests.sku.push({ rowKey: row.rowKey, kind: 'sku' });
-        if (row.wantsBarcode) generationRequests.barcode.push({ rowKey: row.rowKey, kind: 'barcode' });
+        if (row.wantsBarcode)
+          generationRequests.barcode.push({ rowKey: row.rowKey, kind: 'barcode' });
       }
       // The service contract keys values by rowKey. SKU and barcode are
       // therefore generated in separate calls; one row can need both without
@@ -320,7 +335,10 @@ async function createBatch(rows, context = {}, options = {}) {
       for (const row of normalized) {
         if (row.errors.length) continue;
         const existing = existingByKey.get(row.rowKey) || null;
-        const allCodes = itemBarcodes.codes({ barcode_id: row.barcode, barcodes: row.alternateBarcodes });
+        const allCodes = itemBarcodes.codes({
+          barcode_id: row.barcode,
+          barcodes: row.alternateBarcodes,
+        });
         for (const code of allCodes) {
           if (barcodeOwners.has(code)) {
             row.errors.push(err('barcode', `Barcode "${code}" is repeated in this batch.`));
@@ -330,7 +348,8 @@ async function createBatch(rows, context = {}, options = {}) {
         }
         if (row.sku) {
           const key = row.sku;
-          if (skuOwners.has(key)) row.errors.push(err('sku', `SKU "${key}" is repeated in this batch.`));
+          if (skuOwners.has(key))
+            row.errors.push(err('sku', `SKU "${key}" is repeated in this batch.`));
           else skuOwners.set(key, row.rowKey);
         }
         if (row.errors.length) continue;
@@ -355,7 +374,12 @@ async function createBatch(rows, context = {}, options = {}) {
             { projection: { _id: 1, name: 1 } }
           );
           if (skuClash) {
-            row.errors.push(err('sku', `SKU "${row.sku}" is already used by item "${skuClash.name || skuClash._id}".`));
+            row.errors.push(
+              err(
+                'sku',
+                `SKU "${row.sku}" is already used by item "${skuClash.name || skuClash._id}".`
+              )
+            );
           }
         }
       }
@@ -404,7 +428,9 @@ async function createBatch(rows, context = {}, options = {}) {
       let writeFailure = null;
       for (const row of normalized) {
         if (writeFailure) {
-          outRows.push(rowError(row.rowKey, [err('write', 'Not attempted after an earlier write failure.')]));
+          outRows.push(
+            rowError(row.rowKey, [err('write', 'Not attempted after an earlier write failure.')])
+          );
           continue;
         }
         const existing = existingByKey.get(row.rowKey);
@@ -423,7 +449,9 @@ async function createBatch(rows, context = {}, options = {}) {
 
         const refs = row.references || {};
         const provenance = {
-          sku: row.wantsSku ? 'generated-internal' : 'operator',
+          // A blank SKU is completed by the repository's legacy numeric
+          // fallback; that is still system-assigned rather than operator text.
+          sku: row.sku ? (row.wantsSku ? 'generated-internal' : 'operator') : 'generated-internal',
           barcode: row.barcode ? (row.wantsBarcode ? 'generated-internal' : 'operator') : null,
         };
         const payload = {
@@ -451,7 +479,12 @@ async function createBatch(rows, context = {}, options = {}) {
         const result = await repository.upsertItem(payload, '', {
           ...context,
           loggedUserId: context.userId || context.user?._id || null,
-          loggedUserName: context.userName || context.user?.username || context.user?.email || context.user?.name || 'System',
+          loggedUserName:
+            context.userName ||
+            context.user?.username ||
+            context.user?.email ||
+            context.user?.name ||
+            'System',
           suppressItemCreationStockLog: true,
           intakeBatchId: batchId,
           intakeRowKey: row.rowKey,

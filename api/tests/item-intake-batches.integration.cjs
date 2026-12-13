@@ -7,6 +7,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 const BaseModel = require('../src/models/base.model');
 const Branch = require('../src/models/branch.model');
+const SettingsRepository = require('../src/repositories/settings.repository');
 const intake = require('../src/services/item-intake-batches');
 const internalIdentifiers = require('../src/services/internal-identifiers');
 
@@ -106,6 +107,40 @@ test('identifier candidates use the internal non-sequential eight-digit ranges',
   }
 });
 
+test('identifier settings normalize, persist in preferences and mirror to the synced branch document', async () => {
+  const repository = new SettingsRepository();
+  const saved = await repository.saveGroup(
+    'preferences',
+    {
+      inventory_internal_identifiers: {
+        enabled: true,
+        generate_barcode: true,
+        generate_sku: false,
+      },
+    },
+    ctx
+  );
+  expect(saved.status).toBe(true);
+  const grouped = await db.collection('branch_preferences').findOne({
+    license: ctx.licenseId,
+    branch_id: ctx.branchId,
+  });
+  expect(grouped.inventory_internal_identifiers).toEqual({
+    enabled: true,
+    generate_barcode: true,
+    generate_sku: false,
+  });
+  const branch = await db.collection('branches').findOne({ _id: ctx.branchId });
+  expect(branch.inventory_internal_identifiers.generate_barcode).toBe(true);
+
+  const invalid = await repository.saveGroup(
+    'preferences',
+    { inventory_internal_identifiers: 'yes' },
+    ctx
+  );
+  expect(invalid.status).toBe(false);
+});
+
 test('ordinary invalid rows write nothing and return row-specific errors', async () => {
   const result = await create([
     row({ row_key: 'bad-price', selling_price: 'oops' }),
@@ -121,14 +156,17 @@ test('ordinary invalid rows write nothing and return row-specific errors', async
   expect(await db.collection('stocklogs').countDocuments()).toBe(0);
 });
 
-test('generation fills only blank identifiers after setting and row opt-in', async () => {
-  const result = await create([
-    row({
-      sku: '',
-      barcode: '',
-      generate: { sku: true, barcode: true },
-    }),
-  ], 'batch-generate');
+test('generation composes the nested write lock without deadlock and fills only opted-in blanks', async () => {
+  const result = await create(
+    [
+      row({
+        sku: '',
+        barcode: '',
+        generate: { sku: true, barcode: true },
+      }),
+    ],
+    'batch-generate'
+  );
   expect(result.status).toBe('created');
   expect(result.rows[0].itemid).toMatch(/^9\d{7}$/);
   expect(result.rows[0].barcode_id).toMatch(/^2\d{7}$/);
@@ -143,10 +181,32 @@ test('generation fills only blank identifiers after setting and row opt-in', asy
   expect(await db.collection('stocklogs').countDocuments()).toBe(0);
 });
 
+test('a simple name and price row can save without references or identifiers', async () => {
+  const result = await create(
+    [
+      row({
+        sku: '',
+        barcode: '',
+        category: '',
+        unit: '',
+        tax: '',
+        supplier: '',
+        generate: { sku: false, barcode: false },
+      }),
+    ],
+    'batch-simple'
+  );
+  expect(result.status).toBe('created');
+  expect(result.rows[0].itemid).toBe('1');
+  const item = await db.collection('items').findOne({ _id: new ObjectId(result.rows[0].item_id) });
+  expect(item.category_id).toBe('');
+  expect(item.supplier_id).toBe('');
+  expect(item.barcode_id).toBe('');
+  expect(item.identifier_provenance).toEqual({ sku: 'generated-internal', barcode: null });
+});
+
 test('operator and manufacturer identifiers are never replaced by generation', async () => {
-  const result = await create([
-    row({ generate: { sku: true, barcode: true } }),
-  ], 'batch-preserve');
+  const result = await create([row({ generate: { sku: true, barcode: true } })], 'batch-preserve');
   expect(result.status).toBe('created');
   expect(result.rows[0].itemid).toBe('91123456');
   expect(result.rows[0].barcode_id).toBe('8901234567890');
@@ -155,13 +215,24 @@ test('operator and manufacturer identifiers are never replaced by generation', a
 });
 
 test('saved generation setting is required even when a row asks for generation', async () => {
-  await db.collection('branches').updateOne(
-    { _id: ctx.branchId },
-    { $set: { inventory_internal_identifiers: { enabled: false, generate_barcode: true, generate_sku: true } } }
+  await db
+    .collection('branches')
+    .updateOne(
+      { _id: ctx.branchId },
+      {
+        $set: {
+          inventory_internal_identifiers: {
+            enabled: false,
+            generate_barcode: true,
+            generate_sku: true,
+          },
+        },
+      }
+    );
+  const result = await create(
+    [row({ sku: '', barcode: '', generate: { sku: true, barcode: true } })],
+    'batch-setting-off'
   );
-  const result = await create([
-    row({ sku: '', barcode: '', generate: { sku: true, barcode: true } }),
-  ], 'batch-setting-off');
   expect(result.status).toBe('rejected');
   expect(result.rows[0].errors.some((e) => e.field === 'generate.sku')).toBe(true);
   expect(result.rows[0].errors.some((e) => e.field === 'generate.barcode')).toBe(true);
@@ -180,10 +251,13 @@ test('a retried batch reuses the row idempotency key instead of duplicating the 
 test('database barcode and SKU conflicts reject the batch before writing', async () => {
   const first = await create([row()], 'batch-first');
   expect(first.status).toBe('created');
-  const conflict = await create([
-    row({ row_key: 'r2', name: 'Barcode clash', sku: 'DIFFERENT' }),
-    row({ row_key: 'r3', name: 'Sku clash', barcode: 'DIFFERENTBC' }),
-  ], 'batch-conflict');
+  const conflict = await create(
+    [
+      row({ row_key: 'r2', name: 'Barcode clash', sku: 'DIFFERENT' }),
+      row({ row_key: 'r3', name: 'Sku clash', barcode: 'DIFFERENTBC' }),
+    ],
+    'batch-conflict'
+  );
   expect(conflict.status).toBe('rejected');
   expect(conflict.rows.find((r) => r.row_key === 'r2').errors[0].field).toBe('barcode');
   expect(conflict.rows.find((r) => r.row_key === 'r3').errors[0].field).toBe('sku');
