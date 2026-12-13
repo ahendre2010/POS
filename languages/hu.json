@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Meg lesz mentve",
   "lang_catalog_sku_scheme": "Cikk kód minta",
   "lang_setup_gstin": "GSTIN (nem kötelező)",
-  "lang_setup_gstin_hint": "Ha üzlete GST-regisztrált, írja be ide a 15 karakterből álló GSTIN-t, hogy a számlák el tudják vinni. Később hozzáadhatja vagy javíthatja a fiókbeállításokban."
+  "lang_setup_gstin_hint": "Ha üzlete GST-regisztrált, írja be ide a 15 karakterből álló GSTIN-t, hogy a számlák el tudják vinni. Később hozzáadhatja vagy javíthatja a fiókbeállításokban.",
+  "lang_intake_enter_stock_rows": "Adja meg a szállítói készlet sorait",
+  "lang_intake_paste_mode": "Táblázatsorok beillesztése",
+  "lang_intake_quick_mode": "Vissza a gépelt sorokhoz",
+  "lang_intake_row_no": "Sor",
+  "lang_quick_item_purchase_hint": "Név, beszerzési költség és eladási ár most – részletek később",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

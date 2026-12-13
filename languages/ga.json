@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Beidh a shábháil",
   "lang_catalog_sku_scheme": "Patrún cód míreanna",
   "lang_setup_gstin": "GSTIN (roghnach)",
-  "lang_setup_gstin_hint": "Má tá do shiopa cláraithe le GST, cuir isteach an GSTIN 15-charachtar anseo ionas gur féidir le sonraisc é a iompar. Is féidir leat é a chur leis nó a shocrú níos déanaí i socruithe brainse."
+  "lang_setup_gstin_hint": "Má tá do shiopa cláraithe le GST, cuir isteach an GSTIN 15-charachtar anseo ionas gur féidir le sonraisc é a iompar. Is féidir leat é a chur leis nó a shocrú níos déanaí i socruithe brainse.",
+  "lang_intake_enter_stock_rows": "Cuir isteach sraitheanna stoc an tsoláthraí",
+  "lang_intake_paste_mode": "Greamaigh sraitheanna scarbhileog",
+  "lang_intake_quick_mode": "Ar ais go sraitheanna clóscríofa",
+  "lang_intake_row_no": "Rae",
+  "lang_quick_item_purchase_hint": "Ainm, costas ceannaigh agus praghas díola anois - sonraí tráth ar bith níos déanaí",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

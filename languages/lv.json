@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Tiks izglābti",
   "lang_catalog_sku_scheme": "Preces koda modelis",
   "lang_setup_gstin": "GSTIN (pēc izvēles)",
-  "lang_setup_gstin_hint": "Ja jūsu veikals ir reģistrēts GST, ievadiet šeit 15 rakstzīmju GSTIN, lai to varētu nosūtīt rēķinos. Varat to pievienot vai labot vēlāk filiāles iestatījumos."
+  "lang_setup_gstin_hint": "Ja jūsu veikals ir reģistrēts GST, ievadiet šeit 15 rakstzīmju GSTIN, lai to varētu nosūtīt rēķinos. Varat to pievienot vai labot vēlāk filiāles iestatījumos.",
+  "lang_intake_enter_stock_rows": "Ievadiet piegādātāja krājumu rindas",
+  "lang_intake_paste_mode": "Ielīmēt izklājlapas rindas",
+  "lang_intake_quick_mode": "Atgriezties uz drukātajām rindām",
+  "lang_intake_row_no": "Rinda",
+  "lang_quick_item_purchase_hint": "Vārds, pirkuma izmaksas un pārdošanas cena tagad — informācija jebkurā laikā vēlāk",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Ay maliligtas",
   "lang_catalog_sku_scheme": "Pattern ng item code",
   "lang_setup_gstin": "GSTIN (opsyonal)",
-  "lang_setup_gstin_hint": "Kung ang iyong tindahan ay nakarehistro sa GST, ilagay ang 15-character na GSTIN dito para madala ito ng mga invoice. Maaari mo itong idagdag o ayusin sa ibang pagkakataon sa mga setting ng sangay."
+  "lang_setup_gstin_hint": "Kung ang iyong tindahan ay nakarehistro sa GST, ilagay ang 15-character na GSTIN dito para madala ito ng mga invoice. Maaari mo itong idagdag o ayusin sa ibang pagkakataon sa mga setting ng sangay.",
+  "lang_intake_enter_stock_rows": "Ipasok ang mga hilera ng stock ng supplier",
+  "lang_intake_paste_mode": "I-paste ang mga row ng spreadsheet",
+  "lang_intake_quick_mode": "Bumalik sa mga na-type na row",
+  "lang_intake_row_no": "hilera",
+  "lang_quick_item_purchase_hint": "Pangalan, halaga ng pagbili at presyo ng pagbebenta ngayon - mga detalye anumang oras mamaya",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

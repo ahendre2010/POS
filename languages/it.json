@@ -5853,5 +5853,11 @@
   "lang_will_be_saved": "Verrà salvato",
   "lang_catalog_sku_scheme": "Modello codice articolo",
   "lang_setup_gstin": "GSTIN (facoltativo)",
-  "lang_setup_gstin_hint": "Se il tuo negozio è registrato GST, inserisci qui il GSTIN di 15 caratteri in modo che le fatture possano riportarlo. Puoi aggiungerlo o correggerlo in seguito nelle impostazioni del ramo."
+  "lang_setup_gstin_hint": "Se il tuo negozio è registrato GST, inserisci qui il GSTIN di 15 caratteri in modo che le fatture possano riportarlo. Puoi aggiungerlo o correggerlo in seguito nelle impostazioni del ramo.",
+  "lang_intake_enter_stock_rows": "Immettere le righe dello stock del fornitore",
+  "lang_intake_paste_mode": "Incolla le righe del foglio di calcolo",
+  "lang_intake_quick_mode": "Torniamo alle righe digitate",
+  "lang_intake_row_no": "Riga",
+  "lang_quick_item_purchase_hint": "Nome, costo di acquisto e prezzo di vendita adesso - dettagli in seguito",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

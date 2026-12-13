@@ -5853,5 +5853,11 @@
   "lang_will_be_saved": "Wird gespeichert",
   "lang_catalog_sku_scheme": "Artikelcodemuster",
   "lang_setup_gstin": "GSTIN (optional)",
-  "lang_setup_gstin_hint": "Wenn Ihr Shop GST-registriert ist, geben Sie hier die 15-stellige GSTIN ein, damit Rechnungen sie enthalten können. Sie können es später in den Zweigeinstellungen hinzufügen oder korrigieren."
+  "lang_setup_gstin_hint": "Wenn Ihr Shop GST-registriert ist, geben Sie hier die 15-stellige GSTIN ein, damit Rechnungen sie enthalten können. Sie können es später in den Zweigeinstellungen hinzufügen oder korrigieren.",
+  "lang_intake_enter_stock_rows": "Geben Sie Lieferantenbestandszeilen ein",
+  "lang_intake_paste_mode": "Tabellenzeilen einfügen",
+  "lang_intake_quick_mode": "Zurück zu den eingegebenen Zeilen",
+  "lang_intake_row_no": "Reihe",
+  "lang_quick_item_purchase_hint": "Name, Anschaffungs- und Verkaufspreis jetzt – Details jederzeit später",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

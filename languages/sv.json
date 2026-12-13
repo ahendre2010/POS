@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Kommer att sparas",
   "lang_catalog_sku_scheme": "Artikelkodmönster",
   "lang_setup_gstin": "GSTIN (valfritt)",
-  "lang_setup_gstin_hint": "Om din butik är GST-registrerad, ange GSTIN på 15 tecken här så att fakturor kan bära det. Du kan lägga till eller åtgärda det senare i filialinställningar."
+  "lang_setup_gstin_hint": "Om din butik är GST-registrerad, ange GSTIN på 15 tecken här så att fakturor kan bära det. Du kan lägga till eller åtgärda det senare i filialinställningar.",
+  "lang_intake_enter_stock_rows": "Ange leverantörslagerrader",
+  "lang_intake_paste_mode": "Klistra in kalkylarksrader",
+  "lang_intake_quick_mode": "Tillbaka till maskinskrivna rader",
+  "lang_intake_row_no": "Rad",
+  "lang_quick_item_purchase_hint": "Namn, inköpskostnad och försäljningspris nu - detaljer när som helst senare",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

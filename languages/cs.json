@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Bude zachráněn",
   "lang_catalog_sku_scheme": "Vzor kódu položky",
   "lang_setup_gstin": "GSTIN (volitelné)",
-  "lang_setup_gstin_hint": "Pokud je váš obchod registrován pro GST, zadejte zde 15místný GSTIN, aby jej mohly obsahovat faktury. Můžete jej přidat nebo opravit později v nastavení větve."
+  "lang_setup_gstin_hint": "Pokud je váš obchod registrován pro GST, zadejte zde 15místný GSTIN, aby jej mohly obsahovat faktury. Můžete jej přidat nebo opravit později v nastavení větve.",
+  "lang_intake_enter_stock_rows": "Zadejte řádky zásob dodavatele",
+  "lang_intake_paste_mode": "Vložit řádky tabulky",
+  "lang_intake_quick_mode": "Zpět na zadané řádky",
+  "lang_intake_row_no": "Řádek",
+  "lang_quick_item_purchase_hint": "Název, nákupní cena a prodejní cena nyní - podrobnosti kdykoli později",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Va fi salvat",
   "lang_catalog_sku_scheme": "Modelul codului articolului",
   "lang_setup_gstin": "GSTIN (opțional)",
-  "lang_setup_gstin_hint": "Dacă magazinul dvs. este înregistrat la GST, introduceți aici GSTIN de 15 caractere, astfel încât facturile să-l poată transporta. Puteți să o adăugați sau să o remediați mai târziu în setările de ramură."
+  "lang_setup_gstin_hint": "Dacă magazinul dvs. este înregistrat la GST, introduceți aici GSTIN de 15 caractere, astfel încât facturile să-l poată transporta. Puteți să o adăugați sau să o remediați mai târziu în setările de ramură.",
+  "lang_intake_enter_stock_rows": "Introduceți rândurile de stoc al furnizorului",
+  "lang_intake_paste_mode": "Lipiți rânduri de foi de calcul",
+  "lang_intake_quick_mode": "Înapoi la rândurile tastate",
+  "lang_intake_row_no": "Rând",
+  "lang_quick_item_purchase_hint": "Nume, costul de cumpărare și prețul de vânzare acum - detalii oricând mai târziu",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

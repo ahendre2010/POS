@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Pelastetaan",
   "lang_catalog_sku_scheme": "Tuotekoodikuvio",
   "lang_setup_gstin": "GSTIN (valinnainen)",
-  "lang_setup_gstin_hint": "Jos myymäläsi on GST-rekisteröity, syötä 15-merkkinen GSTIN tähän, jotta laskut voivat kuljettaa sen. Voit lisätä tai korjata sen myöhemmin sivukonttorin asetuksissa."
+  "lang_setup_gstin_hint": "Jos myymäläsi on GST-rekisteröity, syötä 15-merkkinen GSTIN tähän, jotta laskut voivat kuljettaa sen. Voit lisätä tai korjata sen myöhemmin sivukonttorin asetuksissa.",
+  "lang_intake_enter_stock_rows": "Syötä toimittajan varastorivit",
+  "lang_intake_paste_mode": "Liitä laskentataulukon rivit",
+  "lang_intake_quick_mode": "Takaisin kirjoitettuihin riveihin",
+  "lang_intake_row_no": "Rivi",
+  "lang_quick_item_purchase_hint": "Nimi, ostohinta ja myyntihinta nyt - lisätietoja milloin tahansa myöhemmin",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

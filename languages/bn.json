@@ -5775,5 +5775,11 @@
   "lang_will_be_saved": "রক্ষা পাবে",
   "lang_catalog_sku_scheme": "আইটেম কোড প্যাটার্ন",
   "lang_setup_gstin": "GSTIN (ঐচ্ছিক)",
-  "lang_setup_gstin_hint": "আপনার দোকান GST-নিবন্ধিত হলে, এখানে 15-অক্ষরের GSTIN লিখুন যাতে চালানগুলি এটি বহন করতে পারে। আপনি শাখা সেটিংসে পরে এটি যোগ করতে বা ঠিক করতে পারেন।"
+  "lang_setup_gstin_hint": "আপনার দোকান GST-নিবন্ধিত হলে, এখানে 15-অক্ষরের GSTIN লিখুন যাতে চালানগুলি এটি বহন করতে পারে। আপনি শাখা সেটিংসে পরে এটি যোগ করতে বা ঠিক করতে পারেন।",
+  "lang_intake_enter_stock_rows": "সরবরাহকারী স্টক সারি লিখুন",
+  "lang_intake_paste_mode": "স্প্রেডশীট সারি আটকান",
+  "lang_intake_quick_mode": "টাইপ করা সারিগুলিতে ফিরে যান",
+  "lang_intake_row_no": "সারি",
+  "lang_quick_item_purchase_hint": "নাম, ক্রয় খরচ এবং বিক্রয় মূল্য এখন - বিশদ বিবরণ পরে যেকোনো সময়",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

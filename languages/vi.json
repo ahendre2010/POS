@@ -5775,5 +5775,11 @@
   "lang_will_be_saved": "Sẽ được cứu",
   "lang_catalog_sku_scheme": "Mẫu mã mặt hàng",
   "lang_setup_gstin": "GSTIN (tùy chọn)",
-  "lang_setup_gstin_hint": "Nếu cửa hàng của bạn đã đăng ký GST, hãy nhập GSTIN gồm 15 ký tự vào đây để hóa đơn có thể ghi mã này. Bạn có thể thêm hoặc sửa nó sau trong cài đặt chi nhánh."
+  "lang_setup_gstin_hint": "Nếu cửa hàng của bạn đã đăng ký GST, hãy nhập GSTIN gồm 15 ký tự vào đây để hóa đơn có thể ghi mã này. Bạn có thể thêm hoặc sửa nó sau trong cài đặt chi nhánh.",
+  "lang_intake_enter_stock_rows": "Nhập hàng tồn kho của nhà cung cấp",
+  "lang_intake_paste_mode": "Dán các hàng bảng tính",
+  "lang_intake_quick_mode": "Quay lại hàng đã nhập",
+  "lang_intake_row_no": "Hàng ngang",
+  "lang_quick_item_purchase_hint": "Tên, giá mua và giá bán ngay - chi tiết sau",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

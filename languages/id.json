@@ -5853,5 +5853,11 @@
   "lang_will_be_saved": "Akan diselamatkan",
   "lang_catalog_sku_scheme": "Pola kode item",
   "lang_setup_gstin": "GSTIN (opsional)",
-  "lang_setup_gstin_hint": "Jika toko Anda terdaftar GST, masukkan 15 karakter GSTIN di sini agar invoice dapat memuatnya. Anda dapat menambahkan atau memperbaikinya nanti di pengaturan cabang."
+  "lang_setup_gstin_hint": "Jika toko Anda terdaftar GST, masukkan 15 karakter GSTIN di sini agar invoice dapat memuatnya. Anda dapat menambahkan atau memperbaikinya nanti di pengaturan cabang.",
+  "lang_intake_enter_stock_rows": "Masukkan baris stok pemasok",
+  "lang_intake_paste_mode": "Tempel baris spreadsheet",
+  "lang_intake_quick_mode": "Kembali ke baris yang diketik",
+  "lang_intake_row_no": "Baris",
+  "lang_quick_item_purchase_hint": "Nama, biaya pembelian dan harga jual sekarang - detailnya kapan saja nanti",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

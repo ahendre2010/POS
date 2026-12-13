@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Verður bjargað",
   "lang_catalog_sku_scheme": "Vörukóðamynstur",
   "lang_setup_gstin": "GSTIN (valfrjálst)",
-  "lang_setup_gstin_hint": "Ef verslunin þín er GST-skráð skaltu slá inn 15 stafa GSTIN hér svo reikningar geti borið það. Þú getur bætt við eða lagað það síðar í útibússtillingum."
+  "lang_setup_gstin_hint": "Ef verslunin þín er GST-skráð skaltu slá inn 15 stafa GSTIN hér svo reikningar geti borið það. Þú getur bætt við eða lagað það síðar í útibússtillingum.",
+  "lang_intake_enter_stock_rows": "Sláðu inn birgðir birgja línur",
+  "lang_intake_paste_mode": "Límdu töflureiknalínur",
+  "lang_intake_quick_mode": "Aftur í vélritaðar línur",
+  "lang_intake_row_no": "Röð",
+  "lang_quick_item_purchase_hint": "Nafn, kaupkostnaður og söluverð núna - upplýsingar hvenær sem er síðar",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

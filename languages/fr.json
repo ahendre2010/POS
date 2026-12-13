@@ -5853,5 +5853,11 @@
   "lang_will_be_saved": "Sera sauvé",
   "lang_catalog_sku_scheme": "Modèle de code article",
   "lang_setup_gstin": "GSTIN (facultatif)",
-  "lang_setup_gstin_hint": "Si votre boutique est enregistrée à la TPS, saisissez ici le GSTIN à 15 caractères afin que les factures puissent le porter. Vous pouvez l'ajouter ou le corriger ultérieurement dans les paramètres de la branche."
+  "lang_setup_gstin_hint": "Si votre boutique est enregistrée à la TPS, saisissez ici le GSTIN à 15 caractères afin que les factures puissent le porter. Vous pouvez l'ajouter ou le corriger ultérieurement dans les paramètres de la branche.",
+  "lang_intake_enter_stock_rows": "Saisir les lignes de stock fournisseur",
+  "lang_intake_paste_mode": "Coller les lignes d'une feuille de calcul",
+  "lang_intake_quick_mode": "Retour aux lignes saisies",
+  "lang_intake_row_no": "Rangée",
+  "lang_quick_item_purchase_hint": "Nom, coût d'achat et prix de vente maintenant - détails à tout moment plus tard",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

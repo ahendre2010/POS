@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Vil bli reddet",
   "lang_catalog_sku_scheme": "Varekodemønster",
   "lang_setup_gstin": "GSTIN (valgfritt)",
-  "lang_setup_gstin_hint": "Hvis butikken din er GST-registrert, skriv inn GSTIN-nummeret på 15 tegn her slik at fakturaer kan bære det. Du kan legge til eller fikse det senere i filialinnstillingene."
+  "lang_setup_gstin_hint": "Hvis butikken din er GST-registrert, skriv inn GSTIN-nummeret på 15 tegn her slik at fakturaer kan bære det. Du kan legge til eller fikse det senere i filialinnstillingene.",
+  "lang_intake_enter_stock_rows": "Angi leverandørlagerrader",
+  "lang_intake_paste_mode": "Lim inn regnearkrader",
+  "lang_intake_quick_mode": "Tilbake til maskinskrevne rader",
+  "lang_intake_row_no": "Rad",
+  "lang_quick_item_purchase_hint": "Navn, kjøpspris og salgspris nå - detaljer når som helst senere",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

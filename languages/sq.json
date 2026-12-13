@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Do të shpëtohet",
   "lang_catalog_sku_scheme": "Modeli i kodit të artikullit",
   "lang_setup_gstin": "GSTIN (opsionale)",
-  "lang_setup_gstin_hint": "Nëse dyqani juaj është i regjistruar në GST, fut GSTIN-in me 15 karaktere këtu në mënyrë që faturat ta mbajnë atë. Mund ta shtoni ose ta rregulloni më vonë te cilësimet e degës."
+  "lang_setup_gstin_hint": "Nëse dyqani juaj është i regjistruar në GST, fut GSTIN-in me 15 karaktere këtu në mënyrë që faturat ta mbajnë atë. Mund ta shtoni ose ta rregulloni më vonë te cilësimet e degës.",
+  "lang_intake_enter_stock_rows": "Futni rreshtat e aksioneve të furnizuesit",
+  "lang_intake_paste_mode": "Ngjit rreshtat e fletëllogaritëse",
+  "lang_intake_quick_mode": "Kthehu te rreshtat e shtypur",
+  "lang_intake_row_no": "Rreshti",
+  "lang_quick_item_purchase_hint": "Emri, kostoja e blerjes dhe çmimi i shitjes tani - detajet në çdo kohë më vonë",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

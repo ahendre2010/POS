@@ -5775,5 +5775,11 @@
   "lang_will_be_saved": "将会被拯救",
   "lang_catalog_sku_scheme": "项目代码模式",
   "lang_setup_gstin": "GSTIN（可选）",
-  "lang_setup_gstin_hint": "如果您的商店已注册 GST，请在此处输入 15 个字符的 GSTIN，以便发票上可以包含该代码。您可以稍后在分支设置中添加或修复它。"
+  "lang_setup_gstin_hint": "如果您的商店已注册 GST，请在此处输入 15 个字符的 GSTIN，以便发票上可以包含该代码。您可以稍后在分支设置中添加或修复它。",
+  "lang_intake_enter_stock_rows": "输入供应商库存行",
+  "lang_intake_paste_mode": "粘贴电子表格行",
+  "lang_intake_quick_mode": "返回键入的行",
+  "lang_intake_row_no": "排",
+  "lang_quick_item_purchase_hint": "现在的名称、购买成本和售价 - 稍后详细信息",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Saab päästetud",
   "lang_catalog_sku_scheme": "Kauba koodi muster",
   "lang_setup_gstin": "GSTIN (valikuline)",
-  "lang_setup_gstin_hint": "Kui teie pood on registreeritud GST-ga, sisestage siia 15-kohaline GSTIN, et arved saaksid seda kanda. Saate selle hiljem filiaali seadetes lisada või parandada."
+  "lang_setup_gstin_hint": "Kui teie pood on registreeritud GST-ga, sisestage siia 15-kohaline GSTIN, et arved saaksid seda kanda. Saate selle hiljem filiaali seadetes lisada või parandada.",
+  "lang_intake_enter_stock_rows": "Sisestage tarnija laovarude read",
+  "lang_intake_paste_mode": "Kleebi arvutustabeli read",
+  "lang_intake_quick_mode": "Tagasi trükitud ridade juurde",
+  "lang_intake_row_no": "Rida",
+  "lang_quick_item_purchase_hint": "Nimi, ostukulu ja müügihind praegu – üksikasjad igal ajal hiljem",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Se jiġu salvati",
   "lang_catalog_sku_scheme": "Mudell tal-kodiċi tal-oġġett",
   "lang_setup_gstin": "GSTIN (mhux obbligatorju)",
-  "lang_setup_gstin_hint": "Jekk il-ħanut tiegħek huwa reġistrat GST, daħħal il-GSTIN ta' 15-il karattru hawn sabiex il-fatturi jkunu jistgħu jġorruh. Tista 'żżid jew tiffissa aktar tard fis-settings tal-fergħa."
+  "lang_setup_gstin_hint": "Jekk il-ħanut tiegħek huwa reġistrat GST, daħħal il-GSTIN ta' 15-il karattru hawn sabiex il-fatturi jkunu jistgħu jġorruh. Tista 'żżid jew tiffissa aktar tard fis-settings tal-fergħa.",
+  "lang_intake_enter_stock_rows": "Daħħal ringieli tal-istokk tal-fornitur",
+  "lang_intake_paste_mode": "Paste ringieli tal-ispreadsheet",
+  "lang_intake_quick_mode": "Lura għal ringieli ittajpjati",
+  "lang_intake_row_no": "Ringiela",
+  "lang_quick_item_purchase_hint": "Isem, l-ispiża tax-xiri u l-prezz tal-bejgħ issa - dettalji f'kull ħin aktar tard",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

@@ -5865,5 +5865,11 @@
   "lang_seed_selected": "Zaad geselecteerd",
   "lang_catalog_sku_scheme": "Artikelcodepatroon",
   "lang_setup_gstin": "GSTIN (optioneel)",
-  "lang_setup_gstin_hint": "Als uw winkel GST-geregistreerd is, voert u hier de GSTIN van 15 tekens in, zodat deze op facturen vermeld kan worden. Je kunt het later toevoegen of repareren in de vertakkingsinstellingen."
+  "lang_setup_gstin_hint": "Als uw winkel GST-geregistreerd is, voert u hier de GSTIN van 15 tekens in, zodat deze op facturen vermeld kan worden. Je kunt het later toevoegen of repareren in de vertakkingsinstellingen.",
+  "lang_intake_enter_stock_rows": "Voer leveranciersvoorraadrijen in",
+  "lang_intake_paste_mode": "Plak spreadsheetrijen",
+  "lang_intake_quick_mode": "Terug naar getypte rijen",
+  "lang_intake_row_no": "Rij",
+  "lang_quick_item_purchase_hint": "Naam, aankoopkosten en verkoopprijs nu - details later",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

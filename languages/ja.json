@@ -5775,5 +5775,11 @@
   "lang_will_be_saved": "救われます",
   "lang_catalog_sku_scheme": "アイテムコードパターン",
   "lang_setup_gstin": "GSTIN (オプション)",
-  "lang_setup_gstin_hint": "ショップが GST 登録されている場合は、請求書に GSTIN を記載できるように、ここに 15 文字の GSTIN を入力します。後でブランチ設定で追加または修正できます。"
+  "lang_setup_gstin_hint": "ショップが GST 登録されている場合は、請求書に GSTIN を記載できるように、ここに 15 文字の GSTIN を入力します。後でブランチ設定で追加または修正できます。",
+  "lang_intake_enter_stock_rows": "サプライヤー在庫行を入力",
+  "lang_intake_paste_mode": "スプレッドシートの行を貼り付ける",
+  "lang_intake_quick_mode": "入力された行に戻る",
+  "lang_intake_row_no": "行",
+  "lang_quick_item_purchase_hint": "名前、購入価格、販売価格は今すぐ - 詳細は後ほど",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Bo shranjeno",
   "lang_catalog_sku_scheme": "Vzorec kode artikla",
   "lang_setup_gstin": "GSTIN (neobvezno)",
-  "lang_setup_gstin_hint": "Če je vaša trgovina registrirana za GST, tukaj vnesite 15-mestno številko GSTIN, da jo bodo lahko prejeli na računih. To lahko dodate ali popravite pozneje v nastavitvah veje."
+  "lang_setup_gstin_hint": "Če je vaša trgovina registrirana za GST, tukaj vnesite 15-mestno številko GSTIN, da jo bodo lahko prejeli na računih. To lahko dodate ali popravite pozneje v nastavitvah veje.",
+  "lang_intake_enter_stock_rows": "Vnesite vrstice zaloge dobavitelja",
+  "lang_intake_paste_mode": "Prilepi vrstice preglednice",
+  "lang_intake_quick_mode": "Nazaj na tipkane vrstice",
+  "lang_intake_row_no": "Vrsti",
+  "lang_quick_item_purchase_hint": "Ime, nakupna cena in prodajna cena zdaj - podrobnosti kadar koli pozneje",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

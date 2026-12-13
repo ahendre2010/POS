@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Bus išgelbėtas",
   "lang_catalog_sku_scheme": "Prekės kodo modelis",
   "lang_setup_gstin": "GSTIN (neprivaloma)",
-  "lang_setup_gstin_hint": "Jei jūsų parduotuvė registruota GST, įveskite 15 simbolių GSTIN čia, kad jis galėtų būti pateiktas sąskaitose faktūrose. Galite pridėti arba pataisyti vėliau filialo nustatymuose."
+  "lang_setup_gstin_hint": "Jei jūsų parduotuvė registruota GST, įveskite 15 simbolių GSTIN čia, kad jis galėtų būti pateiktas sąskaitose faktūrose. Galite pridėti arba pataisyti vėliau filialo nustatymuose.",
+  "lang_intake_enter_stock_rows": "Įveskite tiekėjo atsargų eilutes",
+  "lang_intake_paste_mode": "Įklijuoti skaičiuoklės eilutes",
+  "lang_intake_quick_mode": "Grįžti į įvestas eilutes",
+  "lang_intake_row_no": "Eilė",
+  "lang_quick_item_purchase_hint": "Pavadinimas, pirkimo kaina ir pardavimo kaina dabar – išsami informacija bet kada vėliau",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

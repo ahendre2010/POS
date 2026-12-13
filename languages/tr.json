@@ -5775,5 +5775,11 @@
   "lang_will_be_saved": "Kurtarılacak",
   "lang_catalog_sku_scheme": "Ürün kodu modeli",
   "lang_setup_gstin": "GSTIN (isteğe bağlı)",
-  "lang_setup_gstin_hint": "Mağazanız GST'ye kayıtlıysa faturaların taşıyabilmesi için 15 karakterlik GSTIN'yi buraya girin. Daha sonra şube ayarlarında ekleyebilir veya düzeltebilirsiniz."
+  "lang_setup_gstin_hint": "Mağazanız GST'ye kayıtlıysa faturaların taşıyabilmesi için 15 karakterlik GSTIN'yi buraya girin. Daha sonra şube ayarlarında ekleyebilir veya düzeltebilirsiniz.",
+  "lang_intake_enter_stock_rows": "Tedarikçi stok satırlarını girin",
+  "lang_intake_paste_mode": "E-tablo satırlarını yapıştır",
+  "lang_intake_quick_mode": "Yazılan satırlara dön",
+  "lang_intake_row_no": "Sıra",
+  "lang_quick_item_purchase_hint": "İsim, satın alma maliyeti ve satış fiyatı şimdi - ayrıntılar daha sonra herhangi bir zamanda",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

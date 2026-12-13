@@ -5775,5 +5775,11 @@
   "lang_will_be_saved": "بچ جائے گا۔",
   "lang_catalog_sku_scheme": "آئٹم کوڈ پیٹرن",
   "lang_setup_gstin": "GSTIN (اختیاری)",
-  "lang_setup_gstin_hint": "اگر آپ کی دکان GST-رجسٹرڈ ہے، تو یہاں 15-حروف والا GSTIN درج کریں تاکہ انوائس اسے لے جا سکیں۔ آپ اسے بعد میں برانچ کی ترتیبات میں شامل یا ٹھیک کر سکتے ہیں۔"
+  "lang_setup_gstin_hint": "اگر آپ کی دکان GST-رجسٹرڈ ہے، تو یہاں 15-حروف والا GSTIN درج کریں تاکہ انوائس اسے لے جا سکیں۔ آپ اسے بعد میں برانچ کی ترتیبات میں شامل یا ٹھیک کر سکتے ہیں۔",
+  "lang_intake_enter_stock_rows": "سپلائر اسٹاک کی قطاریں درج کریں۔",
+  "lang_intake_paste_mode": "اسپریڈشیٹ کی قطاریں پیسٹ کریں۔",
+  "lang_intake_quick_mode": "ٹائپ شدہ قطاروں پر واپس جائیں۔",
+  "lang_intake_row_no": "قطار",
+  "lang_quick_item_purchase_hint": "نام، خریداری کی قیمت اور ابھی فروخت کی قیمت - تفصیلات بعد میں کسی بھی وقت",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

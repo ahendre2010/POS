@@ -5853,5 +5853,11 @@
   "lang_will_be_saved": "Itaokolewa",
   "lang_catalog_sku_scheme": "Mchoro wa msimbo wa bidhaa",
   "lang_setup_gstin": "GSTIN (ya hiari)",
-  "lang_setup_gstin_hint": "Ikiwa duka lako limesajiliwa kwa GST, weka GSTIN yenye herufi 15 hapa ili ankara ziweze kuibeba. Unaweza kuiongeza au kuirekebisha baadaye katika mipangilio ya tawi."
+  "lang_setup_gstin_hint": "Ikiwa duka lako limesajiliwa kwa GST, weka GSTIN yenye herufi 15 hapa ili ankara ziweze kuibeba. Unaweza kuiongeza au kuirekebisha baadaye katika mipangilio ya tawi.",
+  "lang_intake_enter_stock_rows": "Weka safu mlalo za hisa za wasambazaji",
+  "lang_intake_paste_mode": "Bandika safu mlalo za lahajedwali",
+  "lang_intake_quick_mode": "Rudi kwenye safu mlalo zilizochapwa",
+  "lang_intake_row_no": "Safu",
+  "lang_quick_item_purchase_hint": "Jina, gharama ya ununuzi na bei ya kuuza sasa - maelezo wakati wowote baadaye",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

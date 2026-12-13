@@ -5772,5 +5772,11 @@
   "lang_will_be_saved": "Zostanie uratowany",
   "lang_catalog_sku_scheme": "Wzór kodu pozycji",
   "lang_setup_gstin": "GSTIN (opcjonalnie)",
-  "lang_setup_gstin_hint": "Jeśli Twój sklep jest zarejestrowany w systemie GST, wpisz tutaj 15-znakowy numer GSTIN, aby móc go umieszczać na fakturach. Możesz to dodać lub naprawić później w ustawieniach oddziału."
+  "lang_setup_gstin_hint": "Jeśli Twój sklep jest zarejestrowany w systemie GST, wpisz tutaj 15-znakowy numer GSTIN, aby móc go umieszczać na fakturach. Możesz to dodać lub naprawić później w ustawieniach oddziału.",
+  "lang_intake_enter_stock_rows": "Wprowadź wiersze zapasów dostawcy",
+  "lang_intake_paste_mode": "Wklej wiersze arkusza kalkulacyjnego",
+  "lang_intake_quick_mode": "Powrót do wpisanych wierszy",
+  "lang_intake_row_no": "Wiersz",
+  "lang_quick_item_purchase_hint": "Nazwa, koszt zakupu i cena sprzedaży teraz - szczegóły później",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

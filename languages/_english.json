@@ -1982,6 +1982,7 @@
   "lang_gst_threshold_crossed_hint": "This price crosses the GST threshold of Rs.",
   "lang_gstfield": "GST Fields",
   "lang_gstin": "GSTIN",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5",
   "lang_gstr1": "GSTR1",
   "lang_gstr1_report": "GSTR1 Report",
   "lang_gstr2_report": "GSTR2 Report",

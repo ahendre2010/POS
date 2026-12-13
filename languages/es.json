@@ -5849,5 +5849,11 @@
   "lang_will_be_saved": "será salvo",
   "lang_catalog_sku_scheme": "Patrón de código de artículo",
   "lang_setup_gstin": "GSTIN (opcional)",
-  "lang_setup_gstin_hint": "Si su tienda está registrada en GST, ingrese aquí el GSTIN de 15 caracteres para que las facturas puedan incluirlo. Puedes agregarlo o arreglarlo más tarde en la configuración de la sucursal."
+  "lang_setup_gstin_hint": "Si su tienda está registrada en GST, ingrese aquí el GSTIN de 15 caracteres para que las facturas puedan incluirlo. Puedes agregarlo o arreglarlo más tarde en la configuración de la sucursal.",
+  "lang_intake_enter_stock_rows": "Ingresar filas de stock de proveedores",
+  "lang_intake_paste_mode": "Pegar filas de la hoja de cálculo",
+  "lang_intake_quick_mode": "Volver a filas escritas",
+  "lang_intake_row_no": "Fila",
+  "lang_quick_item_purchase_hint": "Nombre, costo de compra y precio de venta ahora; detalles en cualquier momento más adelante",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }

@@ -5775,5 +5775,11 @@
   "lang_will_be_saved": "બચી જશે",
   "lang_catalog_sku_scheme": "આઇટમ કોડ પેટર્ન",
   "lang_setup_gstin": "GSTIN (વૈકલ્પિક)",
-  "lang_setup_gstin_hint": "જો તમારી દુકાન GST-રજિસ્ટર્ડ છે, તો અહીં 15-અક્ષરનો GSTIN દાખલ કરો જેથી ઇન્વૉઇસ તેને લઈ જઈ શકે. તમે તેને પછીથી શાખા સેટિંગ્સમાં ઉમેરી અથવા ઠીક કરી શકો છો."
+  "lang_setup_gstin_hint": "જો તમારી દુકાન GST-રજિસ્ટર્ડ છે, તો અહીં 15-અક્ષરનો GSTIN દાખલ કરો જેથી ઇન્વૉઇસ તેને લઈ જઈ શકે. તમે તેને પછીથી શાખા સેટિંગ્સમાં ઉમેરી અથવા ઠીક કરી શકો છો.",
+  "lang_intake_enter_stock_rows": "સપ્લાયર સ્ટોક પંક્તિઓ દાખલ કરો",
+  "lang_intake_paste_mode": "સ્પ્રેડશીટ પંક્તિઓ પેસ્ટ કરો",
+  "lang_intake_quick_mode": "ટાઇપ કરેલી પંક્તિઓ પર પાછા જાઓ",
+  "lang_intake_row_no": "પંક્તિ",
+  "lang_quick_item_purchase_hint": "નામ, ખરીદ કિંમત અને વેચાણ કિંમત અત્યારે - વિગતો ગમે ત્યારે પછી",
+  "lang_gstin_format_example": "22AAAAA0000A1Z5"
 }
