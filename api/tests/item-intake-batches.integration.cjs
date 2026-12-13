@@ -193,12 +193,21 @@ test('batch id, row count and repeated row keys reject before any write', async 
 test('ordinary invalid rows write nothing and return row-specific errors', async () => {
   const result = await create([
     row({ row_key: 'bad-price', selling_price: 'oops' }),
+    row({
+      row_key: 'bad-schema',
+      name: { bad: true },
+      alternate_barcodes: 'not-a-list',
+      generate: 'yes',
+    }),
     row({ row_key: 'bad-reference', category: 'No such category' }),
     row({ row_key: 'dupe-a', sku: 'SAME', barcode: 'SAMEBC' }),
     row({ row_key: 'dupe-b', sku: 'SAME', barcode: 'SAMEBC', name: 'Other' }),
   ]);
   expect(result.status).toBe('rejected');
   expect(result.rows.find((r) => r.row_key === 'bad-price').errors[0].field).toBe('selling_price');
+  expect(result.rows.find((r) => r.row_key === 'bad-schema').errors.map((e) => e.field)).toEqual(
+    expect.arrayContaining(['name', 'alternate_barcodes', 'generate'])
+  );
   expect(result.rows.find((r) => r.row_key === 'bad-reference').errors[0].field).toBe('category');
   expect(result.rows.find((r) => r.row_key === 'dupe-b').errors.length).toBeGreaterThan(0);
   expect(await db.collection('items').countDocuments()).toBe(0);
@@ -253,6 +262,29 @@ test('a simple name and price row can save without references or identifiers', a
   expect(item.identifier_provenance).toEqual({ sku: 'generated-internal', barcode: null });
 });
 
+test('ordinary item writes cannot forge intake provenance or batch identity', async () => {
+  const ItemRepository = require('../src/repositories/item.repository');
+  const repository = new ItemRepository();
+  const result = await repository.upsertItem(
+    {
+      name: 'Ordinary form item',
+      sku_id: 'ORDINARY1',
+      barcode_id: 'ORDINARYBC',
+      selling_price: 10,
+      company_price: 8,
+      mrp_price: 10,
+      identifier_provenance: { sku: 'generated-internal', barcode: 'generated-internal' },
+    },
+    '',
+    { ...ctx, loggedUserName: 'Test operator', loggedUserId: ctx.userId }
+  );
+  expect(result.status).toBe(true);
+  const item = await db.collection('items').findOne({ itemid: 'ORDINARY1' });
+  expect(item.intake_batch_id).toBeUndefined();
+  expect(item.intake_row_key).toBeUndefined();
+  expect(item.identifier_provenance).toBeUndefined();
+});
+
 test('operator and manufacturer identifiers are never replaced by generation', async () => {
   const result = await create([row({ generate: { sku: true, barcode: true } })], 'batch-preserve');
   expect(result.status).toBe('created');
@@ -301,10 +333,31 @@ test('saved generation setting is required even when a row asks for generation',
 test('a retried batch reuses the row idempotency key instead of duplicating the item', async () => {
   const first = await create([row()], 'batch-retry');
   expect(first.status).toBe('created');
+  await db.collection('categories').deleteMany({});
   const second = await create([row()], 'batch-retry');
   expect(second.rows[0].status).toBe('existing');
   expect(second.rows[0].item_id).toBe(first.rows[0].item_id);
   expect(await db.collection('items').countDocuments()).toBe(1);
+});
+
+test('a retry still reports its existing row if an external write later introduced a conflict', async () => {
+  const first = await create([row()], 'batch-corrupted-retry');
+  expect(first.status).toBe('created');
+  await db.collection('items').insertOne({
+    license: ctx.licenseId,
+    branch_id: ctx.branchId,
+    branch_access: [{ branch_id: ctx.branchId, branch_name: 'Main' }],
+    name: 'Externally written conflict',
+    itemid: '91123456',
+    barcode_id: '8901234567890',
+    selling_price: 1,
+    company_price: 1,
+    mrp_price: 1,
+  });
+  const retry = await create([row()], 'batch-corrupted-retry');
+  expect(retry.status).toBe('created');
+  expect(retry.rows[0].status).toBe('existing');
+  expect(retry.rows[0].item_id).toBe(first.rows[0].item_id);
 });
 
 test('concurrent retries of the same batch converge on one item', async () => {

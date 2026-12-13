@@ -2065,14 +2065,14 @@ class ItemRepository extends BaseModel {
       if (context.intakeBatchId && context.intakeRowKey) {
         updateData.intake_batch_id = String(context.intakeBatchId).slice(0, 100);
         updateData.intake_row_key = String(context.intakeRowKey).slice(0, 80);
-      }
-      if (data.identifier_provenance && typeof data.identifier_provenance === 'object') {
-        const clean = (value) =>
-          ['generated-internal', 'operator', 'imported'].includes(value) ? value : null;
-        updateData.identifier_provenance = {
-          sku: clean(data.identifier_provenance.sku),
-          barcode: clean(data.identifier_provenance.barcode),
-        };
+        if (data.identifier_provenance && typeof data.identifier_provenance === 'object') {
+          const clean = (value) =>
+            ['generated-internal', 'operator', 'imported'].includes(value) ? value : null;
+          updateData.identifier_provenance = {
+            sku: clean(data.identifier_provenance.sku),
+            barcode: clean(data.identifier_provenance.barcode),
+          };
+        }
       }
 
       /*

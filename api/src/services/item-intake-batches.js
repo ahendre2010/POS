@@ -153,12 +153,16 @@ async function createBatch(rows, context = {}, options = {}) {
       if (!rowKey || rowKey.length > 80) {
         errors.push(err('row_key', 'Row key must be 1-80 characters.'));
       } else if (rowKeys.has(rowKey)) {
-        errors.push(err('row_key', `Row key "${rowKey}" is repeated in this batch.`));
+        errors.push(
+          err('row_key', `Row key "${itemBarcodes.display(rowKey)}" is repeated in this batch.`)
+        );
       }
       rowKeys.add(rowKey);
 
       const name = text(input.name);
-      if (!name) errors.push(err('name', 'Enter a product name.'));
+      if (input.name !== undefined && input.name !== null && typeof input.name !== 'string') {
+        errors.push(err('name', 'Product name must be text.'));
+      } else if (!name) errors.push(err('name', 'Enter a product name.'));
       else if (name.length > 200) errors.push(err('name', 'Product name is too long.'));
 
       const sellingPrice = cleanNumber(input.selling_price);
@@ -182,11 +186,12 @@ async function createBatch(rows, context = {}, options = {}) {
 
       const sku = text(input.sku || input.itemid);
       const barcode = itemBarcodes.normalize(input.barcode || input.barcode_id);
-      const alternates = Array.isArray(input.alternate_barcodes)
-        ? input.alternate_barcodes
-        : Array.isArray(input.barcodes)
-          ? input.barcodes
-          : [];
+      const alternateInput =
+        input.alternate_barcodes !== undefined ? input.alternate_barcodes : input.barcodes;
+      if (alternateInput !== undefined && !Array.isArray(alternateInput)) {
+        errors.push(err('alternate_barcodes', 'Alternate barcodes must be a list.'));
+      }
+      const alternates = Array.isArray(alternateInput) ? alternateInput : [];
       const alternateBarcodes = [
         ...new Set(
           alternates.map(itemBarcodes.normalize).filter((code) => code && code !== barcode)
@@ -196,7 +201,16 @@ async function createBatch(rows, context = {}, options = {}) {
         if (code.length > 64) errors.push(err('barcode', 'A barcode cannot exceed 64 characters.'));
       }
 
-      const generate = input.generate && typeof input.generate === 'object' ? input.generate : {};
+      if (
+        input.generate !== undefined &&
+        (!input.generate || typeof input.generate !== 'object' || Array.isArray(input.generate))
+      ) {
+        errors.push(err('generate', 'Generation choices must be an object.'));
+      }
+      const generate =
+        input.generate && typeof input.generate === 'object' && !Array.isArray(input.generate)
+          ? input.generate
+          : {};
       const wantsSku = !sku && (generate.sku === true || generate.sku === 'true');
       const wantsBarcode = !barcode && (generate.barcode === true || generate.barcode === 'true');
       const generationAllowed = options.allowGeneration !== false;
@@ -236,44 +250,6 @@ async function createBatch(rows, context = {}, options = {}) {
       });
     }
 
-    // Resolve references before entering the write section. A reference that
-    // cannot be resolved is ordinary invalid input and writes nothing.
-    const collections = {
-      category: db.collection('categories'),
-      unit: db.collection('unit'),
-      tax: db.collection('grouptax'),
-      supplier: db.collection('suppliers'),
-    };
-    for (const row of normalized) {
-      if (row.errors.length) continue;
-      const specs = [
-        ['category', row.input.category, ['name']],
-        ['unit', row.input.unit, ['value', 'name']],
-        ['tax', row.input.tax, ['name']],
-        ['supplier', row.input.supplier, ['name', 'company_name']],
-      ];
-      row.references = {};
-      for (const [field, value, names] of specs) {
-        // Blank references are valid, exactly as on the ordinary item form.
-        // Only a supplied value that cannot be resolved blocks the batch.
-        if (!text(value)) continue;
-        const resolved = await resolveReference(collections[field], value, {
-          branchId: context.branchId,
-          licenseId: context.licenseId,
-          nameFields: names,
-        });
-        if (resolved?.ambiguous) {
-          row.errors.push(err(field, `More than one active ${field} is named "${text(value)}".`));
-        } else if (!resolved?.document) {
-          row.errors.push(
-            err(field, `No active ${field} named "${text(value)}" exists in this branch.`)
-          );
-        } else {
-          row.references[field] = resolved.document;
-        }
-      }
-    }
-
     return await itemBarcodes.withWriteLock(context, async () => {
       // Idempotency rows are read inside the lock: a retry can never race the
       // first commit and create a second copy of the same reviewed row.
@@ -302,6 +278,54 @@ async function createBatch(rows, context = {}, options = {}) {
       const existingByKey = new Map(
         existingRows.map((item) => [String(item.intake_row_key), item])
       );
+
+      // Resolve references inside the write section. A reference that cannot
+      // be resolved is ordinary invalid input and writes nothing. Existing
+      // idempotency rows are not written again, so a later reference edit or
+      // deletion cannot make their safe retry fail.
+      const collections = {
+        category: db.collection('categories'),
+        unit: db.collection('unit'),
+        tax: db.collection('grouptax'),
+        supplier: db.collection('suppliers'),
+      };
+      for (const row of normalized) {
+        if (row.errors.length || existingByKey.has(row.rowKey)) continue;
+        const specs = [
+          ['category', row.input.category, ['name']],
+          ['unit', row.input.unit, ['value', 'name']],
+          ['tax', row.input.tax, ['name']],
+          ['supplier', row.input.supplier, ['name', 'company_name']],
+        ];
+        row.references = {};
+        for (const [field, value, names] of specs) {
+          // Blank references are valid, exactly as on the ordinary item form.
+          // Only a supplied value that cannot be resolved blocks the batch.
+          if (!text(value)) continue;
+          const resolved = await resolveReference(collections[field], value, {
+            branchId: context.branchId,
+            licenseId: context.licenseId,
+            nameFields: names,
+          });
+          if (resolved?.ambiguous) {
+            row.errors.push(
+              err(
+                field,
+                `More than one active ${field} is named "${itemBarcodes.display(text(value))}".`
+              )
+            );
+          } else if (!resolved?.document) {
+            row.errors.push(
+              err(
+                field,
+                `No active ${field} named "${itemBarcodes.display(text(value))}" exists in this branch.`
+              )
+            );
+          } else {
+            row.references[field] = resolved.document;
+          }
+        }
+      }
 
       const generationRequests = { sku: [], barcode: [] };
       for (const row of normalized) {
@@ -348,7 +372,9 @@ async function createBatch(rows, context = {}, options = {}) {
         });
         for (const code of allCodes) {
           if (barcodeOwners.has(code)) {
-            row.errors.push(err('barcode', `Barcode "${code}" is repeated in this batch.`));
+            row.errors.push(
+              err('barcode', `Barcode "${itemBarcodes.display(code)}" is repeated in this batch.`)
+            );
           } else {
             barcodeOwners.set(code, row.rowKey);
           }
@@ -356,7 +382,9 @@ async function createBatch(rows, context = {}, options = {}) {
         if (row.sku) {
           const key = row.sku;
           if (skuOwners.has(key))
-            row.errors.push(err('sku', `SKU "${key}" is repeated in this batch.`));
+            row.errors.push(
+              err('sku', `SKU "${itemBarcodes.display(key)}" is repeated in this batch.`)
+            );
           else skuOwners.set(key, row.rowKey);
         }
 
@@ -378,21 +406,24 @@ async function createBatch(rows, context = {}, options = {}) {
         }
         if (row.errors.length) continue;
 
-        if (allCodes.length) {
+        // An existing idempotency row is not written again. Later external
+        // catalogue corruption must not prevent a safe retry from reporting
+        // the item it already created; conflict checks below are for rows
+        // that still need a write.
+        if (!existing && allCodes.length) {
           const clash = await itemBarcodes.findConflict(collection, allCodes, {
             branchId: asObjectId(context.branchId),
             licenseId: asObjectId(context.licenseId),
-            selfId: existing?._id || null,
+            selfId: null,
           });
           if (clash) row.errors.push(err('barcode', clash.message));
         }
-        if (row.sku) {
+        if (!existing && row.sku) {
           const skuClash = await collection.findOne(
             {
               license: asObjectId(context.licenseId),
               itemid: row.sku,
               del_status: { $nin: [1, '1', true] },
-              ...(existing ? { _id: { $ne: existing._id } } : {}),
               $and: [itemBarcodes.branchScope(asObjectId(context.branchId))],
             },
             { projection: { _id: 1, name: 1 } }
@@ -401,28 +432,29 @@ async function createBatch(rows, context = {}, options = {}) {
             row.errors.push(
               err(
                 'sku',
-                `SKU "${row.sku}" is already used by item "${skuClash.name || skuClash._id}".`
+                `SKU "${itemBarcodes.display(row.sku)}" is already used by item "${itemBarcodes.display(skuClash.name || skuClash._id)}".`
               )
             );
           }
         }
         if (row.errors.length) continue;
 
-        const exactClash = await collection.findOne(
-          {
-            ...scoped,
-            name: row.name,
-            barcode_id: row.barcode,
-            mrp_price: row.mrpPrice,
-            company_price: row.costPrice,
-            selling_price: row.sellingPrice,
-            del_status: { $nin: [1, '1', true] },
-            ...(existing ? { _id: { $ne: existing._id } } : {}),
-          },
-          { projection: { _id: 1, name: 1 } }
-        );
-        if (exactClash) {
-          row.errors.push(err('name', 'This item details already exist in our system'));
+        if (!existing) {
+          const exactClash = await collection.findOne(
+            {
+              ...scoped,
+              name: row.name,
+              barcode_id: row.barcode,
+              mrp_price: row.mrpPrice,
+              company_price: row.costPrice,
+              selling_price: row.sellingPrice,
+              del_status: { $nin: [1, '1', true] },
+            },
+            { projection: { _id: 1, name: 1 } }
+          );
+          if (exactClash) {
+            row.errors.push(err('name', 'This item details already exist in our system'));
+          }
         }
       }
 
