@@ -5,10 +5,11 @@
  *
  * Fully offline: the catalog, the countries list and the submit all talk to
  * the API on the same origin that served this page; nothing here reaches for
- * a CDN, a font or a font-of-wisdom outside the box. The wizard is six steps,
- * one submit at the end, and the submit carries a setup_id generated once
- * per browser tab so a retried or repeated submit is a replay, never a
- * second shop.
+ * a CDN, a font or a font-of-wisdom outside the box. The wizard is five
+ * steps - the SKU scheme review merged into the catalog step as editable
+ * inline templates - one submit at the end, and the submit carries a
+ * setup_id generated once per browser tab so a retried or repeated submit
+ * is a replay, never a second shop.
  *
  * Written without jQuery on purpose: the page loads before any of the app
  * boot machinery exists, and the fewer moving parts a first-run screen has,
@@ -17,7 +18,7 @@
 (function (window, document) {
   const PosnicSetup = {
     step: 1,
-    maxStep: 6,
+    maxStep: 5,
     catalog: null,
     credentials: null,
     setupId: null,
@@ -101,12 +102,11 @@
     if (next) next.style.display = step < PosnicSetup.maxStep && !PosnicSetup.result ? '' : 'none';
     if (finish) finish.style.display = step === PosnicSetup.maxStep && !PosnicSetup.result ? '' : 'none';
     /* The receipt step is the skippable one - everything in it has a default. */
-    if (skip) skip.style.display = step === 5 && !PosnicSetup.result ? '' : 'none';
+    if (skip) skip.style.display = step === 4 && !PosnicSetup.result ? '' : 'none';
     showError('');
-    if (step === 4) renderSchemes();
-    if (step === 6) renderReview();
+    if (step === 5) renderReview();
     const first = document.querySelector('.setup-step.active input, .setup-step.active select');
-    if (first && step < 6) first.focus();
+    if (first && step < 5) first.focus();
   }
 
   function value(id) {
@@ -157,24 +157,40 @@
     );
   }
 
+  /* The catalog tree: verticals expand to their subcategories, and each
+     subcategory expands to the item types it will seed (with the HSN and
+     GST rule hints that say what the type really is) plus its SKU scheme
+     template as an editable input. Expansion is purely presentational -
+     selection stays the subcategory checkbox, exactly the granularity the
+     seed understands. Native <details> does the disclosure so there is no
+     state to keep in sync. */
   function renderCatalog(catalog) {
     PosnicSetup.catalog = catalog;
     const host = $('sw_catalog');
     if (!host) return;
     host.innerHTML = '';
     for (const vertical of catalog.verticals || []) {
-      const group = document.createElement('div');
+      const group = document.createElement('details');
       group.className = 'vertical';
-      const title = document.createElement('label');
+      const title = document.createElement('summary');
       title.textContent = vertical.label;
       group.appendChild(title);
       for (const sub of vertical.subcategories || []) {
+        const subDetails = document.createElement('details');
+        subDetails.className = 'sub-details';
+        const subSummary = document.createElement('summary');
         const label = document.createElement('label');
         label.className = 'sub';
         const box = document.createElement('input');
         box.type = 'checkbox';
         box.value = sub.id;
         box.setAttribute('data-vertical', vertical.id);
+        /* A click on the checkbox or its label must check the box, not
+           toggle the disclosure. Both clicks need stopping: the label's
+           own, and the synthetic click label activation fires on the
+           input, which would otherwise bubble up through the summary. */
+        label.addEventListener('click', (event) => event.stopPropagation());
+        box.addEventListener('click', (event) => event.stopPropagation());
         label.appendChild(box);
         label.appendChild(document.createTextNode(' ' + sub.label));
         const count = document.createElement('small');
@@ -182,53 +198,68 @@
           ? sub.itemTypeCount + ' item types'
           : 'categories only';
         label.appendChild(count);
-        group.appendChild(label);
+        subSummary.appendChild(label);
+        subDetails.appendChild(subSummary);
+
+        const body = document.createElement('div');
+        body.className = 'sub-detail-body';
+        const types = sub.itemTypes || [];
+        if (types.length) {
+          const list = document.createElement('ul');
+          for (const type of types) {
+            const li = document.createElement('li');
+            let text = type.name + ' (' + type.code + ')';
+            const hints = [];
+            if (type.hsn) hints.push('HSN ' + type.hsn);
+            if (type.gstRule) hints.push(type.gstRule);
+            if (hints.length) text += ' - ' + hints.join(', ');
+            li.textContent = text;
+            list.appendChild(li);
+          }
+          body.appendChild(list);
+        }
+        /* The SKU scheme template, editable inline: this input is what
+           replaced the old read-only review step. The catalog default is
+           the prefilled value; an untouched input sends no override. */
+        const schemeRow = document.createElement('label');
+        schemeRow.className = 'sku-scheme-edit';
+        schemeRow.appendChild(document.createTextNode(t('Item code pattern') + ' '));
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'sku-scheme-input';
+        input.setAttribute('data-subcategory', sub.id);
+        input.setAttribute('data-default', sub.skuScheme || '');
+        input.value = sub.skuScheme || '';
+        input.maxLength = 120;
+        input.spellcheck = false;
+        schemeRow.appendChild(input);
+        const example = document.createElement('small');
+        const firstType = types[0];
+        example.textContent = firstType ? 'e.g. ' + firstType.code + '-BLU-38-001' : '';
+        schemeRow.appendChild(example);
+        body.appendChild(schemeRow);
+        subDetails.appendChild(body);
+        group.appendChild(subDetails);
       }
       host.appendChild(group);
     }
   }
 
-  function findSubcategory(id) {
-    for (const v of (PosnicSetup.catalog && PosnicSetup.catalog.verticals) || []) {
-      for (const s of v.subcategories || []) {
-        if (s.id === id) return { vertical: v, sub: s };
-      }
-    }
-    return null;
-  }
-
-  function renderSchemes() {
-    const host = $('sw_schemes');
-    if (!host) return;
-    host.innerHTML = '';
-    const chosen = selectedCategories();
-    const seen = new Set();
-    for (const id of chosen) {
-      const hit = findSubcategory(id);
-      if (!hit || seen.has(hit.sub.skuScheme + ':' + hit.sub.label)) continue;
-      seen.add(hit.sub.skuScheme + ':' + hit.sub.label);
-      const row = document.createElement('div');
-      row.className = 'setup-scheme-row';
-      const name = document.createElement('div');
-      const strong = document.createElement('b');
-      strong.textContent = hit.sub.label;
-      name.appendChild(strong);
-      const code = document.createElement('code');
-      code.textContent = hit.sub.skuScheme;
-      const example = document.createElement('div');
-      example.className = 'setup-note';
-      const firstType = (hit.sub.itemTypes || [])[0];
-      example.textContent = firstType
-        ? 'e.g. ' + firstType.code + '-BLU-38-001'
-        : '';
-      row.appendChild(name);
-      row.appendChild(code);
-      if (example.textContent) row.appendChild(example);
-      host.appendChild(row);
-    }
-    if (!host.children.length) {
-      host.textContent = t('Nothing selected yet - go back and pick what you sell.');
-    }
+  /* Per-subcategory template overrides for the submit: only for SELECTED
+     subcategories, only where the operator actually changed the template,
+     and a blanked input means "no override" rather than a broken empty
+     template the server would have to refuse. */
+  function collectSchemeOverrides() {
+    const chosen = new Set(selectedCategories());
+    const overrides = {};
+    document.querySelectorAll('#sw_catalog .sku-scheme-input').forEach((input) => {
+      const sub = input.getAttribute('data-subcategory');
+      if (!chosen.has(sub)) return;
+      const edited = String(input.value || '').trim();
+      const original = input.getAttribute('data-default') || '';
+      if (edited && edited !== original) overrides[sub] = edited;
+    });
+    return overrides;
   }
 
   function renderReview() {
@@ -239,6 +270,7 @@
       value('sw_username') + ' · ' + value('sw_email'),
       selectedCategories().length + ' business categories',
     ];
+    if (value('sw_shop_gstin')) lines.push('GSTIN ' + value('sw_shop_gstin'));
     host.innerHTML = '';
     const list = document.createElement('ul');
     for (const line of lines) {
@@ -260,6 +292,7 @@
         name: value('sw_shop_name'),
         address: value('sw_shop_address'),
         phone: value('sw_shop_phone'),
+        gstin: value('sw_shop_gstin'),
         country: value('sw_shop_country'),
         country_id:
           ($('sw_shop_country') &&
@@ -279,6 +312,7 @@
         password_confirm: value('sw_password_confirm'),
       },
       businessCategories: selectedCategories(),
+      skuSchemeOverrides: collectSchemeOverrides(),
       printDesign: {
         paper: value('sw_paper') || 'thermal',
         header: value('sw_header'),
@@ -444,7 +478,7 @@
     const skipBtn = $('sw_skip');
     if (nextBtn) nextBtn.addEventListener('click', next);
     if (backBtn) backBtn.addEventListener('click', back);
-    if (skipBtn) skipBtn.addEventListener('click', () => showStep(6));
+    if (skipBtn) skipBtn.addEventListener('click', () => showStep(5));
     showStep(1);
   }
 
@@ -455,7 +489,7 @@
   PosnicSetup.submit = submit;
   PosnicSetup.validateStep = validateStep;
   PosnicSetup.renderCatalog = renderCatalog;
-  PosnicSetup.renderSchemes = renderSchemes;
+  PosnicSetup.collectSchemeOverrides = collectSchemeOverrides;
   PosnicSetup.collectPayload = collectPayload;
   PosnicSetup.selectedCategories = selectedCategories;
   PosnicSetup.showDone = showDone;

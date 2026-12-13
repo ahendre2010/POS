@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Bain úsáid as an ráta seo",
   "lang_use_this_suggestion": "Bain úsáid as an moladh seo",
   "lang_username": "Ainm úsáideora",
-  "lang_will_be_saved": "Beidh a shábháil"
+  "lang_will_be_saved": "Beidh a shábháil",
+  "lang_catalog_sku_scheme": "Patrún cód míreanna",
+  "lang_setup_gstin": "GSTIN (roghnach)",
+  "lang_setup_gstin_hint": "Má tá do shiopa cláraithe le GST, cuir isteach an GSTIN 15-charachtar anseo ionas gur féidir le sonraisc é a iompar. Is féidir leat é a chur leis nó a shocrú níos déanaí i socruithe brainse."
 }

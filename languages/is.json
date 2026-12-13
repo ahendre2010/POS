@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Notaðu þetta gengi",
   "lang_use_this_suggestion": "Notaðu þessa tillögu",
   "lang_username": "Notendanafn",
-  "lang_will_be_saved": "Verður bjargað"
+  "lang_will_be_saved": "Verður bjargað",
+  "lang_catalog_sku_scheme": "Vörukóðamynstur",
+  "lang_setup_gstin": "GSTIN (valfrjálst)",
+  "lang_setup_gstin_hint": "Ef verslunin þín er GST-skráð skaltu slá inn 15 stafa GSTIN hér svo reikningar geti borið það. Þú getur bætt við eða lagað það síðar í útibússtillingum."
 }

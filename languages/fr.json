@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "Utilisez ce tarif",
   "lang_use_this_suggestion": "Utilisez cette suggestion",
   "lang_username": "Nom d'utilisateur",
-  "lang_will_be_saved": "Sera sauvé"
+  "lang_will_be_saved": "Sera sauvé",
+  "lang_catalog_sku_scheme": "Modèle de code article",
+  "lang_setup_gstin": "GSTIN (facultatif)",
+  "lang_setup_gstin_hint": "Si votre boutique est enregistrée à la TPS, saisissez ici le GSTIN à 15 caractères afin que les factures puissent le porter. Vous pouvez l'ajouter ou le corriger ultérieurement dans les paramètres de la branche."
 }

@@ -22,8 +22,16 @@ const MENU = {
       id: 'clothing',
       label: 'Clothing & Fashion',
       subcategories: [
-        { id: 'inner-wear', label: 'Innerwear', itemTypeCount: 7, seeded: true },
-        { id: 'kids-wear', label: 'Kids wear', itemTypeCount: 5, seeded: false },
+        {
+          id: 'inner-wear', label: 'Innerwear', itemTypeCount: 7, seeded: true,
+          skuScheme: '{type}-{colour}-{size}-{seq:3}',
+          itemTypes: [{ name: 'Bra', code: 'BRA', hsn: '6212', gstRule: 'apparel-threshold' }],
+        },
+        {
+          id: 'kids-wear', label: 'Kids wear', itemTypeCount: 5, seeded: false,
+          skuScheme: '{type}-{colour}-{size}-{seq:3}',
+          itemTypes: [{ name: 'Shorts', code: 'SHR', hsn: '6103', gstRule: 'apparel-threshold' }],
+        },
       ],
     },
     {
@@ -106,6 +114,30 @@ test('the tree renders verticals with subcategories and marks the seeded ones', 
     assert.ok(seeded.prop('disabled'), 'a seeded subcategory is not a choice again');
     assert.ok(seeded.prop('checked'), 'and shows as present');
     assert.ok(/already seeded/.test($('#catalog_seed_tree .catalog-seeded').text()));
+  } finally { dom.window.close(); }
+});
+
+test('subcategories expand to their item types and read-only SKU scheme', async () => {
+  const { dom, $ } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    /* verticals and subcategories are disclosures, collapsed by default */
+    const verticals = $('#catalog_seed_tree details.catalog-vertical');
+    assert.equal(verticals.length, 2, 'one disclosure per vertical');
+    assert.ok(!verticals[0].open, 'collapsed until expanded');
+    const subDetails = $('#catalog_seed_tree details.catalog-subcategory-details');
+    assert.equal(subDetails.length, 3, 'one disclosure per subcategory');
+    /* expanding one reveals what it represents: item types with the HSN and
+       GST rule hints, plus the scheme it seeds - read-only here */
+    const inner = $('#catalog_seed_tree details.catalog-subcategory-details').first();
+    assert.match(inner.find('.catalog-subcategory-body').text(), /Bra \(BRA\)/);
+    assert.match(inner.find('.catalog-subcategory-body').text(), /HSN 6212/);
+    assert.match(inner.find('.catalog-subcategory-body').text(), /apparel-threshold/);
+    assert.match(inner.find('.catalog-subcategory-scheme').text(), /\{type\}-\{colour\}-\{size\}-\{seq:3\}/);
+    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
+    /* expansion is presentational: the checkbox selection is unchanged */
+    assert.equal($('.catalog-seed-check').length, 3, 'still exactly one checkbox per subcategory');
   } finally { dom.window.close(); }
 });
 

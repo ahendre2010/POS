@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Használja ezt az arányt",
   "lang_use_this_suggestion": "Használja ezt a javaslatot",
   "lang_username": "Felhasználónév",
-  "lang_will_be_saved": "Meg lesz mentve"
+  "lang_will_be_saved": "Meg lesz mentve",
+  "lang_catalog_sku_scheme": "Cikk kód minta",
+  "lang_setup_gstin": "GSTIN (nem kötelező)",
+  "lang_setup_gstin_hint": "Ha üzlete GST-regisztrált, írja be ide a 15 karakterből álló GSTIN-t, hogy a számlák el tudják vinni. Később hozzáadhatja vagy javíthatja a fiókbeállításokban."
 }

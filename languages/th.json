@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "ใช้อัตรานี้",
   "lang_use_this_suggestion": "ใช้คำแนะนำนี้",
   "lang_username": "ชื่อผู้ใช้",
-  "lang_will_be_saved": "จะได้รับการบันทึกไว้"
+  "lang_will_be_saved": "จะได้รับการบันทึกไว้",
+  "lang_catalog_sku_scheme": "รูปแบบรหัสสินค้า",
+  "lang_setup_gstin": "GSTIN (ไม่บังคับ)",
+  "lang_setup_gstin_hint": "หากร้านค้าของคุณจดทะเบียน GST ให้ป้อน GSTIN 15 อักขระที่นี่เพื่อให้สามารถดำเนินการตามใบแจ้งหนี้ได้ คุณสามารถเพิ่มหรือแก้ไขได้ในภายหลังในการตั้งค่าสาขา"
 }

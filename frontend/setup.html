@@ -35,8 +35,16 @@
             .setup-catalog { max-height: 320px; overflow-y: auto; border: 1px solid #eae8e8; border-radius: 6px; padding: 10px 14px; }
             .setup-catalog .vertical { margin-bottom: 8px; }
             .setup-catalog .vertical > label { font-weight: 600; display: block; margin-bottom: 4px; }
-            .setup-catalog .sub { margin-left: 20px; display: block; font-weight: 400; }
+            .setup-catalog .sub { display: block; font-weight: 400; margin: 2px 0; }
             .setup-catalog small { color: #777; margin-left: 6px; }
+            .setup-catalog details { margin-bottom: 4px; }
+            .setup-catalog details summary { cursor: pointer; font-weight: 600; }
+            .setup-catalog details details { margin-left: 20px; }
+            .setup-catalog details details summary { font-weight: 400; }
+            .setup-catalog .sub-detail-body { margin: 4px 0 8px 34px; font-size: 13.5px; }
+            .setup-catalog .sub-detail-body ul { margin: 4px 0 8px; padding-left: 18px; color: #444; }
+            .setup-catalog .sku-scheme-edit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+            .setup-catalog .sku-scheme-edit input { font-family: monospace; font-size: 13px; max-width: 260px; padding: 3px 8px; border: 1px solid #d9dcea; border-radius: 4px; }
             .setup-scheme-row { border: 1px solid #eae8e8; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; }
             .setup-scheme-row code { background: #f2f4fa; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
             .setup-recovery { background: #fff8e6; border: 1px solid #f0d98c; border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
@@ -61,7 +69,6 @@
                     <li data-step-dot="3"></li>
                     <li data-step-dot="4"></li>
                     <li data-step-dot="5"></li>
-                    <li data-step-dot="6"></li>
                 </ol>
 
                 <div id="setup_loading" class="text-center setup-note">
@@ -103,6 +110,11 @@
                             <label for="sw_shop_currency"><lang class="lang_currency_title">Currency</lang></label>
                             <input type="text" class="form-control" id="sw_shop_currency" maxlength="10">
                         </div>
+                        <div class="form-group">
+                            <label for="sw_shop_gstin"><lang class="lang_setup_gstin">GSTIN (optional)</lang></label>
+                            <input type="text" class="form-control" id="sw_shop_gstin" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="22AAAAA0000A1Z5">
+                            <small class="setup-note"><lang class="lang_setup_gstin_hint">If your shop is GST-registered, enter the 15-character GSTIN here so invoices can carry it. You can add or fix it later in branch settings.</lang></small>
+                        </div>
                     </section>
 
                     <!-- Step 2: admin account -->
@@ -137,22 +149,18 @@
                         </div>
                     </section>
 
-                    <!-- Step 3: business categories -->
+                    <!-- Step 3: business categories. Each line of business
+                         expands to the item types it seeds and the SKU code
+                         pattern it will use - editable inline, so the old
+                         read-only SKU review step is this step now. -->
                     <section class="setup-step" data-step="3" aria-label="What do you sell?" data-t-aria-label="lang_setup_step_categories">
                         <h5><lang class="lang_setup_step_categories">What do you sell?</lang></h5>
-                        <p class="setup-note"><lang class="lang_setup_categories_note">Pick every line of business you stock. This seeds your categories, item types, sizes and colours - you can change all of it later.</lang></p>
+                        <p class="setup-note"><lang class="lang_setup_categories_note">Pick every line of business you stock. Expand one to see the item types it seeds and adjust the item code pattern it will use - you can change all of it later.</lang></p>
                         <div id="sw_catalog" class="setup-catalog"></div>
                     </section>
 
-                    <!-- Step 4: SKU scheme review -->
-                    <section class="setup-step" data-step="4" aria-label="How your item codes are built" data-t-aria-label="lang_setup_step_sku">
-                        <h5><lang class="lang_setup_step_sku">How your item codes are built</lang></h5>
-                        <p class="setup-note"><lang class="lang_setup_sku_note">These are the recommended code patterns for what you picked. There is nothing to do here - they are editable later in Settings.</lang></p>
-                        <div id="sw_schemes"></div>
-                    </section>
-
-                    <!-- Step 5: receipt printer layout -->
-                    <section class="setup-step" data-step="5" aria-label="Receipt layout" data-t-aria-label="lang_setup_step_receipt">
+                    <!-- Step 4: receipt printer layout -->
+                    <section class="setup-step" data-step="4" aria-label="Receipt layout" data-t-aria-label="lang_setup_step_receipt">
                         <h5><lang class="lang_setup_step_receipt">Receipt layout</lang></h5>
                         <p class="setup-note"><lang class="lang_setup_receipt_note">Optional - skip it and the receipt keeps its default layout. Everything here is editable later in Settings.</lang></p>
                         <div class="form-group">
@@ -172,8 +180,8 @@
                         </div>
                     </section>
 
-                    <!-- Step 6: finish -->
-                    <section class="setup-step" data-step="6" aria-label="Finish" data-t-aria-label="lang_setup_step_finish">
+                    <!-- Step 5: finish -->
+                    <section class="setup-step" data-step="5" aria-label="Finish" data-t-aria-label="lang_setup_step_finish">
                         <h5><lang class="lang_setup_step_finish">Finish</lang></h5>
                         <div id="sw_review"></div>
                         <div id="sw_cred_fields" class="setup-cred-fields" style="display:none;">

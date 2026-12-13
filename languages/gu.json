@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "આ દરનો ઉપયોગ કરો",
   "lang_use_this_suggestion": "આ સૂચનનો ઉપયોગ કરો",
   "lang_username": "વપરાશકર્તા નામ",
-  "lang_will_be_saved": "બચી જશે"
+  "lang_will_be_saved": "બચી જશે",
+  "lang_catalog_sku_scheme": "આઇટમ કોડ પેટર્ન",
+  "lang_setup_gstin": "GSTIN (વૈકલ્પિક)",
+  "lang_setup_gstin_hint": "જો તમારી દુકાન GST-રજિસ્ટર્ડ છે, તો અહીં 15-અક્ષરનો GSTIN દાખલ કરો જેથી ઇન્વૉઇસ તેને લઈ જઈ શકે. તમે તેને પછીથી શાખા સેટિંગ્સમાં ઉમેરી અથવા ઠીક કરી શકો છો."
 }

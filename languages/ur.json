@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "اس شرح کو استعمال کریں۔",
   "lang_use_this_suggestion": "اس تجویز کو استعمال کریں۔",
   "lang_username": "صارف نام",
-  "lang_will_be_saved": "بچ جائے گا۔"
+  "lang_will_be_saved": "بچ جائے گا۔",
+  "lang_catalog_sku_scheme": "آئٹم کوڈ پیٹرن",
+  "lang_setup_gstin": "GSTIN (اختیاری)",
+  "lang_setup_gstin_hint": "اگر آپ کی دکان GST-رجسٹرڈ ہے، تو یہاں 15-حروف والا GSTIN درج کریں تاکہ انوائس اسے لے جا سکیں۔ آپ اسے بعد میں برانچ کی ترتیبات میں شامل یا ٹھیک کر سکتے ہیں۔"
 }

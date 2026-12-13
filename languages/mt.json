@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Uża din ir-rata",
   "lang_use_this_suggestion": "Uża dan is-suġġeriment",
   "lang_username": "Isem tal-utent",
-  "lang_will_be_saved": "Se jiġu salvati"
+  "lang_will_be_saved": "Se jiġu salvati",
+  "lang_catalog_sku_scheme": "Mudell tal-kodiċi tal-oġġett",
+  "lang_setup_gstin": "GSTIN (mhux obbligatorju)",
+  "lang_setup_gstin_hint": "Jekk il-ħanut tiegħek huwa reġistrat GST, daħħal il-GSTIN ta' 15-il karattru hawn sabiex il-fatturi jkunu jistgħu jġorruh. Tista 'żżid jew tiffissa aktar tard fis-settings tal-fergħa."
 }

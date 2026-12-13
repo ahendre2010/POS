@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "Bu oranı kullan",
   "lang_use_this_suggestion": "Bu öneriyi kullan",
   "lang_username": "Kullanıcı adı",
-  "lang_will_be_saved": "Kurtarılacak"
+  "lang_will_be_saved": "Kurtarılacak",
+  "lang_catalog_sku_scheme": "Ürün kodu modeli",
+  "lang_setup_gstin": "GSTIN (isteğe bağlı)",
+  "lang_setup_gstin_hint": "Mağazanız GST'ye kayıtlıysa faturaların taşıyabilmesi için 15 karakterlik GSTIN'yi buraya girin. Daha sonra şube ayarlarında ekleyebilir veya düzeltebilirsiniz."
 }

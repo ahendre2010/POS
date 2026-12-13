@@ -5822,5 +5822,8 @@
   "lang_use_this_rate": "यो दर प्रयोग गर्नुहोस्",
   "lang_use_this_suggestion": "यो सुझाव प्रयोग गर्नुहोस्",
   "lang_username": "प्रयोगकर्ता नाम",
-  "lang_will_be_saved": "बचाइनेछ"
+  "lang_will_be_saved": "बचाइनेछ",
+  "lang_catalog_sku_scheme": "वस्तु कोड ढाँचा",
+  "lang_setup_gstin": "GSTIN (वैकल्पिक)",
+  "lang_setup_gstin_hint": "यदि तपाईंको पसल GST- दर्ता गरिएको छ भने, यहाँ 15-वर्णको GSTIN प्रविष्ट गर्नुहोस् ताकि बीजकहरूले यसलाई बोक्न सकोस्। तपाईंले शाखा सेटिङहरूमा पछि यसलाई थप्न वा ठीक गर्न सक्नुहुन्छ।"
 }

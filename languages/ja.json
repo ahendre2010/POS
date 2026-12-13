@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "このレートを使用してください",
   "lang_use_this_suggestion": "この提案を使用してください",
   "lang_username": "ユーザー名",
-  "lang_will_be_saved": "救われます"
+  "lang_will_be_saved": "救われます",
+  "lang_catalog_sku_scheme": "アイテムコードパターン",
+  "lang_setup_gstin": "GSTIN (オプション)",
+  "lang_setup_gstin_hint": "ショップが GST 登録されている場合は、請求書に GSTIN を記載できるように、ここに 15 文字の GSTIN を入力します。後でブランチ設定で追加または修正できます。"
 }

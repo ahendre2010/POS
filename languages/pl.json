@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Skorzystaj z tej stawki",
   "lang_use_this_suggestion": "Skorzystaj z tej sugestii",
   "lang_username": "Nazwa użytkownika",
-  "lang_will_be_saved": "Zostanie uratowany"
+  "lang_will_be_saved": "Zostanie uratowany",
+  "lang_catalog_sku_scheme": "Wzór kodu pozycji",
+  "lang_setup_gstin": "GSTIN (opcjonalnie)",
+  "lang_setup_gstin_hint": "Jeśli Twój sklep jest zarejestrowany w systemie GST, wpisz tutaj 15-znakowy numer GSTIN, aby móc go umieszczać na fakturach. Możesz to dodać lub naprawić później w ustawieniach oddziału."
 }

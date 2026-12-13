@@ -33,7 +33,7 @@ const CATALOG = {
           categories: ['Inner Wear'],
           itemTypeCount: 7,
           skuScheme: '{type}-{colour}-{size}-{seq:3}',
-          itemTypes: [{ name: 'Bra', code: 'BRA', variantFields: ['size', 'colour'] }],
+          itemTypes: [{ name: 'Bra', code: 'BRA', variantFields: ['size', 'colour'], hsn: '6212', gstRule: 'apparel-threshold' }],
         },
         {
           id: 'readymade-store',
@@ -41,7 +41,7 @@ const CATALOG = {
           categories: ['Readymade'],
           itemTypeCount: 6,
           skuScheme: '{type}-{colour}-{size}-{seq:3}',
-          itemTypes: [{ name: 'Shirt', code: 'SHT', variantFields: ['size', 'colour'] }],
+          itemTypes: [{ name: 'Shirt', code: 'SHT', variantFields: ['size', 'colour'], hsn: '6105', gstRule: 'apparel-threshold' }],
         },
       ],
     },
@@ -135,16 +135,84 @@ function fillOwner(window) {
   d.getElementById('sw_password_confirm').value = 'Owner!pass194';
 }
 
-test('the wizard page has all six steps and boots into step 1 when setup is needed', async () => {
+test('the wizard page has all five steps and boots into step 1 when setup is needed', async () => {
   const { window } = boot();
   try {
     await flush();
     const d = window.document;
-    assert.equal(d.querySelectorAll('.setup-step').length, 6, 'six steps');
+    assert.equal(d.querySelectorAll('.setup-step').length, 5, 'five steps - the SKU review merged into the catalog step');
     assert.ok(d.querySelector('.setup-step[data-step="1"]').classList.contains('active'));
     assert.equal(d.getElementById('setup_form').style.display, '', 'form shown');
     /* categories arrived from the unauthenticated catalog endpoint */
     assert.ok(d.querySelectorAll('#sw_catalog input[type=checkbox]').length >= 3);
+  } finally { window.close(); }
+});
+
+test('the catalog tree expands verticals to subcategories and subcategories to item types', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    /* verticals are collapsed disclosures */
+    const verticals = d.querySelectorAll('#sw_catalog details.vertical');
+    assert.ok(verticals.length >= 2, 'one disclosure per vertical');
+    assert.equal(verticals[0].open, false, 'collapsed until expanded');
+    assert.match(verticals[0].querySelector('summary').textContent, /Garment/);
+    /* expanding the vertical reveals the subcategory disclosures */
+    verticals[0].open = true;
+    const subs = verticals[0].querySelectorAll('details.sub-details');
+    assert.equal(subs.length, 2, 'two subcategories under garment');
+    /* expanding a subcategory shows its item types with HSN and GST hints */
+    subs[0].open = true;
+    const body = subs[0].querySelector('.sub-detail-body');
+    assert.match(body.textContent, /Bra \(BRA\)/);
+    assert.match(body.textContent, /HSN 6212/);
+    assert.match(body.textContent, /apparel-threshold/);
+  } finally { window.close(); }
+});
+
+test('expanding is purely presentational - the subcategory checkbox still selects', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    const box = d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]');
+    assert.ok(box, 'checkbox keyed on the subcategory id');
+    box.click();
+    assert.deepEqual(window.PosnicSetup.selectedCategories(), ['inner-wear']);
+    /* clicking the checkbox did not toggle the disclosure open */
+    const subDetails = box.closest('details.sub-details');
+    assert.equal(subDetails.open, false, 'disclosure untouched by selection');
+  } finally { window.close(); }
+});
+
+test('each subcategory shows its SKU scheme inline, editable, prefilled with the catalog default', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    const inputs = d.querySelectorAll('#sw_catalog .sku-scheme-input');
+    assert.ok(inputs.length >= 3, 'one scheme input per subcategory');
+    const inner = d.querySelector('.sku-scheme-input[data-subcategory="inner-wear"]');
+    assert.equal(inner.value, '{type}-{colour}-{size}-{seq:3}', 'prefilled with the default');
+    assert.equal(inner.getAttribute('data-default'), '{type}-{colour}-{size}-{seq:3}');
+    /* untouched inputs send no override */
+    assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {});
+    /* editing a SELECTED subcategory's template produces an override */
+    inner.value = '{type}-{size}-{seq:4}';
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
+    assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {
+      'inner-wear': '{type}-{size}-{seq:4}',
+    });
+    /* an edited but UNSELECTED subcategory sends nothing */
+    const shoe = d.querySelector('.sku-scheme-input[data-subcategory="footwear-store"]');
+    shoe.value = '{type}-{seq:5}';
+    assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {
+      'inner-wear': '{type}-{size}-{seq:4}',
+    }, 'unselected edit ignored');
+    /* a blanked input is no override, never an empty template */
+    inner.value = '';
+    assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {});
   } finally { window.close(); }
 });
 
@@ -210,33 +278,52 @@ test('step 3 requires at least one business category', async () => {
   } finally { window.close(); }
 });
 
-test('step 4 shows the recommended SKU schemes read-only for the chosen categories', async () => {
+test('step 4 (receipt layout) is skippable and the skip lands on finish', async () => {
   const { window } = boot();
   try {
     await flush();
     const d = window.document;
     fillOwner(window);
-    const boxes = d.querySelectorAll('#sw_catalog input[type=checkbox]');
-    boxes[0].click();
     window.PosnicSetup.showStep(4);
-    const schemes = d.getElementById('sw_schemes').textContent;
-    assert.match(schemes, /Inner Wear/);
-    assert.match(schemes, /\{type\}-\{colour\}-\{size\}-\{seq:3\}/);
-    assert.equal(d.querySelectorAll('#sw_schemes input, #sw_schemes select, #sw_schemes textarea').length, 0,
-      'read-only - nothing editable here');
+    assert.equal(d.getElementById('sw_skip').style.display, '', 'skip offered');
+    d.getElementById('sw_skip').click();
+    assert.ok(d.querySelector('.setup-step[data-step="5"]').classList.contains('active'));
   } finally { window.close(); }
 });
 
-test('step 5 is skippable and the skip lands on finish', async () => {
+test('the shop profile step carries an optional GSTIN input into the payload', async () => {
   const { window } = boot();
   try {
     await flush();
     const d = window.document;
+    const gstin = d.getElementById('sw_shop_gstin');
+    assert.ok(gstin, 'GSTIN input exists on the shop step');
+    assert.equal(gstin.closest('.setup-step').getAttribute('data-step'), '1', 'on the shop profile step');
+    assert.equal(gstin.required, false, 'never required');
     fillOwner(window);
+    gstin.value = '22AAAAA0000A1Z5';
+    d.querySelector('#sw_catalog input[type=checkbox]').click();
     window.PosnicSetup.showStep(5);
-    assert.equal(d.getElementById('sw_skip').style.display, '', 'skip offered');
-    d.getElementById('sw_skip').click();
-    assert.ok(d.querySelector('.setup-step[data-step="6"]').classList.contains('active'));
+    const payload = window.PosnicSetup.collectPayload();
+    assert.equal(payload.shop.gstin, '22AAAAA0000A1Z5');
+    /* and the finish review mentions it */
+    assert.match(d.getElementById('sw_review').textContent, /22AAAAA0000A1Z5/);
+  } finally { window.close(); }
+});
+
+test('an empty GSTIN never blocks step 1', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    d.getElementById('sw_shop_name').value = 'Corner Textiles';
+    d.getElementById('sw_shop_gstin').value = '';
+    assert.equal(window.PosnicSetup.next(), true, 'empty gstin advances');
+    /* even a malformed one is not the wizard's problem - the server drops
+       what it cannot use rather than failing setup over an optional field */
+    window.PosnicSetup.showStep(1);
+    d.getElementById('sw_shop_gstin').value = 'not-a-gstin';
+    assert.equal(window.PosnicSetup.next(), true, 'malformed gstin still advances');
   } finally { window.close(); }
 });
 
@@ -246,9 +333,13 @@ test('submit posts the full wizard payload once, with a stable setup_id', async 
     await flush();
     const d = window.document;
     fillOwner(window);
+    d.getElementById('sw_shop_gstin').value = '22AAAAA0000A1Z5';
     d.querySelector('#sw_catalog input[type=checkbox]').click();
     d.getElementById('sw_header').value = 'Corner Textiles';
-    window.PosnicSetup.showStep(6);
+    /* edit the selected subcategory's scheme so the payload carries it */
+    const schemeInput = d.querySelector('.sku-scheme-input[data-subcategory="inner-wear"]');
+    schemeInput.value = '{type}-{size}-{seq:4}';
+    window.PosnicSetup.showStep(5);
     await window.PosnicSetup.submit();
     const posts = requests.filter((r) => r.url.includes('api/install/wizard'));
     assert.equal(posts.length, 1, 'one submit');
@@ -257,10 +348,13 @@ test('submit posts the full wizard payload once, with a stable setup_id', async 
     assert.equal(body.key, 'k');
     assert.equal(body.secret, 's');
     assert.equal(body.shop.name, 'Corner Textiles');
+    assert.equal(body.shop.gstin, '22AAAAA0000A1Z5', 'GSTIN travels in the shop block');
     assert.equal(body.admin.username, 'ashaowner');
     assert.equal(body.admin.password, 'Owner!pass194');
     assert.equal(body.admin.password_confirm, 'Owner!pass194');
     assert.deepEqual(body.businessCategories, ['inner-wear']);
+    assert.deepEqual(body.skuSchemeOverrides, { 'inner-wear': '{type}-{size}-{seq:4}' },
+      'the edited template travels as a per-subcategory override');
     assert.equal(body.printDesign.paper, 'thermal');
     assert.equal(body.printDesign.header, 'Corner Textiles');
     /* recovery codes shown once, and the login link carries the username */
@@ -282,7 +376,7 @@ test('a failed submit shows the server message and keeps the finish button', asy
     const d = window.document;
     fillOwner(window);
     d.querySelector('#sw_catalog input[type=checkbox]').click();
-    window.PosnicSetup.showStep(6);
+    window.PosnicSetup.showStep(5);
     await window.PosnicSetup.submit();
     assert.match(d.getElementById('setup_error').textContent, /business subcategory/);
     assert.equal(d.getElementById('sw_done').style.display, 'none', 'not done');

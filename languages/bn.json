@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "এই হার ব্যবহার করুন",
   "lang_use_this_suggestion": "এই পরামর্শ ব্যবহার করুন",
   "lang_username": "ব্যবহারকারীর নাম",
-  "lang_will_be_saved": "রক্ষা পাবে"
+  "lang_will_be_saved": "রক্ষা পাবে",
+  "lang_catalog_sku_scheme": "আইটেম কোড প্যাটার্ন",
+  "lang_setup_gstin": "GSTIN (ঐচ্ছিক)",
+  "lang_setup_gstin_hint": "আপনার দোকান GST-নিবন্ধিত হলে, এখানে 15-অক্ষরের GSTIN লিখুন যাতে চালানগুলি এটি বহন করতে পারে। আপনি শাখা সেটিংসে পরে এটি যোগ করতে বা ঠিক করতে পারেন।"
 }

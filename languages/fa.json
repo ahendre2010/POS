@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "از این نرخ استفاده کنید",
   "lang_use_this_suggestion": "از این پیشنهاد استفاده کنید",
   "lang_username": "نام کاربری",
-  "lang_will_be_saved": "ذخیره خواهد شد"
+  "lang_will_be_saved": "ذخیره خواهد شد",
+  "lang_catalog_sku_scheme": "الگوی کد مورد",
+  "lang_setup_gstin": "GSTIN (اختیاری)",
+  "lang_setup_gstin_hint": "اگر فروشگاه شما دارای GST ثبت شده است، GSTIN 15 نویسه ای را در اینجا وارد کنید تا فاکتورها بتوانند آن را حمل کنند. می‌توانید بعداً در تنظیمات شعبه آن را اضافه یا رفع کنید."
 }

@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "මෙම අනුපාතය භාවිතා කරන්න",
   "lang_use_this_suggestion": "මෙම යෝජනාව භාවිතා කරන්න",
   "lang_username": "පරිශීලක නාමය",
-  "lang_will_be_saved": "බේරෙනු ඇත"
+  "lang_will_be_saved": "බේරෙනු ඇත",
+  "lang_catalog_sku_scheme": "අයිතම කේත රටාව",
+  "lang_setup_gstin": "GSTIN (විකල්ප)",
+  "lang_setup_gstin_hint": "ඔබේ වෙළඳසැල GST-ලියාපදිංචි වී ඇත්නම්, ඉන්වොයිසිවලට එය රැගෙන යා හැකි වන පරිදි අක්ෂර 15 GSTIN ඇතුළත් කරන්න. ඔබට එය පසුව ශාඛා සැකසීම් තුළ එක් කිරීමට හෝ නිවැරදි කිරීමට හැකිය."
 }

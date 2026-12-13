@@ -5850,5 +5850,8 @@
   "lang_use_this_rate": "ಈ ದರವನ್ನು ಬಳಸಿ",
   "lang_use_this_suggestion": "ಈ ಸಲಹೆಯನ್ನು ಬಳಸಿ",
   "lang_username": "ಬಳಕೆದಾರ ಹೆಸರು",
-  "lang_will_be_saved": "ಉಳಿಸಲಾಗುವುದು"
+  "lang_will_be_saved": "ಉಳಿಸಲಾಗುವುದು",
+  "lang_catalog_sku_scheme": "ಐಟಂ ಕೋಡ್ ಮಾದರಿ",
+  "lang_setup_gstin": "GSTIN (ಐಚ್ಛಿಕ)",
+  "lang_setup_gstin_hint": "ನಿಮ್ಮ ಅಂಗಡಿಯು GST-ನೋಂದಾಯಿತವಾಗಿದ್ದರೆ, 15-ಅಕ್ಷರಗಳ GSTIN ಅನ್ನು ಇಲ್ಲಿ ನಮೂದಿಸಿ ಇದರಿಂದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳು ಅದನ್ನು ಸಾಗಿಸಬಹುದು. ನೀವು ಅದನ್ನು ನಂತರ ಶಾಖೆಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸೇರಿಸಬಹುದು ಅಥವಾ ಸರಿಪಡಿಸಬಹುದು."
 }

@@ -185,6 +185,14 @@ class InstallWizardService {
         branchName: branch.branch_name || body.register_companyname || '',
         licenseId: String(licenseId),
         userName: body.register_username || 'setup',
+        /* SKU scheme templates the operator edited inline on the catalog
+           step. Already validated by the route middleware - anything that
+           reached this point produces unique SKUs - so the seed can trust
+           the map and simply prefer it over catalog defaults. */
+        skuSchemeOverrides:
+          body.skuSchemeOverrides && typeof body.skuSchemeOverrides === 'object'
+            ? body.skuSchemeOverrides
+            : {},
       });
     } catch (error) {
       seed = { status: false, message: error.message || 'The catalog seed failed.' };
@@ -224,6 +232,32 @@ class InstallWizardService {
       if (Object.keys(design).length) {
         await this.repository.updateBranch(branch._id, licenseId, design);
         result.printDesign = design;
+      }
+    }
+
+    /* 3b. The GSTIN. Optional in the wizard and never blocking: what
+           normalises into the Indian GSTIN shape is stored on the branch's
+           existing branch_gstin_number field - the same field branch
+           settings edits and the invoice/receipt printing already reads, so
+           nothing else needs wiring - and anything else is dropped with a
+           note in the result rather than failing the whole submit over an
+           optional tax field. Runs on the resume path too: a retried submit
+           carries the same payload, and the branch write is a plain $set,
+           as idempotent as the rest of the resume. */
+    const rawGstin = body.shop && typeof body.shop.gstin === 'string' ? body.shop.gstin : '';
+    const cleanedGstin = rawGstin.toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (cleanedGstin) {
+      const gstin = require('./einvoice/gstin');
+      if (gstin.isWellFormed(cleanedGstin)) {
+        await this.repository.updateBranch(branch._id, licenseId, {
+          branch_gstin_number: cleanedGstin,
+        });
+        result.gstin = cleanedGstin;
+      } else {
+        result.gstin = null;
+        result.gstinNote =
+          'The GSTIN entered did not look like a 15-character Indian GSTIN, so it was not saved. ' +
+          'Setup is unaffected - you can enter it later in branch settings.';
       }
     }
 

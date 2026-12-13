@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Kasutage seda määra",
   "lang_use_this_suggestion": "Kasutage seda soovitust",
   "lang_username": "Kasutajanimi",
-  "lang_will_be_saved": "Saab päästetud"
+  "lang_will_be_saved": "Saab päästetud",
+  "lang_catalog_sku_scheme": "Kauba koodi muster",
+  "lang_setup_gstin": "GSTIN (valikuline)",
+  "lang_setup_gstin_hint": "Kui teie pood on registreeritud GST-ga, sisestage siia 15-kohaline GSTIN, et arved saaksid seda kanda. Saate selle hiljem filiaali seadetes lisada või parandada."
 }

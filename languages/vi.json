@@ -5772,5 +5772,8 @@
   "lang_use_this_rate": "Sử dụng tỷ lệ này",
   "lang_use_this_suggestion": "Sử dụng đề xuất này",
   "lang_username": "Tên người dùng",
-  "lang_will_be_saved": "Sẽ được cứu"
+  "lang_will_be_saved": "Sẽ được cứu",
+  "lang_catalog_sku_scheme": "Mẫu mã mặt hàng",
+  "lang_setup_gstin": "GSTIN (tùy chọn)",
+  "lang_setup_gstin_hint": "Nếu cửa hàng của bạn đã đăng ký GST, hãy nhập GSTIN gồm 15 ký tự vào đây để hóa đơn có thể ghi mã này. Bạn có thể thêm hoặc sửa nó sau trong cài đặt chi nhánh."
 }

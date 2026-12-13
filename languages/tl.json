@@ -5769,5 +5769,8 @@
   "lang_use_this_rate": "Gamitin ang rate na ito",
   "lang_use_this_suggestion": "Gamitin ang mungkahing ito",
   "lang_username": "Username",
-  "lang_will_be_saved": "Ay maliligtas"
+  "lang_will_be_saved": "Ay maliligtas",
+  "lang_catalog_sku_scheme": "Pattern ng item code",
+  "lang_setup_gstin": "GSTIN (opsyonal)",
+  "lang_setup_gstin_hint": "Kung ang iyong tindahan ay nakarehistro sa GST, ilagay ang 15-character na GSTIN dito para madala ito ng mga invoice. Maaari mo itong idagdag o ayusin sa ibang pagkakataon sa mga setting ng sangay."
 }
