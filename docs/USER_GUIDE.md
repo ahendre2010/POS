@@ -144,6 +144,25 @@ wrong, this is where you find out what happened.
 **Low Stock List** — items at or below their reorder level. Check it before you
 order.
 
+### Adding many items at once
+
+**Items → New → Bulk add** is a grid for typing or pasting a whole list at
+once. A name and a selling price are all a row needs; everything else waits
+behind **More columns**: cost, barcode, category, SKU, unit, tax, MRP and
+supplier. Type in the last row and the grid grows another, or paste a block of
+cells straight out of a spreadsheet in the same column order.
+
+When you save, the whole grid is checked before anything is written — a bad
+row stops the batch and says which row and which field, rather than leaving
+half the list behind. Saved rows lock so a second press cannot enter them
+twice, and a retry after a dropped connection cannot either: the grid hands
+the server a batch identity it recognises.
+
+Stock quantities do not belong in this grid. Items are the catalogue; stock
+arrives through **New Purchase** and receiving, where it is counted once.
+
+If your list is already a file, CSV import takes the full set of fields.
+
 ---
 
 ## Customers
