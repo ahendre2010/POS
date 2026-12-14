@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "ഈ സജ്ജീകരണം ഇതിനകം പൂർത്തിയായി.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "ഉപയോക്തൃ അക്കൗണ്ടുകൾ നിലവിലുണ്ടെങ്കിലും ഷോപ്പ് ബ്രാഞ്ച് കാണാനില്ല; സജ്ജീകരണം പുനരാരംഭിക്കാനാവില്ല.",
   "Your shop is ready.": "നിങ്ങളുടെ കട തയ്യാറാണ്.",
-  "price_updates must be a list of reviewed rows.": "price_updates എന്നത് അവലോകനം ചെയ്ത വരികളുടെ ഒരു ലിസ്റ്റ് ആയിരിക്കണം."
+  "price_updates must be a list of reviewed rows.": "price_updates എന്നത് അവലോകനം ചെയ്ത വരികളുടെ ഒരു ലിസ്റ്റ് ആയിരിക്കണം.",
+  "Enter a valid non-negative quantity.": "സാധുവായ നോൺ-നെഗറ്റീവ് അളവ് നൽകുക.",
+  "Price updates can only be saved for purchase-order lines being received now.": "ഇപ്പോൾ ലഭിക്കുന്ന വാങ്ങൽ-ഓർഡർ ലൈനുകൾക്ക് മാത്രമേ വില അപ്ഡേറ്റുകൾ സംരക്ഷിക്കാനാകൂ."
 }

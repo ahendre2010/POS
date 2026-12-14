@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "यह सेटअप पहले ही पूरा हो चुका था.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "उपयोगकर्ता खाते मौजूद हैं लेकिन दुकान शाखा गायब है; सेटअप फिर से शुरू नहीं हो सकता.",
   "Your shop is ready.": "आपकी दुकान तैयार है.",
-  "price_updates must be a list of reviewed rows.": "Price_updates समीक्षा की गई पंक्तियों की एक सूची होनी चाहिए।"
+  "price_updates must be a list of reviewed rows.": "Price_updates समीक्षा की गई पंक्तियों की एक सूची होनी चाहिए।",
+  "Enter a valid non-negative quantity.": "एक वैध गैर-नकारात्मक मात्रा दर्ज करें.",
+  "Price updates can only be saved for purchase-order lines being received now.": "मूल्य अपडेट केवल अभी प्राप्त होने वाली खरीद-ऑर्डर लाइनों के लिए ही सहेजे जा सकते हैं।"
 }

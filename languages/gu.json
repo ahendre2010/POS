@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "Choose a supplier for this batch before committing - a purchase order cannot be saved without one.",
   "lang_po_receive_margin": "ખર્ચ પર માર્જિન % - વેચાણ કિંમતો સૂચવે છે",
   "lang_enter_a_valid_non_negative_quantity": "માન્ય બિન-નકારાત્મક જથ્થો દાખલ કરો.",
-  "lang_catalog_new_types_available": "નવા પ્રકારો ઉપલબ્ધ છે"
+  "lang_catalog_new_types_available": "નવા પ્રકારો ઉપલબ્ધ છે",
+  "lang_intake_rows_over_limit": "{pasted} પંક્તિઓ પેસ્ટ કરી. એક બેચ સૌથી વધુ {max} સપ્લાયર પંક્તિઓ ધરાવે છે. મર્યાદા કરતાં વધુ પંક્તિઓ:{dropped}; તેઓ ઉમેરવામાં આવ્યા ન હતા. ઇન્વોઇસને વિભાજિત કરો અને બાકીનાને આગલા બેચ તરીકે પેસ્ટ કરો.",
+  "lang_po_receive_valid_number": "{item} : માન્ય બિન-નેગેટિવ {field} દાખલ કરો."
 }

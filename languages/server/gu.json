@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "આ સેટઅપ પહેલેથી જ પૂર્ણ થયું હતું.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "વપરાશકર્તા ખાતાઓ અસ્તિત્વમાં છે પરંતુ દુકાનની શાખા ખૂટે છે; સેટઅપ ફરી શરૂ કરી શકાતું નથી.",
   "Your shop is ready.": "તમારી દુકાન તૈયાર છે.",
-  "price_updates must be a list of reviewed rows.": "કિંમત_અપડેટ્સ સમીક્ષા કરેલ પંક્તિઓની સૂચિ હોવી આવશ્યક છે."
+  "price_updates must be a list of reviewed rows.": "કિંમત_અપડેટ્સ સમીક્ષા કરેલ પંક્તિઓની સૂચિ હોવી આવશ્યક છે.",
+  "Enter a valid non-negative quantity.": "માન્ય બિન-નકારાત્મક જથ્થો દાખલ કરો.",
+  "Price updates can only be saved for purchase-order lines being received now.": "કિંમત અપડેટ ફક્ત હવે પ્રાપ્ત થઈ રહેલી ખરીદી-ઓર્ડર લાઇન માટે જ સાચવી શકાય છે."
 }

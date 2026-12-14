@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Αυτή η ρύθμιση είχε ήδη ολοκληρωθεί.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Υπάρχουν λογαριασμοί χρηστών αλλά λείπει το υποκατάστημα καταστήματος. η εγκατάσταση δεν μπορεί να συνεχιστεί.",
   "Your shop is ready.": "Το κατάστημά σας είναι έτοιμο.",
-  "price_updates must be a list of reviewed rows.": "Οι ενημερώσεις τιμής πρέπει να είναι μια λίστα ελεγμένων σειρών."
+  "price_updates must be a list of reviewed rows.": "Οι ενημερώσεις τιμής πρέπει να είναι μια λίστα ελεγμένων σειρών.",
+  "Enter a valid non-negative quantity.": "Εισαγάγετε μια έγκυρη μη αρνητική ποσότητα.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Οι ενημερώσεις τιμών μπορούν να αποθηκευτούν μόνο για τις γραμμές αγοράς-παραγγελιών που λαμβάνονται τώρα."
 }

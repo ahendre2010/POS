@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Cuireadh an socrú seo i gcrích cheana féin.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Tá cuntais úsáideora ann ach tá brainse an tsiopa in easnamh; ní féidir an socrú a atosú.",
   "Your shop is ready.": "Tá do shiopa réidh.",
-  "price_updates must be a list of reviewed rows.": "ní mór go mbeadh price_updates ina liosta de na sraitheanna athbhreithnithe."
+  "price_updates must be a list of reviewed rows.": "ní mór go mbeadh price_updates ina liosta de na sraitheanna athbhreithnithe.",
+  "Enter a valid non-negative quantity.": "Cuir isteach cainníocht bhailí neamhdhiúltach.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Ní féidir nuashonruithe praghais a shábháil ach amháin má fhaightear línte ordaithe ceannaigh anois."
 }

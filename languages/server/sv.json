@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Denna inställning var redan klar.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Användarkonton finns men butiksfilialen saknas; installationen kan inte återupptas.",
   "Your shop is ready.": "Din butik är redo.",
-  "price_updates must be a list of reviewed rows.": "price_updates måste vara en lista över granskade rader."
+  "price_updates must be a list of reviewed rows.": "price_updates måste vara en lista över granskade rader.",
+  "Enter a valid non-negative quantity.": "Ange en giltig icke-negativ kvantitet.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Prisuppdateringar kan endast sparas för inköpsorderrader som tas emot nu."
 }

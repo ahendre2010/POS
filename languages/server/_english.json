@@ -853,6 +853,9 @@
   "Enter a valid non-negative purchase rate.": [
     "src/models/receiving.model.js"
   ],
+  "Enter a valid non-negative quantity.": [
+    "src/models/receiving.model.js"
+  ],
   "Enter a valid phone number including country code.": [
     "src/services/whatsapp.service.js"
   ],
@@ -1873,6 +1876,9 @@
   ],
   "Price updated": [
     "src/repositories/item.repository.js"
+  ],
+  "Price updates can only be saved for purchase-order lines being received now.": [
+    "src/models/receiving.model.js"
   ],
   "Pricing context unavailable.": [
     "src/services/receiving-pricing.js"

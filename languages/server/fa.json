@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "این تنظیم قبلاً تکمیل شده بود.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "حساب های کاربری وجود دارد اما شعبه فروشگاه وجود ندارد. راه اندازی نمی تواند از سر گرفته شود.",
   "Your shop is ready.": "مغازه شما آماده است",
-  "price_updates must be a list of reviewed rows.": "price_updates باید لیستی از ردیف های بررسی شده باشد."
+  "price_updates must be a list of reviewed rows.": "price_updates باید لیستی از ردیف های بررسی شده باشد.",
+  "Enter a valid non-negative quantity.": "یک مقدار غیر منفی معتبر وارد کنید.",
+  "Price updates can only be saved for purchase-order lines being received now.": "به‌روزرسانی‌های قیمت فقط برای خطوط سفارش خرید که اکنون دریافت می‌شوند ذخیره می‌شوند."
 }

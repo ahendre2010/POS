@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Roghnaigh soláthróir don bhaisc seo sula ndéanann tú gealltanas - ní féidir ordú ceannaigh a shábháil gan ceann.",
   "lang_po_receive_margin": "Corrlach % ar chostas - le fios praghsanna díolacháin",
   "lang_enter_a_valid_non_negative_quantity": "Cuir isteach cainníocht bhailí neamhdhiúltach.",
-  "lang_catalog_new_types_available": "cineálacha nua ar fáil"
+  "lang_catalog_new_types_available": "cineálacha nua ar fáil",
+  "lang_intake_rows_over_limit": "sraitheanna{pasted}pastáilte. Coinníonn baisc amháin sraitheanna soláthraithe {max} ar a mhéad. Sraitheanna thar an teorainn:{dropped}; níor cuireadh iad. Scoilt an sonrasc agus greamaigh an chuid eile mar an chéad bhaisc eile.",
+  "lang_po_receive_valid_number": "{item} : cuir isteach {field} bailí neamhdhiúltach ."
 }

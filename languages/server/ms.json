@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Persediaan ini telah pun selesai.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Akaun pengguna wujud tetapi cawangan kedai tiada; persediaan tidak boleh disambung semula.",
   "Your shop is ready.": "Kedai anda sudah siap.",
-  "price_updates must be a list of reviewed rows.": "price_updates mestilah senarai baris yang disemak."
+  "price_updates must be a list of reviewed rows.": "price_updates mestilah senarai baris yang disemak.",
+  "Enter a valid non-negative quantity.": "Masukkan kuantiti bukan negatif yang sah.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Kemas kini harga hanya boleh disimpan untuk baris pesanan belian yang diterima sekarang."
 }

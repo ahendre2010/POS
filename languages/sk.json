@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Pred potvrdením vyberte dodávateľa pre túto dávku - bez neho nie je možné objednávku uložiť.",
   "lang_po_receive_margin": "Marža % z nákladov – navrhuje predajné ceny",
   "lang_enter_a_valid_non_negative_quantity": "Zadajte platné nezáporné množstvo.",
-  "lang_catalog_new_types_available": "k dispozícii nové typy"
+  "lang_catalog_new_types_available": "k dispozícii nové typy",
+  "lang_intake_rows_over_limit": "{pasted} riadkov prilepených. Jedna dávka obsahuje najviac riadkov dodávateľa {max} . Riadky nad limit:{dropped}; neboli pridané. Rozdeľte faktúru a zvyšok prilepte ako ďalšiu dávku.",
+  "lang_po_receive_valid_number": "{item} : zadajte platný nezáporný {field} ."
 }

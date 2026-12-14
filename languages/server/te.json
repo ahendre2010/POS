@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "ఈ సెటప్ ఇప్పటికే పూర్తయింది.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "వినియోగదారు ఖాతాలు ఉన్నాయి కానీ దుకాణ శాఖ లేదు; సెటప్ పునఃప్రారంభించబడదు.",
   "Your shop is ready.": "మీ దుకాణం సిద్ధంగా ఉంది.",
-  "price_updates must be a list of reviewed rows.": "price_updates తప్పనిసరిగా సమీక్షించబడిన అడ్డు వరుసల జాబితా అయి ఉండాలి."
+  "price_updates must be a list of reviewed rows.": "price_updates తప్పనిసరిగా సమీక్షించబడిన అడ్డు వరుసల జాబితా అయి ఉండాలి.",
+  "Enter a valid non-negative quantity.": "చెల్లుబాటు అయ్యే నాన్-నెగటివ్ పరిమాణాన్ని నమోదు చేయండి.",
+  "Price updates can only be saved for purchase-order lines being received now.": "ఇప్పుడు అందుకుంటున్న కొనుగోలు-ఆర్డర్ లైన్‌ల కోసం మాత్రమే ధర అప్‌డేట్‌లు సేవ్ చేయబడతాయి."
 }

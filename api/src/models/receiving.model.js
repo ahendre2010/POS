@@ -2129,6 +2129,25 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     const noOfItems = data.items ? data.items.length : 0;
     const items = data.items || [];
 
+    /* Quantities are measurement input, not clamps. A negative count must
+       stop the whole receipt before any stock, tax or price write happens;
+       parseFloat's forgiving zero fallback is precisely how impossible
+       input used to become a successful save. */
+    for (const item of items) {
+      const rawQty = item && item.item_quantity;
+      const qty = Number(rawQty);
+      if (
+        typeof rawQty === 'boolean' ||
+        rawQty === null ||
+        rawQty === undefined ||
+        String(rawQty).trim() === '' ||
+        !Number.isFinite(qty) ||
+        qty < 0
+      ) {
+        return { status: false, data: null, message: 'Enter a valid non-negative quantity.' };
+      }
+    }
+
     const receivingItems = [];
     const discountData = [];
     const taxData = [];
@@ -2148,6 +2167,27 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
      * disagree about which of them happened. Rows the operator never touched
      * are absent from price_updates and stay exactly what they were.
      */
+    /* In the purchase-order receiving flow a zero-quantity line is deferred
+       stock, not a received line. It therefore cannot carry a price decision
+       in this write. Refuse the whole save rather than performing a partial
+       surprise: the operator can either receive the line or edit its price
+       deliberately in the catalogue. */
+    if (data.source_po_id && Array.isArray(data.price_updates)) {
+      const receivedIds = new Set(
+        items
+          .filter((item) => Number(item.item_quantity) > 0)
+          .map((item) => String(item.item_id))
+      );
+      const detached = data.price_updates.find((row) => row && row.item_id && !receivedIds.has(String(row.item_id)));
+      if (detached) {
+        return {
+          status: false,
+          data: null,
+          message: 'Price updates can only be saved for purchase-order lines being received now.',
+        };
+      }
+    }
+
     const receivingPricing = require('../services/receiving-pricing');
     const pricingCheck = await receivingPricing.validate(data.price_updates, {
       itemsCollection,

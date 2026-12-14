@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Nakumpleto na ang setup na ito.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Umiiral ang mga user account ngunit nawawala ang sangay ng tindahan; hindi maipagpatuloy ang pag-setup.",
   "Your shop is ready.": "Handa na ang iyong tindahan.",
-  "price_updates must be a list of reviewed rows.": "price_updates ay dapat na isang listahan ng mga nasuri na row."
+  "price_updates must be a list of reviewed rows.": "price_updates ay dapat na isang listahan ng mga nasuri na row.",
+  "Enter a valid non-negative quantity.": "Maglagay ng wastong di-negatibong dami.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Ang mga update sa presyo ay maaari lamang i-save para sa mga linya ng purchase-order na natatanggap ngayon."
 }

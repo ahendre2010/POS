@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "Taahhüt etmeden önce bu parti için bir tedarikçi seçin; bir satınalma siparişi, bu olmadan kaydedilemez.",
   "lang_po_receive_margin": "Maliyet marjı yüzdesi - satış fiyatları önerir",
   "lang_enter_a_valid_non_negative_quantity": "Negatif olmayan geçerli bir miktar girin.",
-  "lang_catalog_new_types_available": "yeni türler mevcut"
+  "lang_catalog_new_types_available": "yeni türler mevcut",
+  "lang_intake_rows_over_limit": "{pasted} satırları yapıştırıldı. Bir parti en fazla {max} tedarikçi satırını içerir. Sınırın üzerindeki satırlar:{dropped}; onlar eklenmedi. Faturayı bölün ve geri kalanını bir sonraki parti olarak yapıştırın.",
+  "lang_po_receive_valid_number": "{item} : negatif olmayan geçerli bir {field} girin."
 }

@@ -5876,5 +5876,7 @@
   "lang_intake_supplier_blocking": "Wählen Sie vor der Festlegung einen Lieferanten für diese Charge aus – ohne diesen kann eine Bestellung nicht gespeichert werden.",
   "lang_po_receive_margin": "Marge % auf die Kosten – schlägt Verkaufspreise vor",
   "lang_enter_a_valid_non_negative_quantity": "Geben Sie eine gültige, nicht negative Menge ein.",
-  "lang_catalog_new_types_available": "neue Typen verfügbar"
+  "lang_catalog_new_types_available": "neue Typen verfügbar",
+  "lang_intake_rows_over_limit": "{pasted} Zeilen eingefügt. Ein Stapel enthält höchstens {max} Lieferantenzeilen. Zeilen über dem Limit:{dropped}; sie wurden nicht hinzugefügt. Teilen Sie die Rechnung auf und fügen Sie den Rest als nächsten Stapel ein.",
+  "lang_po_receive_valid_number": "{item}: Geben Sie ein gültiges, nicht negatives {field} ein."
 }

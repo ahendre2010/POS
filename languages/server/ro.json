@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Această configurare a fost deja finalizată.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Conturi de utilizator există, dar filiala magazinului lipsește; configurarea nu poate fi reluată.",
   "Your shop is ready.": "Magazinul tău este gata.",
-  "price_updates must be a list of reviewed rows.": "price_updates trebuie să fie o listă de rânduri examinate."
+  "price_updates must be a list of reviewed rows.": "price_updates trebuie să fie o listă de rânduri examinate.",
+  "Enter a valid non-negative quantity.": "Introduceți o cantitate validă nenegativă.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Actualizările de preț pot fi salvate numai pentru liniile de comandă primite acum."
 }

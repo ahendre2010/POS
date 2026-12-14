@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Ово подешавање је већ завршено.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Кориснички налози постоје, али недостаје филијала продавнице; подешавање се не може наставити.",
   "Your shop is ready.": "Ваша радња је спремна.",
-  "price_updates must be a list of reviewed rows.": "прице_упдатес мора бити листа прегледаних редова."
+  "price_updates must be a list of reviewed rows.": "прице_упдатес мора бити листа прегледаних редова.",
+  "Enter a valid non-negative quantity.": "Унесите важећу ненегативну количину.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Ажурирања цена могу да се сачувају само за редове наруџбине за куповину који се сада примају."
 }

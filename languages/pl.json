@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Przed zatwierdzeniem wybierz dostawcę dla tej partii – bez niego nie można zapisać zamówienia zakupu.",
   "lang_po_receive_margin": "Marża % od kosztu - sugeruje ceny sprzedaży",
   "lang_enter_a_valid_non_negative_quantity": "Wprowadź prawidłową, nieujemną ilość.",
-  "lang_catalog_new_types_available": "dostępne nowe typy"
+  "lang_catalog_new_types_available": "dostępne nowe typy",
+  "lang_intake_rows_over_limit": "wklejono wiersze {pasted}. Jedna partia zawiera co najwyżej wiersze dostawców {max} . Wiersze przekraczające limit:{dropped}; nie zostały dodane. Podziel fakturę i wklej resztę jako następną partię.",
+  "lang_po_receive_valid_number": "{item}: wprowadź poprawną, nieujemną wartość {field} ."
 }

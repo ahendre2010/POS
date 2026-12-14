@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "コミットする前に、このバッチのサプライヤーを選択してください。サプライヤーがないと注文書を保存できません。",
   "lang_po_receive_margin": "原価に対するマージン % - 販売価格を提案します",
   "lang_enter_a_valid_non_negative_quantity": "負ではない有効な数量を入力してください。",
-  "lang_catalog_new_types_available": "新しいタイプが利用可能になりました"
+  "lang_catalog_new_types_available": "新しいタイプが利用可能になりました",
+  "lang_intake_rows_over_limit": "{pasted} 行が貼り付けられました。1つのバッチには最大 {max} 件の仕入先明細行を入れられます。上限を超えた行数: {dropped}。これらは追加されませんでした。納品書を分割し、残りを次のバッチとして貼り付けてください。",
+  "lang_po_receive_valid_number": "{item}: {field} には0以上の有効な数値を入力してください。"
 }

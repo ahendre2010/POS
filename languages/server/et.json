@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "See seadistus oli juba lõpetatud.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Kasutajakontod on olemas, kuid poe filiaal puudub; seadistamist ei saa jätkata.",
   "Your shop is ready.": "Teie pood on valmis.",
-  "price_updates must be a list of reviewed rows.": "Price_updates peab olema üle vaadatud ridade loend."
+  "price_updates must be a list of reviewed rows.": "Price_updates peab olema üle vaadatud ridade loend.",
+  "Enter a valid non-negative quantity.": "Sisestage kehtiv mittenegatiivne kogus.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Hinnavärskendusi saab salvestada ainult praegu vastuvõetavate ostu-tellimuste ridade puhul."
 }

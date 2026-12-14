@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "הגדרה זו כבר הושלמה.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "קיימים חשבונות משתמש אך סניף החנות חסר; ההגדרה לא יכולה להתחדש.",
   "Your shop is ready.": "החנות שלך מוכנה.",
-  "price_updates must be a list of reviewed rows.": "price_updates חייבת להיות רשימה של שורות שנבדקו."
+  "price_updates must be a list of reviewed rows.": "price_updates חייבת להיות רשימה של שורות שנבדקו.",
+  "Enter a valid non-negative quantity.": "הזן כמות לא שלילית חוקית.",
+  "Price updates can only be saved for purchase-order lines being received now.": "ניתן לשמור עדכוני מחירים רק עבור שורות הזמנת רכש המתקבלות כעת."
 }

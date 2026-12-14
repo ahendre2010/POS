@@ -498,6 +498,10 @@
         var sku = $tr.find('input[data-col="sku"]');
         if (!bulkGeneratedEditable(sku)) return;
         typeEngine().suggestSku(typeId, attributes, function (data) {
+            /* Consent is revocable while the server is thinking. A late
+               answer must not reintroduce the very generated value the
+               operator just withdrew. */
+            if (!PosnicPro.bulkitems.generationChoice().sku) return;
             if (!bulkGeneratedEditable(sku)) return; // the operator typed while the server thought
             sku.val(data.sku).attr('data-generated', '1');
             /* The SKU column lives behind 'More columns' - writing a value
@@ -507,7 +511,11 @@
                is always visible BEFORE the write. */
             if (!sku.is(':visible')) {
                 var mirror = sku.closest('tr').find('.bulk-status');
-                if (mirror.length && !$.trim(mirror.text() || '')) {
+                /* A mirror is a live copy of the generated value, not a
+                   one-time note. Replacing it when regeneration answers is
+                   the whole point; overwriting an unrelated validation error,
+                   however, would hide the operator's real problem. */
+                if (mirror.length && (!$.trim(mirror.text() || '') || mirror.attr('data-sku-mirror') === '1')) {
                     mirror.text('SKU: ' + data.sku).css('color', '#6c757d')
                         .attr('data-sku-mirror', '1');
                 }
@@ -577,6 +585,10 @@
         /* A hand edit claims the field; clearing it hands the field back. */
         $('#bulk_rows').on('input', 'input[data-col="name"], input[data-col="sku"]', function () {
             $(this).attr('data-generated', $.trim($(this).val() || '') ? '' : '1');
+            if ($(this).data('col') === 'sku') {
+                var status = $(this).closest('tr').find('.bulk-status[data-sku-mirror="1"]');
+                status.text('').removeAttr('data-sku-mirror').css('color', '');
+            }
         });
         /* Consent often arrives after the first rows are typed: ticking the
            box resolves every eligible row immediately. Unticking withdraws
@@ -586,7 +598,19 @@
                 $('#bulk_rows tr').each(function () { bulkScheduleGenerate($(this)); });
                 return;
             }
-            $('#bulk_rows input[data-col="sku"][data-generated="1"]').val('').removeAttr('data-generated');
+            Object.keys(bulkGenerateTimers).forEach(function (key) {
+                clearTimeout(bulkGenerateTimers[key]);
+                delete bulkGenerateTimers[key];
+            });
+            $('#bulk_rows input[data-col="sku"][data-generated="1"]').each(function () {
+                var row = $(this).closest('tr');
+                $(this).val('').removeAttr('data-generated');
+                /* With consent withdrawn there is no pending scheme SKU, so
+                   its hidden-column mirror and any generation warning must
+                   leave with the value itself. */
+                row.find('.bulk-status[data-sku-mirror="1"]')
+                    .text('').removeAttr('data-sku-mirror').css('color', '');
+            });
         });
     }
 
@@ -1329,9 +1353,17 @@
             // must never suggest that saved items were undone.
             $('#bulk_rows tr').each(function () {
                 if ($(this).data('saved')) return;
-                $(this).find('.bulk-cell').val('').prop('readonly', false).css('background', '');
-                $(this).find('.bulk-status').text('').removeAttr('title');
-                $(this).removeData('rowKey');
+                var row = $(this);
+                row.find('.bulk-cell').val('').prop('readonly', false).css('background', '')
+                    .removeAttr('data-generated');
+                /* Type and attribute inputs are row content too. Leaving them
+                   behind makes the next Save rediscover a row the operator
+                   just abandoned. */
+                row.find('select.bulk-type').val('').prop('disabled', false).css('background', '');
+                row.find('.bulk-attr').val('').prop('disabled', false).css('background', '');
+                if (typeEngine()) bulkRenderAttributes(row);
+                row.find('.bulk-status').text('').removeAttr('title').removeAttr('data-sku-mirror').css('color', '');
+                row.removeData('rowKey');
             });
             // Whatever the cleared rows were part of no longer exists; a fresh
             // grid is a fresh batch, and generation consent does not carry over.

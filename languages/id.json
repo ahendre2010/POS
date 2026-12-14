@@ -5876,5 +5876,7 @@
   "lang_intake_supplier_blocking": "Pilih pemasok untuk batch ini sebelum melakukan - pesanan pembelian tidak dapat disimpan tanpa pemasok.",
   "lang_po_receive_margin": "Margin% biaya - menyarankan harga jual",
   "lang_enter_a_valid_non_negative_quantity": "Masukkan kuantitas non-negatif yang valid.",
-  "lang_catalog_new_types_available": "tersedia tipe baru"
+  "lang_catalog_new_types_available": "tersedia tipe baru",
+  "lang_intake_rows_over_limit": "{pasted} baris ditempel. Satu batch menampung paling banyak baris pemasok {max} . Baris melebihi batas:{dropped}; mereka tidak ditambahkan. Pisahkan faktur dan tempelkan sisanya sebagai batch berikutnya.",
+  "lang_po_receive_valid_number": "{item} : masukkan {field} non-negatif yang valid."
 }

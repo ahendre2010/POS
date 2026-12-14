@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Usanidi huu ulikuwa tayari umekamilika.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Akaunti za watumiaji zipo lakini tawi la duka halipo; usanidi hauwezi kuendelea.",
   "Your shop is ready.": "Duka lako liko tayari.",
-  "price_updates must be a list of reviewed rows.": "price_updates lazima iwe orodha ya safu mlalo zilizokaguliwa."
+  "price_updates must be a list of reviewed rows.": "price_updates lazima iwe orodha ya safu mlalo zilizokaguliwa.",
+  "Enter a valid non-negative quantity.": "Weka kiasi halali kisicho hasi.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Masasisho ya bei yanaweza tu kuhifadhiwa kwa laini za maagizo ya ununuzi zinazopokelewa sasa."
 }

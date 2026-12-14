@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Ez a beállítás már befejeződött.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Felhasználói fiókok léteznek, de az üzletág hiányzik; a beállítás nem folytatódhat.",
   "Your shop is ready.": "Az üzleted készen áll.",
-  "price_updates must be a list of reviewed rows.": "A price_updates paraméternek a felülvizsgált sorok listájának kell lennie."
+  "price_updates must be a list of reviewed rows.": "A price_updates paraméternek a felülvizsgált sorok listájának kell lennie.",
+  "Enter a valid non-negative quantity.": "Adjon meg egy érvényes, nem negatív mennyiséget.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Az árfrissítések csak a most beérkező beszerzési-rendelési sorokhoz menthetők."
 }

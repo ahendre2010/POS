@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "在提交之前选择该批次的供应商 - 如果没有供应商，则无法保存采购订单。",
   "lang_po_receive_margin": "成本利润率 % - 建议售价",
   "lang_enter_a_valid_non_negative_quantity": "输入有效的非负数量。",
-  "lang_catalog_new_types_available": "可用新类型"
+  "lang_catalog_new_types_available": "可用新类型",
+  "lang_intake_rows_over_limit": "{pasted} 行已粘贴。一批最多容纳 {max} 供应商行。超出限制的行数：{dropped}；他们没有被添加。拆分发票并将其余部分粘贴为下一批。",
+  "lang_po_receive_valid_number": "{item} ：输入有效的非负 {field} 。"
 }

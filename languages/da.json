@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Vælg en leverandør til denne batch, før du forpligter dig - en indkøbsordre kan ikke gemmes uden en.",
   "lang_po_receive_margin": "Margin % på omkostninger - antyder salgspriser",
   "lang_enter_a_valid_non_negative_quantity": "Indtast en gyldig ikke-negativ mængde.",
-  "lang_catalog_new_types_available": "nye typer tilgængelige"
+  "lang_catalog_new_types_available": "nye typer tilgængelige",
+  "lang_intake_rows_over_limit": "{pasted} rækker indsat. En batch rummer højst {max} leverandørrækker. Rækker over grænsen:{dropped}; de blev ikke tilføjet. Opdel fakturaen og indsæt resten som næste batch.",
+  "lang_po_receive_valid_number": "{item} : indtast en gyldig ikke-negativ {field} ."
 }

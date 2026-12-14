@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "ارتکاب کرنے سے پہلے اس بیچ کے لیے ایک سپلائر کا انتخاب کریں - خریداری کا آرڈر بغیر کسی کے محفوظ نہیں کیا جا سکتا۔",
   "lang_po_receive_margin": "لاگت پر مارجن % - قیمت فروخت کرنے کی تجویز کرتا ہے۔",
   "lang_enter_a_valid_non_negative_quantity": "ایک درست غیر منفی مقدار درج کریں۔",
-  "lang_catalog_new_types_available": "نئی اقسام دستیاب ہیں۔"
+  "lang_catalog_new_types_available": "نئی اقسام دستیاب ہیں۔",
+  "lang_intake_rows_over_limit": "{pasted} قطاریں پیسٹ کی گئیں۔ ایک بیچ میں زیادہ سے زیادہ {max} سپلائر کی قطاریں ہوتی ہیں۔ حد سے زیادہ قطاریں:{dropped}; انہیں شامل نہیں کیا گیا. انوائس کو تقسیم کریں اور باقی کو اگلے بیچ کے طور پر چسپاں کریں۔",
+  "lang_po_receive_valid_number": "{item} : ایک درست غیر منفی {field} درج کریں۔"
 }

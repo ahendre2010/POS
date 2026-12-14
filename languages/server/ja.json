@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "This setup was already completed.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "User accounts exist but the shop branch is missing; setup cannot resume. ",
   "Your shop is ready.": "Your shop is ready.",
-  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows."
+  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows.",
+  "Enter a valid non-negative quantity.": "負ではない有効な数量を入力してください。",
+  "Price updates can only be saved for purchase-order lines being received now.": "価格更新は、現在受信中の発注明細行についてのみ保存できます。"
 }

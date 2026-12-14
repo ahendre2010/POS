@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Din is-setup kienet diġà tlestiet.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Kontijiet tal-utenti jeżistu iżda l-fergħa tal-ħanut hija nieqsa; setup ma jistax jerġa' jibda.",
   "Your shop is ready.": "Il-ħanut tiegħek lest.",
-  "price_updates must be a list of reviewed rows.": "price_updates għandha tkun lista ta' ringieli riveduti."
+  "price_updates must be a list of reviewed rows.": "price_updates għandha tkun lista ta' ringieli riveduti.",
+  "Enter a valid non-negative quantity.": "Daħħal kwantità valida mhux negattiva.",
+  "Price updates can only be saved for purchase-order lines being received now.": "L-aġġornamenti tal-prezzijiet jistgħu jiġu ssejvjati biss għal linji ta' ordni ta' xiri li qed jiġu riċevuti issa."
 }

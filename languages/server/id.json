@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Penyiapan ini sudah selesai.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Akun pengguna ada tetapi cabang toko tidak ada; pengaturan tidak dapat dilanjutkan.",
   "Your shop is ready.": "Toko Anda sudah siap.",
-  "price_updates must be a list of reviewed rows.": "price_updates harus berupa daftar baris yang ditinjau."
+  "price_updates must be a list of reviewed rows.": "price_updates harus berupa daftar baris yang ditinjau.",
+  "Enter a valid non-negative quantity.": "Masukkan kuantitas non-negatif yang valid.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Pembaruan harga hanya dapat disimpan untuk jalur pesanan pembelian yang diterima sekarang."
 }

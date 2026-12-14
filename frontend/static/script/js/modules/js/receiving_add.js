@@ -2217,7 +2217,7 @@ PosnicPro.purchaseorders = {
         self._chrome();
         self.loadList(1);
         /* which kind lives at this id? a receiving answers; a PO does not */
-        PosnicPro.get('receivings/' + id, function (r) {
+        PosnicPro.get({ url: 'receivings/' + id, quietStatuses: [404] }, function (r) {
             if (r && r.type === 'success' && r.data) { self.openDoc('purchase', id); }
             else { self.openDoc('po', id); }
         }, function () { self.openDoc('po', id); });
@@ -3176,6 +3176,31 @@ PosnicPro.purchaseorders = {
          * walk straight past it. The server refuses the same write; catching
          * it here names the line before anything happened.
          */
+        var numericProblem = null;
+        st.lines.forEach(function (line, idx) {
+            [
+                { key: 'qty', cls: 'qty', label: PosnicPro.i18n.t('lang_po_receive_qty', 'Receive qty') },
+                { key: 'cost', cls: 'cost', label: PosnicPro.i18n.t('lang_unit_cost', 'Unit cost') },
+                { key: 'selling', cls: 'selling', label: PosnicPro.i18n.t('lang_selling_price', 'Selling price') },
+                { key: 'mrp', cls: 'mrp', label: PosnicPro.i18n.t('lang_mrp_price', 'MRP') }
+            ].forEach(function (field) {
+                var n = Number(line[field.key]);
+                if ((!Number.isFinite(n) || n < 0) && !numericProblem) {
+                    numericProblem = { line: line, idx: idx, field: field };
+                }
+            });
+        });
+        if (numericProblem) {
+            var message = PosnicPro.i18n.t(
+                'lang_po_receive_valid_number',
+                '{item}: enter a valid non-negative {field}.'
+            ).replace('{item}', numericProblem.line.item_name)
+                .replace('{field}', numericProblem.field.label);
+            PosnicPro.alert('error', message);
+            var badInput = $('.po-receive-' + numericProblem.field.cls + '[data-idx="' + numericProblem.idx + '"]');
+            badInput.addClass('is-invalid').attr('aria-invalid', 'true').trigger('focus');
+            return;
+        }
         var offender = null;
         st.lines.forEach(function (line) {
             if ((Number(line.qty) || 0) > (Number(line.outstanding) || 0) && !offender) { offender = line; }
@@ -3212,6 +3237,11 @@ PosnicPro.purchaseorders = {
          */
         var mrpProblem = null;
         st.lines.forEach(function (line) {
+            /* A quantity of zero leaves the line for a later delivery. It is
+               not a receiving of that item, so it cannot carry a catalogue
+               price decision either - otherwise merely reviewing prices on a
+               skipped line silently reprices stock that never arrived. */
+            if ((Number(line.qty) || 0) <= 0) { return; }
             var selling = Number(line.selling);
             var mrp = Number(line.mrp);
             var changed = {};
@@ -3292,11 +3322,12 @@ $(document).on('input', '.po-receive-selling, .po-receive-mrp', function () {
     if (!line) { return; }
     /* A hand edit is a decision: the margin suggestion never overwrites a
        row the operator priced themselves. */
+    $(this).removeClass('is-invalid').removeAttr('aria-invalid');
     if ($(this).hasClass('po-receive-selling')) {
-        line.selling = Math.max(0, Number($(this).val()) || 0);
+        line.selling = Number($(this).val()) || 0;
         line.sellingDirty = true;
     } else {
-        line.mrp = Math.max(0, Number($(this).val()) || 0);
+        line.mrp = Number($(this).val()) || 0;
         line.mrpDirty = true;
     }
 });
@@ -3304,9 +3335,10 @@ $(document).on('input', '.po-receive-qty, .po-receive-cost', function () {
     var st = PosnicPro.purchaseorders._receive;
     var line = st && st.lines[Number($(this).data('idx'))];
     if (!line) { return; }
-    if ($(this).hasClass('po-receive-qty')) { line.qty = Math.max(0, Number($(this).val()) || 0); }
+    $(this).removeClass('is-invalid').removeAttr('aria-invalid');
+    if ($(this).hasClass('po-receive-qty')) { line.qty = Number($(this).val()) || 0; }
     else {
-        line.cost = Math.max(0, Number($(this).val()) || 0);
+        line.cost = Number($(this).val()) || 0;
         /* The cost is the margin's basis: a cost corrected at the dock
            re-suggests the rows the operator has not priced by hand. */
         PosnicPro.purchaseorders.applyReceiveMargin();

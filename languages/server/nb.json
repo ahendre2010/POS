@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Dette oppsettet var allerede fullført.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Det finnes brukerkontoer, men butikkfilialen mangler; oppsettet kan ikke gjenopptas.",
   "Your shop is ready.": "Butikken din er klar.",
-  "price_updates must be a list of reviewed rows.": "price_updates må være en liste over gjennomgåtte rader."
+  "price_updates must be a list of reviewed rows.": "price_updates må være en liste over gjennomgåtte rader.",
+  "Enter a valid non-negative quantity.": "Angi et gyldig ikke-negativt antall.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Prisoppdateringer kan kun lagres for innkjøpsordrelinjer som mottas nå."
 }

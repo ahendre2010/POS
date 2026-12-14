@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "Chọn nhà cung cấp cho lô này trước khi cam kết - đơn đặt hàng không thể được lưu nếu không có nhà cung cấp.",
   "lang_po_receive_margin": "Tỷ lệ % trên chi phí - gợi ý giá bán",
   "lang_enter_a_valid_non_negative_quantity": "Nhập số lượng không âm hợp lệ.",
-  "lang_catalog_new_types_available": "các loại mới có sẵn"
+  "lang_catalog_new_types_available": "các loại mới có sẵn",
+  "lang_intake_rows_over_limit": "hàng{pasted}được dán. Một lô chứa tối đa các hàng nhà cung cấp {max} . Hàng vượt quá giới hạn:{dropped}; họ đã không được thêm vào. Tách hóa đơn và dán phần còn lại làm đợt tiếp theo.",
+  "lang_po_receive_valid_number": "{item} : nhập {field} không âm hợp lệ."
 }

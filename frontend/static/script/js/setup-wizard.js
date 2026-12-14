@@ -150,6 +150,20 @@
     if (PosnicSetup.step > 1) showStep(PosnicSetup.step - 1);
   }
 
+  /* Browser forms treat Enter in a text input as an implicit submit, even
+     while the submit button is hidden on an earlier step. The one-shot
+     install must never ride that path: Enter moves the wizard forward like
+     the Next button until Finish, where it simply stays in the field. The
+     irreversible POST belongs only to the visible Create-my-shop click. */
+  function handleFormEnter(event) {
+    if (event.key !== 'Enter') return;
+    const target = event.target;
+    if (!target || !target.matches || !target.matches('input, select')) return;
+    if (target.type === 'checkbox' || target.type === 'radio' || target.type === 'button' || target.type === 'submit') return;
+    event.preventDefault();
+    if (PosnicSetup.step < PosnicSetup.maxStep) next();
+  }
+
   /* -------------------------------------------------------------- catalog */
 
   function selectedCategories() {
@@ -453,10 +467,11 @@
        asked belongs here - identity AND the consequential choices: where
        the shop is, how items will be coded, how receipts will print. A
        review that omits a choice cannot catch its mistake. */
+    const categoryCount = selectedCategories().length;
     const lines = [
       value('sw_shop_name'),
       value('sw_username') + ' · ' + value('sw_email'),
-      selectedCategories().length + ' business categories',
+      categoryCount + (categoryCount === 1 ? ' business category' : ' business categories'),
     ];
     const place = [value('sw_shop_state'), value('sw_shop_country')].filter(Boolean).join(', ');
     if (place) lines.push(place);
@@ -470,8 +485,11 @@
         (found ? found.sub.label : sub) + ' ' + t('pattern') + ': ' + overrides[sub]
       );
     }
-    const paper = value('sw_paper') || 'thermal';
-    lines.push(t('Receipt paper') + ': ' + paper);
+    const paperSelect = $('sw_paper');
+    const paperOption =
+      paperSelect && paperSelect.selectedOptions && paperSelect.selectedOptions[0];
+    const paperLabel = paperOption ? paperOption.textContent.trim() : value('sw_paper') || 'thermal';
+    lines.push(t('Receipt paper') + ': ' + paperLabel);
     if (value('sw_header')) lines.push(t('Receipt header') + ': ' + value('sw_header'));
     if (value('sw_footer')) lines.push(t('Receipt footer') + ': ' + value('sw_footer'));
     host.innerHTML = '';
@@ -576,8 +594,12 @@
   async function submit(event) {
     if (event && event.preventDefault) event.preventDefault();
     if (PosnicSetup.submitted) return false;
-    /* Steps validate before advancing, but a fast finger on Enter can reach
-       the finish button early - check every step once more here. */
+    /* A submit event before the review step is an implicit browser submit,
+       never an informed install decision. Swallow it instead of posting the
+       one-shot wizard while the Finish summary and credentials are hidden. */
+    if (PosnicSetup.step !== PosnicSetup.maxStep || PosnicSetup.result) return false;
+    /* Steps validate before advancing, but a fast finger can still reach
+       this handler through a programmatic submit - check every step once. */
     for (let s = 1; s <= 3; s++) {
       const problem = validateStep(s);
       if (problem) {
@@ -822,6 +844,7 @@
     if (form) {
       form.style.display = '';
       form.addEventListener('submit', submit);
+      form.addEventListener('keydown', handleFormEnter);
     }
 
     /* This machine's own setup proof. Not being given it just means the

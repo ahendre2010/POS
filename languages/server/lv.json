@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Šī iestatīšana jau ir pabeigta.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Lietotāju konti pastāv, bet nav veikala filiāles; iestatīšanu nevar atsākt.",
   "Your shop is ready.": "Jūsu veikals ir gatavs.",
-  "price_updates must be a list of reviewed rows.": "Price_updates ir jābūt pārskatīto rindu sarakstam."
+  "price_updates must be a list of reviewed rows.": "Price_updates ir jābūt pārskatīto rindu sarakstam.",
+  "Enter a valid non-negative quantity.": "Ievadiet derīgu daudzumu, kas nav negatīvs.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Cenu atjauninājumus var saglabāt tikai tām pirkuma-pasūtījumu rindām, kas tiek saņemtas tagad."
 }

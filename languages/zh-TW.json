@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "在提交之前選擇該批次的供應商 - 如果沒有供應商，則無法儲存採購訂單。",
   "lang_po_receive_margin": "成本利潤率 % - 建議售價",
   "lang_enter_a_valid_non_negative_quantity": "輸入有效的非負數量。",
-  "lang_catalog_new_types_available": "可用新類型"
+  "lang_catalog_new_types_available": "可用新類型",
+  "lang_intake_rows_over_limit": "{pasted} 行已貼上。一批最多容納 {max} 供應商行。超出限制的行数：{dropped}；他们没有被添加。拆分发票并将其余部分粘贴为下一批。",
+  "lang_po_receive_valid_number": "{item} ：輸入有效的非負 {field} 。"
 }

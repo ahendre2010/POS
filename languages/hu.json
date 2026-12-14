@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Az elköteleződés előtt válasszon szállítót ehhez a köteghez – egy beszerzési rendelést nem lehet elmenteni anélkül.",
   "lang_po_receive_margin": "A költségek fedezete % – eladási árakat javasol",
   "lang_enter_a_valid_non_negative_quantity": "Adjon meg egy érvényes, nem negatív mennyiséget.",
-  "lang_catalog_new_types_available": "új típusok állnak rendelkezésre"
+  "lang_catalog_new_types_available": "új típusok állnak rendelkezésre",
+  "lang_intake_rows_over_limit": "{pasted} sorok beillesztve. Egy tétel legfeljebb {max} beszállítói sort tartalmaz. Határon túli sorok:{dropped}; nem adták hozzá. Ossza fel a számlát, és illessze be a többit a következő kötegként.",
+  "lang_po_receive_valid_number": "{item} : adjon meg egy érvényes, nem negatív {field} értéket."
 }

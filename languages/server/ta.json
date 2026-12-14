@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "இந்த அமைப்பு ஏற்கனவே முடிந்தது.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "பயனர் கணக்குகள் உள்ளன ஆனால் கடை கிளை இல்லை; அமைப்பை மீண்டும் தொடங்க முடியாது.",
   "Your shop is ready.": "உங்கள் கடை தயாராக உள்ளது.",
-  "price_updates must be a list of reviewed rows.": "price_updates என்பது மதிப்பாய்வு செய்யப்பட்ட வரிசைகளின் பட்டியலாக இருக்க வேண்டும்."
+  "price_updates must be a list of reviewed rows.": "price_updates என்பது மதிப்பாய்வு செய்யப்பட்ட வரிசைகளின் பட்டியலாக இருக்க வேண்டும்.",
+  "Enter a valid non-negative quantity.": "சரியான எதிர்மறை அல்லாத அளவை உள்ளிடவும்.",
+  "Price updates can only be saved for purchase-order lines being received now.": "இப்போது பெறப்படும் கொள்முதல்-ஆர்டர் வரிகளுக்கு மட்டுமே விலை புதுப்பிப்புகள் சேமிக்கப்படும்."
 }

@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Choose a supplier for this batch before committing - a purchase order cannot be saved without one.",
   "lang_po_receive_margin": "Margin % sa gastos - nagmumungkahi ng mga presyo ng pagbebenta",
   "lang_enter_a_valid_non_negative_quantity": "Maglagay ng wastong di-negatibong dami.",
-  "lang_catalog_new_types_available": "magagamit ang mga bagong uri"
+  "lang_catalog_new_types_available": "magagamit ang mga bagong uri",
+  "lang_intake_rows_over_limit": "{pasted} na mga row ang na-paste. Ang isang batch ay mayroong pinakamaraming {max} na hanay ng supplier. Mga row na lampas sa limitasyon:{dropped}; hindi sila idinagdag. Hatiin ang invoice at i-paste ang natitira bilang susunod na batch.",
+  "lang_po_receive_valid_number": "{item} : maglagay ng wastong di-negatibong {field} ."
 }
