@@ -2448,7 +2448,7 @@
   "lang_movement_2": "κίνηση",
   "lang_movements": "κινήσεις",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Τιμή Mrp",
+  "lang_mrp_price": "Τιμή MRP",
   "lang_mrp_price_2": "MRPτιμή",
   "lang_mrp_title": "Ποσό M.R.P",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "δεν μπορεί να είναι αρνητικό",
   "lang_intake_supplier_blocking": "Επιλέξτε έναν προμηθευτή για αυτήν την παρτίδα προτού δεσμευτείτε - μια παραγγελία αγοράς δεν μπορεί να αποθηκευτεί χωρίς μία.",
   "lang_po_receive_margin": "Περιθώριο % επί του κόστους - προτείνει τιμές πώλησης",
-  "lang_enter_a_valid_non_negative_quantity": "Εισαγάγετε μια έγκυρη μη αρνητική ποσότητα."
+  "lang_enter_a_valid_non_negative_quantity": "Εισαγάγετε μια έγκυρη μη αρνητική ποσότητα.",
+  "lang_catalog_new_types_available": "διαθέσιμοι νέοι τύποι"
 }

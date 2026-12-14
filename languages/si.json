@@ -5875,5 +5875,6 @@
   "lang_bulk_not_negative": "සෘණ විය නොහැක",
   "lang_intake_supplier_blocking": "සිදු කිරීමට පෙර මෙම කණ්ඩායම සඳහා සැපයුම්කරුවෙකු තෝරන්න - එකක් නොමැතිව මිලදී ගැනීමේ ඇණවුමක් සුරැකිය නොහැක.",
   "lang_po_receive_margin": "පිරිවැය මත ආන්තිකය% - විකුණුම් මිල යෝජනා කරයි",
-  "lang_enter_a_valid_non_negative_quantity": "වලංගු සෘණ නොවන ප්‍රමාණයක් ඇතුළත් කරන්න."
+  "lang_enter_a_valid_non_negative_quantity": "වලංගු සෘණ නොවන ප්‍රමාණයක් ඇතුළත් කරන්න.",
+  "lang_catalog_new_types_available": "ලබා ගත හැකි නව වර්ග"
 }

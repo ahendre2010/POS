@@ -2457,7 +2457,7 @@
   "lang_movement_2": "运动",
   "lang_movements": "运动",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp 价格",
+  "lang_mrp_price": "MRP 价格",
   "lang_mrp_price_2": "MRP价格",
   "lang_mrp_title": "M.RP 金额",
   "lang_msi": "MSI",
@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "不能为负数",
   "lang_intake_supplier_blocking": "在提交之前选择该批次的供应商 - 如果没有供应商，则无法保存采购订单。",
   "lang_po_receive_margin": "成本利润率 % - 建议售价",
-  "lang_enter_a_valid_non_negative_quantity": "输入有效的非负数量。"
+  "lang_enter_a_valid_non_negative_quantity": "输入有效的非负数量。",
+  "lang_catalog_new_types_available": "可用新类型"
 }

@@ -2448,7 +2448,7 @@
   "lang_movement_2": "bevegelse",
   "lang_movements": "bevegelser",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp pris",
+  "lang_mrp_price": "MRP pris",
   "lang_mrp_price_2": "MRPpris",
   "lang_mrp_title": "MRP Beløp",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "kan ikke være negativ",
   "lang_intake_supplier_blocking": "Velg en leverandør for denne batchen før du forplikter deg - en innkjøpsordre kan ikke lagres uten en.",
   "lang_po_receive_margin": "Margin % på kostnad - antyder salgspriser",
-  "lang_enter_a_valid_non_negative_quantity": "Angi et gyldig ikke-negativt antall."
+  "lang_enter_a_valid_non_negative_quantity": "Angi et gyldig ikke-negativt antall.",
+  "lang_catalog_new_types_available": "nye typer tilgjengelig"
 }

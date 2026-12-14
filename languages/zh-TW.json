@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "不能為負數",
   "lang_intake_supplier_blocking": "在提交之前選擇該批次的供應商 - 如果沒有供應商，則無法儲存採購訂單。",
   "lang_po_receive_margin": "成本利潤率 % - 建議售價",
-  "lang_enter_a_valid_non_negative_quantity": "輸入有效的非負數量。"
+  "lang_enter_a_valid_non_negative_quantity": "輸入有效的非負數量。",
+  "lang_catalog_new_types_available": "可用新類型"
 }

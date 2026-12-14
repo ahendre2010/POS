@@ -2448,7 +2448,7 @@
   "lang_movement_2": "gibanje",
   "lang_movements": "gibi",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp cena",
+  "lang_mrp_price": "MRP cena",
   "lang_mrp_price_2": "MRPcena",
   "lang_mrp_title": "M.R.P Znesek",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "ne more biti negativna",
   "lang_intake_supplier_blocking": "Izberite dobavitelja za to serijo, preden se zavežete – naročila ni mogoče shraniti brez njega.",
   "lang_po_receive_margin": "Marža % na stroške - predlaga prodajne cene",
-  "lang_enter_a_valid_non_negative_quantity": "Vnesite veljavno nenegativno količino."
+  "lang_enter_a_valid_non_negative_quantity": "Vnesite veljavno nenegativno količino.",
+  "lang_catalog_new_types_available": "na voljo nove vrste"
 }

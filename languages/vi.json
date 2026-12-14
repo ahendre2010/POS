@@ -2459,7 +2459,7 @@
   "lang_movement_2": "phong trào",
   "lang_movements": "chuyển động",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Giá Mrp",
+  "lang_mrp_price": "Giá MRP",
   "lang_mrp_price_2": "MRPgiá",
   "lang_mrp_title": "Số tiền MRP",
   "lang_msi": "MSI",
@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "không thể âm",
   "lang_intake_supplier_blocking": "Chọn nhà cung cấp cho lô này trước khi cam kết - đơn đặt hàng không thể được lưu nếu không có nhà cung cấp.",
   "lang_po_receive_margin": "Tỷ lệ % trên chi phí - gợi ý giá bán",
-  "lang_enter_a_valid_non_negative_quantity": "Nhập số lượng không âm hợp lệ."
+  "lang_enter_a_valid_non_negative_quantity": "Nhập số lượng không âm hợp lệ.",
+  "lang_catalog_new_types_available": "các loại mới có sẵn"
 }

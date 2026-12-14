@@ -2448,7 +2448,7 @@
   "lang_movement_2": "hnutí",
   "lang_movements": "pohyby",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Cena Mrp",
+  "lang_mrp_price": "Cena MRP",
   "lang_mrp_price_2": "MRPcena",
   "lang_mrp_title": "M.R.P Částka",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "nemůže být negativní",
   "lang_intake_supplier_blocking": "Před potvrzením vyberte dodavatele pro tuto dávku - bez něj nelze objednávku uložit.",
   "lang_po_receive_margin": "Marže % z nákladů – navrhuje prodejní ceny",
-  "lang_enter_a_valid_non_negative_quantity": "Zadejte platné nezáporné množství."
+  "lang_enter_a_valid_non_negative_quantity": "Zadejte platné nezáporné množství.",
+  "lang_catalog_new_types_available": "k dispozici nové typy"
 }

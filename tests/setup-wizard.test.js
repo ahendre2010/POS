@@ -254,6 +254,39 @@ test('expanding is purely presentational - the subcategory checkbox still select
   } finally { window.close(); }
 });
 
+test('the vertical checkbox cascades over its subcategories without becoming a selection itself', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    /* QA round-5 added a bulk gesture per vertical. It must fan out to the
+       leaf boxes - the seed only understands subcategories - and must never
+       join the payload itself. */
+    const cascade = d.querySelector('#sw_catalog input.vertical-cascade[aria-label="Garment & Apparel Stores"]');
+    assert.ok(cascade, 'one cascade box per vertical');
+    /* A bare checkbox reports the default value 'on'; what makes the
+       cascade unselectable is the missing data-vertical leaf marker, so
+       selectedCategories never picks it up. */
+    assert.ok(!cascade.hasAttribute('data-vertical'), 'the cascade is not a leaf selection');
+    assert.ok(!window.PosnicSetup.selectedCategories().includes('on'), 'the gesture itself never enters the payload');
+    cascade.click();
+    assert.deepEqual(window.PosnicSetup.selectedCategories().sort(), ['inner-wear', 'readymade-store'],
+      'checking the vertical checks every subcategory beneath it');
+    cascade.click();
+    assert.deepEqual(window.PosnicSetup.selectedCategories(), [], 'and clears them again');
+    /* A partial pick mirrors back as indeterminate, not checked. */
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
+    assert.equal(cascade.indeterminate, true, 'a partial pick is neither all-on nor all-off');
+    assert.equal(cascade.checked, false);
+    d.querySelector('#sw_catalog input[type=checkbox][value="readymade-store"]').click();
+    assert.equal(cascade.checked, true, 'all-on mirrors back as checked');
+    assert.equal(cascade.indeterminate, false);
+    /* The cascade gesture does not toggle the disclosure it lives in. */
+    const group = cascade.closest('details.vertical');
+    assert.equal(group.open, false, 'disclosure untouched by the bulk gesture');
+  } finally { window.close(); }
+});
+
 test('one business SKU editor has a live example and adopts the vertical suggestion until edited', async () => {
   const { window } = boot();
   try {
@@ -374,7 +407,7 @@ test('step 3 requires at least one business category', async () => {
     fillOwner(window);
     window.PosnicSetup.showStep(3);
     assert.equal(window.PosnicSetup.next(), false, 'nothing chosen, no advance');
-    d.querySelector('#sw_catalog input[type=checkbox]').click();
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
     assert.equal(window.PosnicSetup.next(), true, 'one chosen advances');
   } finally { window.close(); }
 });
@@ -403,7 +436,7 @@ test('the shop profile step carries an optional GSTIN input into the payload', a
     assert.equal(gstin.required, false, 'never required');
     fillOwner(window);
     gstin.value = '22AAAAA0000A1Z5';
-    d.querySelector('#sw_catalog input[type=checkbox]').click();
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
     window.PosnicSetup.showStep(5);
     const payload = window.PosnicSetup.collectPayload();
     assert.equal(payload.shop.gstin, '22AAAAA0000A1Z5');
@@ -435,7 +468,7 @@ test('submit posts the full wizard payload once, with a stable setup_id', async 
     const d = window.document;
     fillOwner(window);
     d.getElementById('sw_shop_gstin').value = '22AAAAA0000A1Z5';
-    d.querySelector('#sw_catalog input[type=checkbox]').click();
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
     d.getElementById('sw_header').value = 'Corner Textiles';
     /* add one explicit subcategory exception so the payload carries it */
     d.getElementById('sw_override_template').value = '{type}-{size}-{seq:4}';
@@ -478,7 +511,7 @@ test('a failed submit shows the server message and keeps the finish button', asy
     await flush();
     const d = window.document;
     fillOwner(window);
-    d.querySelector('#sw_catalog input[type=checkbox]').click();
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
     window.PosnicSetup.showStep(5);
     await window.PosnicSetup.submit();
     assert.match(d.getElementById('setup_error').textContent, /business subcategory/);
@@ -594,7 +627,7 @@ test('the submit payload carries the dropdown-derived country_id, state and curr
     pickCountry(window, 'India');
     await flush();
     d.getElementById('sw_shop_state').value = 'Tamil Nadu';
-    d.querySelector('#sw_catalog input[type=checkbox]').click();
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
     window.PosnicSetup.showStep(5);
     await window.PosnicSetup.submit();
     const posts = requests.filter((r) => r.url.includes('api/install/wizard'));

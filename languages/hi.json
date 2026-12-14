@@ -5875,5 +5875,6 @@
   "lang_bulk_not_negative": "नकारात्मक नहीं हो सकता",
   "lang_intake_supplier_blocking": "इस बैच के लिए प्रतिबद्ध होने से पहले एक सप्लायर चुनें - एक खरीद ऑर्डर को उसके बिना सहेजा नहीं जा सकता।",
   "lang_po_receive_margin": "लागत पर मार्जिन % - बिक्री मूल्यों का सुझाव देता है",
-  "lang_enter_a_valid_non_negative_quantity": "एक वैध गैर-नकारात्मक मात्रा दर्ज करें."
+  "lang_enter_a_valid_non_negative_quantity": "एक वैध गैर-नकारात्मक मात्रा दर्ज करें.",
+  "lang_catalog_new_types_available": "नए प्रकार उपलब्ध हैं"
 }

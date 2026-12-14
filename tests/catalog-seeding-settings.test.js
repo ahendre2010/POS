@@ -38,6 +38,15 @@ const MENU = {
       label: 'Grocery',
       subcategories: [
         { id: 'staples', label: 'Staples', itemTypeCount: 9, seeded: false },
+        {
+          /* Seeded in an earlier catalog version; the catalog has since
+             grown two types this branch does not carry. The server annotates
+             exactly this pairing, and the row must stay marked AND
+             reselectable - reseeding is how the additions arrive. */
+          id: 'spices', label: 'Spices', itemTypeCount: 6, seeded: true,
+          newTypesAvailable: true, newTypeCount: 2,
+          itemTypes: [{ name: 'Turmeric', code: 'TUR', hsn: '0910', gstRule: 'food-basic' }],
+        },
       ],
     },
   ],
@@ -170,13 +179,22 @@ test('the tree renders verticals with subcategories and marks the seeded ones', 
     openTab($);
     await wait(10);
     const labels = $('#catalog_seed_tree .catalog-subcategory');
-    assert.equal(labels.length, 3, 'every subcategory of every vertical renders');
-    const seeded = $('#catalog_seed_tree .catalog-subcategory.catalog-seeded input');
-    assert.equal(seeded.length, 1, 'exactly the seeded subcategory is marked');
-    assert.equal(seeded.val(), 'inner-wear');
-    assert.ok(!seeded.prop('disabled'), 'a seeded subcategory can be chosen again after catalog growth');
-    assert.ok(!seeded.prop('checked'), 'but reseeding is never preselected without the operator opting in');
-    assert.ok(/already seeded/.test($('#catalog_seed_tree .catalog-seeded').text()));
+    assert.equal(labels.length, 4, 'every subcategory of every vertical renders');
+    /* Both seeded rows carry the marker, but they are not the same row:
+       fully seeded is done, seeded-with-additions is a choice. */
+    const seeded = $('#catalog_seed_tree .catalog-subcategory.catalog-seeded');
+    assert.equal(seeded.length, 2, 'exactly the seeded subcategories are marked');
+    assert.ok(/already seeded/.test(seeded.first().text()));
+    const fullySeeded = $('.catalog-seed-check[value="inner-wear"]');
+    assert.ok(fullySeeded.prop('checked'), 'a fully seeded line reads as done');
+    assert.ok(fullySeeded.prop('disabled'), 'and offers no pointless second application');
+    const withAdditions = $('.catalog-seed-check[value="spices"]');
+    assert.ok(!withAdditions.prop('disabled'), 'a seeded line with catalog additions can be chosen again');
+    assert.ok(!withAdditions.prop('checked'), 'but reseeding is never preselected without the operator opting in');
+    const badge = withAdditions.closest('label').find('.catalog-new-types');
+    assert.equal(badge.length, 1, 'the additions carry a visible badge');
+    assert.match(badge.text(), /new types available/, 'the badge says reseeding picks up additions');
+    assert.match(badge.text(), /2/, 'and how many the catalog has added');
   } finally { dom.window.close(); }
 });
 
@@ -190,7 +208,7 @@ test('subcategories expand to item types while the vertical carries at most one 
     assert.equal(verticals.length, 2, 'one disclosure per vertical');
     assert.ok(!verticals[0].open, 'collapsed until expanded');
     const subDetails = $('#catalog_seed_tree details.catalog-subcategory-details');
-    assert.equal(subDetails.length, 3, 'one disclosure per subcategory');
+    assert.equal(subDetails.length, 4, 'one disclosure per subcategory');
     const firstSummary = subDetails.first().children('summary');
     assert.equal(firstSummary.prop('tagName'), 'SUMMARY', 'native keyboard-operable disclosure');
     assert.ok(firstSummary.hasClass('catalog-tree-summary'));
@@ -209,7 +227,7 @@ test('subcategories expand to item types while the vertical carries at most one 
     assert.match(verticals.first().find('.catalog-vertical-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
     assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
     /* expansion is presentational: the checkbox selection is unchanged */
-    assert.equal($('.catalog-seed-check').length, 3, 'still exactly one checkbox per subcategory');
+    assert.equal($('.catalog-seed-check').length, 4, 'still exactly one checkbox per subcategory');
   } finally { dom.window.close(); }
 });
 
@@ -236,12 +254,37 @@ test('an already-seeded line can be deliberately reselected to pick up catalog a
   try {
     openTab($);
     await wait(10);
+    /* Fully seeded rows cannot join the post at all: the disabled marker
+       is not a choice and must not ride along into a reseed. */
     $('.catalog-seed-check[value="inner-wear"]').prop('checked', true);
+    /* The row that CAN be reselected is the one with catalog additions,
+       and the badge is what tells the operator why reseeding is additive. */
+    $('.catalog-seed-check[value="spices"]').prop('checked', true);
     $('#catalog_seed_apply').trigger('click');
     await wait(10);
     assert.equal(posts.length, 1);
-    assert.deepEqual(posts[0].body.subcategories, ['inner-wear'],
+    assert.deepEqual(posts[0].body.subcategories, ['spices'],
       'the additive server-side seed decides what is missing; the operator chose the refresh explicitly');
+  } finally { dom.window.close(); }
+});
+
+test('a fully seeded line cannot be reselected, so it never joins a reseed post', async () => {
+  const { dom, $, posts } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    /* Even forced-checking the disabled row keeps it out of the payload -
+       the :not(:disabled) selector is the last line of honesty. */
+    $('.catalog-seed-check[value="inner-wear"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 0, 'a fully seeded line alone is an empty selection');
+    $('.catalog-seed-check[value="staples"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 1);
+    assert.deepEqual(posts[0].body.subcategories, ['staples'],
+      'the fully seeded line does not ride along with a real selection either');
   } finally { dom.window.close(); }
 });
 

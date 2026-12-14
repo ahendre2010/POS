@@ -2448,7 +2448,7 @@
   "lang_movement_2": "lëvizje",
   "lang_movements": "lëvizjet",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp çmimi",
+  "lang_mrp_price": "MRP çmimi",
   "lang_mrp_price_2": "MRPçmim",
   "lang_mrp_title": "Shuma e MRP",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "nuk mund të jetë negative",
   "lang_intake_supplier_blocking": "Zgjidhni një furnizues për këtë grumbull përpara se të kryeni - një porosi blerjeje nuk mund të ruhet pa një të tillë.",
   "lang_po_receive_margin": "Marzhi % në kosto - sugjeron çmimet e shitjes",
-  "lang_enter_a_valid_non_negative_quantity": "Fut një sasi të vlefshme jo negative."
+  "lang_enter_a_valid_non_negative_quantity": "Fut një sasi të vlefshme jo negative.",
+  "lang_catalog_new_types_available": "lloje të reja në dispozicion"
 }

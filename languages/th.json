@@ -5875,5 +5875,6 @@
   "lang_bulk_not_negative": "ไม่สามารถเป็นลบได้",
   "lang_intake_supplier_blocking": "เลือกซัพพลายเออร์สำหรับแบทช์นี้ก่อนตัดสินใจ - ไม่สามารถบันทึกใบสั่งซื้อได้หากไม่มีซัพพลายเออร์",
   "lang_po_receive_margin": "Margin % จากต้นทุน - แนะนำราคาขาย",
-  "lang_enter_a_valid_non_negative_quantity": "ป้อนปริมาณที่ไม่เป็นลบที่ถูกต้อง"
+  "lang_enter_a_valid_non_negative_quantity": "ป้อนปริมาณที่ไม่เป็นลบที่ถูกต้อง",
+  "lang_catalog_new_types_available": "มีประเภทใหม่ให้เลือก"
 }

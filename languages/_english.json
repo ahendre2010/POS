@@ -715,6 +715,7 @@
   "lang_catalog_already_seeded": "already seeded",
   "lang_catalog_categories_created": "categories created",
   "lang_catalog_load_failed": "Could not load the business catalog. Please try again.",
+  "lang_catalog_new_types_available": "new types available",
   "lang_catalog_pick_one": "Choose at least one business subcategory to seed.",
   "lang_catalog_seed_failed": "Could not seed the catalog.",
   "lang_catalog_seed_summary": "Seeding applied.",

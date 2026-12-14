@@ -2459,7 +2459,7 @@
   "lang_movement_2": "動き",
   "lang_movements": "動き",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "希望小売価格",
+  "lang_mrp_price": "MRP価格",
   "lang_mrp_price_2": "MRP価格",
   "lang_mrp_title": "希望小売価格",
   "lang_msi": "MSI",
@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "マイナスになることはできません",
   "lang_intake_supplier_blocking": "コミットする前に、このバッチのサプライヤーを選択してください。サプライヤーがないと注文書を保存できません。",
   "lang_po_receive_margin": "原価に対するマージン % - 販売価格を提案します",
-  "lang_enter_a_valid_non_negative_quantity": "負ではない有効な数量を入力してください。"
+  "lang_enter_a_valid_non_negative_quantity": "負ではない有効な数量を入力してください。",
+  "lang_catalog_new_types_available": "新しいタイプが利用可能になりました"
 }

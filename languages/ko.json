@@ -2459,7 +2459,7 @@
   "lang_movement_2": "운동",
   "lang_movements": "동정",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp 가격",
+  "lang_mrp_price": "MRP 가격",
   "lang_mrp_price_2": "MRP가격",
   "lang_mrp_title": "M.R.P 금액",
   "lang_msi": "MSI",
@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "음수가 될 수 없다",
   "lang_intake_supplier_blocking": "커밋하기 전에 이 배치에 대한 공급자를 선택하십시오. 공급자가 없으면 구매 주문을 저장할 수 없습니다.",
   "lang_po_receive_margin": "비용 마진 % - 판매 가격 제안",
-  "lang_enter_a_valid_non_negative_quantity": "음수가 아닌 유효한 수량을 입력하세요."
+  "lang_enter_a_valid_non_negative_quantity": "음수가 아닌 유효한 수량을 입력하세요.",
+  "lang_catalog_new_types_available": "새로운 유형 사용 가능"
 }

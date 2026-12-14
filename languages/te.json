@@ -5875,5 +5875,6 @@
   "lang_bulk_not_negative": "ప్రతికూలంగా ఉండకూడదు",
   "lang_intake_supplier_blocking": "ఈ బ్యాచ్ కోసం ఒక సరఫరాదారుని కమిట్ చేయడానికి ముందు ఎంచుకోండి - ఒకటి లేకుండా కొనుగోలు ఆర్డర్ సేవ్ చేయబడదు.",
   "lang_po_receive_margin": "ధరపై మార్జిన్% - విక్రయ ధరలను సూచిస్తుంది",
-  "lang_enter_a_valid_non_negative_quantity": "చెల్లుబాటు అయ్యే నాన్-నెగటివ్ పరిమాణాన్ని నమోదు చేయండి."
+  "lang_enter_a_valid_non_negative_quantity": "చెల్లుబాటు అయ్యే నాన్-నెగటివ్ పరిమాణాన్ని నమోదు చేయండి.",
+  "lang_catalog_new_types_available": "కొత్త రకాలు అందుబాటులో ఉన్నాయి"
 }

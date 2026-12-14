@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "ma jistax ikun negattiv",
   "lang_intake_supplier_blocking": "Agħżel fornitur għal dan il-lott qabel ma tikkommetti - ordni ta 'xiri ma tistax tiġi salvata mingħajr waħda.",
   "lang_po_receive_margin": "Marġni % fuq l-ispiża - jissuġġerixxi prezzijiet tal-bejgħ",
-  "lang_enter_a_valid_non_negative_quantity": "Daħħal kwantità valida mhux negattiva."
+  "lang_enter_a_valid_non_negative_quantity": "Daħħal kwantità valida mhux negattiva.",
+  "lang_catalog_new_types_available": "tipi ġodda disponibbli"
 }

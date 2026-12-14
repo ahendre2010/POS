@@ -2459,7 +2459,7 @@
   "lang_movement_2": "hareket",
   "lang_movements": "hareketleri",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp fiyat",
+  "lang_mrp_price": "MRP fiyat",
   "lang_mrp_price_2": "MRPfiyat",
   "lang_mrp_title": "MRP Miktarı",
   "lang_msi": "MSİ",
@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "negatif olamaz",
   "lang_intake_supplier_blocking": "Taahhüt etmeden önce bu parti için bir tedarikçi seçin; bir satınalma siparişi, bu olmadan kaydedilemez.",
   "lang_po_receive_margin": "Maliyet marjı yüzdesi - satış fiyatları önerir",
-  "lang_enter_a_valid_non_negative_quantity": "Negatif olmayan geçerli bir miktar girin."
+  "lang_enter_a_valid_non_negative_quantity": "Negatif olmayan geçerli bir miktar girin.",
+  "lang_catalog_new_types_available": "yeni türler mevcut"
 }
