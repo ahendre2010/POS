@@ -382,6 +382,7 @@
   "Loyalty liability": "ലോയൽറ്റി ബാധ്യത",
   "Loyalty reversed": "വിശ്വസ്തത തിരിച്ചുവിട്ടു",
   "Loyalty summary": "ലോയൽറ്റി സംഗ്രഹം",
+  "MRP must be zero or more.": "MRP പൂജ്യമോ അതിൽ കൂടുതലോ ആയിരിക്കണം.",
   "Mail sent successfully": "മെയിൽ വിജയകരമായി അയച്ചു",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "നിയന്ത്രിത AI നിലവിൽ ടെക്സ്റ്റ് ചോദ്യങ്ങളെ പിന്തുണയ്ക്കുന്നു. ഇമേജ് സഹായത്തിനായി ഒരു ഷോപ്പിന്റെ ഉടമസ്ഥതയിലുള്ള ദാതാവിനെ കോൺഫിഗർ ചെയ്യുക.",
   "Managed Bedrock embeddings are not enabled.": "നിയന്ത്രിത ബെഡ്റോക്ക് എംബെഡ്ഡിംഗുകൾ പ്രവർത്തനക്ഷമമാക്കിയിട്ടില്ല.",

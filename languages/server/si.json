@@ -382,6 +382,7 @@
   "Loyalty liability": "පක්ෂපාතීත්වය වගකීම",
   "Loyalty reversed": "පක්ෂපාතීත්වය ආපසු හර",
   "Loyalty summary": "පක්ෂපාතීත්වය සාරාංශය",
+  "MRP must be zero or more.": "MRP ශුන්‍ය හෝ ඊට වැඩි විය යුතුය.",
   "Mail sent successfully": "තැපැල් සාර්ථකව යැවීය",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "කළමනාකරණය කරන ලද AI දැනට පෙළ ප්රශ්න සඳහා සහය දක්වයි. රූප ආධාර සඳහා සාප්පුව සතු සැපයුම්කරුවෙකු වින්යාස කරන්න.",
   "Managed Bedrock embeddings are not enabled.": "කළමනාකරණය කරන ලද බෙඩ්රොක් ඇතුළත් කිරීම් සක්රීය කර නැත.",

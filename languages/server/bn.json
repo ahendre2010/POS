@@ -382,6 +382,7 @@
   "Loyalty liability": "আনুগত্য দায়",
   "Loyalty reversed": "আনুগত্য বিপরী",
   "Loyalty summary": "আনুগত্য সার",
+  "MRP must be zero or more.": "MRP শূন্য বা তার বেশি হতে হবে।",
   "Mail sent successfully": "মেইল সফলভাবে প্রেরণ",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "পরিচালিত এআই বর্তমানে পাঠ্য প্রশ্নগুলি চিত্র সহায়তার জন্য দোকানের মালিকানাধীন সরবরাহকারী কনফিগার",
   "Managed Bedrock embeddings are not enabled.": "পরিচালিত বেডরক এমবেডিংস সক্ষম করা হয় না।",

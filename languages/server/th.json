@@ -382,6 +382,7 @@
   "Loyalty liability": "ความรับผิดความภักดี",
   "Loyalty reversed": "ความภักดีกลับกลับ",
   "Loyalty summary": "สรุปความภักดี",
+  "MRP must be zero or more.": "MRP ต้องเป็นศูนย์หรือมากกว่า",
   "Mail sent successfully": "ส่งจดหมายเรียบร้อยแล้ว",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "ปัจจุบัน AI ที่มีการจัดการรองรับคำถามข้อความกำหนดค่าผู้ให้บริการที่เป็นของร้านค้าเพื่อความช่วยเหลือเกี่ยวกับภาพ",
   "Managed Bedrock embeddings are not enabled.": "ไม่ได้เปิดใช้งานการฝังพื้นร็อคที่มีการจัดการ",

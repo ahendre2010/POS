@@ -382,6 +382,7 @@
   "Loyalty liability": "Lojalumo atsakomybė",
   "Loyalty reversed": "Lojalumas atvirkščias",
   "Loyalty summary": "Lojalumo santrauka",
+  "MRP must be zero or more.": "MRP turi būti nulis arba daugiau.",
   "Mail sent successfully": "Laiškas sėkmingai išsiųstas",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Valdomas AI šiuo metu palaiko tekstinius klausimus. Konfigūruokite parduotuvei priklausantį paslaugų teikėją, kad galėtumėte padėti atvaizdui.",
   "Managed Bedrock embeddings are not enabled.": "Valdomi “Bedrock” įdėjimai neįgalinti.",

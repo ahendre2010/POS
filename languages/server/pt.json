@@ -382,6 +382,7 @@
   "Loyalty liability": "Responsabilidade por fidel",
   "Loyalty reversed": "Lealdade invertida",
   "Loyalty summary": "Resumo de fidelidade",
+  "MRP must be zero or more.": "O MRP deve ser zero ou mais.",
   "Mail sent successfully": "E-mail enviado com sucesso",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Atualmente, a IA gerenciada oferece suporte a perguntas de texto. Configure um provedor de propriedade da loja para obter assistência com imagens.",
   "Managed Bedrock embeddings are not enabled.": "As incorporações gerenciadas do Bedrock não estão habilitadas.",

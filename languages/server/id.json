@@ -382,6 +382,7 @@
   "Loyalty liability": "Kewajiban loyalitas",
   "Loyalty reversed": "Loyalitas terbalik",
   "Loyalty summary": "Ringkasan loyalitas",
+  "MRP must be zero or more.": "MRP harus nol atau lebih.",
   "Mail sent successfully": "Email berhasil dikirim",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI yang dikelola saat ini mendukung pertanyaan teks. Konfigurasikan penyedia milik toko untuk bantuan gambar.",
   "Managed Bedrock embeddings are not enabled.": "Penyematan Dasar Terkelola tidak diaktifkan.",

@@ -382,6 +382,7 @@
   "Loyalty liability": "Lojalitātes atbildība",
   "Loyalty reversed": "Lojalitāte mainīta",
   "Loyalty summary": "lojalitātes kopsavilkums",
+  "MRP must be zero or more.": "MRP ir jābūt nullei vai lielākai.",
   "Mail sent successfully": "Veiksmīgi nosūtīts pasts",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Pārvaldītais AI pašlaik atbalsta teksta jautājumus. Konfigurējiet veikalam piederošu pakalpojumu sniedzēju attēla palīdzībai.",
   "Managed Bedrock embeddings are not enabled.": "Pārvaldītie pamatstieņu ieguljumi nav iespējoti.",

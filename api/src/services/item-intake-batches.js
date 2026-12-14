@@ -141,15 +141,20 @@ async function createBatch(rows, context = {}, options = {}) {
       if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
         errors.push(err('selling_price', 'Enter a selling price of zero or more.'));
       }
+      /* Blank means ABSENT in every transport shape: the JSON null the
+         intake grid sends for an untouched numeric cell exactly as much as
+         a missing key or an empty string. Reading null through Number()
+         produced NaN here and rejected rows the review had just approved -
+         the review verdict must be the commit verdict. */
       const costPrice =
-        input.cost_price === undefined || input.cost_price === ''
+        input.cost_price === undefined || input.cost_price === null || input.cost_price === ''
           ? 0
           : cleanNumber(input.cost_price);
       if (!Number.isFinite(costPrice) || costPrice < 0) {
         errors.push(err('cost_price', 'Enter a cost price of zero or more.'));
       }
       const mrpPrice =
-        input.mrp_price === undefined || input.mrp_price === ''
+        input.mrp_price === undefined || input.mrp_price === null || input.mrp_price === ''
           ? sellingPrice
           : cleanNumber(input.mrp_price);
       if (!Number.isFinite(mrpPrice) || mrpPrice < 0) {
@@ -524,7 +529,14 @@ async function createBatch(rows, context = {}, options = {}) {
           company_price: row.costPrice,
           mrp_price: row.mrpPrice,
           available_quantity: 0,
-          inventory: false,
+          /* Intake counts physical pieces and receiving is where they land,
+             so the ordinary item form's own default applies: its tracking
+             box starts ticked. A hardcoded false here silently dead-ended
+             the chain - receiving an untracked item writes no stock, and
+             the counted pieces never appeared in inventory. A branch that
+             deliberately chose always-available stock still wins through
+             item_stock_default, exactly as on the item form. */
+          inventory: true,
           category_id: refs.category?._id,
           category_name:
             refs.category?.name || refs.category?.category_name || text(row.input.category),

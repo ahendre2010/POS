@@ -16,6 +16,7 @@ const { JSDOM } = require('jsdom');
 const ROOT = path.join(__dirname, '..');
 const PAGE = path.join(ROOT, 'frontend/modules/purchaseOrders.html');
 const MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/purchase_intake.js');
+const ENGINE = path.join(ROOT, 'frontend/static/script/js/modules/js/intake_type_engine.js');
 
 const TYPES = [
   { _id: 'type-shirt', name: 'Shirt', code: 'SHT', variant_fields: ['size', 'colour'], sizes: ['38', '40', '42'], sku_scheme: '{type}-{colour}-{size}-{seq:4}' },
@@ -72,6 +73,8 @@ function boot(options = {}) {
     refresh: (cb) => cb({ enabled: true, generate_barcode: true, generate_sku: true }),
   };
 
+  new dom.window.Function('PosnicPro', '$', 'window', 'document',
+    fs.readFileSync(ENGINE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
 

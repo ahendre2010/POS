@@ -382,6 +382,7 @@
   "Loyalty liability": "విధేయత బాధ్యత",
   "Loyalty reversed": "విధేయత తిరగబడింది",
   "Loyalty summary": "విధేయత సారాం",
+  "MRP must be zero or more.": "MRP తప్పనిసరిగా సున్నా లేదా అంతకంటే ఎక్కువ ఉండాలి.",
   "Mail sent successfully": "మెయిల్ విజయవంతంగా పంపబడింది",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "మేనేజ్డ్ AI ప్రస్తుతం టెక్స్ట్ ప్రశ్నలకు మద్దతు ఇస్తుంది. చిత్ర సహాయం కోసం దుకాణం యాజమాన్యంలోని ప్రొవైడర్ను కాన్ఫిగర్ చేయండి.",
   "Managed Bedrock embeddings are not enabled.": "మేనేజ్డ్ బెడ్రోక్ ఎంబెడింగ్లు ప్రారంభించబడలేదు.",

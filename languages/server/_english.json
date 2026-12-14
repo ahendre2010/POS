@@ -1327,6 +1327,9 @@
   "Loyalty summary": [
     "src/services/loyalty.service.js"
   ],
+  "MRP must be zero or more.": [
+    "src/services/purchase-intake.js"
+  ],
   "Mail sent successfully": [
     "src/models/sale.model.js"
   ],

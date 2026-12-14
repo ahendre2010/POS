@@ -308,6 +308,7 @@
   "Loyalty liability": "التزامات الولاء",
   "Loyalty reversed": "تم عكس نقاط الولاء",
   "Loyalty summary": "ملخص الولاء",
+  "MRP must be zero or more.": "يجب أن يكون MRP صفرًا أو أكثر.",
   "Mail sent successfully": "تم إرسال البريد بنجاح",
   "Message has been sent": "تم إرسال الرسالة",
   "Message or template is required": "نص الرسالة أو القالب مطلوب",

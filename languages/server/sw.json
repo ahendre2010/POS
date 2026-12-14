@@ -382,6 +382,7 @@
   "Loyalty liability": "Dhima ya uamini",
   "Loyalty reversed": "Uaminifu badilish",
   "Loyalty summary": "muhtasari wa uamini",
+  "MRP must be zero or more.": "MRP lazima iwe sufuri au zaidi.",
   "Mail sent successfully": "Barua ilitumwa kwa ufanisi",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI iliyosimamiwa sasa inasaidia maswali ya maandishi Sanidi mtoa huduma anayemilikiwa na duka kwa msaada wa picha.",
   "Managed Bedrock embeddings are not enabled.": "Vifungaji vilivyosimamiwa vya Bedrock haviwezeshwa.",

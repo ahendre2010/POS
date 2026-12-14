@@ -382,6 +382,7 @@
   "Loyalty liability": "Pananagutan sa katapatan",
   "Loyalty reversed": "Ang katapatan ay baligtad",
   "Loyalty summary": "Buod ng katapatan",
+  "MRP must be zero or more.": "Ang MRP ay dapat na zero o higit pa.",
   "Mail sent successfully": "Matagumpay na ipinadala",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Kasalukuyang sinusuportahan ng pinamamahalaang AI ang I-configure ang isang provider na pag-aari ng tindahan para sa tulong sa imahe.",
   "Managed Bedrock embeddings are not enabled.": "Hindi pinagana ang mga pinamamahalaan na Pag-embedding ng Bedrock.",

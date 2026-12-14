@@ -382,6 +382,7 @@
   "Loyalty liability": "Trách nhiệm trung thành",
   "Loyalty reversed": "Lòng trung thành đảo ngược",
   "Loyalty summary": "Tóm tắt lòng trung thành",
+  "MRP must be zero or more.": "MRP phải bằng 0 hoặc nhiều hơn.",
   "Mail sent successfully": "Thư được gửi thành công",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI được quản lý hiện hỗ trợ các câu hỏi văn bản. Định cấu hình nhà cung cấp thuộc sở hữu của cửa hàng để được hỗ trợ hình ảnh.",
   "Managed Bedrock embeddings are not enabled.": "Không bật tính năng nhúng Bedrock được quản lý.",

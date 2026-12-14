@@ -382,6 +382,7 @@
   "Loyalty liability": "Ευθύνη πίστης",
   "Loyalty reversed": "Η πίστη αντιστράφηκε",
   "Loyalty summary": "Περίληψη αφοσίωσης",
+  "MRP must be zero or more.": "Το MRP πρέπει να είναι μηδέν ή περισσότερο.",
   "Mail sent successfully": "Η αλληλογραφία στάλθηκε με επιτυχία",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Η διαχειριζόμενη τεχνητή νοημοσύνη υποστηρίζει επί του παρόντος ερωτήσεις κειμένου. Διαμορφώστε έναν πάροχο που ανήκει στο κατάστημα για βοήθεια εικόνας.",
   "Managed Bedrock embeddings are not enabled.": "Οι διαχειριζόμενες ενσωματώσεις Bedrock δεν είναι ενεργοποιημένες.",

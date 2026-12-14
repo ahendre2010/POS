@@ -382,6 +382,7 @@
   "Loyalty liability": "Vildarábyrgð",
   "Loyalty reversed": "Hollusta snúið",
   "Loyalty summary": "Samantekt um tryggð",
+  "MRP must be zero or more.": "MRP verður að vera núll eða meira.",
   "Mail sent successfully": "Póstur sendur með góðum árangri",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Stjórnað AI styður nú textaspurningar. Stilltu þjónustuaðila í eigu verslunar fyrir myndaðstoð.",
   "Managed Bedrock embeddings are not enabled.": "Stjórnað grunnsteypingar eru ekki virkar.",

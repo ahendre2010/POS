@@ -382,6 +382,7 @@
   "Loyalty liability": "Responsabbiltà tal-lealtà",
   "Loyalty reversed": "Il-lealtà maqluba",
   "Loyalty summary": "Sommarju tal-lealtà",
+  "MRP must be zero or more.": "MRP għandu jkun żero jew aktar.",
   "Mail sent successfully": "Mail mibgħuta b'suċċess",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI ġestita bħalissa tappoġġja mistoqsijiet tat-test. Ikkonfigura fornitur proprjetà tal-ħanut għall-assistenza fl-immaġni.",
   "Managed Bedrock embeddings are not enabled.": "L-inkorporazzjonijiet Ġestiti tal-Bedrock mhumiex attivati.",

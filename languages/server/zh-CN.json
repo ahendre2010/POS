@@ -382,6 +382,7 @@
   "Loyalty liability": "忠诚责任",
   "Loyalty reversed": "忠诚度逆转",
   "Loyalty summary": "忠诚度摘要",
+  "MRP must be zero or more.": "MRP 必须为零或更多。",
   "Mail sent successfully": "邮件已成功发送",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI 托管目前支持文本问题。配置商店自有提供商的图像援助。",
   "Managed Bedrock embeddings are not enabled.": "托管基岩嵌入未启用。",

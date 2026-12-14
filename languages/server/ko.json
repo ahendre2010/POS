@@ -382,6 +382,7 @@
   "Loyalty liability": "로열티 책임",
   "Loyalty reversed": "로열티 역전",
   "Loyalty summary": "로열티 요약",
+  "MRP must be zero or more.": "MRP는 0 이상이어야 합니다.",
   "Mail sent successfully": "메일이 성공적으로 전송되었습니다",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "관리형 AI는 현재 텍스트 질문을 지원합니다.이미지 지원을 위해 매장 소유 제공업체를 구성하세요.",
   "Managed Bedrock embeddings are not enabled.": "관리형 베드락 임베딩은 활성화되지 않습니다.",

@@ -382,6 +382,7 @@
   "Loyalty liability": "Dliteanas dílse",
   "Loyalty reversed": "Dílseacht ar ais",
   "Loyalty summary": "achoimre dílseachta",
+  "MRP must be zero or more.": "Caithfidh MRP a bheith nialas nó níos mó.",
   "Mail sent successfully": "Seoladh an phost go rathúil",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Tacaíonn AI bainistithe le ceisteanna téacs faoi láthair. Cumraigh soláthraí faoi úinéireacht siopa le haghaidh cúnamh íomhá.",
   "Managed Bedrock embeddings are not enabled.": "Ní chumasaítear ionchuibhithe Buncharraig Bainistithe.",

@@ -382,6 +382,7 @@
   "Loyalty liability": "Sadakat yükümlülüğü",
   "Loyalty reversed": "Sadakat tersine çevrildi",
   "Loyalty summary": "Sadakat özeti",
+  "MRP must be zero or more.": "MRP sıfır veya daha fazla olmalıdır.",
   "Mail sent successfully": "Posta başarıyla gönderildi",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Yönetilen yapay zeka şu anda metin sorularını desteklemektedir. Görüntü yardımı için mağazaya ait bir sağlayıcıyı yapılandırın.",
   "Managed Bedrock embeddings are not enabled.": "Yönetilen Bedrock gömülmeleri etkinleştirilmedi.",

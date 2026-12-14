@@ -382,6 +382,7 @@
   "Loyalty liability": "निष्ठा दायि",
   "Loyalty reversed": "निष्ठा उलट",
   "Loyalty summary": "लॉयल्टी सा",
+  "MRP must be zero or more.": "एमआरपी शून्य किंवा अधिक असणे आवश्यक आहे.",
   "Mail sent successfully": "मेल यशस्वीरित्या",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "व्यवस्थापित एआय सध्या मजकूर प्रतिमा सहाय्य साठी दुकानाच्या मालकीच्या प्रदाता",
   "Managed Bedrock embeddings are not enabled.": "व्यवस्थापित बेडरॉक एमबेडिंग्ज सक्षम",
