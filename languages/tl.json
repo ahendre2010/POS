@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "cannot be negative",
   "lang_intake_supplier_blocking": "Choose a supplier for this batch before committing - a purchase order cannot be saved without one.",
   "lang_po_receive_margin": "Margin % sa gastos - nagmumungkahi ng mga presyo ng pagbebenta",
-  "lang_enter_a_valid_non_negative_quantity": "Maglagay ng wastong di-negatibong dami."
+  "lang_enter_a_valid_non_negative_quantity": "Maglagay ng wastong di-negatibong dami.",
+  "lang_catalog_new_types_available": "magagamit ang mga bagong uri"
 }

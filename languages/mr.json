@@ -2459,7 +2459,7 @@
   "lang_movement_2": "चळवळ",
   "lang_movements": "हालचाली",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "एमआरपी किंमत",
+  "lang_mrp_price": "MRP किंमत",
   "lang_mrp_price_2": "MRPकिंमत",
   "lang_mrp_title": "एमआरपी रक्कम",
   "lang_msi": "एमसआय",
@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "नकारात्मक असू शकत नाही",
   "lang_intake_supplier_blocking": "वचनबद्ध करण्यापूर्वी या बॅचसाठी पुरवठादार निवडा - खरेदी ऑर्डर त्याशिवाय जतन केली जाऊ शकत नाही.",
   "lang_po_receive_margin": "किमतीवर मार्जिन % - विक्री किमती सुचवते",
-  "lang_enter_a_valid_non_negative_quantity": "वैध गैर-ऋणात्मक प्रमाण प्रविष्ट करा."
+  "lang_enter_a_valid_non_negative_quantity": "वैध गैर-ऋणात्मक प्रमाण प्रविष्ट करा.",
+  "lang_catalog_new_types_available": "नवीन प्रकार उपलब्ध"
 }

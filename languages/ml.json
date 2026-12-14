@@ -5875,5 +5875,6 @@
   "lang_bulk_not_negative": "നെഗറ്റീവ് ആകാൻ കഴിയില്ല",
   "lang_intake_supplier_blocking": "കമ്മിറ്റ് ചെയ്യുന്നതിന് മുമ്പ് ഈ ബാച്ചിനായി ഒരു വിതരണക്കാരനെ തിരഞ്ഞെടുക്കുക - ഒരെണ്ണം കൂടാതെ ഒരു പർച്ചേസ് ഓർഡർ സംരക്ഷിക്കാൻ കഴിയില്ല.",
   "lang_po_receive_margin": "വിലയുടെ മാർജിൻ% - വിലകൾ വിൽക്കാൻ നിർദ്ദേശിക്കുന്നു",
-  "lang_enter_a_valid_non_negative_quantity": "സാധുവായ നോൺ-നെഗറ്റീവ് അളവ് നൽകുക."
+  "lang_enter_a_valid_non_negative_quantity": "സാധുവായ നോൺ-നെഗറ്റീവ് അളവ് നൽകുക.",
+  "lang_catalog_new_types_available": "പുതിയ തരം ലഭ്യമാണ്"
 }

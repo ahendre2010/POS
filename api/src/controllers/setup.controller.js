@@ -43,13 +43,38 @@ async function catalogMenu(req, res) {
       const wall = {};
       if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
       if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
-      const seeded = await req.db
+      const rows = await req.db
         .collection('item_types')
-        .distinct('subcategory_id', { ...wall, subcategory_id: { $exists: true, $ne: '' }, del_status: { $nin: [1, '1', true] } });
-      const seededSet = new Set((seeded || []).map((s) => String(s)));
+        .find(
+          { ...wall, subcategory_id: { $exists: true, $ne: '' }, del_status: { $nin: [1, '1', true] } },
+          { projection: { name: 1, subcategory_id: 1 } }
+        )
+        .toArray();
+      const seededSet = new Set((rows || []).map((r) => String(r.subcategory_id)));
+      /* A seeded subcategory is only DONE when it carries every type the
+         catalog now lists for it. Catalogs grow: a vertical seeded last year
+         can have additions in a newer catalog version, and reseeding is how
+         the shop picks them up - additive, existing types untouched. The
+         tree needs to tell 'fully seeded, nothing to do' apart from 'seeded,
+         but there is something new to pick up', because only the second is
+         worth an operator's click. */
+      const namesBySub = {};
+      for (const row of rows || []) {
+        const key = String(row.subcategory_id);
+        if (!namesBySub[key]) namesBySub[key] = new Set();
+        namesBySub[key].add(String(row.name || '').trim().toLowerCase());
+      }
       for (const vertical of menu.verticals) {
         for (const sub of vertical.subcategories) {
           sub.seeded = seededSet.has(sub.id);
+          if (sub.seeded) {
+            const existing = namesBySub[sub.id] || new Set();
+            const missing = (sub.itemTypes || []).filter(
+              (t) => !existing.has(String(t.name || '').trim().toLowerCase())
+            );
+            sub.newTypeCount = missing.length;
+            sub.newTypesAvailable = missing.length > 0;
+          }
         }
       }
     }

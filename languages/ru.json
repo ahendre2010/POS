@@ -2459,7 +2459,7 @@
   "lang_movement_2": "движение",
   "lang_movements": "движений",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Цена Mrp",
+  "lang_mrp_price": "Цена MRP",
   "lang_mrp_price_2": "MRPцена",
   "lang_mrp_title": "Сумма M.R.P.",
   "lang_msi": "MSI",
@@ -5797,5 +5797,6 @@
   "lang_bulk_not_negative": "не может быть отрицательным",
   "lang_intake_supplier_blocking": "Перед фиксацией выберите поставщика для этой партии — без него заказ на поставку сохранить невозможно.",
   "lang_po_receive_margin": "Маржа в % от себестоимости — предполагает отпускную цену.",
-  "lang_enter_a_valid_non_negative_quantity": "Введите допустимое неотрицательное количество."
+  "lang_enter_a_valid_non_negative_quantity": "Введите допустимое неотрицательное количество.",
+  "lang_catalog_new_types_available": "доступны новые типы"
 }

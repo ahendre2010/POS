@@ -287,8 +287,25 @@ test('the catalog menu annotates seeded subcategories for the settings tree', as
   const clothing = verticals.find((v) => v.id === 'clothing-women') || verticals.flatMap((v) => v.subcategories).find((s) => s.id === 'inner-wear');
   const inner = verticals.flatMap((v) => v.subcategories).find((s) => s.id === 'inner-wear');
   assert.equal(inner.seeded, true, 'a seeded subcategory is marked');
+  assert.equal(inner.newTypesAvailable, false, 'a just-seeded subcategory has nothing new to pick up');
+  assert.equal(inner.newTypeCount, 0);
   const others = verticals.flatMap((v) => v.subcategories).filter((s) => s.id !== 'inner-wear');
   assert.ok(others.every((s) => !s.seeded), 'unseeded subcategories carry no mark');
+
+  /* Catalog growth is the reseed case: when the branch no longer carries
+     every type the catalog lists - here one type is simply missing - the
+     menu must say so, or the settings tree can never offer the additive
+     refresh. */
+  const seededType = await db.collection('item_types').findOne({ subcategory_id: 'inner-wear' });
+  assert.ok(seededType, 'the seed wrote types');
+  await db.collection('item_types').deleteOne({ _id: seededType._id });
+  const grown = await new Promise((resolve) => {
+    controller.catalogMenu(req, { json: resolve, status: () => ({ json: resolve }) });
+  });
+  const grownInner = grown.data.verticals.flatMap((v) => v.subcategories).find((s) => s.id === 'inner-wear');
+  assert.equal(grownInner.seeded, true, 'still marked seeded - the operator must not lose that fact');
+  assert.equal(grownInner.newTypesAvailable, true, 'the missing type reads as available additions');
+  assert.equal(grownInner.newTypeCount, 1, 'exactly the missing count');
 });
 
 test('concurrent seeding of the same selection cannot duplicate records', async () => {

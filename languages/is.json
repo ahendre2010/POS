@@ -2448,7 +2448,7 @@
   "lang_movement_2": "samtök",
   "lang_movements": "hreyfingar",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp verð",
+  "lang_mrp_price": "MRP verð",
   "lang_mrp_price_2": "MRPverð",
   "lang_mrp_title": "MRP Upphæð",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "getur ekki verið neikvætt",
   "lang_intake_supplier_blocking": "Veldu birgi fyrir þessa lotu áður en þú skuldbindur þig - ekki er hægt að vista innkaupapöntun án þess.",
   "lang_po_receive_margin": "Framlegð % af kostnaði - gefur til kynna söluverð",
-  "lang_enter_a_valid_non_negative_quantity": "Sláðu inn gilt magn sem ekki er neikvætt."
+  "lang_enter_a_valid_non_negative_quantity": "Sláðu inn gilt magn sem ekki er neikvætt.",
+  "lang_catalog_new_types_available": "nýjar tegundir í boði"
 }

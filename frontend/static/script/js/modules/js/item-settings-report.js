@@ -321,13 +321,27 @@
                 checkbox.on('click', function (event) { event.stopPropagation(); });
                 label.append(document.createTextNode(sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
                 if (sub.seeded) {
-                    /* Already seeded reads as done, not as one more blank
-                       box inviting a pointless second application: checked
-                       and disabled, matching what the seed itself would
-                       conclude - every type of this subcategory exists. */
-                    checkbox.prop('checked', true).prop('disabled', true);
-                    label.addClass('text-muted catalog-seeded');
+                    label.addClass('catalog-seeded');
                     label.append($('<small class="ml-1"></small>').text(PosnicPro.i18n.t('lang_catalog_already_seeded', 'already seeded')));
+                    if (sub.newTypesAvailable) {
+                        /* Seeded, but the catalog has grown since: the row
+                           stays marked AND reselectable, because reseeding
+                           is exactly how the additions arrive - additive,
+                           existing types untouched. The badge says why this
+                           one seeded row still offers a choice. */
+                        label.addClass('catalog-seeded-has-new');
+                        label.append($('<small class="ml-1 badge badge-info catalog-new-types"></small>')
+                            .text(PosnicPro.i18n.t('lang_catalog_new_types_available', 'new types available')
+                                + (sub.newTypeCount ? ' (' + sub.newTypeCount + ')' : '')));
+                    } else {
+                        /* Fully seeded reads as done, not as one more blank
+                           box inviting a pointless second application:
+                           checked and disabled, matching what the seed
+                           itself would conclude - every type of this
+                           subcategory exists. */
+                        checkbox.prop('checked', true).prop('disabled', true);
+                        label.addClass('text-muted');
+                    }
                 }
                 var body = $('<div class="small text-muted catalog-subcategory-body"></div>').appendTo(subDetails);
                 var types = sub.itemTypes || [];

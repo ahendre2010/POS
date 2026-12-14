@@ -2448,7 +2448,7 @@
   "lang_movement_2": "mișcare",
   "lang_movements": "mișcări",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp preț",
+  "lang_mrp_price": "MRP preț",
   "lang_mrp_price_2": "MRPpreț",
   "lang_mrp_title": "Suma M.R.P",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "nu poate fi negativ",
   "lang_intake_supplier_blocking": "Alegeți un furnizor pentru acest lot înainte de a vă angaja - o comandă de achiziție nu poate fi salvată fără una.",
   "lang_po_receive_margin": "Marja % din cost - sugerează prețuri de vânzare",
-  "lang_enter_a_valid_non_negative_quantity": "Introduceți o cantitate validă nenegativă."
+  "lang_enter_a_valid_non_negative_quantity": "Introduceți o cantitate validă nenegativă.",
+  "lang_catalog_new_types_available": "noi tipuri disponibile"
 }

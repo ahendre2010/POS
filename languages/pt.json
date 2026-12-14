@@ -5875,5 +5875,6 @@
   "lang_bulk_not_negative": "não pode ser negativo",
   "lang_intake_supplier_blocking": "Escolha um fornecedor para este lote antes de confirmar - um pedido de compra não pode ser salvo sem ele.",
   "lang_po_receive_margin": "% de margem sobre o custo - sugere preços de venda",
-  "lang_enter_a_valid_non_negative_quantity": "Insira uma quantidade válida e não negativa."
+  "lang_enter_a_valid_non_negative_quantity": "Insira uma quantidade válida e não negativa.",
+  "lang_catalog_new_types_available": "novos tipos disponíveis"
 }

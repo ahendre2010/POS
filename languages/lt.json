@@ -2448,7 +2448,7 @@
   "lang_movement_2": "judėjimas",
   "lang_movements": "judesiai",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Mrp kaina",
+  "lang_mrp_price": "MRP kaina",
   "lang_mrp_price_2": "MRPkaina",
   "lang_mrp_title": "M.R.P Suma",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "negali būti neigiamas",
   "lang_intake_supplier_blocking": "Prieš įsipareigodami pasirinkite šios partijos tiekėją – pirkimo užsakymas negali būti išsaugotas be jo.",
   "lang_po_receive_margin": "Marža % nuo savikainos – siūlo pardavimo kainas",
-  "lang_enter_a_valid_non_negative_quantity": "Įveskite galiojantį neneigiamą kiekį."
+  "lang_enter_a_valid_non_negative_quantity": "Įveskite galiojantį neneigiamą kiekį.",
+  "lang_catalog_new_types_available": "galimi nauji tipai"
 }

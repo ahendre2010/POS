@@ -5875,5 +5875,6 @@
   "lang_bulk_not_negative": "ನಕಾರಾತ್ಮಕವಾಗಿರಲು ಸಾಧ್ಯವಿಲ್ಲ",
   "lang_intake_supplier_blocking": "ಒಪ್ಪಿಸುವ ಮೊದಲು ಈ ಬ್ಯಾಚ್‌ಗೆ ಪೂರೈಕೆದಾರರನ್ನು ಆಯ್ಕೆಮಾಡಿ - ಖರೀದಿ ಆದೇಶವನ್ನು ಒಂದಿಲ್ಲದೆ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.",
   "lang_po_receive_margin": "ವೆಚ್ಚದಲ್ಲಿ ಮಾರ್ಜಿನ್% - ಮಾರಾಟ ಬೆಲೆಗಳನ್ನು ಸೂಚಿಸುತ್ತದೆ",
-  "lang_enter_a_valid_non_negative_quantity": "ಮಾನ್ಯವಾದ ಋಣಾತ್ಮಕವಲ್ಲದ ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ."
+  "lang_enter_a_valid_non_negative_quantity": "ಮಾನ್ಯವಾದ ಋಣಾತ್ಮಕವಲ್ಲದ ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ.",
+  "lang_catalog_new_types_available": "ಹೊಸ ಪ್ರಕಾರಗಳು ಲಭ್ಯವಿದೆ"
 }

@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "לא יכול להיות שלילי",
   "lang_intake_supplier_blocking": "בחר ספק עבור אצווה זו לפני התחייבות - לא ניתן לשמור הזמנת רכש ללא אחד.",
   "lang_po_receive_margin": "אחוז מרווח על עלות - מציע מחירי מכירה",
-  "lang_enter_a_valid_non_negative_quantity": "הזן כמות לא שלילית חוקית."
+  "lang_enter_a_valid_non_negative_quantity": "הזן כמות לא שלילית חוקית.",
+  "lang_catalog_new_types_available": "סוגים חדשים זמינים"
 }

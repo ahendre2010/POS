@@ -5887,5 +5887,6 @@
   "lang_bulk_not_negative": "kan niet negatief zijn",
   "lang_intake_supplier_blocking": "Kies een leverancier voor deze batch voordat u zich vastlegt - zonder een inkooporder kan deze niet worden opgeslagen.",
   "lang_po_receive_margin": "Marge% op kosten - suggereert verkoopprijzen",
-  "lang_enter_a_valid_non_negative_quantity": "Voer een geldige, niet-negatieve hoeveelheid in."
+  "lang_enter_a_valid_non_negative_quantity": "Voer een geldige, niet-negatieve hoeveelheid in.",
+  "lang_catalog_new_types_available": "nieuwe soorten beschikbaar"
 }

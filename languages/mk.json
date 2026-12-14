@@ -2448,7 +2448,7 @@
   "lang_movement_2": "движење",
   "lang_movements": "движења",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Мрп цена",
+  "lang_mrp_price": "MRP цена",
   "lang_mrp_price_2": "MRPцена",
   "lang_mrp_title": "Износ на MRP",
   "lang_msi": "МСИ",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "не може да биде негативен",
   "lang_intake_supplier_blocking": "Изберете добавувач за оваа серија пред да извршите - нарачката за купување не може да се зачува без една.",
   "lang_po_receive_margin": "Маржа % на трошоците - предлага продажни цени",
-  "lang_enter_a_valid_non_negative_quantity": "Внесете важечка ненегативна количина."
+  "lang_enter_a_valid_non_negative_quantity": "Внесете важечка ненегативна количина.",
+  "lang_catalog_new_types_available": "достапни нови видови"
 }

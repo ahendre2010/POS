@@ -2448,7 +2448,7 @@
   "lang_movement_2": "gluaiseacht",
   "lang_movements": "gluaiseachtaí",
   "lang_mrp": "MRP",
-  "lang_mrp_price": "Praghas mrp",
+  "lang_mrp_price": "Praghas MRP",
   "lang_mrp_price_2": "MRPpraghas",
   "lang_mrp_title": "Méid MRP",
   "lang_msi": "MSI",
@@ -5794,5 +5794,6 @@
   "lang_bulk_not_negative": "Ní féidir a bheith diúltach",
   "lang_intake_supplier_blocking": "Roghnaigh soláthróir don bhaisc seo sula ndéanann tú gealltanas - ní féidir ordú ceannaigh a shábháil gan ceann.",
   "lang_po_receive_margin": "Corrlach % ar chostas - le fios praghsanna díolacháin",
-  "lang_enter_a_valid_non_negative_quantity": "Cuir isteach cainníocht bhailí neamhdhiúltach."
+  "lang_enter_a_valid_non_negative_quantity": "Cuir isteach cainníocht bhailí neamhdhiúltach.",
+  "lang_catalog_new_types_available": "cineálacha nua ar fáil"
 }
