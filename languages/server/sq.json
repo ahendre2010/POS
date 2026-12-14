@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Ky konfigurim ishte përfunduar tashmë.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Llogaritë e përdoruesve ekzistojnë por dega e dyqanit mungon; konfigurimi nuk mund të rifillojë.",
   "Your shop is ready.": "Dyqani juaj është gati.",
-  "price_updates must be a list of reviewed rows.": "përditësimet e çmimeve duhet të jenë një listë rreshtash të rishikuara."
+  "price_updates must be a list of reviewed rows.": "përditësimet e çmimeve duhet të jenë një listë rreshtash të rishikuara.",
+  "Enter a valid non-negative quantity.": "Fut një sasi të vlefshme jo negative.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Përditësimet e çmimeve mund të ruhen vetëm për linjat e porosive të blerjeve që po merren tani."
 }

@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Ова поставување веќе беше завршено.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Постојат кориснички сметки, но недостасува филијалата на продавницата; поставувањето не може да продолжи.",
   "Your shop is ready.": "Вашата продавница е подготвена.",
-  "price_updates must be a list of reviewed rows.": "price_updates мора да биде список на прегледани редови."
+  "price_updates must be a list of reviewed rows.": "price_updates мора да биде список на прегледани редови.",
+  "Enter a valid non-negative quantity.": "Внесете важечка ненегативна количина.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Ажурирањата за цените може да се зачуваат само за линиите за нарачки што се примаат сега."
 }

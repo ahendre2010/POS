@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "ਕਮਿਟ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਬੈਚ ਲਈ ਇੱਕ ਸਪਲਾਇਰ ਚੁਣੋ - ਇੱਕ ਖਰੀਦ ਆਰਡਰ ਇੱਕ ਤੋਂ ਬਿਨਾਂ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।",
   "lang_po_receive_margin": "ਲਾਗਤ 'ਤੇ ਮਾਰਜਿਨ % - ਵੇਚਣ ਦੀਆਂ ਕੀਮਤਾਂ ਦਾ ਸੁਝਾਅ ਦਿੰਦਾ ਹੈ",
   "lang_enter_a_valid_non_negative_quantity": "ਇੱਕ ਵੈਧ ਗੈਰ-ਨੈਗੇਟਿਵ ਮਾਤਰਾ ਦਾਖਲ ਕਰੋ।",
-  "lang_catalog_new_types_available": "ਨਵੀਆਂ ਕਿਸਮਾਂ ਉਪਲਬਧ ਹਨ"
+  "lang_catalog_new_types_available": "ਨਵੀਆਂ ਕਿਸਮਾਂ ਉਪਲਬਧ ਹਨ",
+  "lang_intake_rows_over_limit": "{pasted} ਕਤਾਰਾਂ ਪੇਸਟ ਕੀਤੀਆਂ। ਇੱਕ ਬੈਚ ਵਿੱਚ ਜ਼ਿਆਦਾਤਰ {max} ਸਪਲਾਇਰ ਕਤਾਰਾਂ ਹੁੰਦੀਆਂ ਹਨ। ਸੀਮਾ ਤੋਂ ਵੱਧ ਕਤਾਰਾਂ:{dropped}; ਉਹ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤੇ ਗਏ ਸਨ। ਇਨਵੌਇਸ ਨੂੰ ਵੰਡੋ ਅਤੇ ਬਾਕੀ ਨੂੰ ਅਗਲੇ ਬੈਚ ਵਜੋਂ ਪੇਸਟ ਕਰੋ।",
+  "lang_po_receive_valid_number": "{item} : ਇੱਕ ਵੈਧ ਗੈਰ-ਨੈਗੇਟਿਵ {field} ਦਾਖਲ ਕਰੋ।"
 }

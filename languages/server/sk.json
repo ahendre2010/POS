@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Toto nastavenie už bolo dokončené.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Používateľské účty existujú, ale pobočka obchodu chýba; nastavenie nie je možné obnoviť.",
   "Your shop is ready.": "Váš obchod je pripravený.",
-  "price_updates must be a list of reviewed rows.": "price_updates musí byť zoznam kontrolovaných riadkov."
+  "price_updates must be a list of reviewed rows.": "price_updates musí byť zoznam kontrolovaných riadkov.",
+  "Enter a valid non-negative quantity.": "Zadajte platné nezáporné množstvo.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Aktualizácie cien je možné uložiť len pre riadky nákupných objednávok, ktoré sú teraz prijímané."
 }

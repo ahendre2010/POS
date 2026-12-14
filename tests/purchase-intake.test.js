@@ -143,6 +143,71 @@ test('pasting spreadsheet rows fills the grid and grows it', () => {
   } finally { dom.window.close(); }
 });
 
+test('a paste beyond 500 supplier rows is truncated with an immediate count-named warning', () => {
+  const { dom, $, PosnicPro, alerts } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const lines = [];
+    for (let i = 1; i <= 501; i++) {
+      lines.push('890' + i + '\tSKU' + i + '\tItem ' + i + '\t1\t10\t12\t12\tGrocery\tpiece\tGST');
+    }
+    const first = $('#po_intake_rows input[data-col="barcode"]').first();
+    const event = $.Event('paste');
+    event.originalEvent = {
+      preventDefault: () => {},
+      clipboardData: { getData: () => lines.join('\n') },
+    };
+    first.trigger(event);
+    assert.equal(PosnicPro.purchaseIntake.collectRows().length, 500, 'only one batch worth of rows enters the grid');
+    assert.match($('#po_intake_batch_warning').text(), /501 rows pasted/);
+    assert.match($('#po_intake_batch_warning').text(), /Rows over the limit: 1/);
+    assert.notEqual($('#po_intake_batch_warning')[0].style.display, 'none', 'the warning stays visible at the grid');
+    assert.ok(alerts.some((a) => a.indexOf('warning: 501 rows pasted') === 0), 'and it is announced immediately');
+
+    /* Recovery is part of the warning: once the operator makes room and
+       pastes the omitted row successfully, the old accusation leaves. */
+    const firstRow = $('#po_intake_rows tr').first();
+    firstRow.find('input[data-col]').val('');
+    const recovery = $.Event('paste');
+    recovery.originalEvent = {
+      preventDefault: () => {},
+      clipboardData: { getData: () => '890501\tSKU501\tItem 501\t1\t10\t12\t12\tGrocery\tpiece\tGST' },
+    };
+    firstRow.find('input[data-col="barcode"]').trigger(recovery);
+    assert.equal($('#po_intake_batch_warning').text(), '', 'a complete corrective paste clears the stale warning');
+    assert.equal($('#po_intake_batch_warning')[0].style.display, 'none');
+  } finally { dom.window.close(); }
+});
+
+test('an error review row shows only its own error, not a dangling candidate name', () => {
+  const preview = {
+    batch_id: 'pi-test',
+    review_token: 'token-error',
+    supplier: { status: 'existing', id: 'sup1', name: 'ABC Traders' },
+    rows: [{
+      row_key: 'r1',
+      status: 'error',
+      match: { strategy: 'name', item_id: 'item-1', item_name: 'Bra Aura Teal 32-D', ambiguous: false },
+      normalized: { name: 'Huge quantity row', barcode: '890', quantity: 99999999999 },
+      errors: [{ field: 'quantity', message: 'quantity is not a realistic stock count' }],
+      warnings: [],
+    }],
+    counts: { create: 0, existing: 0, errors: 1, warnings: 0 },
+  };
+  const { dom, $, PosnicPro } = boot({ preview });
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const first = $('#po_intake_rows tr').first();
+    first.find('input[data-col="barcode"]').val('890');
+    first.find('input[data-col="name"]').val('Huge quantity row');
+    first.find('input[data-col="quantity"]').val('99999999999');
+    PosnicPro.purchaseIntake.review();
+    const rowText = $('#po_intake_review tbody tr').first().text();
+    assert.match(rowText, /not a realistic stock count/);
+    assert.ok(!rowText.includes('Bra Aura Teal 32-D'), 'error rows do not leak unrelated candidate names');
+  } finally { dom.window.close(); }
+});
+
 test('Enter in the barcode column advances the row like a scanner cradle', () => {
   const { dom, $, PosnicPro } = boot();
   try {

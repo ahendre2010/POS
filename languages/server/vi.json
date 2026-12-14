@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Thiết lập này đã được hoàn thành.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Tài khoản người dùng tồn tại nhưng thiếu chi nhánh cửa hàng; thiết lập không thể tiếp tục.",
   "Your shop is ready.": "Cửa hàng của bạn đã sẵn sàng.",
-  "price_updates must be a list of reviewed rows.": "price_updates phải là danh sách các hàng được đánh giá."
+  "price_updates must be a list of reviewed rows.": "price_updates phải là danh sách các hàng được đánh giá.",
+  "Enter a valid non-negative quantity.": "Nhập số lượng không âm hợp lệ.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Cập nhật giá chỉ có thể được lưu cho các dòng đơn đặt hàng đang được nhận ngay bây giờ."
 }

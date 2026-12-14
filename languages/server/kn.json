@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "ಈ ಸೆಟಪ್ ಈಗಾಗಲೇ ಪೂರ್ಣಗೊಂಡಿದೆ.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "ಬಳಕೆದಾರ ಖಾತೆಗಳು ಅಸ್ತಿತ್ವದಲ್ಲಿವೆ ಆದರೆ ಅಂಗಡಿ ಶಾಖೆ ಕಾಣೆಯಾಗಿದೆ; ಸೆಟಪ್ ಪುನರಾರಂಭಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "Your shop is ready.": "ನಿಮ್ಮ ಅಂಗಡಿ ಸಿದ್ಧವಾಗಿದೆ.",
-  "price_updates must be a list of reviewed rows.": "price_updates ಎಂಬುದು ಪರಿಶೀಲಿಸಿದ ಸಾಲುಗಳ ಪಟ್ಟಿಯಾಗಿರಬೇಕು."
+  "price_updates must be a list of reviewed rows.": "price_updates ಎಂಬುದು ಪರಿಶೀಲಿಸಿದ ಸಾಲುಗಳ ಪಟ್ಟಿಯಾಗಿರಬೇಕು.",
+  "Enter a valid non-negative quantity.": "ಮಾನ್ಯವಾದ ಋಣಾತ್ಮಕವಲ್ಲದ ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ.",
+  "Price updates can only be saved for purchase-order lines being received now.": "ಈಗ ಸ್ವೀಕರಿಸುತ್ತಿರುವ ಖರೀದಿ-ಆರ್ಡರ್ ಲೈನ್‌ಗಳಿಗೆ ಮಾತ್ರ ಬೆಲೆ ನವೀಕರಣಗಳನ್ನು ಉಳಿಸಬಹುದು."
 }

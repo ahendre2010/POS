@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "මෙම සැකසුම දැනටමත් සම්පූර්ණ කර ඇත.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "පරිශීලක ගිණුම් පවතින නමුත් සාප්පු ශාඛාව අතුරුදහන්; පිහිටුවීම නැවත ආරම්භ කළ නොහැක.",
   "Your shop is ready.": "ඔබේ සාප්පුව සූදානම්.",
-  "price_updates must be a list of reviewed rows.": "price_updates සමාලෝචනය කළ පේළි ලැයිස්තුවක් විය යුතුය."
+  "price_updates must be a list of reviewed rows.": "price_updates සමාලෝචනය කළ පේළි ලැයිස්තුවක් විය යුතුය.",
+  "Enter a valid non-negative quantity.": "වලංගු සෘණ නොවන ප්‍රමාණයක් ඇතුළත් කරන්න.",
+  "Price updates can only be saved for purchase-order lines being received now.": "මිල යාවත්කාලීන කිරීම් සුරැකිය හැක්කේ දැන් ලැබෙන මිලදී ගැනීමේ-ඇණවුම් රේඛා සඳහා පමණි."
 }

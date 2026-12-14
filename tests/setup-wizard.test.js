@@ -461,6 +461,46 @@ test('an empty GSTIN never blocks step 1', async () => {
   } finally { window.close(); }
 });
 
+test('Enter on the receipt step advances the wizard and never posts the installer', async () => {
+  const { window, requests } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    fillOwner(window);
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
+    window.PosnicSetup.showStep(4);
+    const header = d.getElementById('sw_header');
+    header.focus();
+    header.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    assert.ok(d.querySelector('.setup-step[data-step="5"]').classList.contains('active'),
+      'Enter behaves like Next on the optional receipt step');
+    assert.equal(requests.filter((r) => r.url.includes('api/install/wizard')).length, 0,
+      'no implicit one-shot install');
+    /* Belt and braces: even a submit event reaching the form before Finish
+       is swallowed rather than interpreted as informed consent. */
+    window.PosnicSetup.showStep(4);
+    await window.PosnicSetup.submit();
+    assert.equal(requests.filter((r) => r.url.includes('api/install/wizard')).length, 0,
+      'submit handler itself refuses a pre-review install');
+  } finally { window.close(); }
+});
+
+test('the finish review uses operator-facing singular and paper labels', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    fillOwner(window);
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
+    d.getElementById('sw_paper').value = 'a4';
+    window.PosnicSetup.showStep(5);
+    const review = d.getElementById('sw_review').textContent;
+    assert.match(review, /1 business category(?!s)/);
+    assert.match(review, /Receipt paper: A4 sheet/);
+    assert.ok(!/Receipt paper: a4/.test(review), 'internal option values stay out of the review');
+  } finally { window.close(); }
+});
+
 test('submit posts the full wizard payload once, with a stable setup_id', async () => {
   const { window, requests } = boot();
   try {

@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "בחר ספק עבור אצווה זו לפני התחייבות - לא ניתן לשמור הזמנת רכש ללא אחד.",
   "lang_po_receive_margin": "אחוז מרווח על עלות - מציע מחירי מכירה",
   "lang_enter_a_valid_non_negative_quantity": "הזן כמות לא שלילית חוקית.",
-  "lang_catalog_new_types_available": "סוגים חדשים זמינים"
+  "lang_catalog_new_types_available": "סוגים חדשים זמינים",
+  "lang_intake_rows_over_limit": "שורות{pasted}הודבקו. אצווה אחת מכילה לכל היותר שורות ספק {max} . שורות מעל הגבול:{dropped}; הם לא נוספו. פצל את החשבונית והדבק את השאר כאצווה הבאה.",
+  "lang_po_receive_valid_number": "{item} : הזן {field} לא שלילי חוקי."
 }

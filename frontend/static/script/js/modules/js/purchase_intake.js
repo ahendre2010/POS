@@ -22,6 +22,10 @@ PosnicPro.purchaseIntake = (function () {
        inserted anywhere else would silently shift every spreadsheet a shop
        already has. It is not a pasted column - the type is chosen per row. */
     var COLUMNS = ['barcode', 'sku', 'name', 'quantity', 'cost_price', 'selling_price', 'mrp_price', 'category', 'unit', 'tax', 'item_type'];
+    /* The server commit boundary refuses more than 500 supplier rows. The
+       client mirrors that number so a too-large paste is stopped and named
+       at paste time rather than after the operator has reviewed the grid. */
+    var MAX_ROWS = 500;
     var state = {
         batchId: null,
         reviewToken: null,
@@ -47,6 +51,13 @@ PosnicPro.purchaseIntake = (function () {
         return String(template).replace(/\{([a-z_]+)\}/g, function (match, key) {
             return values[key] === undefined ? match : values[key];
         });
+    }
+
+    function setBatchWarning(message) {
+        var host = $('#po_intake_batch_warning');
+        if (!host.length) return;
+        host.text(message || '');
+        host.toggle(!!message);
     }
 
     function decisionButton(rowKey, resolution, itemId, label, extraClass) {
@@ -81,6 +92,7 @@ PosnicPro.purchaseIntake = (function () {
         $('#po_intake_commit_btn').prop('disabled', true);
         $('#po_intake_review').empty();
         $('#po_intake_done').hide().empty();
+        setBatchWarning('');
     }
 
     /*
@@ -130,17 +142,20 @@ PosnicPro.purchaseIntake = (function () {
         document.head.appendChild(style);
     }
 
-    function arrangeColumns() {
+    function arrangeColumns(onlyRow) {
         /* Paste must keep the spreadsheet column order forever - existing
            TSV muscle memory is a contract. Typed mode is not a spreadsheet:
            the type moves beside the row number so Enter reads exactly what
-           the eyes read (row -> type/attributes -> name -> qty -> cost). */
+           the eyes read (row -> type/attributes -> name -> qty -> cost). A
+           new row only needs its own cell arranged; walking every row for
+           every append makes a 500-line paste quadratic. */
         var quick = state.mode === 'quick';
         var head = $('#po_intake_grid thead tr');
         var typeHead = head.find('th[data-column="item_type"]');
         if (quick) typeHead.insertAfter(head.find('th').first());
         else typeHead.insertBefore(head.find('th').last());
-        $('#po_intake_rows tr').each(function () {
+        var rows = onlyRow ? $(onlyRow) : $('#po_intake_rows tr');
+        rows.each(function () {
             var rowEl = $(this);
             var typeCell = rowEl.find('td[data-column="item_type"]');
             if (quick) typeCell.insertAfter(rowEl.find('td').first());
@@ -527,11 +542,12 @@ PosnicPro.purchaseIntake = (function () {
         });
     }
 
-    function addRow(values) {
+    function rowHtml(rowNumber) {
         var optional = ['barcode', 'sku', 'mrp_price', 'category', 'unit', 'tax'];
-        var rowNumber = state.nextRow;
-        state.nextRow += 1;
-        var html = '<tr data-row-key="r' + rowNumber + '"><td class="po-intake-row-no"><span class="po-intake-row-number">' + rowNumber + '</span></td>' + COLUMNS.map(function (col) {
+        var ordered = state.mode === 'quick'
+            ? ['item_type'].concat(COLUMNS.filter(function (col) { return col !== 'item_type'; }))
+            : COLUMNS;
+        return '<tr data-row-key="r' + rowNumber + '"><td class="po-intake-row-no"><span class="po-intake-row-number">' + rowNumber + '</span></td>' + ordered.map(function (col) {
             if (col === 'item_type') {
                 return '<td data-column="item_type">' + typeSelectHtml() + '<span class="po-intake-attrs"></span></td>';
             }
@@ -540,9 +556,9 @@ PosnicPro.purchaseIntake = (function () {
                 + (numeric ? ' inputmode="decimal"' : '')
                 + ' aria-label="' + esc(col.replace(/_/g, ' ')) + '" autocomplete="off"></td>';
         }).join('') + '<td><button type="button" class="btn btn-sm btn-link text-danger px-1" onclick="PosnicPro.purchaseIntake.removeRow(this);" aria-label="Remove row" data-t-aria-label="lang_intake_remove_row">&times;</button></td></tr>';
-        var rowEl = $(html);
-        $('#po_intake_rows').append(rowEl);
-        arrangeColumns();
+    }
+
+    function prepareAddedRow(rowEl, values) {
         renumberRows();
         if (values) {
             COLUMNS.forEach(function (col, index) {
@@ -556,7 +572,32 @@ PosnicPro.purchaseIntake = (function () {
         if (!values && state.stickyTypeId && itemTypeById(state.stickyTypeId)) {
             applyTypeToRow(rowEl, state.stickyTypeId);
         }
+    }
+
+    function addRow(values) {
+        var rowNumber = state.nextRow;
+        state.nextRow += 1;
+        var rowEl = $(rowHtml(rowNumber));
+        $('#po_intake_rows').append(rowEl);
+        arrangeColumns(rowEl);
+        prepareAddedRow(rowEl, values);
         return rowEl;
+    }
+
+    function addRows(count) {
+        if (count <= 0) return $();
+        var first = state.nextRow;
+        var html = '';
+        for (var i = 0; i < count; i++) html += rowHtml(first + i);
+        state.nextRow += count;
+        var rows = $(html);
+        $('#po_intake_rows').append(rows);
+        /* rowHtml already emitted the cells in this mode's order; arranging
+           only one new row still arranges the shared header, without making
+           a large paste walk every row again. */
+        arrangeColumns(rows.first());
+        rows.each(function () { prepareAddedRow($(this)); });
+        return rows;
     }
 
     function removeRow(btn) {
@@ -600,19 +641,60 @@ PosnicPro.purchaseIntake = (function () {
         var rows = parsePaste(text);
         if (!rows.length) return;
         var startRow = $(event.target).closest('tr');
-        var rowsNeeded = startRow.index() + rows.length - $('#po_intake_rows tr').length;
-        for (var i = 0; i <= rowsNeeded; i++) addRow();
+        var startIndex = startRow.index();
+        var existingRows = $('#po_intake_rows tr');
+        var contentBefore = existingRows.filter(function () { return rowHasSupplierContent(this); }).length;
+        var targetHadContent = rows.map(function (_cells, offset) {
+            var target = existingRows.eq(startIndex + offset);
+            return !!(target.length && rowHasSupplierContent(target));
+        });
+        /* Accept only the rows that fit this batch. Overwriting an existing
+           supplier line does not consume a new slot; filling a blank grid row
+           does. Rows beyond the cap are not half-hidden in the grid: they are
+           refused immediately, with the count named, while the invoice is
+           still in the operator's hand and can be split. */
+        var additions = 0;
+        var accepted = [];
+        var dropped = 0;
         rows.forEach(function (cells, offset) {
-            var target = $('#po_intake_rows tr').eq(startRow.index() + offset);
+            var lineHasContent = cells.some(function (cell) { return $.trim(cell || '') !== ''; });
+            var consumesSlot = lineHasContent && !targetHadContent[offset];
+            if (consumesSlot && contentBefore + additions >= MAX_ROWS) {
+                dropped += 1;
+                return;
+            }
+            if (consumesSlot) additions += 1;
+            accepted.push({ cells: cells, offset: offset });
+        });
+        var highestOffset = accepted.length ? accepted[accepted.length - 1].offset : -1;
+        var rowsNeeded = highestOffset >= 0 ? startIndex + highestOffset + 1 - $('#po_intake_rows tr').length : 0;
+        addRows(rowsNeeded);
+        var rowNodes = $('#po_intake_rows tr').toArray();
+        accepted.forEach(function (pasteRow) {
+            var target = $(rowNodes[startIndex + pasteRow.offset]);
+            if (!target.length) return;
             /* A completely empty target row is filled; a row with content is
                overwritten column by column, exactly like a spreadsheet. */
             COLUMNS.forEach(function (col, colIndex) {
                 if (col === 'item_type') return; // chosen per row, never pasted
-                if (colIndex < cells.length) {
-                    target.find('input[data-col="' + col + '"]').val($.trim(cells[colIndex]));
+                if (colIndex < pasteRow.cells.length) {
+                    target.find('input[data-col="' + col + '"]').val($.trim(pasteRow.cells[colIndex]));
                 }
             });
         });
+        if (dropped) {
+            var warning = fill(t(
+                'lang_intake_rows_over_limit',
+                '{pasted} rows pasted. One batch holds at most {max} supplier rows. Rows over the limit: {dropped}; they were not added. Split the invoice and paste the rest as the next batch.'
+            ), { pasted: rows.length, max: MAX_ROWS, dropped: dropped });
+            setBatchWarning(warning);
+            PosnicPro.alert('warning', warning);
+        } else {
+            /* A later complete paste is the recovery the warning asks for;
+               leaving the old count behind would keep accusing a batch the
+               operator has already corrected. */
+            setBatchWarning('');
+        }
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
@@ -652,28 +734,32 @@ PosnicPro.purchaseIntake = (function () {
         focusFirstField(next);
     }
 
+    function rowHasSupplierContent(rowEl) {
+        var values = rowInputs(rowEl);
+        /* A row carrying only a chosen type is not a supplier line: the
+           emptiness test reads the pasted columns, not the picker. */
+        var empty = COLUMNS.filter(function (col) { return col !== 'item_type'; })
+            .every(function (col) {
+                var value = $.trim(values[col] || '');
+                if (!value) return true;
+                /* System suggestions are not evidence that a physical piece
+                   exists. A fallback scheme can fill SKU the moment a type is
+                   chosen; without this distinction every barely touched row
+                   would become a quantity-less supplier line. */
+                if (['name', 'sku', 'selling_price'].indexOf(col) !== -1
+                    && $(rowEl).find('input[data-col="' + col + '"]').attr('data-generated') === '1') {
+                    return true;
+                }
+                return false;
+            });
+        return !(empty && !Object.keys(rowAttributes(rowEl)).length);
+    }
+
     function collectRows() {
         var rows = [];
         $('#po_intake_rows tr').each(function (index) {
-            var rowEl = $(this);
             var values = rowInputs(this);
-            /* A row carrying only a chosen type is not a supplier line: the
-               emptiness test reads the pasted columns, not the picker. */
-            var empty = COLUMNS.filter(function (col) { return col !== 'item_type'; })
-                .every(function (col) {
-                    var value = $.trim(values[col] || '');
-                    if (!value) return true;
-                    /* System suggestions are not evidence that a physical
-                       piece exists. A fallback scheme can fill SKU the moment
-                       a type is chosen; without this distinction every barely
-                       touched row would become a quantity-less supplier line. */
-                    if (['name', 'sku', 'selling_price'].indexOf(col) !== -1
-                        && rowEl.find('input[data-col="' + col + '"]').attr('data-generated') === '1') {
-                        return true;
-                    }
-                    return false;
-                });
-            if (empty && !Object.keys(rowAttributes(this)).length) return;
+            if (!rowHasSupplierContent(this)) return;
             var number = function (v) {
                 var trimmed = $.trim(v || '');
                 return trimmed === '' ? null : Number(trimmed);
@@ -788,7 +874,7 @@ PosnicPro.purchaseIntake = (function () {
             (row.warnings || []).forEach(function (w) {
                 detail.append('<div class="text-warning"><small>' + esc(w.message) + '</small></div>');
             });
-            if (row.match && row.match.item_name && row.status !== 'create-item') {
+            if (row.match && row.match.item_name && row.status !== 'create-item' && row.status !== 'error') {
                 detail.append('<div><small class="text-muted">' + esc(row.match.item_name) + '</small></div>');
             }
             tr.append(detail);

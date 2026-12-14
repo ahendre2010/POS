@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "这个设置已经完成了。",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "用户账户存在但店铺分店缺失；安装程序无法恢复。",
   "Your shop is ready.": "你的商店已经准备好了。",
-  "price_updates must be a list of reviewed rows.": "Price_updates 必须是已审核行的列表。"
+  "price_updates must be a list of reviewed rows.": "Price_updates 必须是已审核行的列表。",
+  "Enter a valid non-negative quantity.": "输入有效的非负数量。",
+  "Price updates can only be saved for purchase-order lines being received now.": "只能保存现在收到的采购订单行的价格更新。"
 }

@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Diese Einrichtung wurde bereits abgeschlossen.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Benutzerkonten sind vorhanden, aber die Shop-Filiale fehlt; Das Setup kann nicht fortgesetzt werden.",
   "Your shop is ready.": "Ihr Shop ist fertig.",
-  "price_updates must be a list of reviewed rows.": "„price_updates“ muss eine Liste der überprüften Zeilen sein."
+  "price_updates must be a list of reviewed rows.": "„price_updates“ muss eine Liste der überprüften Zeilen sein.",
+  "Enter a valid non-negative quantity.": "Geben Sie eine gültige, nicht negative Menge ein.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Preisaktualisierungen können nur für Bestellpositionen gespeichert werden, die jetzt eingehen."
 }

@@ -250,6 +250,80 @@ test('a second delivery only has what the first one left outstanding', async () 
   assert.match(result.message, /only 6 is outstanding/);
 });
 
+test('a receiving refuses a negative quantity before any write', async () => {
+  const itemId = await seedItem({ itemid: 'PO-GUARD-NEG', name: 'Negative quantity fixture' });
+  const Receiving = require('../src/models/receiving.model');
+  const result = await Receiving.receivingInsertUpdate(
+    {
+      date: new Date().toISOString(),
+      supplier_id: String(new ObjectId()),
+      supplier_name: 'Fixture Supplier',
+      payment_mode: 'Cash',
+      status: 'Open',
+      items: [
+        {
+          item_id: String(itemId),
+          item_name: 'Negative quantity fixture',
+          item_quantity: '-2',
+          purchase_unit_cost: 100,
+          item_unit: 'Pc',
+          item_tax: 0,
+        },
+      ],
+    },
+    ''
+  );
+  assert.equal(result.status, false);
+  assert.match(result.message, /non-negative quantity/);
+  assert.equal(await db.collection('receivings').countDocuments({ 'items.item_id': String(itemId) }), 0);
+});
+
+test('a purchase-order receiving refuses a price update for a line not being received', async () => {
+  const skippedItem = await seedItem({ itemid: 'PO-SKIP-PRICE', name: 'Skipped price fixture', selling_price: 100 });
+  const receivedItem = await seedItem({ itemid: 'PO-RECV-PRICE', name: 'Received price fixture' });
+  const poId = new ObjectId();
+  await db.collection('purchase_orders').insertOne({
+    _id: poId,
+    license: new ObjectId(context.licenseId),
+    branch_id: new ObjectId(context.branchId),
+    po_id: 'PO-000012',
+    status: 'ordered',
+    supplier_name: 'Fixture Supplier',
+    items: [
+      { item_id: skippedItem, item_name: 'Skipped price fixture', qty_ordered: 2, unit_cost: 50 },
+      { item_id: receivedItem, item_name: 'Received price fixture', qty_ordered: 2, unit_cost: 50 },
+    ],
+  });
+  const Receiving = require('../src/models/receiving.model');
+  const result = await Receiving.receivingInsertUpdate(
+    {
+      date: new Date().toISOString(),
+      supplier_id: String(new ObjectId()),
+      supplier_name: 'Fixture Supplier',
+      payment_mode: 'Cash',
+      status: 'Open',
+      source_po_id: String(poId),
+      items: [
+        {
+          item_id: String(receivedItem),
+          item_name: 'Received price fixture',
+          item_quantity: '1',
+          purchase_unit_cost: 50,
+          item_unit: 'Pc',
+          item_tax: 0,
+        },
+      ],
+      price_updates: [{ item_id: String(skippedItem), selling_price: 0, mrp_price: 0 }],
+    },
+    ''
+  );
+  assert.equal(result.status, false);
+  assert.match(result.message, /lines being received now/);
+  assert.equal(await db.collection('receivings').countDocuments({ source_po_id: poId }), 0, 'no partial receiving');
+  const skipped = await db.collection('items').findOne({ _id: skippedItem });
+  assert.equal(skipped.selling_price, 100, 'the deferred line keeps its catalogue price');
+});
+
 /* ----------------------------------------------------- intake quantity */
 
 test('intake review rejects an unrealistic quantity before commit', async () => {

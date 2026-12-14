@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "تم الانتهاء من هذا الإعداد بالفعل.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "حسابات المستخدمين موجودة ولكن فرع المتجر مفقود؛ لا يمكن استئناف الإعداد.",
   "Your shop is ready.": "متجرك جاهز.",
-  "price_updates must be a list of reviewed rows.": "يجب أن تكون تحديثات الأسعار عبارة عن قائمة بالصفوف التي تمت مراجعتها."
+  "price_updates must be a list of reviewed rows.": "يجب أن تكون تحديثات الأسعار عبارة عن قائمة بالصفوف التي تمت مراجعتها.",
+  "Enter a valid non-negative quantity.": "أدخل كمية صالحة غير سلبية.",
+  "Price updates can only be saved for purchase-order lines being received now.": "لا يمكن حفظ تحديثات الأسعار إلا لبنود أمر الشراء التي يتم استلامها الآن."
 }

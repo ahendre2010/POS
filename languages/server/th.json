@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "การตั้งค่านี้เสร็จสมบูรณ์แล้ว",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "มีบัญชีผู้ใช้อยู่แต่สาขาร้านค้าหายไป การตั้งค่าไม่สามารถดำเนินการต่อได้",
   "Your shop is ready.": "ร้านค้าของคุณพร้อมแล้ว",
-  "price_updates must be a list of reviewed rows.": "price_updates ต้องเป็นรายการแถวที่ตรวจสอบแล้ว"
+  "price_updates must be a list of reviewed rows.": "price_updates ต้องเป็นรายการแถวที่ตรวจสอบแล้ว",
+  "Enter a valid non-negative quantity.": "ป้อนปริมาณที่ไม่เป็นลบที่ถูกต้อง",
+  "Price updates can only be saved for purchase-order lines being received now.": "สามารถบันทึกการอัพเดตราคาสำหรับรายการใบสั่งซื้อที่กำลังได้รับในขณะนี้เท่านั้น"
 }

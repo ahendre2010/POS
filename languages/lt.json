@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Prieš įsipareigodami pasirinkite šios partijos tiekėją – pirkimo užsakymas negali būti išsaugotas be jo.",
   "lang_po_receive_margin": "Marža % nuo savikainos – siūlo pardavimo kainas",
   "lang_enter_a_valid_non_negative_quantity": "Įveskite galiojantį neneigiamą kiekį.",
-  "lang_catalog_new_types_available": "galimi nauji tipai"
+  "lang_catalog_new_types_available": "galimi nauji tipai",
+  "lang_intake_rows_over_limit": "{pasted} eilučių įklijuota. Vienoje partijoje telpa daugiausia {max} tiekėjo eilučių. Eilutės viršija ribą:{dropped}; jie nebuvo pridėti. Padalinkite sąskaitą faktūrą ir įklijuokite likusią dalį kaip kitą partiją.",
+  "lang_po_receive_valid_number": "{item} : įveskite tinkamą neneigiamą {field} ."
 }

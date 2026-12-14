@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "قبل از متعهد شدن، یک تامین کننده برای این دسته انتخاب کنید - سفارش خرید بدون آن ذخیره نمی شود.",
   "lang_po_receive_margin": "% حاشیه هزینه - پیشنهاد قیمت فروش را دارد",
   "lang_enter_a_valid_non_negative_quantity": "یک مقدار غیر منفی معتبر وارد کنید.",
-  "lang_catalog_new_types_available": "انواع جدید موجود"
+  "lang_catalog_new_types_available": "انواع جدید موجود",
+  "lang_intake_rows_over_limit": "ردیف‌های{pasted}چسبانده شدند. یک دسته حداکثر ردیف های تامین کننده {max} را در خود جای می دهد. ردیف های بیش از حد:{dropped}; اضافه نشدند فاکتور را تقسیم کنید و بقیه را به عنوان دسته بعدی بچسبانید.",
+  "lang_po_receive_valid_number": "{item}: یک {field} غیر منفی معتبر وارد کنید."
 }

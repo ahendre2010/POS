@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "এই সেটআপ ইতিমধ্যে সম্পন্ন হয়েছে.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "User accounts exist but the shop branch is missing; setup cannot resume. ",
   "Your shop is ready.": "Your shop is ready.",
-  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows."
+  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows.",
+  "Enter a valid non-negative quantity.": "একটি বৈধ নন-নেতিবাচক পরিমাণ লিখুন।",
+  "Price updates can only be saved for purchase-order lines being received now.": "মূল্য আপডেট শুধুমাত্র এখন প্রাপ্ত ক্রয়-অর্ডার লাইনের জন্য সংরক্ষণ করা যেতে পারে।"
 }

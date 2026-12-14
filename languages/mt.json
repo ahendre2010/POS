@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Agħżel fornitur għal dan il-lott qabel ma tikkommetti - ordni ta 'xiri ma tistax tiġi salvata mingħajr waħda.",
   "lang_po_receive_margin": "Marġni % fuq l-ispiża - jissuġġerixxi prezzijiet tal-bejgħ",
   "lang_enter_a_valid_non_negative_quantity": "Daħħal kwantità valida mhux negattiva.",
-  "lang_catalog_new_types_available": "tipi ġodda disponibbli"
+  "lang_catalog_new_types_available": "tipi ġodda disponibbli",
+  "lang_intake_rows_over_limit": "ringieli{pasted}pasted. Lott wieħed iżomm l-aktar ringieli tal-fornitur {max} . Ringieli fuq il-limitu:{dropped}; ma ġewx miżjuda. Aqsam il-fattura u waħħal il-bqija bħala l-lott li jmiss.",
+  "lang_po_receive_valid_number": "{item} : daħħal {field} validu mhux negattiv."
 }

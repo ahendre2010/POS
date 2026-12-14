@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Ši sąranka jau buvo baigta.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Vartotojų paskyros yra, bet nėra parduotuvės filialo; sąranka negali būti atnaujinta.",
   "Your shop is ready.": "Jūsų parduotuvė paruošta.",
-  "price_updates must be a list of reviewed rows.": "Price_updates turi būti peržiūrėtų eilučių sąrašas."
+  "price_updates must be a list of reviewed rows.": "Price_updates turi būti peržiūrėtų eilučių sąrašas.",
+  "Enter a valid non-negative quantity.": "Įveskite galiojantį neneigiamą kiekį.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Kainų atnaujinimus galima išsaugoti tik dabar gaunamoms pirkimo-užsakymo eilutėms."
 }

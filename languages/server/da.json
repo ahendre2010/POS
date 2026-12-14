@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Denne opsætning var allerede fuldført.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Brugerkonti findes, men butiksafdelingen mangler; opsætningen kan ikke genoptages.",
   "Your shop is ready.": "Din butik er klar.",
-  "price_updates must be a list of reviewed rows.": "pris_opdateringer skal være en liste over gennemgåede rækker."
+  "price_updates must be a list of reviewed rows.": "pris_opdateringer skal være en liste over gennemgåede rækker.",
+  "Enter a valid non-negative quantity.": "Indtast en gyldig ikke-negativ mængde.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Prisopdateringer kan kun gemmes for indkøbsordrelinjer, der modtages nu."
 }

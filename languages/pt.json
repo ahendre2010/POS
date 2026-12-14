@@ -5876,5 +5876,7 @@
   "lang_intake_supplier_blocking": "Escolha um fornecedor para este lote antes de confirmar - um pedido de compra não pode ser salvo sem ele.",
   "lang_po_receive_margin": "% de margem sobre o custo - sugere preços de venda",
   "lang_enter_a_valid_non_negative_quantity": "Insira uma quantidade válida e não negativa.",
-  "lang_catalog_new_types_available": "novos tipos disponíveis"
+  "lang_catalog_new_types_available": "novos tipos disponíveis",
+  "lang_intake_rows_over_limit": "linhas{pasted}coladas. Um lote contém no máximo linhas de fornecedor {max} . Linhas acima do limite:{dropped}; eles não foram adicionados. Divida a fatura e cole o restante no próximo lote.",
+  "lang_po_receive_valid_number": "{item} : insira um {field} não negativo válido."
 }

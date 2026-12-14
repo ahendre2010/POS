@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Tämä asennus oli jo valmis.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Käyttäjätilit ovat olemassa, mutta myymäläkonttori puuttuu; asennusta ei voi jatkaa.",
   "Your shop is ready.": "Kauppasi on valmis.",
-  "price_updates must be a list of reviewed rows.": "Price_updates -arvon on oltava luettelo tarkistetuista riveistä."
+  "price_updates must be a list of reviewed rows.": "Price_updates -arvon on oltava luettelo tarkistetuista riveistä.",
+  "Enter a valid non-negative quantity.": "Anna kelvollinen ei-negatiivinen määrä.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Hintapäivitykset voidaan tallentaa vain nyt vastaanotettavien osto-tilausrivien osalta."
 }

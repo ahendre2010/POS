@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Alegeți un furnizor pentru acest lot înainte de a vă angaja - o comandă de achiziție nu poate fi salvată fără una.",
   "lang_po_receive_margin": "Marja % din cost - sugerează prețuri de vânzare",
   "lang_enter_a_valid_non_negative_quantity": "Introduceți o cantitate validă nenegativă.",
-  "lang_catalog_new_types_available": "noi tipuri disponibile"
+  "lang_catalog_new_types_available": "noi tipuri disponibile",
+  "lang_intake_rows_over_limit": "{pasted} rânduri lipite. Un lot conține cel mult rânduri de furnizori {max} . Rânduri peste limită:{dropped}; nu au fost adăugate. Împărțiți factura și lipiți restul ca lotul următor.",
+  "lang_po_receive_valid_number": "{item} : introduceți un {field} valid nenegativ."
 }

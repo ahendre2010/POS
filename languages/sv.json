@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Välj en leverantör för denna batch innan du binder dig - en inköpsorder kan inte sparas utan en.",
   "lang_po_receive_margin": "Marginal % på kostnad - föreslår försäljningspriser",
   "lang_enter_a_valid_non_negative_quantity": "Ange en giltig icke-negativ kvantitet.",
-  "lang_catalog_new_types_available": "nya typer tillgängliga"
+  "lang_catalog_new_types_available": "nya typer tillgängliga",
+  "lang_intake_rows_over_limit": "{pasted} rader klistrade in. En batch innehåller högst {max} leverantörsrader. Rader över gränsen:{dropped}; de tillkom inte. Dela upp fakturan och klistra in resten som nästa batch.",
+  "lang_po_receive_valid_number": "{item} : ange en giltig icke-negativ {field} ."
 }

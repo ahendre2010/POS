@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Изберете добавувач за оваа серија пред да извршите - нарачката за купување не може да се зачува без една.",
   "lang_po_receive_margin": "Маржа % на трошоците - предлага продажни цени",
   "lang_enter_a_valid_non_negative_quantity": "Внесете важечка ненегативна количина.",
-  "lang_catalog_new_types_available": "достапни нови видови"
+  "lang_catalog_new_types_available": "достапни нови видови",
+  "lang_intake_rows_over_limit": "{pasted} редови залепени. Една серија содржи најмногу {max} редови добавувачи. Редови над границата:{dropped}; тие не беа додадени. Поделете ја фактурата и залепете го остатокот како следната серија.",
+  "lang_po_receive_valid_number": "{item}: внесете важечки не-негативен {field} ."
 }

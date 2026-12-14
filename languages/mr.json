@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "वचनबद्ध करण्यापूर्वी या बॅचसाठी पुरवठादार निवडा - खरेदी ऑर्डर त्याशिवाय जतन केली जाऊ शकत नाही.",
   "lang_po_receive_margin": "किमतीवर मार्जिन % - विक्री किमती सुचवते",
   "lang_enter_a_valid_non_negative_quantity": "वैध गैर-ऋणात्मक प्रमाण प्रविष्ट करा.",
-  "lang_catalog_new_types_available": "नवीन प्रकार उपलब्ध"
+  "lang_catalog_new_types_available": "नवीन प्रकार उपलब्ध",
+  "lang_intake_rows_over_limit": "{pasted} पंक्ती पेस्ट केल्या. एका बॅचमध्ये जास्तीत जास्त {max} पुरवठादार पंक्ती असतात. मर्यादेपेक्षा जास्त पंक्ती:{dropped}; ते जोडले गेले नाहीत. बीजक विभाजित करा आणि उर्वरित पुढील बॅच म्हणून पेस्ट करा.",
+  "lang_po_receive_valid_number": "{item} : वैध गैर-नकारात्मक {field} प्रविष्ट करा."
 }

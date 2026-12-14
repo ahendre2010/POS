@@ -18,6 +18,7 @@ const { JSDOM } = require('jsdom');
 const ROOT = path.join(__dirname, '..');
 const PAGE = path.join(ROOT, 'frontend/modules/quick_items.html');
 const MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/quick_items.js');
+const ENGINE = path.join(ROOT, 'frontend/static/script/js/modules/js/intake_type_engine.js');
 
 function boot(options = {}) {
   const dom = new JSDOM('<!doctype html><html><body>'
@@ -47,6 +48,9 @@ function boot(options = {}) {
       if (url.includes('getTaxAll')) {
         return ok({ data: [{ tax_id: 't1', tax_name: 'GST 5%', tax_value: 5 }] });
       }
+      if (url.includes('setup/item-types')) {
+        return ok({ type: 'success', data: options.itemTypes || [] });
+      }
       if (url.includes('internalIdentifierSettings')) {
         if (options.identifierSettings) {
           return ok({ type: 'success', data: { values: options.identifierSettings } });
@@ -54,6 +58,19 @@ function boot(options = {}) {
         return ok({ type: 'success', data: { values: { enabled: false, generate_barcode: false, generate_sku: false } } });
       }
       return ok({ type: 'success', data: [] });
+    },
+    post: (params, ok, fail) => {
+      if (String(params.url).includes('items/generate-sku')) {
+        const body = JSON.parse(params.data);
+        const attrs = body.attributes || {};
+        const sku = options.skuGenerator
+          ? options.skuGenerator(body, attrs)
+          : 'BRA-' + (attrs.size || '00') + '-0001';
+        const answer = () => ok({ type: 'success', data: { sku, warnings: [] } });
+        if (options.skuDelay) return setTimeout(answer, options.skuDelay);
+        return answer();
+      }
+      return ok({ type: 'success', data: {} });
     },
     request: (params, ok, fail) => {
       const body = JSON.parse(params.data);
@@ -81,6 +98,8 @@ function boot(options = {}) {
     fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/core/identifier-settings.js'), 'utf8')
   )(dom.window, undefined);
 
+  new dom.window.Function('PosnicPro', '$', 'window', 'document',
+    fs.readFileSync(ENGINE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
 
@@ -486,4 +505,108 @@ test('clearing the grid never carries generation consent into the next batch', (
 
   assert.strictEqual($('#bulk_gen_barcode').is(':checked'), false,
     'a fresh grid starts without inherited barcode generation consent');
+});
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const BRA_TYPE = {
+  _id: 'type-bra',
+  name: 'Bra',
+  code: 'BRA',
+  sku_scheme: '{type}-{size}-{seq:4}',
+  attribute_fields: ['size'],
+  variant_fields: ['size'],
+  sizes: ['38', '39'],
+};
+
+async function generateMirroredSku($, PosnicPro) {
+  showGrid(PosnicPro);
+  $('#bulk_gen_sku').prop('checked', true);
+  const row = $('#bulk_rows tr').eq(0);
+  row.find('select.bulk-type').val('type-bra').trigger('change');
+  row.find('.bulk-attr[data-attr="size"]').val('38').trigger('input');
+  await wait(430);
+  return row;
+}
+
+test('the hidden-column SKU mirror follows regeneration after an attribute changes', async () => {
+  const { $, PosnicPro } = boot({
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
+    itemTypes: [BRA_TYPE],
+    skuGenerator: (body, attrs) => 'BRA-' + attrs.size + '-' + (attrs.size === '38' ? '0002' : '0003'),
+  });
+  const row = await generateMirroredSku($, PosnicPro);
+  assert.strictEqual(row.find('input[data-col="sku"]').val(), 'BRA-38-0002');
+  assert.strictEqual(row.find('.bulk-status').text(), 'SKU: BRA-38-0002');
+
+  row.find('.bulk-attr[data-attr="size"]').val('39').trigger('input');
+  await wait(430);
+
+  assert.strictEqual(row.find('input[data-col="sku"]').val(), 'BRA-39-0003');
+  assert.strictEqual(row.find('.bulk-status').text(), 'SKU: BRA-39-0003',
+    'the visible mirror never keeps the superseded identifier');
+});
+
+test('unticking SKU generation removes the generated value and its mirror', async () => {
+  const { $, PosnicPro } = boot({
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
+    itemTypes: [BRA_TYPE],
+    skuGenerator: (body, attrs) => 'BRA-' + attrs.size + '-0002',
+  });
+  const row = await generateMirroredSku($, PosnicPro);
+  assert.strictEqual(row.find('.bulk-status').text(), 'SKU: BRA-38-0002');
+
+  $('#bulk_gen_sku').prop('checked', false).trigger('change');
+
+  assert.strictEqual(row.find('input[data-col="sku"]').val(), '');
+  assert.strictEqual(row.find('.bulk-status').text(), '', 'no stale scheme SKU remains advertised');
+  assert.strictEqual(row.find('.bulk-status').attr('data-sku-mirror'), undefined);
+});
+
+test('unticking SKU generation cancels pending generation and ignores a late answer', async () => {
+  const { $, PosnicPro } = boot({
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
+    itemTypes: [BRA_TYPE],
+    skuDelay: 120,
+    skuGenerator: (body, attrs) => 'BRA-' + attrs.size + '-0002',
+  });
+  showGrid(PosnicPro);
+  $('#bulk_gen_sku').prop('checked', true);
+  const row = $('#bulk_rows tr').eq(0);
+  row.find('select.bulk-type').val('type-bra').trigger('change');
+  row.find('.bulk-attr[data-attr="size"]').val('38').trigger('input');
+
+  $('#bulk_gen_sku').prop('checked', false).trigger('change');
+  await wait(700);
+
+  assert.strictEqual(row.find('input[data-col="sku"]').val(), '');
+  assert.strictEqual(row.find('.bulk-status').text(), '', 'no late mirror appears after consent is withdrawn');
+});
+
+test('Clear empties type and attribute content so Save has nothing to rediscover', async () => {
+  const { $, PosnicPro, batches } = boot({
+    identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
+    itemTypes: [{
+      _id: 'type-shirt',
+      name: 'Sports T-Shirt',
+      code: 'SPT',
+      sku_scheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
+      attribute_fields: ['brand', 'colour', 'size'],
+      variant_fields: ['brand', 'colour', 'size'],
+    }],
+  });
+  showGrid(PosnicPro);
+  const row = $('#bulk_rows tr').eq(0);
+  row.find('select.bulk-type').val('type-shirt').trigger('change');
+  row.find('.bulk-attr[data-attr="brand"]').val('Nike').trigger('input');
+  row.find('.bulk-attr[data-attr="colour"]').val('Blue').trigger('input');
+  row.find('.bulk-attr[data-attr="size"]').val('XXL').trigger('input');
+  assert.notStrictEqual(row.find('input[data-col="name"]').val(), '', 'the engine suggested a name before clear');
+
+  PosnicPro.bulkitems.clear();
+
+  assert.strictEqual(row.find('select.bulk-type').val(), '', 'type choice cleared');
+  assert.strictEqual(row.find('.bulk-attr').length, 0, 'attribute inputs are dismantled with the type');
+  assert.strictEqual(row.find('input[data-col="name"]').val(), '');
+  PosnicPro.bulkitems.saveAll();
+  assert.strictEqual(batches.length, 0, 'the abandoned row is genuinely empty');
 });

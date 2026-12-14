@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "This setup was already completed.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "User accounts exist but the shop branch is missing; setup cannot resume. ",
   "Your shop is ready.": "Your shop is ready.",
-  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows."
+  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows.",
+  "Enter a valid non-negative quantity.": "Negatif olmayan geçerli bir miktar girin.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Fiyat güncellemeleri yalnızca şu anda alınan satın alma siparişi satırları için kaydedilebilir."
 }

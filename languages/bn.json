@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "প্রতিশ্রুতি দেওয়ার আগে এই ব্যাচের জন্য একটি সরবরাহকারী চয়ন করুন - একটি ক্রয় আদেশ একটি ছাড়া সংরক্ষণ করা যাবে না৷",
   "lang_po_receive_margin": "খরচের উপর মার্জিন % - দাম বিক্রি করার পরামর্শ দেয়",
   "lang_enter_a_valid_non_negative_quantity": "একটি বৈধ নন-নেতিবাচক পরিমাণ লিখুন।",
-  "lang_catalog_new_types_available": "নতুন ধরনের উপলব্ধ"
+  "lang_catalog_new_types_available": "নতুন ধরনের উপলব্ধ",
+  "lang_intake_rows_over_limit": "{pasted} সারি আটকানো হয়েছে। একটি ব্যাচে সর্বাধিক {max} সরবরাহকারী সারি রয়েছে। সীমার উপরে সারি:{dropped}; তাদের যোগ করা হয়নি। চালানটি বিভক্ত করুন এবং বাকিটি পরবর্তী ব্যাচ হিসাবে পেস্ট করুন।",
+  "lang_po_receive_valid_number": "{item} : একটি বৈধ নন-নেতিবাচক {field} লিখুন।"
 }

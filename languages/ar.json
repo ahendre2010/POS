@@ -5876,5 +5876,7 @@
   "lang_intake_supplier_blocking": "اختر موردًا لهذه الدفعة قبل الالتزام - لا يمكن حفظ أمر الشراء بدونه.",
   "lang_po_receive_margin": "الهامش٪ على التكلفة - يشير إلى أسعار البيع",
   "lang_enter_a_valid_non_negative_quantity": "أدخل كمية صالحة غير سلبية.",
-  "lang_catalog_new_types_available": "أنواع جديدة متاحة"
+  "lang_catalog_new_types_available": "أنواع جديدة متاحة",
+  "lang_intake_rows_over_limit": "تم لصق صفوف {pasted}. دفعة واحدة تحتوي على معظم صفوف الموردين {max} . الصفوف التي تتجاوز الحد الأقصى:{dropped}; لم تتم إضافتهم. قم بتقسيم الفاتورة ولصق الباقي كدفعة تالية.",
+  "lang_po_receive_valid_number": "{item} : أدخل {field} صالحًا وغير سلبي."
 }

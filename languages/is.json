@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Veldu birgi fyrir þessa lotu áður en þú skuldbindur þig - ekki er hægt að vista innkaupapöntun án þess.",
   "lang_po_receive_margin": "Framlegð % af kostnaði - gefur til kynna söluverð",
   "lang_enter_a_valid_non_negative_quantity": "Sláðu inn gilt magn sem ekki er neikvætt.",
-  "lang_catalog_new_types_available": "nýjar tegundir í boði"
+  "lang_catalog_new_types_available": "nýjar tegundir í boði",
+  "lang_intake_rows_over_limit": "{pasted} línur límdar. Ein lota inniheldur að hámarki {max} birgjaraðir. Raðir yfir mörkum:{dropped}; þeim var ekki bætt við. Skiptu reikningnum og límdu afganginn sem næstu lotu.",
+  "lang_po_receive_valid_number": "{item} : sláðu inn gildan óneikvæðan {field} ."
 }

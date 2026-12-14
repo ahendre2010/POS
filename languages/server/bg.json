@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Тази настройка вече е завършена.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Потребителски акаунти съществуват, но клонът на магазина липсва; настройката не може да бъде възобновена.",
   "Your shop is ready.": "Вашият магазин е готов.",
-  "price_updates must be a list of reviewed rows.": "price_updates трябва да бъде списък с прегледани редове."
+  "price_updates must be a list of reviewed rows.": "price_updates трябва да бъде списък с прегледани редове.",
+  "Enter a valid non-negative quantity.": "Въведете валидно неотрицателно количество.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Актуализациите на цените могат да се запазват само за редове за поръчки за покупка, които се получават сега."
 }

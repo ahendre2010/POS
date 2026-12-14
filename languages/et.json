@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Valige selle partii tarnija enne sidumist – ostutellimust ei saa ilma selleta salvestada.",
   "lang_po_receive_margin": "Marginaali % kulult – soovitab müügihindu",
   "lang_enter_a_valid_non_negative_quantity": "Sisestage kehtiv mittenegatiivne kogus.",
-  "lang_catalog_new_types_available": "saadaval uued tüübid"
+  "lang_catalog_new_types_available": "saadaval uued tüübid",
+  "lang_intake_rows_over_limit": "{pasted} read on kleebitud. Üks partii sisaldab maksimaalselt {max} tarnija ridu. Ridasid üle piirangu:{dropped}; neid ei lisatud. Jagage arve osadeks ja kleepige ülejäänud osa järgmise partiina.",
+  "lang_po_receive_valid_number": "{item} : sisestage kehtiv mittenegatiivne {field} ."
 }

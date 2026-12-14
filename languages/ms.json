@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "Choose a supplier for this batch before committing - a purchase order cannot be saved without one.",
   "lang_po_receive_margin": "% margin pada kos - mencadangkan harga jualan",
   "lang_enter_a_valid_non_negative_quantity": "Masukkan kuantiti bukan negatif yang sah.",
-  "lang_catalog_new_types_available": "jenis baharu tersedia"
+  "lang_catalog_new_types_available": "jenis baharu tersedia",
+  "lang_intake_rows_over_limit": "baris{pasted}ditampal. Satu kumpulan memegang paling banyak baris pembekal {max} . Baris melebihi had:{dropped}; mereka tidak ditambah. Pisahkan invois dan tampal selebihnya sebagai kumpulan seterusnya.",
+  "lang_po_receive_valid_number": "{item} : masukkan {field} bukan negatif yang sah ."
 }

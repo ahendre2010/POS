@@ -5798,5 +5798,7 @@
   "lang_intake_supplier_blocking": "커밋하기 전에 이 배치에 대한 공급자를 선택하십시오. 공급자가 없으면 구매 주문을 저장할 수 없습니다.",
   "lang_po_receive_margin": "비용 마진 % - 판매 가격 제안",
   "lang_enter_a_valid_non_negative_quantity": "음수가 아닌 유효한 수량을 입력하세요.",
-  "lang_catalog_new_types_available": "새로운 유형 사용 가능"
+  "lang_catalog_new_types_available": "새로운 유형 사용 가능",
+  "lang_intake_rows_over_limit": "{pasted} 행을 붙여넣었습니다. 하나의 배치는 최대 {max} 공급업체 행을 보유합니다. 한도를 초과하는 행:{dropped}; 그들은 추가되지 않았습니다. 송장을 분할하고 나머지를 다음 배치로 붙여넣습니다.",
+  "lang_po_receive_valid_number": "{item} : 음수가 아닌 유효한 {field} 를 입력합니다."
 }

@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "This setup was already completed.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "User accounts exist but the shop branch is missing; setup cannot resume. ",
   "Your shop is ready.": "Your shop is ready.",
-  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows."
+  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows.",
+  "Enter a valid non-negative quantity.": "ایک درست غیر منفی مقدار درج کریں۔",
+  "Price updates can only be saved for purchase-order lines being received now.": "قیمت کی اپ ڈیٹس صرف خریداری کے آرڈر لائنوں کے لیے محفوظ کی جا سکتی ہیں جو ابھی موصول ہو رہی ہیں۔"
 }

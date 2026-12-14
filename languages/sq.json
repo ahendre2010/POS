@@ -5795,5 +5795,7 @@
   "lang_intake_supplier_blocking": "Zgjidhni një furnizues për këtë grumbull përpara se të kryeni - një porosi blerjeje nuk mund të ruhet pa një të tillë.",
   "lang_po_receive_margin": "Marzhi % në kosto - sugjeron çmimet e shitjes",
   "lang_enter_a_valid_non_negative_quantity": "Fut një sasi të vlefshme jo negative.",
-  "lang_catalog_new_types_available": "lloje të reja në dispozicion"
+  "lang_catalog_new_types_available": "lloje të reja në dispozicion",
+  "lang_intake_rows_over_limit": "Rreshtat{pasted}u ngjitën. Një grup përmban më së shumti rreshta furnizues {max} . Rreshtat mbi kufirin:{dropped}; nuk u shtuan. Ndani faturën dhe ngjisni pjesën tjetër si grupin tjetër.",
+  "lang_po_receive_valid_number": "{item}: futni një {field} jo negative të vlefshme."
 }

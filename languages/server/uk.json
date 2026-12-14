@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Це налаштування вже завершено.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Облікові записи користувачів існують, але відділення магазину відсутнє; налаштування не можна відновити.",
   "Your shop is ready.": "Ваш магазин готовий.",
-  "price_updates must be a list of reviewed rows.": "price_updates має бути списком перевірених рядків."
+  "price_updates must be a list of reviewed rows.": "price_updates має бути списком перевірених рядків.",
+  "Enter a valid non-negative quantity.": "Введіть дійсну невід’ємну кількість.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Оновлення цін можна зберегти лише для рядків замовлень на купівлю, які надходять зараз."
 }

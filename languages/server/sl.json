@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Ta nastavitev je bila že dokončana.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Uporabniški računi obstajajo, manjka pa podružnica trgovine; nastavitve ni mogoče nadaljevati.",
   "Your shop is ready.": "Vaša trgovina je pripravljena.",
-  "price_updates must be a list of reviewed rows.": "price_updates mora biti seznam pregledanih vrstic."
+  "price_updates must be a list of reviewed rows.": "price_updates mora biti seznam pregledanih vrstic.",
+  "Enter a valid non-negative quantity.": "Vnesite veljavno nenegativno količino.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Posodobitve cen je mogoče shraniti samo za vrstice naročil, ki so trenutno prejete."
 }

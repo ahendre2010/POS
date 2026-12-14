@@ -5876,5 +5876,7 @@
   "lang_intake_supplier_blocking": "Chagua mtoa huduma wa kundi hili kabla ya kujitoa - agizo la ununuzi haliwezi kuhifadhiwa bila moja.",
   "lang_po_receive_margin": "Kiwango cha asilimia kwa gharama - inapendekeza bei za kuuza",
   "lang_enter_a_valid_non_negative_quantity": "Weka kiasi halali kisicho hasi.",
-  "lang_catalog_new_types_available": "aina mpya zinazopatikana"
+  "lang_catalog_new_types_available": "aina mpya zinazopatikana",
+  "lang_intake_rows_over_limit": "safu mlalo{pasted}zimebandikwa. Kundi moja linashikilia safumlalo zisizozidi {max} za wasambazaji. Safu mlalo zaidi ya kikomo:{dropped}; hazikuongezwa. Gawanya ankara na ubandike iliyobaki kama kundi linalofuata.",
+  "lang_po_receive_valid_number": "{item} : ingiza {field} halali isiyo hasi ."
 }

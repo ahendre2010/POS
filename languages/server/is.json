@@ -1040,5 +1040,7 @@
   "This setup was already completed.": "Þessari uppsetningu var þegar lokið.",
   "User accounts exist but the shop branch is missing; setup cannot resume. ": "Notendareikningar eru til en útibúið vantar; uppsetning getur ekki haldið áfram.",
   "Your shop is ready.": "Verslunin þín er tilbúin.",
-  "price_updates must be a list of reviewed rows.": "verð_uppfærslur verða að vera listi yfir skoðaðar línur."
+  "price_updates must be a list of reviewed rows.": "verð_uppfærslur verða að vera listi yfir skoðaðar línur.",
+  "Enter a valid non-negative quantity.": "Sláðu inn gilt magn sem ekki er neikvætt.",
+  "Price updates can only be saved for purchase-order lines being received now.": "Aðeins er hægt að vista verðuppfærslur fyrir innkaupapöntunarlínur sem berast núna."
 }

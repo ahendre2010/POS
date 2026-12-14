@@ -5876,5 +5876,7 @@
   "lang_intake_supplier_blocking": "සිදු කිරීමට පෙර මෙම කණ්ඩායම සඳහා සැපයුම්කරුවෙකු තෝරන්න - එකක් නොමැතිව මිලදී ගැනීමේ ඇණවුමක් සුරැකිය නොහැක.",
   "lang_po_receive_margin": "පිරිවැය මත ආන්තිකය% - විකුණුම් මිල යෝජනා කරයි",
   "lang_enter_a_valid_non_negative_quantity": "වලංගු සෘණ නොවන ප්‍රමාණයක් ඇතුළත් කරන්න.",
-  "lang_catalog_new_types_available": "ලබා ගත හැකි නව වර්ග"
+  "lang_catalog_new_types_available": "ලබා ගත හැකි නව වර්ග",
+  "lang_intake_rows_over_limit": "{pasted} පේළි අලවා ඇත. එක් කණ්ඩායමක් උපරිම වශයෙන් {max} සැපයුම්කරු පේළි දරයි. සීමාව ඉක්මවා ඇති පේළි:{dropped}; ඒවා එකතු කර නැත. ඉන්වොයිසිය බෙදා ඉතිරි කොටස ඊළඟ කණ්ඩායම ලෙස අලවන්න.",
+  "lang_po_receive_valid_number": "{item}: වලංගු සෘණ නොවන {field} ඇතුලත් කරන්න."
 }
