@@ -90,6 +90,46 @@ function boot(options = {}) {
         },
       },
     },
+    /* The reference dropdowns read the same anonymous setting/getJSON*
+       endpoints the business settings page uses. */
+    'getJSONCountry?name=countries': {
+      status: 200,
+      json: {
+        type: 'success',
+        data: {
+          countries: [
+            { value: 'India', id: 101, sortname: 'IN' },
+            { value: 'Singapore', id: 196, sortname: 'SG' },
+            { value: 'United States', id: 231, sortname: 'US' },
+          ],
+        },
+      },
+    },
+    'getJSONCountry?name=country_currency': {
+      status: 200,
+      json: { type: 'success', data: { _comment: 'test map', IN: 'INR', SG: 'SGD', US: 'USD' } },
+    },
+    'getJSONState?id=101': {
+      status: 200,
+      json: { success: true, data: { stateJsonArray: ['Tamil Nadu', 'Kerala'], countrySortName: 'IN' } },
+    },
+    'getJSONState?id=196': {
+      status: 200,
+      json: { success: true, data: { stateJsonArray: ['Central Region', 'North Region'], countrySortName: 'SG' } },
+    },
+    'getJSONCurrency': {
+      status: 200,
+      json: {
+        type: 'success',
+        data: {
+          currency: [
+            { id: 1, value: 'India Rupee / INR or ₹', text: 'INR', symbol: '₹' },
+            { id: 2, value: 'Singapore Dollar / SGD or $', text: 'SGD', symbol: '$' },
+            { id: 3, value: 'United States Dollar / USD or $', text: 'USD', symbol: '$' },
+          ],
+        },
+      },
+    },
     'static/json/countries.json': {
       status: 200,
       json: { countries: [{ value: 'India', id: 101 }, { value: 'Singapore', id: 196 }] },
@@ -390,5 +430,115 @@ test('without loopback bootstrap the key and secret fields appear on finish', as
     await flush();
     const d = window.document;
     assert.equal(d.getElementById('sw_cred_fields').style.display, '', 'manual credentials asked');
+  } finally { window.close(); }
+});
+
+function pickCountry(window, name) {
+  const d = window.document;
+  const select = d.getElementById('sw_shop_country');
+  select.value = name;
+  select.dispatchEvent(new window.Event('change'));
+}
+
+test('the country dropdown loads from the same reference endpoint as business settings', async () => {
+  const { window, requests } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    const select = d.getElementById('sw_shop_country');
+    assert.equal(select.tagName, 'SELECT', 'a dropdown, not a text input');
+    assert.ok(select.options.length >= 4, 'empty choice plus the three countries');
+    assert.ok(requests.some((r) => r.url.includes('api/setting/getJSONCountry?name=countries')),
+      'loaded from the shared reference endpoint');
+    const india = Array.from(select.options).find((o) => o.value === 'India');
+    assert.ok(india, 'India is an option');
+    assert.equal(india.getAttribute('data-country-id'), '101', 'wizard payload id');
+    assert.equal(india.getAttribute('data-setting-id'), '101', 'the attribute settings.js keys on');
+    assert.equal(india.getAttribute('data-sortname'), 'IN', 'ISO code for currency resolution');
+  } finally { window.close(); }
+});
+
+test('state and currency are dropdowns fed by the reference endpoints', async () => {
+  const { window, requests } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    assert.equal(d.getElementById('sw_shop_state').tagName, 'SELECT');
+    assert.equal(d.getElementById('sw_shop_currency').tagName, 'SELECT');
+    assert.ok(requests.some((r) => r.url.includes('api/setting/getJSONCurrency')));
+    const codes = Array.from(d.getElementById('sw_shop_currency').options).map((o) => o.value);
+    assert.ok(codes.includes('INR') && codes.includes('SGD') && codes.includes('USD'),
+      'the ISO-4217 code is the option value - what the install API expects');
+  } finally { window.close(); }
+});
+
+test('changing country repopulates the state dropdown and clears the previous selection', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    pickCountry(window, 'India');
+    await flush();
+    const state = d.getElementById('sw_shop_state');
+    let names = Array.from(state.options).map((o) => o.value);
+    assert.ok(names.includes('Tamil Nadu') && names.includes('Kerala'), 'Indian states loaded');
+    state.value = 'Tamil Nadu';
+    assert.equal(state.value, 'Tamil Nadu');
+    /* Switch country: the Tamil Nadu pick must not survive under Singapore. */
+    pickCountry(window, 'Singapore');
+    /* The selection is cleared immediately, before the new answer arrives. */
+    assert.equal(state.value, '', 'previous state cleared on country change');
+    await flush();
+    names = Array.from(state.options).map((o) => o.value);
+    assert.ok(names.includes('Central Region'), 'Singapore regions loaded');
+    assert.ok(!names.includes('Tamil Nadu'), 'no states of the old country left');
+    assert.equal(state.value, '', 'nothing pre-selected in the new country');
+    /* Clearing the country empties the state list too. */
+    pickCountry(window, '');
+    await flush();
+    assert.equal(Array.from(state.options).filter((o) => o.value).length, 0, 'no country, no states');
+  } finally { window.close(); }
+});
+
+test('currency auto-selects the country default but stays overridable', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    const currency = d.getElementById('sw_shop_currency');
+    assert.equal(currency.value, '', 'no default before a country is chosen');
+    pickCountry(window, 'India');
+    await flush();
+    assert.equal(currency.value, 'INR', 'INR auto-selected with India');
+    /* The operator's own pick is never touched afterwards. */
+    currency.value = 'USD';
+    currency.dispatchEvent(new window.Event('change'));
+    await flush();
+    assert.equal(currency.value, 'USD', 'manual override survives');
+    /* Changing the COUNTRY again re-derives the default, as it should. */
+    pickCountry(window, 'Singapore');
+    await flush();
+    assert.equal(currency.value, 'SGD', 'SGD auto-selected with Singapore');
+  } finally { window.close(); }
+});
+
+test('the submit payload carries the dropdown-derived country_id, state and currency', async () => {
+  const { window, requests } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    fillOwner(window);
+    pickCountry(window, 'India');
+    await flush();
+    d.getElementById('sw_shop_state').value = 'Tamil Nadu';
+    d.querySelector('#sw_catalog input[type=checkbox]').click();
+    window.PosnicSetup.showStep(5);
+    await window.PosnicSetup.submit();
+    const posts = requests.filter((r) => r.url.includes('api/install/wizard'));
+    const body = JSON.parse(posts[0].options.body);
+    assert.equal(body.shop.country, 'India');
+    assert.equal(body.shop.country_id, '101', 'the dropdown id, not the name');
+    assert.equal(body.shop.state, 'Tamil Nadu', 'the dropdown state');
+    assert.equal(body.shop.currency, 'INR', 'the auto-selected ISO code');
   } finally { window.close(); }
 });

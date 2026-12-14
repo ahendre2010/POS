@@ -396,30 +396,168 @@
     return false;
   }
 
-  /* ----------------------------------------------------------------- boot */
+  /* -------------------------------------------------- reference dropdowns
+   *
+   * Country, state and currency are the SAME reference data the business
+   * settings page edits against: the anonymous, byte-identical
+   * setting/getJSON* endpoints (see settings.routes.js - static reference
+   * data, public by design, so the pre-login wizard can read them). Country
+   * options carry data-country-id - what the wizard's payload extraction
+   * reads - and data-setting-id, the attribute settings.js keys on, so both
+   * readers find the id where they expect it. */
 
-  async function loadCountries() {
+  function makeOption(value, label) {
+    const opt = document.createElement('option');
+    opt.value = value == null ? '' : String(value);
+    opt.textContent = label == null ? '' : String(label);
+    return opt;
+  }
+
+  function resetSelect(select) {
+    select.innerHTML = '';
+    select.appendChild(makeOption('', ''));
+  }
+
+  function countryListFrom(json) {
+    /* The endpoint wraps the file in {type, data}; the bundled fallback IS
+       the file. Both end at the same array. */
+    return (json && json.data && json.data.countries) || (json && json.countries) || [];
+  }
+
+  function fillCountries(countries) {
     const select = $('sw_shop_country');
     if (!select) return;
+    resetSelect(select);
+    for (const c of countries) {
+      if (!c || !c.value) continue;
+      const opt = makeOption(c.value, c.value);
+      if (c.id != null) {
+        opt.setAttribute('data-country-id', String(c.id));
+        opt.setAttribute('data-setting-id', String(c.id));
+      }
+      if (c.sortname) opt.setAttribute('data-sortname', String(c.sortname));
+      select.appendChild(opt);
+    }
+  }
+
+  async function loadCountries() {
+    try {
+      const res = await fetchJson('api/setting/getJSONCountry?name=countries');
+      if (res.status === 200 && countryListFrom(res.json).length) {
+        fillCountries(countryListFrom(res.json));
+        return;
+      }
+    } catch (e) {
+      /* fall through to the bundled copy */
+    }
     try {
       const res = await fetch('static/json/countries.json');
-      const data = await res.json();
-      const countries = data.countries || [];
-      const empty = document.createElement('option');
-      empty.value = '';
-      empty.textContent = '';
-      select.appendChild(empty);
-      for (const c of countries) {
-        const opt = document.createElement('option');
-        opt.value = c.value;
-        opt.textContent = c.value;
-        if (c.id != null) opt.setAttribute('data-country-id', String(c.id));
-        select.appendChild(opt);
-      }
+      fillCountries(countryListFrom(await res.json()));
     } catch (e) {
       /* countries are optional - the wizard carries on without the list */
     }
   }
+
+  async function loadCurrencies() {
+    const select = $('sw_shop_currency');
+    if (!select) return;
+    try {
+      const res = await fetchJson('api/setting/getJSONCurrency');
+      const list = (res.json && res.json.data && res.json.data.currency) || [];
+      resetSelect(select);
+      for (const c of list) {
+        if (!c || !c.text) continue;
+        /* The option's VALUE is the ISO-4217 code: it is what the wizard
+           payload carries in shop.currency, and what the install service
+           matches against currency.json's text field. */
+        const opt = makeOption(c.text, c.value || c.text);
+        if (c.symbol) opt.setAttribute('data-currency-symbol', c.symbol);
+        if (c.id != null) opt.setAttribute('data-currency-id', String(c.id));
+        select.appendChild(opt);
+      }
+    } catch (e) {
+      /* optional - currency can still be typed nowhere else, so an empty
+         dropdown only means the shop falls back to the server's own
+         country-derived resolution at install */
+    }
+  }
+
+  async function loadCountryCurrencyMap() {
+    try {
+      /* country_currency.json is the install service's own ISO-3166 →
+         ISO-4217 table, served by the same reference-file endpoint. */
+      const res = await fetchJson('api/setting/getJSONCountry?name=country_currency');
+      const data = res.json && res.json.data;
+      if (res.status === 200 && data && typeof data === 'object') {
+        const map = {};
+        for (const key of Object.keys(data)) {
+          if (key.charAt(0) !== '_' && typeof data[key] === 'string') map[key] = data[key];
+        }
+        PosnicSetup.countryCurrencyMap = map;
+      }
+    } catch (e) {
+      /* auto-select simply stays silent */
+    }
+  }
+
+  async function loadStates(countryId) {
+    const select = $('sw_shop_state');
+    if (!select) return;
+    /* A country change starts a new race: a slow answer for the previous
+       country must never overwrite the states of the one now chosen. */
+    const request = (PosnicSetup.stateRequest || 0) + 1;
+    PosnicSetup.stateRequest = request;
+    /* The previous selection goes with the previous country - a Tamil Nadu
+       left over under a Singapore pick is a wrong address, not a helpful
+       memory. */
+    resetSelect(select);
+    if (!countryId) return;
+    try {
+      const res = await fetchJson('api/setting/getJSONState?id=' + encodeURIComponent(countryId));
+      if (PosnicSetup.stateRequest !== request) return;
+      const states = (res.json && res.json.data && res.json.data.stateJsonArray) || [];
+      for (const name of states) {
+        select.appendChild(makeOption(name, name));
+      }
+    } catch (e) {
+      /* a country without a state list leaves the empty choice */
+    }
+  }
+
+  function autoSelectCurrency() {
+    const countrySelect = $('sw_shop_country');
+    const currencySelect = $('sw_shop_currency');
+    if (!countrySelect || !currencySelect) return;
+    const chosen = countrySelect.selectedOptions && countrySelect.selectedOptions[0];
+    if (!chosen || !chosen.value) return;
+    const sortname = chosen.getAttribute('data-sortname');
+    const map = PosnicSetup.countryCurrencyMap || {};
+    let code = sortname ? map[String(sortname).toUpperCase()] : null;
+    if (!code) {
+      /* The same fallback the install service keeps: a currency.json entry
+         named after the country itself. */
+      const prefix = String(chosen.value).trim().toLowerCase() + ' ';
+      const hit = Array.from(currencySelect.options).find(
+        (o) => o.textContent.trim().toLowerCase().indexOf(prefix) === 0
+      );
+      code = hit ? hit.value : null;
+    }
+    if (!code) return;
+    const match = Array.from(currencySelect.options).find((o) => o.value === code);
+    /* This runs only on a country CHANGE, so a currency the operator picked
+       afterwards is never overwritten - the default is a starting point,
+       not a cage. */
+    if (match) currencySelect.value = code;
+  }
+
+  function onCountryChange() {
+    const select = $('sw_shop_country');
+    const chosen = select && select.selectedOptions && select.selectedOptions[0];
+    loadStates(chosen ? chosen.getAttribute('data-country-id') : '');
+    autoSelectCurrency();
+  }
+
+  /* ----------------------------------------------------------------- boot */
 
   async function boot() {
     PosnicSetup.setupId = newSetupId();
@@ -471,7 +609,12 @@
       /* the step will say nothing is selected; submit fails validation */
     }
 
-    await loadCountries();
+    /* The reference dropdowns - countries, the currency list and the
+       country→currency ISO map. Independent of each other, so one slow
+       answer never holds the others back. */
+    await Promise.all([loadCountries(), loadCurrencies(), loadCountryCurrencyMap()]);
+    const countrySelect = $('sw_shop_country');
+    if (countrySelect) countrySelect.addEventListener('change', onCountryChange);
 
     const nextBtn = $('sw_next');
     const backBtn = $('sw_back');
@@ -490,6 +633,10 @@
   PosnicSetup.validateStep = validateStep;
   PosnicSetup.renderCatalog = renderCatalog;
   PosnicSetup.collectSchemeOverrides = collectSchemeOverrides;
+  PosnicSetup.loadStates = loadStates;
+  PosnicSetup.loadCurrencies = loadCurrencies;
+  PosnicSetup.autoSelectCurrency = autoSelectCurrency;
+  PosnicSetup.onCountryChange = onCountryChange;
   PosnicSetup.collectPayload = collectPayload;
   PosnicSetup.selectedCategories = selectedCategories;
   PosnicSetup.showDone = showDone;
