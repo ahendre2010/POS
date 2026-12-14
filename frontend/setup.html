@@ -18,9 +18,10 @@
         <link crossorigin="anonymous" media="all" rel="stylesheet" href="style/setup.css">
         <style>
             /*
-             * The wizard's own small stylesheet lives here rather than in the
-             * bundle: it is first-run-only, and the fewer moving parts a new
-             * shop's very first screen has, the better.
+             * The wizard's own small layout rules live here because they are
+             * first-run-only. The catalog disclosure tree uses the shared
+             * catalog-tree module stylesheet so the wizard and the settings
+             * re-seed tab keep exactly the same row affordance.
              */
             .setup-wrap { max-width: 640px; margin: 32px auto; padding: 0 16px; }
             .setup-card { background: #fff; border-radius: 8px; box-shadow: 0 2px 18px rgba(31,45,61,.09); padding: 28px 28px 20px; }
@@ -34,17 +35,7 @@
             .setup-nav { display: flex; justify-content: space-between; margin-top: 24px; }
             .setup-catalog { max-height: 320px; overflow-y: auto; border: 1px solid #eae8e8; border-radius: 6px; padding: 10px 14px; }
             .setup-catalog .vertical { margin-bottom: 8px; }
-            .setup-catalog .vertical > label { font-weight: 600; display: block; margin-bottom: 4px; }
-            .setup-catalog .sub { display: block; font-weight: 400; margin: 2px 0; }
             .setup-catalog small { color: #777; margin-left: 6px; }
-            .setup-catalog details { margin-bottom: 4px; }
-            .setup-catalog details summary { cursor: pointer; font-weight: 600; }
-            .setup-catalog details details { margin-left: 20px; }
-            .setup-catalog details details summary { font-weight: 400; }
-            .setup-catalog .sub-detail-body { margin: 4px 0 8px 34px; font-size: 13.5px; }
-            .setup-catalog .sub-detail-body ul { margin: 4px 0 8px; padding-left: 18px; color: #444; }
-            .setup-catalog .sku-scheme-edit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-            .setup-catalog .sku-scheme-edit input { font-family: monospace; font-size: 13px; max-width: 260px; padding: 3px 8px; border: 1px solid #d9dcea; border-radius: 4px; }
             .setup-scheme-row { border: 1px solid #eae8e8; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; }
             .setup-scheme-row code { background: #f2f4fa; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
             .setup-recovery { background: #fff8e6; border: 1px solid #f0d98c; border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
@@ -156,7 +147,7 @@
                     <section class="setup-step" data-step="3" aria-label="What do you sell?" data-t-aria-label="lang_setup_step_categories">
                         <h5><lang class="lang_setup_step_categories">What do you sell?</lang></h5>
                         <p class="setup-note"><lang class="lang_setup_categories_note">Pick every line of business you stock. Expand one to see the item types it seeds and adjust the item code pattern it will use - you can change all of it later.</lang></p>
-                        <div id="sw_catalog" class="setup-catalog"></div>
+                        <div id="sw_catalog" class="setup-catalog catalog-tree"></div>
                     </section>
 
                     <!-- Step 4: receipt printer layout -->

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "caveat": "Seed content is a starting point, not a mandate: every category, item type, size list and scheme can be edited after seeding, and seeding never overwrites operator changes.",
   "colourMaster": [
     {
@@ -77,6 +77,9 @@
   ],
   "defaultSkuScheme": "{type}-{seq:4}",
   "apparelSkuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}",
+  "schemaNotes": {
+    "brand": "Brand is a universal free-text item attribute, not a separate multibrand-store data model. Every garment, apparel and footwear SKU scheme carries {brand}; a single-brand shop simply enters the same brand on every item, while a multibrand shop enters the brand of each line. Brand stays free text rather than a controlled variant master because shops cannot know every supplier brand in advance."
+  },
   "verticals": [
     {
       "id": "garment-apparel",
@@ -95,6 +98,7 @@
               "name": "Shirt",
               "code": "SHT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -102,15 +106,17 @@
                 "38",
                 "40",
                 "42",
-                "44"
+                "44",
+                "46"
               ],
-              "hsn": "6105",
+              "hsn": "6205",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "T-Shirt",
               "code": "TSH",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -128,6 +134,7 @@
               "name": "Trousers",
               "code": "TRS",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -139,13 +146,14 @@
                 "36",
                 "38"
               ],
-              "hsn": "6103",
+              "hsn": "6203",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Jeans",
               "code": "JNS",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -164,6 +172,7 @@
               "name": "Kurti",
               "code": "KRT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -181,6 +190,116 @@
               "name": "Dress",
               "code": "DRS",
               "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's Top",
+              "code": "WTP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6206",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Leggings",
+              "code": "LEG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Palazzo",
+              "code": "PLZ",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Kids Coordinated Set",
+              "code": "KCS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            }
+          ],
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+        },
+        {
+          "id": "women-ethnic-wear",
+          "label": "Women's Ethnic Wear",
+          "categories": [
+            "Kurtis & Tunics",
+            "Ethnic Bottoms",
+            "Ethnic Sets",
+            "Dupattas & Shawls"
+          ],
+          "itemTypes": [
+            {
+              "name": "Kurti",
+              "code": "KRT",
+              "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -188,13 +307,514 @@
                 "S",
                 "M",
                 "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6206",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Tunic",
+              "code": "TUN",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6206",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Ethnic Top",
+              "code": "ETP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6206",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Ethnic Dress",
+              "code": "ETD",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Leggings",
+              "code": "LEG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Salwar",
+              "code": "SAL",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "Free",
+                "S",
+                "M",
+                "L",
                 "XL"
               ],
               "hsn": "6204",
               "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Churidar",
+              "code": "CHU",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Palazzo",
+              "code": "PLZ",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Ethnic Skirt",
+              "code": "ESK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Lehenga Choli",
+              "code": "LCH",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Dupatta",
+              "code": "DPT",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6214",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Shawl",
+              "code": "SHL",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6214",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Dress Material",
+              "code": "DMT",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5407",
+              "gstRule": "textiles-fabric-5"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+        },
+        {
+          "id": "women-western-wear",
+          "label": "Women's Western Wear",
+          "categories": [
+            "Women's Western Wear",
+            "Western Bottoms",
+            "Western Layering"
+          ],
+          "itemTypes": [
+            {
+              "name": "Dress",
+              "code": "DRS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Jumpsuit",
+              "code": "JMP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's Top",
+              "code": "WTP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6206",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's T-Shirt",
+              "code": "WTS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6109",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's Shirt",
+              "code": "WSH",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6206",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's Jeans",
+              "code": "WJN",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "26",
+                "28",
+                "30",
+                "32",
+                "34"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Jeggings",
+              "code": "JEG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "26",
+                "28",
+                "30",
+                "32",
+                "34"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's Trousers",
+              "code": "WTR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "26",
+                "28",
+                "30",
+                "32",
+                "34"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Capri",
+              "code": "CPR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "26",
+                "28",
+                "30",
+                "32",
+                "34"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's Shorts",
+              "code": "WSO",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "26",
+                "28",
+                "30",
+                "32",
+                "34"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Shrug",
+              "code": "SHR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Co-ord Set",
+              "code": "CDS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Dungaree",
+              "code": "DNG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Women's Sweatshirt",
+              "code": "WSS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Cardigan",
+              "code": "CRD",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            }
+          ],
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "saree-store",
@@ -209,36 +829,46 @@
               "name": "Silk Saree",
               "code": "SSR",
               "variantFields": [
+                "brand",
                 "colour"
               ],
-              "sizes": [],
+              "sizes": [
+                "Free"
+              ],
               "hsn": "5407",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
             },
             {
               "name": "Cotton Saree",
               "code": "CSR",
               "variantFields": [
+                "brand",
                 "colour"
               ],
-              "sizes": [],
+              "sizes": [
+                "Free"
+              ],
               "hsn": "5208",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
             },
             {
               "name": "Synthetic Saree",
               "code": "YSR",
               "variantFields": [
+                "brand",
                 "colour"
               ],
-              "sizes": [],
+              "sizes": [
+                "Free"
+              ],
               "hsn": "5407",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
             },
             {
               "name": "Blouse",
               "code": "BLS",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -247,7 +877,8 @@
                 "34",
                 "36",
                 "38",
-                "40"
+                "40",
+                "42"
               ],
               "hsn": "6206",
               "gstRule": "apparel-threshold"
@@ -256,20 +887,88 @@
               "name": "Lehenga",
               "code": "LHG",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
               "sizes": [
+                "XS",
                 "S",
                 "M",
                 "L",
-                "XL"
+                "XL",
+                "XXL"
               ],
               "hsn": "6204",
               "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Banarasi Saree",
+              "code": "BSR",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5407",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Georgette Saree",
+              "code": "GSR",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5407",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Chiffon Saree",
+              "code": "CHS",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5407",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Handloom Cotton Saree",
+              "code": "HSR",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5208",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Saree Blouse Piece",
+              "code": "SBP",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5407",
+              "gstRule": "textiles-fabric-5"
             }
           ],
-          "skuScheme": "{type}-{colour}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
         },
         {
           "id": "exclusive-boutique",
@@ -284,6 +983,7 @@
               "name": "Designer Kurti",
               "code": "DKT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -300,6 +1000,7 @@
               "name": "Gown",
               "code": "GWN",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -316,6 +1017,7 @@
               "name": "Sherwani",
               "code": "SHW",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -324,13 +1026,65 @@
                 "38",
                 "40",
                 "42",
-                "44"
+                "44",
+                "46"
               ],
               "hsn": "6203",
               "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Lehenga Choli",
+              "code": "LCH",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Indo-Western Gown",
+              "code": "IWG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Unstitched Bridal Lehenga",
+              "code": "UBL",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5407",
+              "gstRule": "textiles-fabric-5"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "suiting-shirting",
@@ -344,34 +1098,70 @@
               "name": "Suit Length",
               "code": "SUT",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
               "hsn": "5515",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
             },
             {
               "name": "Shirt Fabric",
               "code": "SHF",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
               "hsn": "5208",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
             },
             {
               "name": "Trouser Fabric",
               "code": "TRF",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
               "hsn": "5515",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Kurta Fabric",
+              "code": "KFB",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [],
+              "hsn": "5208",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Linen Shirting",
+              "code": "LNS",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [],
+              "hsn": "5309",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Uniform Fabric",
+              "code": "UFB",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [],
+              "hsn": "5515",
+              "gstRule": "textiles-fabric-5"
             }
           ],
-          "skuScheme": "{type}-{colour}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
         },
         {
           "id": "mens-clothing",
@@ -379,13 +1169,15 @@
           "categories": [
             "Formal Wear",
             "Casual Wear",
-            "Ethnic Wear"
+            "Ethnic Wear",
+            "Winterwear"
           ],
           "itemTypes": [
             {
               "name": "Formal Shirt",
               "code": "FSH",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -395,13 +1187,14 @@
                 "42",
                 "44"
               ],
-              "hsn": "6105",
+              "hsn": "6205",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Casual Shirt",
               "code": "CSH",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -411,13 +1204,14 @@
                 "42",
                 "44"
               ],
-              "hsn": "6105",
+              "hsn": "6205",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Blazer",
               "code": "BLZ",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -428,13 +1222,14 @@
                 "42",
                 "44"
               ],
-              "hsn": "6103",
+              "hsn": "6203",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Kurta",
               "code": "KUR",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -452,6 +1247,7 @@
               "name": "Lungi",
               "code": "LNG",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
@@ -462,14 +1258,282 @@
               "name": "Dhoti",
               "code": "DHT",
               "variantFields": [
+                "brand",
                 "colour"
               ],
-              "sizes": [],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6211",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Formal Trousers",
+              "code": "FTR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Casual Trousers",
+              "code": "CTR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Men's Sweatshirt",
+              "code": "MSW",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Jacket",
+              "code": "JCK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6201",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Suit",
+              "code": "SUI",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "36",
+                "38",
+                "40",
+                "42",
+                "44",
+                "46"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Rain Jacket",
+              "code": "RNJ",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6201",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Bermuda",
+              "code": "BRM",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6103",
+              "gstRule": "apparel-threshold"
+            }
+          ],
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+        },
+        {
+          "id": "mens-ethnic-wear",
+          "label": "Men's Ethnic Wear",
+          "categories": [
+            "Men's Ethnic Wear",
+            "Ceremonial Wear"
+          ],
+          "itemTypes": [
+            {
+              "name": "Kurta",
+              "code": "KUR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Kurta Pyjama Set",
+              "code": "KPS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Sherwani",
+              "code": "SHW",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "36",
+                "38",
+                "40",
+                "42",
+                "44",
+                "46"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Nehru Jacket",
+              "code": "NJK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "36",
+                "38",
+                "40",
+                "42",
+                "44",
+                "46"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Dhoti",
+              "code": "DHT",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6211",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Ethnic Jacket",
+              "code": "EJK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "36",
+                "38",
+                "40",
+                "42",
+                "44",
+                "46"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Dhoti Kurta Set",
+              "code": "DKS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
               "hsn": "6211",
               "gstRule": "apparel-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "matching-center",
@@ -483,34 +1547,91 @@
               "name": "Salwar Suit Piece",
               "code": "SSP",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
               "hsn": "5407",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
             },
             {
               "name": "Dress Material",
               "code": "DMT",
               "variantFields": [
+                "brand",
                 "colour"
               ],
-              "sizes": [],
+              "sizes": [
+                "Free"
+              ],
               "hsn": "5407",
-              "gstRule": "apparel-threshold"
+              "gstRule": "textiles-fabric-5"
             },
             {
               "name": "Dupatta",
               "code": "DPT",
               "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6214",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Cotton Dress Material",
+              "code": "CDM",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5208",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Silk Dress Material",
+              "code": "SDM",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5007",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Unstitched Suit Set",
+              "code": "USS",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "5407",
+              "gstRule": "textiles-fabric-5"
+            },
+            {
+              "name": "Lace & Trims",
+              "code": "LCT",
+              "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
-              "hsn": "6214",
-              "gstRule": "apparel-threshold"
+              "hsn": "5804",
+              "gstRule": "textiles-fabric-5"
             }
           ],
-          "skuScheme": "{type}-{colour}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
         },
         {
           "id": "casual-wear",
@@ -524,6 +1645,7 @@
               "name": "Round Neck T-Shirt",
               "code": "RNT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -541,6 +1663,7 @@
               "name": "Polo T-Shirt",
               "code": "PLO",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -558,6 +1681,7 @@
               "name": "Shorts",
               "code": "SHO",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -575,6 +1699,7 @@
               "name": "Track Pants",
               "code": "TRK",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -587,9 +1712,82 @@
               ],
               "hsn": "6103",
               "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Henley T-Shirt",
+              "code": "HEN",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6109",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Oversized T-Shirt",
+              "code": "OVT",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6109",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Joggers",
+              "code": "JOG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6103",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Bermuda",
+              "code": "BRM",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6103",
+              "gstRule": "apparel-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "inner-wear",
@@ -597,22 +1795,35 @@
           "categories": [
             "Women's Innerwear",
             "Men's Innerwear",
-            "Hosiery"
+            "Hosiery",
+            "Shapewear",
+            "Thermals"
           ],
           "itemTypes": [
             {
               "name": "Bra",
               "code": "BRA",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
               "sizes": [
-                "32",
-                "34",
-                "36",
-                "38",
-                "40"
+                "32B",
+                "32C",
+                "32D",
+                "34B",
+                "34C",
+                "34D",
+                "36B",
+                "36C",
+                "36D",
+                "38B",
+                "38C",
+                "38D",
+                "40B",
+                "40C",
+                "40D"
               ],
               "hsn": "6212",
               "gstRule": "apparel-threshold"
@@ -621,38 +1832,45 @@
               "name": "Panty",
               "code": "PTY",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
               "sizes": [
+                "XS",
                 "S",
                 "M",
                 "L",
-                "XL"
+                "XL",
+                "XXL"
               ],
-              "hsn": "6212",
+              "hsn": "6108",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Camisole",
               "code": "CAM",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
               "sizes": [
+                "XS",
                 "S",
                 "M",
                 "L",
-                "XL"
+                "XL",
+                "XXL"
               ],
-              "hsn": "6212",
+              "hsn": "6108",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Vest",
               "code": "VST",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -671,6 +1889,7 @@
               "name": "Brief",
               "code": "BRF",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -689,6 +1908,7 @@
               "name": "Trunk",
               "code": "TRU",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -707,6 +1927,7 @@
               "name": "Socks",
               "code": "SCK",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -715,9 +1936,159 @@
               ],
               "hsn": "6115",
               "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Shapewear",
+              "code": "SHP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6212",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Lingerie Set",
+              "code": "LGS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6212",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Bralette",
+              "code": "BRL",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6212",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Slip",
+              "code": "SLP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6108",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Boxer",
+              "code": "BOX",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "75",
+                "80",
+                "85",
+                "90",
+                "95",
+                "100"
+              ],
+              "hsn": "6107",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Gym Vest",
+              "code": "GVT",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "75",
+                "80",
+                "85",
+                "90",
+                "95",
+                "100"
+              ],
+              "hsn": "6107",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Thermal Top",
+              "code": "TTP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6107",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Thermal Bottom",
+              "code": "TBT",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6107",
+              "gstRule": "apparel-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "kids-wear",
@@ -725,13 +2096,16 @@
           "categories": [
             "Boys Wear",
             "Girls Wear",
-            "Infant Wear"
+            "Infant Wear",
+            "School Uniforms",
+            "Coordinated Sets"
           ],
           "itemTypes": [
             {
               "name": "Kids T-Shirt",
               "code": "KTS",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -740,7 +2114,9 @@
                 "4-5Y",
                 "6-7Y",
                 "8-9Y",
-                "10-11Y"
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
               ],
               "hsn": "6109",
               "gstRule": "apparel-threshold"
@@ -749,6 +2125,7 @@
               "name": "Kids Shorts",
               "code": "KSH",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -757,7 +2134,9 @@
                 "4-5Y",
                 "6-7Y",
                 "8-9Y",
-                "10-11Y"
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
               ],
               "hsn": "6103",
               "gstRule": "apparel-threshold"
@@ -766,6 +2145,7 @@
               "name": "Girls Frock",
               "code": "FRK",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -774,7 +2154,9 @@
                 "4-5Y",
                 "6-7Y",
                 "8-9Y",
-                "10-11Y"
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
               ],
               "hsn": "6204",
               "gstRule": "apparel-threshold"
@@ -783,6 +2165,7 @@
               "name": "Infant Romper",
               "code": "RMP",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -790,26 +2173,592 @@
                 "0-3M",
                 "3-6M",
                 "6-12M",
-                "12-18M"
+                "12-18M",
+                "18-24M"
+              ],
+              "hsn": "6209",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Boys Shirt",
+              "code": "BYS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6205",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Boys Jeans",
+              "code": "BJE",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Boys Trousers",
+              "code": "BTR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Boys Ethnic Set",
+              "code": "BES",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Girls Top",
+              "code": "GTP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6206",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Girls T-Shirt",
+              "code": "GTS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6109",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Girls Ethnic Set",
+              "code": "GES",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Girls Leggings",
+              "code": "GLG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Girls Skirt",
+              "code": "GSK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Kids Track Pants",
+              "code": "KTP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6103",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Kids Nightsuit",
+              "code": "KNS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6207",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Kids Coordinated Set",
+              "code": "KCS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Kids Jacket",
+              "code": "KJK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6201",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Kids Sweater",
+              "code": "KSW",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            }
+          ],
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+        },
+        {
+          "id": "school-uniforms",
+          "label": "School Uniforms",
+          "categories": [
+            "School Uniforms",
+            "School Winterwear"
+          ],
+          "itemTypes": [
+            {
+              "name": "School Shirt",
+              "code": "USH",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "24",
+                "26",
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6205",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "School Trousers",
+              "code": "UTR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "24",
+                "26",
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "School Skirt",
+              "code": "USK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "24",
+                "26",
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "School Pinafore",
+              "code": "PIN",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "24",
+                "26",
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6204",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "School Blazer",
+              "code": "SBL",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "24",
+                "26",
+                "28",
+                "30",
+                "32",
+                "34",
+                "36",
+                "38"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "School Uniform Set",
+              "code": "UFS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "2-3Y",
+                "4-5Y",
+                "6-7Y",
+                "8-9Y",
+                "10-11Y",
+                "12-13Y",
+                "13-14Y"
+              ],
+              "hsn": "6203",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "School Tie",
+              "code": "STI",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6215",
+              "gstRule": "apparel-threshold"
+            }
+          ],
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+        },
+        {
+          "id": "infant-wear",
+          "label": "Infant Wear",
+          "categories": [
+            "Infant Wear",
+            "Baby Gift Sets",
+            "Baby Accessories"
+          ],
+          "itemTypes": [
+            {
+              "name": "Infant Romper",
+              "code": "RMP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "0-3M",
+                "3-6M",
+                "6-12M",
+                "12-18M",
+                "18-24M"
+              ],
+              "hsn": "6209",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Onesie",
+              "code": "ONS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "0-3M",
+                "3-6M",
+                "6-12M",
+                "12-18M",
+                "18-24M"
+              ],
+              "hsn": "6209",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Infant Gift Set",
+              "code": "IGS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "0-3M",
+                "3-6M",
+                "6-12M",
+                "12-18M",
+                "18-24M"
+              ],
+              "hsn": "6209",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Infant Sleep Suit",
+              "code": "ISS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "0-3M",
+                "3-6M",
+                "6-12M",
+                "12-18M",
+                "18-24M"
+              ],
+              "hsn": "6209",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Infant Top",
+              "code": "ITP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "0-3M",
+                "3-6M",
+                "6-12M",
+                "12-18M",
+                "18-24M"
+              ],
+              "hsn": "6209",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Infant Bottom",
+              "code": "IBT",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "0-3M",
+                "3-6M",
+                "6-12M",
+                "12-18M",
+                "18-24M"
+              ],
+              "hsn": "6209",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Baby Accessory Set",
+              "code": "BAS",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
               ],
               "hsn": "6209",
               "gstRule": "apparel-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "sports-wear",
           "label": "Sports Wear",
           "categories": [
             "Activewear",
-            "Team Wear"
+            "Team Wear",
+            "Gym Wear",
+            "Swim & Yoga"
           ],
           "itemTypes": [
             {
               "name": "Sports T-Shirt",
               "code": "SPT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -827,6 +2776,7 @@
               "name": "Track Suit",
               "code": "TSU",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -844,6 +2794,7 @@
               "name": "Sports Shorts",
               "code": "SSH",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -860,6 +2811,7 @@
               "name": "Yoga Pants",
               "code": "YGP",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -871,9 +2823,283 @@
               ],
               "hsn": "6104",
               "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Sports Jersey",
+              "code": "SPJ",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6109",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Gym Tights",
+              "code": "GTI",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Sports Bra",
+              "code": "SBR",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6212",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Swimwear",
+              "code": "SWM",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6112",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Cycling Shorts",
+              "code": "CYS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6112",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Joggers",
+              "code": "JOG",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6103",
+              "gstRule": "apparel-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+        },
+        {
+          "id": "winterwear",
+          "label": "Winterwear",
+          "categories": [
+            "Winterwear",
+            "Thermals",
+            "Winter Accessories"
+          ],
+          "itemTypes": [
+            {
+              "name": "Sweater",
+              "code": "SWE",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Hoodie",
+              "code": "HDI",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Jacket",
+              "code": "JCK",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6201",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Cardigan",
+              "code": "CRD",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6110",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Thermal Top",
+              "code": "TTP",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6107",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Thermal Bottom",
+              "code": "TBT",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6107",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Shawl",
+              "code": "SHL",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6214",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Muffler",
+              "code": "MUF",
+              "variantFields": [
+                "brand",
+                "colour"
+              ],
+              "sizes": [
+                "Free"
+              ],
+              "hsn": "6214",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Gloves",
+              "code": "GLV",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6116",
+              "gstRule": "apparel-threshold"
+            }
+          ],
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "night-wear",
@@ -886,6 +3112,7 @@
               "name": "Nighty",
               "code": "NTY",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -896,13 +3123,14 @@
                 "XL",
                 "XXL"
               ],
-              "hsn": "6207",
+              "hsn": "6208",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Pyjama Set",
               "code": "PJS",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -920,6 +3148,7 @@
               "name": "Lounge Pants",
               "code": "LPT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -931,9 +3160,64 @@
               ],
               "hsn": "6103",
               "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Nightdress",
+              "code": "NTD",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6208",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Loungewear Set",
+              "code": "LWS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6104",
+              "gstRule": "apparel-threshold"
+            },
+            {
+              "name": "Sleep Shirt",
+              "code": "SLS",
+              "variantFields": [
+                "brand",
+                "size",
+                "colour"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "hsn": "6207",
+              "gstRule": "apparel-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "accessories",
@@ -946,6 +3230,7 @@
               "name": "Belt",
               "code": "BLT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -963,6 +3248,7 @@
               "name": "Cap",
               "code": "CAP",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
@@ -973,6 +3259,7 @@
               "name": "Handkerchief",
               "code": "HKF",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
@@ -983,6 +3270,7 @@
               "name": "Scarf",
               "code": "SCF",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
@@ -993,6 +3281,7 @@
               "name": "Purse",
               "code": "PUR",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
@@ -1000,7 +3289,7 @@
               "gstRule": "standard-18"
             }
           ],
-          "skuScheme": "{type}-{colour}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
         },
         {
           "id": "tailoring",
@@ -1013,7 +3302,9 @@
             {
               "name": "Tailoring Service",
               "code": "TLR",
-              "variantFields": [],
+              "variantFields": [
+                "brand"
+              ],
               "sizes": [],
               "hsn": "9988",
               "gstRule": "standard-18"
@@ -1022,6 +3313,7 @@
               "name": "Lining Fabric",
               "code": "LFB",
               "variantFields": [
+                "brand",
                 "colour"
               ],
               "sizes": [],
@@ -1031,13 +3323,15 @@
             {
               "name": "Buttons & Trims",
               "code": "BTN",
-              "variantFields": [],
+              "variantFields": [
+                "brand"
+              ],
               "sizes": [],
               "hsn": "9606",
               "gstRule": "standard-18"
             }
           ],
-          "skuScheme": "{type}-{seq:4}"
+          "skuScheme": "{type}-{brand}-{seq:4}"
         },
         {
           "id": "multibrand-store",
@@ -1060,7 +3354,7 @@
                 "42",
                 "44"
               ],
-              "hsn": "6105",
+              "hsn": "6205",
               "gstRule": "apparel-threshold"
             },
             {
@@ -1098,6 +3392,7 @@
               "name": "Shirt",
               "code": "SHT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -1105,15 +3400,17 @@
                 "38",
                 "40",
                 "42",
-                "44"
+                "44",
+                "46"
               ],
-              "hsn": "6105",
+              "hsn": "6205",
               "gstRule": "apparel-threshold"
             },
             {
               "name": "Kurti",
               "code": "KRT",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -1121,7 +3418,8 @@
                 "S",
                 "M",
                 "L",
-                "XL"
+                "XL",
+                "XXL"
               ],
               "hsn": "6206",
               "gstRule": "apparel-threshold"
@@ -1130,6 +3428,7 @@
               "name": "Kids Set",
               "code": "KST",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -1146,6 +3445,7 @@
               "name": "Sandals",
               "code": "SND",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -1161,7 +3461,7 @@
               "gstRule": "footwear-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         }
       ]
     },
@@ -2382,6 +4682,7 @@
               "name": "Men's Footwear",
               "code": "MFW",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -2401,6 +4702,7 @@
               "name": "Ladies Footwear",
               "code": "LFW",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -2419,6 +4721,7 @@
               "name": "Kids Footwear",
               "code": "KFW",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -2436,6 +4739,7 @@
               "name": "Sports Shoes",
               "code": "SSO",
               "variantFields": [
+                "brand",
                 "size",
                 "colour"
               ],
@@ -2452,7 +4756,7 @@
               "gstRule": "footwear-threshold"
             }
           ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
         },
         {
           "id": "gold-silver-jewellery",
