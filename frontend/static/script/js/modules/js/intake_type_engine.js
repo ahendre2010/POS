@@ -212,8 +212,20 @@ PosnicPro.intakeTypeEngine = (function () {
         });
     }
 
+    /* The catalog is not static within a sitting: seeding another vertical
+       in Settings adds types the loaded answer does not have. The seed hands
+       the engine a forget, and the next load asks the server again - the
+       alternative was a full page reload as the only way to meet types the
+       shop had JUST created. */
+    function invalidate() {
+        state.itemTypes = null;
+        state.loading = false;
+        state.listeners = [];
+    }
+
     return {
         load: load,
+        invalidate: invalidate,
         typeById: typeById,
         types: function () { return state.itemTypes || []; },
         schemeAttributeFields: schemeAttributeFields,

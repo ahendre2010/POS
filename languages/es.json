@@ -5867,5 +5867,9 @@
   "lang_subcategory_title": "Subcategoría",
   "lang_setup_categories_note": "Elija cada línea de negocio que tenga. Expanda uno para ver los tipos de elementos que genera. Elija un patrón de código de artículo para la empresa; agregue una excepción solo cuando una línea realmente la necesite.",
   "lang_sku_scheme_default_note": "El valor predeterminado empresarial se aplica siempre que no exista una anulación activa. Guardar valida la plantilla; se rechaza uno inutilizable.",
-  "lang_sku_schemes_help": "Se aplica un patrón empresarial predeterminado a cada tipo de artículo. Agregue una anulación solo para una subcategoría o tipo de elemento que realmente necesite un patrón diferente. Segmentos: código de tipo de elemento {type}, {brand}, {colour}, {size}, {seq:3} la secuencia rellena con ceros y texto constante. Las letras O y I nunca aparecen en los valores generados, por lo que una etiqueta impresa nunca se confunde con los dígitos 0 y 1. Mantenga el resultado en 16 caracteres o menos."
+  "lang_sku_schemes_help": "Se aplica un patrón empresarial predeterminado a cada tipo de artículo. Agregue una anulación solo para una subcategoría o tipo de elemento que realmente necesite un patrón diferente. Segmentos: código de tipo de elemento {type}, {brand}, {colour}, {size}, {seq:3} la secuencia rellena con ceros y texto constante. Las letras O y I nunca aparecen en los valores generados, por lo que una etiqueta impresa nunca se confunde con los dígitos 0 y 1. Mantenga el resultado en 16 caracteres o menos.",
+  "lang_bulk_not_negative": "no puede ser negativo",
+  "lang_intake_supplier_blocking": "Elija un proveedor para este lote antes de comprometerse; una orden de compra no se puede guardar sin uno.",
+  "lang_po_receive_margin": "Margen % sobre el costo: sugiere precios de venta",
+  "lang_enter_a_valid_non_negative_quantity": "Introduzca una cantidad válida y no negativa."
 }

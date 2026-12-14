@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Subcategorie",
   "lang_setup_categories_note": "Alegeți fiecare linie de afaceri pe care o stocați. Extindeți unul pentru a vedea tipurile de articole pe care le insămânță. Alegeți un model de cod de articol pentru afacere; adăugați o excepție numai atunci când o linie are cu adevărat nevoie de una.",
   "lang_sku_scheme_default_note": "Valoarea prestabilită de afaceri se aplică oriunde nu există o modificare activă. Salvarea validează șablonul; unul inutilizabil este refuzat.",
-  "lang_sku_schemes_help": "Pentru fiecare tip de articol se aplică un model prestabilit de afaceri. Adăugați o modificare numai pentru o subcategorie sau un tip de articol care are nevoie cu adevărat de un model diferit. Segmente: codul de tip de articol {type},{brand},{colour},{size}, {seq:3} secvența cu zero și text constant. Literele O și I nu apar niciodată în valorile generate, așa că o etichetă tipărită nu este niciodată confundată cu cifrele 0 și 1. Păstrați rezultatul la 16 caractere sau mai puțin."
+  "lang_sku_schemes_help": "Pentru fiecare tip de articol se aplică un model prestabilit de afaceri. Adăugați o modificare numai pentru o subcategorie sau un tip de articol care are nevoie cu adevărat de un model diferit. Segmente: codul de tip de articol {type},{brand},{colour},{size}, {seq:3} secvența cu zero și text constant. Literele O și I nu apar niciodată în valorile generate, așa că o etichetă tipărită nu este niciodată confundată cu cifrele 0 și 1. Păstrați rezultatul la 16 caractere sau mai puțin.",
+  "lang_bulk_not_negative": "nu poate fi negativ",
+  "lang_intake_supplier_blocking": "Alegeți un furnizor pentru acest lot înainte de a vă angaja - o comandă de achiziție nu poate fi salvată fără una.",
+  "lang_po_receive_margin": "Marja % din cost - sugerează prețuri de vânzare",
+  "lang_enter_a_valid_non_negative_quantity": "Introduceți o cantitate validă nenegativă."
 }

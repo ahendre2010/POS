@@ -2257,10 +2257,19 @@ PosnicPro.items = {
     refreshCatalogueTools: function () {
         var link=$('#items_share_catalogue');link.prop('hidden',true);
         if(this.catalogueSharingLocal())return;
-        PosnicPro.get('items/catalogue-sharing',function(response){
+        /*
+         * A background probe, not an operator action. On a desktop till the
+         * endpoint REFUSES by design (catalogue sharing is a cloud-admin
+         * act), and a browser reaching the till over its LAN address is not
+         * loopback, so the refusal used to surface as an alarming error
+         * toast for the crime of opening the Items list. The probe already
+         * knows the safe answer - the link stays hidden - so the refusal is
+         * handled here and never toasted.
+         */
+        PosnicPro.get({ url: 'items/catalogue-sharing', quietStatuses: [400] }, function(response){
             var policy=response && response.data;
             link.prop('hidden',!(response.type==='success' && policy && (policy.branches||[]).some(function(b){return b.id!==policy.currentBranch;})));
-        });
+        }, function () { /* the probe's safe answer is already showing: no link */ });
     },
     shareCatalogue: function () {
         if(this.catalogueSharingLocal())return;

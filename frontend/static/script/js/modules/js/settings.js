@@ -6741,9 +6741,15 @@ PosnicPro.features = {
         PosnicPro.features.initIntroLocaleEditor();
 
         $('#feature_intro_filter').val('');
-        var demoOn = blob.module_demo_data_enable === false || blob.module_demo_data_enable === 'false'
-            ? true
-            : PosnicPro.features.featureOn(blob, 'module_demo_data_enable');
+        /*
+         * Sample data is OPT-IN, never a default. The old logic read the
+         * switch upside down - an explicit false (what a fresh install
+         * writes) painted as selected - so closing or skipping the welcome
+         * installed thirty demo products into a real shop. Only an explicit
+         * true preselects the samples, which is the state of a shop that
+         * already asked for them; anything else starts clean.
+         */
+        var demoOn = blob.module_demo_data_enable === true || blob.module_demo_data_enable === 'true';
         $('#fi_module_demo_data_enable').prop('checked', demoOn);
         PosnicPro.features.paintDemoChoice(demoOn);
         PosnicPro.features._introStep = 0;

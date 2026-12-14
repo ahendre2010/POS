@@ -1911,6 +1911,50 @@ class ItemRepository extends BaseModel {
         };
       }
 
+      /*
+       * Numeric sanity, enforced at the one funnel every item write passes
+       * through. The quick-add keyboard path and the intake commit both
+       * land here, so client-side gaps cannot store impossible inventory:
+       * a negative price is never a price, a negative opening stock is
+       * never a count, and past ten million units a "quantity" is a typing
+       * error, not a stock position (1e+21 literally reached the database
+       * before this guard). Fields absent from the payload are untouched -
+       * updates that never mention quantity keep what they have.
+       */
+      const MAX_STOCK_QUANTITY = 10000000;
+      const numericRules = [
+        ['selling_price', 'selling price', null],
+        ['mrp_price', 'MRP', null],
+        ['company_price', 'cost price', null],
+        ['available_quantity', 'quantity', MAX_STOCK_QUANTITY],
+      ];
+      for (const [field, label, cap] of numericRules) {
+        if (data[field] === undefined || data[field] === null || data[field] === '') continue;
+        /* Quantity bounds are a CREATE rule: stock can legitimately sit
+           negative after overselling, and an edit that echoes the current
+           count back must not be refused for it. A negative or runaway
+           OPENING count is always a typing error. Prices are never
+           negative, create or edit. */
+        const isQuantity = field === 'available_quantity';
+        const v = Number(data[field]);
+        if (!Number.isFinite(v) || (v < 0 && (!isQuantity || !id))) {
+          return {
+            status: false,
+            message: 'Enter a valid non-negative ' + label + '.',
+            data: null,
+          };
+        }
+        if (cap != null && v > cap && !id) {
+          return {
+            status: false,
+            message:
+              'The ' + label + ' ' + v + ' is not a realistic stock count - the most this accepts is ' +
+              cap + '. Check the number and try again.',
+            data: null,
+          };
+        }
+      }
+
       // Check for existing item with same details
       const existingFilter = {
         'branch_access.branch_id': branchObjectId,
@@ -3876,6 +3920,7 @@ class ItemRepository extends BaseModel {
         item_name: item.name || '',
         ...itemText.snapshot(item),
         selling_price: item.selling_price || 0,
+        mrp_price: item.mrp_price || 0,
         item_code: item.itemid || '',
         item_unit: item.unit || 'qty',
         purchase_unit: item.purchase_unit || '',

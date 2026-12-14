@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Apakškategorija",
   "lang_setup_categories_note": "Izvēlieties katru no jūsu rīcībā esošajiem uzņēmējdarbības virzieniem. Izvērsiet vienu, lai redzētu, kādus vienumu veidus tas sāk. Izvēlieties vienu uzņēmuma preces koda modeli; pievienojiet izņēmumu tikai tad, ja līnijai tas patiešām ir nepieciešams.",
   "lang_sku_scheme_default_note": "Uzņēmējdarbības noklusējuma iestatījumi tiek piemēroti visur, kur nepastāv aktīva ignorēšana. Saglabāšana apstiprina veidni; nederīgs tiek atteikts.",
-  "lang_sku_schemes_help": "Viens uzņēmuma noklusējuma modelis attiecas uz katru preču veidu. Pievienojiet ignorēšanu tikai apakškategorijai vai vienuma veidam, kam patiešām nepieciešams cits modelis. Segmenti:{type}vienuma tipa kods,{brand},{colour},{size}, {seq:3} nulles polsterētā secība un nemainīgs teksts. Burti O un I nekad neparādās ģenerētajās vērtībās, tāpēc drukātā atzīme nekad netiek sajaukta ar cipariem 0 un 1. Saglabājiet rezultātu 16 vai mazāk rakstzīmēs."
+  "lang_sku_schemes_help": "Viens uzņēmuma noklusējuma modelis attiecas uz katru preču veidu. Pievienojiet ignorēšanu tikai apakškategorijai vai vienuma veidam, kam patiešām nepieciešams cits modelis. Segmenti:{type}vienuma tipa kods,{brand},{colour},{size}, {seq:3} nulles polsterētā secība un nemainīgs teksts. Burti O un I nekad neparādās ģenerētajās vērtībās, tāpēc drukātā atzīme nekad netiek sajaukta ar cipariem 0 un 1. Saglabājiet rezultātu 16 vai mazāk rakstzīmēs.",
+  "lang_bulk_not_negative": "nevar būt negatīvs",
+  "lang_intake_supplier_blocking": "Izvēlieties piegādātāju šai partijai pirms apņemšanās — pirkuma pasūtījumu nevar saglabāt bez tā.",
+  "lang_po_receive_margin": "Marža % no pašizmaksas – iesaka pārdošanas cenas",
+  "lang_enter_a_valid_non_negative_quantity": "Ievadiet derīgu daudzumu, kas nav negatīvs."
 }

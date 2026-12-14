@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Podkategória",
   "lang_setup_categories_note": "Vyberte si každý druh podnikania, ktorý máte na sklade. Rozbalením jedného zobrazíte typy položiek, ktoré nasadzuje. Vyberte jeden vzor kódu položky pre firmu; pridať výnimku iba vtedy, keď ju riadok skutočne potrebuje.",
   "lang_sku_scheme_default_note": "Obchodné predvolené nastavenie platí vždy, keď neexistuje žiadne aktívne prepísanie. Uložením sa šablóna overí; nepoužiteľný je odmietnutý.",
-  "lang_sku_schemes_help": "Jeden obchodný predvolený vzor platí pre každý typ položky. Prepísanie pridajte len pre podkategóriu alebo typ položky, ktorý skutočne potrebuje iný vzor. Segmenty:{type}kód typu položky, {brand}, {colour}, {size}, {seq:3} sekvencia s nulami a konštantný text. Písmená O a I sa nikdy nezobrazujú vo vygenerovaných hodnotách, takže vytlačený štítok sa nikdy nezamieňa s číslicami 0 a 1. Výsledok ponechajte na 16 alebo menej znakov."
+  "lang_sku_schemes_help": "Jeden obchodný predvolený vzor platí pre každý typ položky. Prepísanie pridajte len pre podkategóriu alebo typ položky, ktorý skutočne potrebuje iný vzor. Segmenty:{type}kód typu položky, {brand}, {colour}, {size}, {seq:3} sekvencia s nulami a konštantný text. Písmená O a I sa nikdy nezobrazujú vo vygenerovaných hodnotách, takže vytlačený štítok sa nikdy nezamieňa s číslicami 0 a 1. Výsledok ponechajte na 16 alebo menej znakov.",
+  "lang_bulk_not_negative": "nemôže byť negatívny",
+  "lang_intake_supplier_blocking": "Pred potvrdením vyberte dodávateľa pre túto dávku - bez neho nie je možné objednávku uložiť.",
+  "lang_po_receive_margin": "Marža % z nákladov – navrhuje predajné ceny",
+  "lang_enter_a_valid_non_negative_quantity": "Zadajte platné nezáporné množstvo."
 }

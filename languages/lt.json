@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Subkategorija",
   "lang_setup_categories_note": "Pasirinkite kiekvieną savo verslo sritį. Išskleiskite vieną, kad pamatytumėte, kokių tipų elementų jis pradedamas. Pasirinkite vieną prekės kodo šabloną verslui; pridėkite išimtį tik tada, kai eilutėje jos tikrai reikia.",
   "lang_sku_scheme_default_note": "Numatytoji verslo nuostata taikoma visur, kur nėra aktyvaus nepaisymo. Išsaugojimas patvirtina šabloną; atsisakoma naudoti netinkamo.",
-  "lang_sku_schemes_help": "Kiekvienam elementų tipui taikomas vienas numatytasis verslo modelis. Pridėkite nepaisymą tik subkategorijai arba elemento tipui, kuriam tikrai reikia kitokio šablono. Segmentai:{type}elemento tipo kodas,{brand},{colour},{size}, {seq:3} seka, užpildyta nuliu, ir pastovus tekstas. Raidės O ir I niekada nerodomos sugeneruotose reikšmėse, todėl atspausdinta žyma niekada nepainiojama su skaitmenimis 0 ir 1. Rezultatas turi būti 16 ar mažiau simbolių."
+  "lang_sku_schemes_help": "Kiekvienam elementų tipui taikomas vienas numatytasis verslo modelis. Pridėkite nepaisymą tik subkategorijai arba elemento tipui, kuriam tikrai reikia kitokio šablono. Segmentai:{type}elemento tipo kodas,{brand},{colour},{size}, {seq:3} seka, užpildyta nuliu, ir pastovus tekstas. Raidės O ir I niekada nerodomos sugeneruotose reikšmėse, todėl atspausdinta žyma niekada nepainiojama su skaitmenimis 0 ir 1. Rezultatas turi būti 16 ar mažiau simbolių.",
+  "lang_bulk_not_negative": "negali būti neigiamas",
+  "lang_intake_supplier_blocking": "Prieš įsipareigodami pasirinkite šios partijos tiekėją – pirkimo užsakymas negali būti išsaugotas be jo.",
+  "lang_po_receive_margin": "Marža % nuo savikainos – siūlo pardavimo kainas",
+  "lang_enter_a_valid_non_negative_quantity": "Įveskite galiojantį neneigiamą kiekį."
 }

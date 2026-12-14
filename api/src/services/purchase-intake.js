@@ -26,6 +26,10 @@ const { ObjectId } = require('mongodb');
 const itemBarcodes = require('../utils/item-barcodes');
 
 const MAX_ROWS = 500;
+/* One supplier line never carries more than this many pieces - the same
+   ceiling the item master write enforces, so review and commit never
+   disagree. */
+const MAX_ROW_QUANTITY = 10000000;
 const BATCH_ID_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 const ROW_KEY_PATTERN = /^.{1,80}$/;
 
@@ -280,6 +284,17 @@ function validateRowNumbers(row) {
   const errors = [];
   if (!Number.isFinite(row.quantity) || row.quantity == null || row.quantity <= 0) {
     errors.push({ field: 'quantity', message: MESSAGES.quantity });
+  } else if (row.quantity > MAX_ROW_QUANTITY) {
+    /* An upper bound, not just a lower one: 1e+21 is finite and passed the
+       greater-than-zero test, was reviewed as 'clean' and would have
+       written a stock position no shop on earth holds. Past ten million
+       pieces on one supplier line the number is a typing error. */
+    errors.push({
+      field: 'quantity',
+      message:
+        'The quantity ' + row.quantity + ' is not a realistic stock count - the most a line accepts is ' +
+        MAX_ROW_QUANTITY + '. Check the number and try again.',
+    });
   }
   if (row.cost_price != null && (!Number.isFinite(row.cost_price) || row.cost_price < 0)) {
     errors.push({ field: 'cost_price', message: MESSAGES.cost });

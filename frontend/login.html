@@ -164,8 +164,18 @@
                                                     var params = new URLSearchParams(window.location.search);
                                                     var prefill = params.get('username');
                                                     if (prefill) {
-                                                        var box = document.getElementById('username');
-                                                        if (box && !box.value) box.value = prefill;
+                                                        /* This script runs before the form below it exists -
+                                                           the box lookup found null and the wizard's username
+                                                           never landed. Wait for the document when needed. */
+                                                        var fillUser = function () {
+                                                            var box = document.getElementById('username');
+                                                            if (box && !box.value) box.value = prefill;
+                                                        };
+                                                        if (document.readyState === 'loading') {
+                                                            document.addEventListener('DOMContentLoaded', fillUser);
+                                                        } else {
+                                                            fillUser();
+                                                        }
                                                     }
                                                 } catch (e) { /* the login form itself is unaffected */ }
                                             })();

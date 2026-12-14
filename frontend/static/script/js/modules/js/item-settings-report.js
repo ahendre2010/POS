@@ -210,9 +210,14 @@
             var warnings = (response.data && response.data.warnings) || [];
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_sku_scheme_saved', 'SKU scheme saved.') + (warnings.length ? ' ' + warnings.join(' ') : ''));
             loadSkuSchemes();
-        }, function () {
+        }, function (xhr) {
             if (button) button.prop('disabled', false);
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
+            /* The server names the exact template problem ('needs exactly
+               one {seq:n} segment...') - hiding it behind the generic
+               sentence leaves the operator guessing what to correct. */
+            var msg = '';
+            try { msg = (JSON.parse(xhr.responseText) || {}).message || ''; } catch (e) { /* no body */ }
+            PosnicPro.alert('error', msg || PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
         });
     }
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-sku-schemes"]', loadSkuSchemes);
@@ -248,9 +253,11 @@
             $('#sku_override_template').val('');
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_sku_override_added', 'SKU override added.'));
             loadSkuSchemes();
-        }, function () {
+        }, function (xhr) {
             button.prop('disabled', false);
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
+            var msg = '';
+            try { msg = (JSON.parse(xhr.responseText) || {}).message || ''; } catch (e) { /* no body */ }
+            PosnicPro.alert('error', msg || PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
         });
     });
 
@@ -272,6 +279,14 @@
         return $('<span class="tree-disclosure" aria-hidden="true"></span>');
     }
     function renderCatalogTree(menu) {
+        /* Re-rendering after a seed must not collapse the tree the operator
+           just worked open - the seeded row and its marker are exactly what
+           they need to see. Expansion is remembered per vertical/subcategory
+           id and restored below. */
+        var openKeys = {};
+        $('#catalog_seed_tree details[data-tree-key][open]').each(function () {
+            openKeys[$(this).attr('data-tree-key')] = true;
+        });
         var host = $('#catalog_seed_tree').empty();
         (menu.verticals || []).forEach(function (vertical) {
             /* Verticals expand to subcategories; each subcategory expands to
@@ -283,7 +298,8 @@
                presentational: the checkbox is still the only thing the seed
                reads, while the explicit leading arrow stays inline with the
                row it expands. */
-            var box = $('<details class="catalog-vertical mb-2"></details>').appendTo(host);
+            var box = $('<details class="catalog-vertical mb-2"></details>').attr('data-tree-key', 'v:' + vertical.id).appendTo(host);
+            if (openKeys['v:' + vertical.id]) box.attr('open', 'open');
             $('<summary class="catalog-tree-summary font-weight-bold"></summary>').append(disclosureArrow(), document.createTextNode(vertical.label)).appendTo(box);
             if (vertical.suggestedSkuScheme) {
                 $('<div class="small text-muted ml-4 mb-1 catalog-vertical-scheme"></div>')
@@ -292,7 +308,8 @@
                     .appendTo(box);
             }
             (vertical.subcategories || []).forEach(function (sub) {
-                var subDetails = $('<details class="catalog-subcategory-details"></details>').appendTo(box);
+                var subDetails = $('<details class="catalog-subcategory-details"></details>').attr('data-tree-key', 's:' + sub.id).appendTo(box);
+                if (openKeys['s:' + sub.id]) subDetails.attr('open', 'open');
                 var summary = $('<summary class="catalog-tree-summary"></summary>').appendTo(subDetails);
                 summary.append(disclosureArrow());
                 var label = $('<label class="catalog-subcategory mb-0"></label>').appendTo(summary);
@@ -304,6 +321,11 @@
                 checkbox.on('click', function (event) { event.stopPropagation(); });
                 label.append(document.createTextNode(sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
                 if (sub.seeded) {
+                    /* Already seeded reads as done, not as one more blank
+                       box inviting a pointless second application: checked
+                       and disabled, matching what the seed itself would
+                       conclude - every type of this subcategory exists. */
+                    checkbox.prop('checked', true).prop('disabled', true);
                     label.addClass('text-muted catalog-seeded');
                     label.append($('<small class="ml-1"></small>').text(PosnicPro.i18n.t('lang_catalog_already_seeded', 'already seeded')));
                 }
@@ -343,7 +365,9 @@
     }
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-catalog"]', loadCatalogTree);
     $(document).on('click', '#catalog_seed_apply', function () {
-        var selected = $('.catalog-seed-check:checked').map(function () { return $(this).val(); }).get();
+        /* Seeded rows render checked-but-disabled as a marker; a disabled
+           box is not a choice and must not ride along into the reseed. */
+        var selected = $('.catalog-seed-check:checked:not(:disabled)').map(function () { return $(this).val(); }).get();
         if (!selected.length) {
             PosnicPro.alert('warning', PosnicPro.i18n.t('lang_catalog_pick_one', 'Choose at least one business subcategory to seed.'));
             return;
@@ -357,6 +381,12 @@
             }
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_catalog_seeded', 'Catalog seeding applied.'));
             renderCatalogResult(response.data);
+            /* The intake surfaces cache the type list for the sitting - a
+               reseed they cannot see makes the new types look lost until a
+               full reload. Forget the cache so the next visit asks again. */
+            if (PosnicPro.intakeTypeEngine && PosnicPro.intakeTypeEngine.invalidate) {
+                PosnicPro.intakeTypeEngine.invalidate();
+            }
             loadCatalogTree();
         }, function () {
             button.prop('disabled', false);

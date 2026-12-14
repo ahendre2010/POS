@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Undirflokkur",
   "lang_setup_categories_note": "Veldu hvert fyrirtæki sem þú hefur á lager. Stækkaðu einn til að sjá vörutegundirnar sem það seed. Veldu eitt vörukóðamynstur fyrir fyrirtækið; bæta aðeins við undantekningu þegar lína raunverulega þarfnast þess.",
   "lang_sku_scheme_default_note": "Sjálfgefið fyrirtæki gildir þar sem engin virk hnekning er fyrir hendi. Að vista staðfestir sniðmátið; ónothæfu er hafnað.",
-  "lang_sku_schemes_help": "Eitt sjálfgefið viðskiptamynstur á við um hverja vörutegund. Bættu aðeins við hnekkingu fyrir undirflokk eða vörutegund sem þarf raunverulega annað mynstur. Hlutar:{type}vörutegundarkóði,{brand},{colour},{size}, {seq:3} núllbólstraða röðin og stöðugur texti. Bókstafir O og I birtast aldrei í mynduðum gildum, þannig að prentuðu merki er aldrei ruglað saman við tölustafi 0 og 1. Haltu niðurstöðunni í 16 stöfum eða færri."
+  "lang_sku_schemes_help": "Eitt sjálfgefið viðskiptamynstur á við um hverja vörutegund. Bættu aðeins við hnekkingu fyrir undirflokk eða vörutegund sem þarf raunverulega annað mynstur. Hlutar:{type}vörutegundarkóði,{brand},{colour},{size}, {seq:3} núllbólstraða röðin og stöðugur texti. Bókstafir O og I birtast aldrei í mynduðum gildum, þannig að prentuðu merki er aldrei ruglað saman við tölustafi 0 og 1. Haltu niðurstöðunni í 16 stöfum eða færri.",
+  "lang_bulk_not_negative": "getur ekki verið neikvætt",
+  "lang_intake_supplier_blocking": "Veldu birgi fyrir þessa lotu áður en þú skuldbindur þig - ekki er hægt að vista innkaupapöntun án þess.",
+  "lang_po_receive_margin": "Framlegð % af kostnaði - gefur til kynna söluverð",
+  "lang_enter_a_valid_non_negative_quantity": "Sláðu inn gilt magn sem ekki er neikvætt."
 }

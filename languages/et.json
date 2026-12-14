@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Alamkategooria",
   "lang_setup_categories_note": "Valige iga oma laos olevad ärivaldkonnad. Laiendage seda, et näha, millist tüüpi üksuse tüüpe see alustab. Valige ettevõtte jaoks üks kaubakoodi muster; lisage erand ainult siis, kui rida seda tõesti vajab.",
   "lang_sku_scheme_default_note": "Ettevõtte vaikeseade rakendub alati, kui aktiivset alistamist pole. Salvestamine kinnitab malli; kasutuskõlbmatust keeldutakse.",
-  "lang_sku_schemes_help": "Üks ettevõtte vaikemuster kehtib iga kaubatüübi kohta. Lisage alistamine ainult alamkategooriale või üksusetüübile, mis vajab tõesti teistsugust mustrit. Segmendid:{type}üksuse tüüpi kood,{brand},{colour},{size}, {seq:3} nullpolsterdatud jada ja püsitekst. Loodud väärtustes ei esine kunagi tähti O ja I, seega ei aeta prinditud silti kunagi segi numbritega 0 ja 1. Jätke tulemuseks 16 või vähem tähemärki."
+  "lang_sku_schemes_help": "Üks ettevõtte vaikemuster kehtib iga kaubatüübi kohta. Lisage alistamine ainult alamkategooriale või üksusetüübile, mis vajab tõesti teistsugust mustrit. Segmendid:{type}üksuse tüüpi kood,{brand},{colour},{size}, {seq:3} nullpolsterdatud jada ja püsitekst. Loodud väärtustes ei esine kunagi tähti O ja I, seega ei aeta prinditud silti kunagi segi numbritega 0 ja 1. Jätke tulemuseks 16 või vähem tähemärki.",
+  "lang_bulk_not_negative": "ei saa olla negatiivne",
+  "lang_intake_supplier_blocking": "Valige selle partii tarnija enne sidumist – ostutellimust ei saa ilma selleta salvestada.",
+  "lang_po_receive_margin": "Marginaali % kulult – soovitab müügihindu",
+  "lang_enter_a_valid_non_negative_quantity": "Sisestage kehtiv mittenegatiivne kogus."
 }
