@@ -49,6 +49,7 @@ function wizardPayload(overrides = {}) {
       password_confirm: 'Owner!pass194',
     },
     businessCategories: ['inner-wear'],
+    skuSchemeDefault: '{type}-{brand}-{colour}-{size}-{seq:3}',
     skuSchemeOverrides: { 'inner-wear': '{type}-{size}-{seq:4}' },
     printDesign: { paper: 'thermal', header: 'Corner Textiles', footer: 'Thank you!' },
     ...overrides,
@@ -193,6 +194,12 @@ test('a broken SKU template override is refused with a clear message before anyt
   const res2 = await post('/api/install/wizard', long);
   assert.equal(res2.status, 400);
   assert.equal(await db.collection('users').countDocuments(), 0);
+
+  const badDefault = wizardPayload({ skuSchemeDefault: '{type}-{brand}' });
+  const res3 = await post('/api/install/wizard', badDefault);
+  assert.equal(res3.status, 400);
+  assert.match((res3.json.data && res3.json.data.readable) || res3.json.message || '', /Business SKU scheme/);
+  assert.equal(await db.collection('users').countDocuments(), 0);
 });
 
 test('full wizard flow: user, branch, catalog seed and print design, no register_state crash', async () => {
@@ -225,9 +232,21 @@ test('full wizard flow: user, branch, catalog seed and print design, no register
   const bra = await db.collection('item_types').findOne({ name: 'Bra', branch_id: branch._id });
   assert.ok(bra, 'catalog item types in the new branch');
 
-  /* The SKU template override the wizard carried was applied to the seeded
-     item types - the lazy sku_schemes seeding reads exactly this field. */
-  assert.equal(bra.sku_scheme, '{type}-{size}-{seq:4}', 'edited template seeded');
+  /* SKU ownership landed as one business default plus the explicit
+     subcategory exception - never as a template copied onto every item type. */
+  assert.equal(bra.sku_scheme, undefined, 'item types do not own schemes');
+  const skuWall = { branch_id: branch._id, license: user.license };
+  const businessDefault = await db.collection('sku_schemes').findOne({ ...skuWall, item_type: null, subcategory_id: null });
+  assert.equal(businessDefault.template, '{type}-{brand}-{colour}-{size}-{seq:3}', 'business default saved');
+  const subcategoryOverride = await db.collection('sku_schemes').findOne({ ...skuWall, item_type: null, subcategory_id: 'inner-wear' });
+  assert.equal(subcategoryOverride.template, '{type}-{size}-{seq:4}', 'explicit exception saved');
+  assert.equal(await db.collection('sku_schemes').countDocuments({ ...skuWall, item_type: { $exists: true, $ne: null } }), 0,
+    'no per-item-type scheme forest');
+  assert.deepEqual(branch.inventory_internal_identifiers, {
+    enabled: true,
+    generate_barcode: false,
+    generate_sku: true,
+  }, 'wizard-enabled SKU generation without implying barcode generation');
 
   /* The GSTIN round-tripped onto the branch's existing tax field - the same
      one branch settings edits and invoice printing reads. */

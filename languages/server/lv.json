@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Šis svītrkods parādās vairāk nekā vienā ielīmētajā rindā.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Šis svītrkods vēl nav uz atbilstošās preces — apstiprinot, tas tiek pievienots kā alternatīvs svītrkods.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkta nosaukums parādās vairāk nekā vienā ielīmētajā rindā — apvienojiet rindas vai pārdēvējiet vienu.",
-  "Your role cannot change goods receipts.": "Jūsu loma nevar mainīt preču kvītis."
+  "Your role cannot change goods receipts.": "Jūsu loma nevar mainīt preču kvītis.",
+  "The SKU schemes could not be saved: ": "SKU shēmas nevarēja saglabāt: "
 }

@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "यह बारकोड एक से अधिक चिपकाई गई पंक्तियों पर दिखाई देता है।",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "यह बारकोड अभी तक मिलान किए गए आइटम पर नहीं है - पुष्टि करने वाला इसे वैकल्पिक बारकोड के रूप में जोड़ता है।",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "यह उत्पाद नाम एक से अधिक चिपकाई गई पंक्तियों पर दिखाई देता है - पंक्तियों को संयोजित करें या एक का नाम बदलें।",
-  "Your role cannot change goods receipts.": "आपकी भूमिका माल रसीदों को नहीं बदल सकती."
+  "Your role cannot change goods receipts.": "आपकी भूमिका माल रसीदों को नहीं बदल सकती.",
+  "The SKU schemes could not be saved: ": "SKU योजनाएं सहेजी नहीं जा सकीं: "
 }

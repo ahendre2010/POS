@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Deze streepjescode verschijnt op meer dan één geplakte rij.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Deze streepjescode staat nog niet op het overeenkomende artikel. Als u bevestigt, wordt deze als alternatieve streepjescode toegevoegd.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Deze productnaam verschijnt op meer dan één geplakte rij. Combineer de rijen of hernoem er één.",
-  "Your role cannot change goods receipts.": "Uw rol kan geen goederenontvangsten wijzigen."
+  "Your role cannot change goods receipts.": "Uw rol kan geen goederenontvangsten wijzigen.",
+  "The SKU schemes could not be saved: ": "De SKU-schema's konden niet worden opgeslagen: "
 }

@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Овај бар код се појављује на више од једног залепљеног реда.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Овај бар код се још увек не налази на одговарајућој ставци - потврда га прилаже као алтернативни бар код.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Ово име производа се појављује на више од једног залепљеног реда - комбинујте редове или преименујте један.",
-  "Your role cannot change goods receipts.": "Ваша улога не може да промени рачуне робе."
+  "Your role cannot change goods receipts.": "Ваша улога не може да промени рачуне робе.",
+  "The SKU schemes could not be saved: ": "СКУ шеме нису могле да се сачувају: "
 }

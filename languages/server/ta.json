@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "இந்த பார்கோடு ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும்.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "இந்த பார்கோடு இன்னும் பொருந்திய பொருளில் இல்லை - உறுதிசெய்தல் அதை மாற்று பார்கோடாக இணைக்கிறது.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "இந்த தயாரிப்பு பெயர் ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும் - வரிசைகளை இணைக்கவும் அல்லது ஒன்றை மறுபெயரிடவும்.",
-  "Your role cannot change goods receipts.": "உங்கள் பங்கு பொருட்கள் ரசீதுகளை மாற்ற முடியாது."
+  "Your role cannot change goods receipts.": "உங்கள் பங்கு பொருட்கள் ரசீதுகளை மாற்ற முடியாது.",
+  "The SKU schemes could not be saved: ": "SKU திட்டங்களைச் சேமிக்க முடியவில்லை: "
 }

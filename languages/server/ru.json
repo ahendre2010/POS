@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Этот штрих-код появляется более чем в одной вставленной строке.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Этого штрих-кода еще нет на соответствующем товаре — при подтверждении он прикрепляется как альтернативный штрих-код.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Это название продукта появляется более чем в одной вставленной строке — объедините строки или переименуйте одну.",
-  "Your role cannot change goods receipts.": "Ваша роль не может изменять поступления товаров."
+  "Your role cannot change goods receipts.": "Ваша роль не может изменять поступления товаров.",
+  "The SKU schemes could not be saved: ": "Схемы SKU не удалось сохранить: "
 }

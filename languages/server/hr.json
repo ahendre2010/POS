@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Ovaj crtični kod pojavljuje se u više od jednog zalijepljenog reda.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ovaj crtični kod još nije na podudarnoj stavci - potvrdom se prilaže kao alternativni crtični kod.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Ovaj naziv proizvoda pojavljuje se u više od jednog zalijepljenog retka - spojite retke ili preimenujte jedan.",
-  "Your role cannot change goods receipts.": "Vaša uloga ne može promijeniti račune robe."
+  "Your role cannot change goods receipts.": "Vaša uloga ne može promijeniti račune robe.",
+  "The SKU schemes could not be saved: ": "SKU sheme se ne mogu spremiti: "
 }

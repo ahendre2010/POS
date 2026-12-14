@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ബാർകോഡ് ദൃശ്യമാകുന്നു.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ഈ ബാർകോഡ് ഇതുവരെ പൊരുത്തപ്പെടുന്ന ഇനത്തിൽ ഇല്ല - സ്ഥിരീകരിക്കുന്നത് അതിനെ ഒരു ഇതര ബാർകോഡായി അറ്റാച്ചുചെയ്യുന്നു.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ഉൽപ്പന്നത്തിൻ്റെ പേര് ദൃശ്യമാകുന്നു - വരികൾ സംയോജിപ്പിക്കുക അല്ലെങ്കിൽ ഒന്നിൻ്റെ പേര് മാറ്റുക.",
-  "Your role cannot change goods receipts.": "നിങ്ങളുടെ റോളിന് ചരക്ക് രസീതുകൾ മാറ്റാൻ കഴിയില്ല."
+  "Your role cannot change goods receipts.": "നിങ്ങളുടെ റോളിന് ചരക്ക് രസീതുകൾ മാറ്റാൻ കഴിയില്ല.",
+  "The SKU schemes could not be saved: ": "SKU സ്കീമുകൾ സംരക്ഷിക്കാൻ കഴിഞ്ഞില്ല: "
 }

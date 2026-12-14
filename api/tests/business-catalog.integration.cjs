@@ -76,15 +76,17 @@ test('the garment taxonomy covers the Indian depth a shopkeeper expects', () => 
   assert.ok(names.size >= 120, `garment should feel complete, got ${names.size} unique types`);
 });
 
-test('every garment type has structural integrity and every garment scheme carries brand', () => {
+test('every garment type has structural integrity and the garment suggestion carries brand', () => {
   const rates = require('../src/data/gst-rate-table.json');
   const rateIds = new Set(rates.rules.map((r) => r.id));
   const garment = catalog.catalog().verticals.find((v) => v.id === 'garment-apparel');
   const problems = [];
   const codeNames = new Map();
   const definitionsByName = new Map();
+  if (!(garment.suggestedSkuScheme || '').includes('{brand}')) problems.push('garment vertical suggestion lacks brand');
+  if ((garment.suggestedSkuScheme.match(/\{/g) || []).length < 2) problems.push('garment vertical suggestion is not a useful pattern');
   for (const sub of garment.subcategories) {
-    if (!(sub.skuScheme || '').includes('{brand}')) problems.push(`${sub.id}: scheme lacks brand`);
+    if ('skuScheme' in sub) problems.push(`${sub.id}: subcategory still owns a scheme`);
     const namesInSub = new Set();
     for (const type of sub.itemTypes || []) {
       const where = `${sub.id}/${type.name}`;
@@ -115,16 +117,21 @@ test('every garment type has structural integrity and every garment scheme carri
   assert.deepEqual(problems, []);
 });
 
-test('apparel and footwear types carry brand wherever in the catalog they are filed', () => {
+test('apparel and footwear types carry brand attributes and their vertical suggestions keep brand', () => {
   const problems = [];
   for (const vertical of catalog.catalog().verticals) {
+    let verticalHasApparel = false;
     for (const sub of vertical.subcategories) {
+      if ('skuScheme' in sub) problems.push(`${vertical.id}/${sub.id}: subcategory still owns a scheme`);
       for (const type of sub.itemTypes || []) {
         if (!/^(61|62|64)/.test(type.hsn || '')) continue;
+        verticalHasApparel = true;
         const where = `${vertical.id}/${sub.id}/${type.name}`;
-        if (!(sub.skuScheme || '').includes('{brand}')) problems.push(`${where}: scheme lacks brand`);
         if (!(type.variantFields || []).includes('brand')) problems.push(`${where}: attributes lack brand`);
       }
+    }
+    if (verticalHasApparel && !(vertical.suggestedSkuScheme || '').includes('{brand}')) {
+      problems.push(`${vertical.id}: vertical suggestion lacks brand`);
     }
   }
   assert.deepEqual(problems, []);
@@ -307,6 +314,13 @@ test('every seeded garment and footwear type exposes brand to purchase intake th
   const selection = garment.subcategories.map((s) => s.id).concat(['footwear-store']);
   const seeded = await catalog.applyCatalog(db, selection, context);
   assert.equal(seeded.status, true);
+  /* The wizard writes one business default after seeding. Use the garment
+     suggestion here - the point under test is that the effective scheme
+     reaching intake keeps universal brand semantics. */
+  await require('../src/services/sku-schemes').configureBusinessSchemes(db, context, {
+    defaultTemplate: garment.suggestedSkuScheme,
+    overrides: {},
+  });
   const res = {
     payload: null,
     json(value) { this.payload = value; return this; },

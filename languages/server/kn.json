@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "ಈ ಬಾರ್‌ಕೋಡ್ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಂಟಿಸಿದ ಸಾಲುಗಳಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ಈ ಬಾರ್‌ಕೋಡ್ ಹೊಂದಿಕೆಯಾಗುವ ಐಟಂನಲ್ಲಿ ಇನ್ನೂ ಇಲ್ಲ - ದೃಢೀಕರಣವು ಅದನ್ನು ಪರ್ಯಾಯ ಬಾರ್‌ಕೋಡ್‌ನಂತೆ ಲಗತ್ತಿಸುತ್ತದೆ.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "ಈ ಉತ್ಪನ್ನದ ಹೆಸರು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಂಟಿಸಿದ ಸಾಲುಗಳಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ - ಸಾಲುಗಳನ್ನು ಸಂಯೋಜಿಸಿ ಅಥವಾ ಒಂದನ್ನು ಮರುಹೆಸರಿಸಿ.",
-  "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+  "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "The SKU schemes could not be saved: ": "SKU ಯೋಜನೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ: "
 }

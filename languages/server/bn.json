@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "এই বারকোড একাধিক পেস্ট করা সারিতে প্রদর্শিত হয়।",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "এই বারকোডটি এখনও মিলে যাওয়া আইটেমে নেই - নিশ্চিত করা এটিকে একটি বিকল্প বারকোড হিসাবে সংযুক্ত করে৷",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "এই পণ্যের নামটি একাধিক আটকানো সারিতে প্রদর্শিত হয় - সারিগুলিকে একত্রিত করুন বা একটির নাম পরিবর্তন করুন৷",
-  "Your role cannot change goods receipts.": "আপনার ভূমিকা পণ্য রসিদ পরিবর্তন করতে পারে না."
+  "Your role cannot change goods receipts.": "আপনার ভূমিকা পণ্য রসিদ পরিবর্তন করতে পারে না.",
+  "The SKU schemes could not be saved: ": "SKU স্কিমগুলি সংরক্ষণ করা যায়নি: "
 }

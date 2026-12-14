@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "caveat": "Seed content is a starting point, not a mandate: every category, item type, size list and scheme can be edited after seeding, and seeding never overwrites operator changes.",
+  "version": 3,
+  "caveat": "Seed content is a starting point, not a mandate: every category, item type and size list can be edited after seeding, and seeding never overwrites operator changes. SKU schemes are owned once at business level; a vertical may suggest one optional subcategory override pattern.",
   "colourMaster": [
     {
       "code": "BK",
@@ -282,8 +282,7 @@
               "hsn": "6104",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "women-ethnic-wear",
@@ -522,8 +521,7 @@
               "hsn": "5407",
               "gstRule": "textiles-fabric-5"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "women-western-wear",
@@ -813,8 +811,7 @@
               "hsn": "6110",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "saree-store",
@@ -967,8 +964,7 @@
               "hsn": "5407",
               "gstRule": "textiles-fabric-5"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
+          ]
         },
         {
           "id": "exclusive-boutique",
@@ -1083,8 +1079,7 @@
               "hsn": "5407",
               "gstRule": "textiles-fabric-5"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "suiting-shirting",
@@ -1160,8 +1155,7 @@
               "hsn": "5515",
               "gstRule": "textiles-fabric-5"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
+          ]
         },
         {
           "id": "mens-clothing",
@@ -1397,8 +1391,7 @@
               "hsn": "6103",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "mens-ethnic-wear",
@@ -1532,8 +1525,7 @@
               "hsn": "6211",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "matching-center",
@@ -1630,8 +1622,7 @@
               "hsn": "5804",
               "gstRule": "textiles-fabric-5"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
+          ]
         },
         {
           "id": "casual-wear",
@@ -1786,8 +1777,7 @@
               "hsn": "6103",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "inner-wear",
@@ -2087,8 +2077,7 @@
               "hsn": "6107",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "kids-wear",
@@ -2459,8 +2448,7 @@
               "hsn": "6110",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "school-uniforms",
@@ -2608,8 +2596,7 @@
               "hsn": "6215",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "infant-wear",
@@ -2741,8 +2728,7 @@
               "hsn": "6209",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "sports-wear",
@@ -2934,8 +2920,7 @@
               "hsn": "6103",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "winterwear",
@@ -3098,8 +3083,7 @@
               "hsn": "6116",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "night-wear",
@@ -3216,8 +3200,7 @@
               "hsn": "6207",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "accessories",
@@ -3288,8 +3271,7 @@
               "hsn": "4202",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{seq:3}"
+          ]
         },
         {
           "id": "tailoring",
@@ -3330,8 +3312,7 @@
               "hsn": "9606",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{seq:4}"
+          ]
         },
         {
           "id": "multibrand-store",
@@ -3375,8 +3356,7 @@
               "hsn": "6203",
               "gstRule": "apparel-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "family-store",
@@ -3460,10 +3440,10 @@
               "hsn": "6402",
               "gstRule": "footwear-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         }
-      ]
+      ],
+      "suggestedSkuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
     },
     {
       "id": "supermarket-daily-needs",
@@ -3515,8 +3495,7 @@
               "hsn": "",
               "gstRule": "household-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "kirana-grocery",
@@ -3557,8 +3536,7 @@
               "hsn": "15",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "organic-food",
@@ -3577,8 +3555,7 @@
               "hsn": "",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "stationary-toys",
@@ -3612,8 +3589,7 @@
               "hsn": "9503",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "gift-novelty",
@@ -3630,8 +3606,7 @@
               "hsn": "",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "wood-pressed-oil",
@@ -3650,8 +3625,7 @@
               "hsn": "15",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "packed-food",
@@ -3670,8 +3644,7 @@
               "hsn": "",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "fruits-vegetable",
@@ -3696,8 +3669,7 @@
               "hsn": "08",
               "gstRule": "food-staples-0"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "milk-milk-product",
@@ -3732,8 +3704,7 @@
               "hsn": "0405",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "frozen-food",
@@ -3750,8 +3721,7 @@
               "hsn": "",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "fish-meat",
@@ -3776,8 +3746,7 @@
               "hsn": "02",
               "gstRule": "food-staples-0"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "pet-store",
@@ -3804,8 +3773,7 @@
               "hsn": "",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "nutritional-supplement",
@@ -3824,8 +3792,7 @@
               "hsn": "2106",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "kitchenware-utensils",
@@ -3854,8 +3821,7 @@
               "hsn": "7323",
               "gstRule": "household-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "glassware-crockery",
@@ -3880,8 +3846,7 @@
               "hsn": "7013",
               "gstRule": "household-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         }
       ]
     },
@@ -3939,8 +3904,7 @@
               "hsn": "8518",
               "gstRule": "electronics-18"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{seq:4}"
+          ]
         },
         {
           "id": "home-appliances",
@@ -3960,8 +3924,7 @@
               "hsn": "84",
               "gstRule": "electronics-18"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{seq:4}"
+          ]
         },
         {
           "id": "tools-hardware",
@@ -3987,8 +3950,7 @@
               "hsn": "73",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "sanitary-item",
@@ -4005,8 +3967,7 @@
               "hsn": "6910",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "auto-spares",
@@ -4025,8 +3986,7 @@
               "hsn": "87",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "electrical-supplies",
@@ -4059,8 +4019,7 @@
               "hsn": "9405",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "computer-hardware",
@@ -4089,8 +4048,7 @@
               "hsn": "8471",
               "gstRule": "electronics-18"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{seq:4}"
+          ]
         },
         {
           "id": "sports-goods",
@@ -4107,8 +4065,7 @@
               "hsn": "9506",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "seeds-fertilizers",
@@ -4137,8 +4094,7 @@
               "hsn": "31",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "agri-machinery",
@@ -4155,8 +4111,7 @@
               "hsn": "8433",
               "gstRule": "electronics-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "home-decor",
@@ -4173,8 +4128,7 @@
               "hsn": "",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "furniture-electronic",
@@ -4202,8 +4156,7 @@
               "hsn": "85",
               "gstRule": "electronics-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "furnishing-store",
@@ -4249,10 +4202,10 @@
               "hsn": "6302",
               "gstRule": "made-up-textiles-threshold"
             }
-          ],
-          "skuScheme": "{type}-{colour}-{size}-{seq:3}"
+          ]
         }
-      ]
+      ],
+      "suggestedSkuScheme": "{type}-{brand}-{seq:4}"
     },
     {
       "id": "sweetmarts-fnb",
@@ -4284,8 +4237,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "dryfruit-store",
@@ -4304,8 +4256,7 @@
               "hsn": "08",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "namkeen-store",
@@ -4324,8 +4275,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "chat-counter",
@@ -4342,8 +4292,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "tea-coffee",
@@ -4368,8 +4317,7 @@
               "hsn": "0901",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "fast-food",
@@ -4386,8 +4334,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "canteen",
@@ -4404,8 +4351,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "food-truck",
@@ -4422,8 +4368,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "juice-center",
@@ -4452,8 +4397,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "ice-cream-parlour",
@@ -4473,8 +4417,7 @@
               "hsn": "2105",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "bakery",
@@ -4509,8 +4452,7 @@
               "hsn": "1905",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "snack-center",
@@ -4527,8 +4469,7 @@
               "hsn": "2106",
               "gstRule": "packaged-food-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         }
       ]
     },
@@ -4559,8 +4500,7 @@
               "hsn": "",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "devotional-books",
@@ -4577,8 +4517,7 @@
               "hsn": "4901",
               "gstRule": "food-staples-0"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "frames-idols",
@@ -4607,8 +4546,7 @@
               "hsn": "8306",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "pooja-sahitya",
@@ -4633,8 +4571,7 @@
               "hsn": "3307",
               "gstRule": "toiletries-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         }
       ]
     },
@@ -4668,8 +4605,7 @@
               "hsn": "3305",
               "gstRule": "toiletries-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "footwear-store",
@@ -4755,8 +4691,7 @@
               "hsn": "6404",
               "gstRule": "footwear-threshold"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}"
+          ]
         },
         {
           "id": "gold-silver-jewellery",
@@ -4782,8 +4717,7 @@
               "hsn": "7114",
               "gstRule": "precious-jewellery-3"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "imitation-jewellery",
@@ -4802,8 +4736,7 @@
               "hsn": "7117",
               "gstRule": "imitation-jewellery-5"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "perfume-leather",
@@ -4833,8 +4766,7 @@
               "hsn": "4202",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         },
         {
           "id": "watches-sunglass",
@@ -4863,10 +4795,10 @@
               "hsn": "9004",
               "gstRule": "standard-18"
             }
-          ],
-          "skuScheme": "{type}-{brand}-{seq:4}"
+          ]
         }
-      ]
+      ],
+      "suggestedSkuScheme": "{type}-{brand}-{seq:4}"
     },
     {
       "id": "custom-solutions",
@@ -4889,8 +4821,7 @@
               "hsn": "04",
               "gstRule": "food-staples-0"
             }
-          ],
-          "skuScheme": "{type}-{seq:4}"
+          ]
         }
       ]
     }

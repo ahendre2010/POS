@@ -5,7 +5,8 @@
  *
  * The retailware vertical taxonomy lives in data/business-catalog.json as
  * DATA, not code: categories, item types (with their variant fields and
- * size/colour master values), SKU scheme hints and symbolic GST rule names.
+ * size/colour master values), vertical-level SKU override suggestions and
+ * symbolic GST rule names.
  * Seeding applies a selection of subcategories into a branch, creating only
  * what is missing and never overwriting anything an operator already made -
  * a shop that renamed "Bra" to its own word keeps it, and re-running the seed
@@ -48,15 +49,15 @@ function listVerticals() {
     verticals: cat.verticals.map((v) => ({
       id: v.id,
       label: v.label,
+      /* At most one vertical-level suggestion. It is a hint the wizard may
+         offer for an override - not a scheme silently attached to every item
+         type. */
+      suggestedSkuScheme: v.suggestedSkuScheme || '',
       subcategories: v.subcategories.map((s) => ({
         id: s.id,
         label: s.label,
         itemTypeCount: (s.itemTypes || []).length,
         categories: s.categories,
-        /* The recommended SKU scheme, so the wizard's catalog step can show
-           what it is about to seed - editable inline there before submit,
-           read-only on the settings re-seed tab. */
-        skuScheme: s.skuScheme || cat.defaultSkuScheme,
         itemTypes: (s.itemTypes || []).map((t) => ({
           name: t.name,
           code: t.code,
@@ -240,20 +241,11 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
     result.variants.names.push({ name: label, status: 'created' });
   }
 
-  /* 3. Item types. The SKU scheme each type carries is the subcategory's
-        catalog default UNLESS the caller passed a per-subcategory override
-        (the first-run wizard lets the operator edit the template inline
-        before submit). Overrides are validated by the caller - the wizard
-        route refuses invalid templates before anything is written - and are
-        applied only to newly seeded types; a type the shop already has is
-        never touched, overrides or not. */
-  const overrides =
-    context.skuSchemeOverrides && typeof context.skuSchemeOverrides === 'object'
-      ? context.skuSchemeOverrides
-      : {};
+  /* 3. Item types. Types deliberately carry no SKU template: ownership lives
+        in sku_schemes as one business default plus explicit exceptions. The
+        wizard writes those scheme rows separately after this additive seed,
+        so re-seeding a catalog can never rewrite scheme policy. */
   for (const s of subs) {
-    const override = typeof overrides[s.id] === 'string' ? overrides[s.id].trim() : '';
-    const schemeFor = override || s.skuScheme || cat.defaultSkuScheme;
     for (const t of s.itemTypes || []) {
       const found = await findByName(itemTypesCol, wall, t.name);
       if (found) {
@@ -268,7 +260,6 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
         sizes: t.sizes || [],
         hsn: t.hsn || '',
         gst_rule: t.gstRule || '',
-        sku_scheme: schemeFor,
         subcategory_id: s.id,
         subcategory_label: s.label,
         vertical_id: s.vertical.id,

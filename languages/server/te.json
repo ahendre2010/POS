@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "ఈ బార్‌కోడ్ ఒకటి కంటే ఎక్కువ అతికించిన అడ్డు వరుసలలో కనిపిస్తుంది.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ఈ బార్‌కోడ్ ఇంకా సరిపోలిన ఐటెమ్‌లో లేదు - నిర్ధారిస్తూ దానిని ప్రత్యామ్నాయ బార్‌కోడ్‌గా జత చేస్తుంది.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "ఈ ఉత్పత్తి పేరు అతికించిన ఒకటి కంటే ఎక్కువ వరుసలలో కనిపిస్తుంది - అడ్డు వరుసలను కలపండి లేదా ఒకదాని పేరు మార్చండి.",
-  "Your role cannot change goods receipts.": "మీ పాత్ర వస్తువుల రసీదులను మార్చదు."
+  "Your role cannot change goods receipts.": "మీ పాత్ర వస్తువుల రసీదులను మార్చదు.",
+  "The SKU schemes could not be saved: ": "SKU పథకాలు సేవ్ చేయబడలేదు: "
 }

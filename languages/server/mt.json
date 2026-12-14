@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Dan il-barcode jidher fuq aktar minn ringiela pasted waħda.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Dan il-barcode għadu mhux fuq l-oġġett imqabbel - il-konferma tehmeż bħala barcode alternattiv.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Dan l-isem tal-prodott jidher fuq aktar minn ringiela pasted waħda - għaqqad ir-ringieli jew semmi mill-ġdid waħda.",
-  "Your role cannot change goods receipts.": "Ir-rwol tiegħek ma jistax ibiddel l-irċevuti tal-merkanzija."
+  "Your role cannot change goods receipts.": "Ir-rwol tiegħek ma jistax ibiddel l-irċevuti tal-merkanzija.",
+  "The SKU schemes could not be saved: ": "L-iskemi SKU ma setgħux jiġu salvati: "
 }

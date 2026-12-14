@@ -185,14 +185,6 @@ class InstallWizardService {
         branchName: branch.branch_name || body.register_companyname || '',
         licenseId: String(licenseId),
         userName: body.register_username || 'setup',
-        /* SKU scheme templates the operator edited inline on the catalog
-           step. Already validated by the route middleware - anything that
-           reached this point produces unique SKUs - so the seed can trust
-           the map and simply prefer it over catalog defaults. */
-        skuSchemeOverrides:
-          body.skuSchemeOverrides && typeof body.skuSchemeOverrides === 'object'
-            ? body.skuSchemeOverrides
-            : {},
       });
     } catch (error) {
       seed = { status: false, message: error.message || 'The catalog seed failed.' };
@@ -208,6 +200,52 @@ class InstallWizardService {
         data: { catalog: { error: seed.message }, resumed: resume },
       };
     }
+    /* 2b. SKU ownership is business-level: write the one default the wizard
+          shows, plus only the explicit subcategory exceptions the operator
+          added. Enabling SKU generation is part of the same consent flow -
+          without it the schemes exist but intake never offers the per-batch
+          SKU generation choice. Barcode generation is not implied. */
+    try {
+      const chosen = new Set((body.businessCategories || []).map((id) => String(id)));
+      const overrideInput =
+        body.skuSchemeOverrides && typeof body.skuSchemeOverrides === 'object'
+          ? body.skuSchemeOverrides
+          : {};
+      const overrides = Object.fromEntries(
+        Object.entries(overrideInput).filter(([id]) => chosen.has(String(id)))
+      );
+      const skuSchemes = require('./sku-schemes');
+      const configured = await skuSchemes.configureBusinessSchemes(db, {
+        branchId: String(branch._id),
+        licenseId: String(licenseId),
+      }, {
+        defaultTemplate: typeof body.skuSchemeDefault === 'string' ? body.skuSchemeDefault : '',
+        overrides,
+      });
+      const identifiers = require('./internal-identifiers').normalizeSetting(
+        branch.inventory_internal_identifiers
+      );
+      identifiers.enabled = true;
+      identifiers.generate_sku = true;
+      await this.repository.updateBranch(branch._id, licenseId, {
+        inventory_internal_identifiers: identifiers,
+      });
+      result.skuSchemes = {
+        defaultTemplate: configured.defaultScheme.template,
+        overrides: configured.overrides.length,
+      };
+    } catch (error) {
+      return {
+        status: false,
+        code: 'sku-scheme-setup-failed',
+        message:
+          'The SKU schemes could not be saved: ' +
+          String(error.message || '').replace(/\.?\s*$/, '.') +
+          ' Nothing else was lost - submit the wizard again to finish setup.',
+        data: { catalog: seed, resumed: resume },
+      };
+    }
+
     result.catalog = {
       applied: seed.applied,
       categories: seed.categories.created,

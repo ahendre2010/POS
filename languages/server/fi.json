@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Tämä viivakoodi näkyy useammalla kuin yhdellä liitetyllä rivillä.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tämä viivakoodi ei ole vielä vastaavassa tuotteessa – vahvistaminen liittää sen vaihtoehtoisena viivakoodina.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Tämä tuotteen nimi esiintyy useammalla kuin yhdellä liitetyllä rivillä - yhdistä rivit tai nimeä yksi uudelleen.",
-  "Your role cannot change goods receipts.": "Roolisi ei voi muuttaa tavarakuittauksia."
+  "Your role cannot change goods receipts.": "Roolisi ei voi muuttaa tavarakuittauksia.",
+  "The SKU schemes could not be saved: ": "SKU-malleja ei voitu tallentaa: "
 }

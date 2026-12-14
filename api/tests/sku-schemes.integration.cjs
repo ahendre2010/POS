@@ -44,8 +44,24 @@ beforeEach(async () => {
     name: 'Shirt',
     code: 'SHT',
     variant_fields: ['size', 'colour'],
-    sku_scheme: '{type}-{colour}-{size}-{seq:3}',
+    subcategory_id: 'readymade-store',
+    subcategory_label: 'Readymade Store',
     del_status: 0,
+  });
+  /* Most generation cases exercise override behavior; the default-only and
+     precedence cases below remove or compete with this explicit row. */
+  await db.collection('sku_schemes').insertOne({
+    license,
+    branch_id: branch,
+    item_type: String(typeId),
+    item_type_name: 'Shirt',
+    item_type_code: 'SHT',
+    subcategory_id: null,
+    subcategory_label: 'Readymade Store',
+    template: '{type}-{colour}-{size}-{seq:3}',
+    next_seq: 1,
+    active: true,
+    created_date: new Date(),
   });
 });
 
@@ -61,6 +77,9 @@ test('template validation refuses a missing or doubled sequence', () => {
   assert.equal(skuSchemes.validateTemplate('{type}-{colour}').ok, false);
   assert.equal(skuSchemes.validateTemplate('{type}-{seq:2}-{seq:2}').ok, false);
   assert.equal(skuSchemes.validateTemplate('').ok, false);
+  const unknown = skuSchemes.validateTemplate('{type}-{model}-{seq:3}');
+  assert.equal(unknown.ok, false);
+  assert.match(unknown.errors.join(' '), /Unknown segment/);
 });
 
 test('template validation refuses illegal constant characters', () => {
@@ -93,28 +112,36 @@ test('rendering uses the colour master code and zero-pads the sequence', () => {
 
 /* ------------------------------------------------------------- seeding */
 
-test('schemes seed lazily from item types and the branch default', async () => {
-  const schemes = await skuSchemes.seedSchemes(db, context);
-  const typed = schemes.find((s) => String(s.item_type) === String(typeId));
-  const branchDefault = schemes.find((s) => !s.item_type);
-  assert.ok(typed, 'type scheme exists');
-  assert.equal(typed.template, '{type}-{colour}-{size}-{seq:3}');
-  assert.equal(typed.next_seq, 1);
-  assert.ok(branchDefault, 'branch default exists');
-  assert.equal(branchDefault.item_type, null);
+test('logical scheme ids are deterministic so offline copies converge as one document', async () => {
+  const wall = { license, branch_id: branch };
+  const first = skuSchemes.stableSchemeId(wall);
+  const again = skuSchemes.stableSchemeId({ license: String(license), branch_id: String(branch) });
+  const override = skuSchemes.stableSchemeId(wall, { subcategoryId: 'readymade-store' });
+  assert.equal(String(first), String(again));
+  assert.notEqual(String(first), String(override));
 });
 
-test('seeding never overwrites an edited scheme', async () => {
+test('seeding creates only the business default automatically', async () => {
+  await db.collection('sku_schemes').deleteMany({});
+  const schemes = await skuSchemes.seedSchemes(db, context);
+  assert.equal(schemes.length, 1, 'no per-type forest is materialized');
+  assert.equal(schemes[0].item_type, null);
+  assert.equal(schemes[0].subcategory_id, null);
+  assert.equal(String(schemes[0]._id), String(skuSchemes.stableSchemeId({ license, branch_id: branch })));
+  assert.equal(schemes[0].template, '{type}-{seq:4}');
+});
+
+test('seeding never overwrites an edited business default', async () => {
+  await db.collection('sku_schemes').deleteMany({});
   await skuSchemes.seedSchemes(db, context);
   await db
     .collection('sku_schemes')
-    .updateOne({ item_type: String(typeId) }, { $set: { template: '{type}-{seq:4}', next_seq: 41 } });
+    .updateOne({ item_type: null, subcategory_id: null }, { $set: { template: '{type}-{brand}-{seq:4}', next_seq: 41 } });
   const again = await skuSchemes.seedSchemes(db, context);
-  const typed = again.find((s) => String(s.item_type) === String(typeId));
-  assert.equal(typed.template, '{type}-{seq:4}');
-  assert.equal(typed.next_seq, 41);
-  const count = await db.collection('sku_schemes').countDocuments({ item_type: String(typeId) });
-  assert.equal(count, 1);
+  const branchDefault = again.find((s) => !s.item_type && !s.subcategory_id);
+  assert.equal(branchDefault.template, '{type}-{brand}-{seq:4}');
+  assert.equal(branchDefault.next_seq, 41);
+  assert.equal(await db.collection('sku_schemes').countDocuments({ item_type: null, subcategory_id: null }), 1);
 });
 
 /* ---------------------------------------------------------- generation */
@@ -130,6 +157,56 @@ test('generation renders the type scheme and advances the sequence', async () =>
     attributes: { colour: 'Navy', size: '40' },
   });
   assert.equal(second.sku, 'SHT-NV-40-002');
+});
+
+test('the business default applies to a type with no explicit scheme', async () => {
+  await db.collection('sku_schemes').deleteMany({ item_type: String(typeId) });
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { colour: 'Navy', size: '40' },
+  });
+  assert.equal(result.sku, 'SHT-0001', 'default template still uses the selected type code');
+});
+
+test('a subcategory override beats the business default', async () => {
+  await db.collection('sku_schemes').deleteMany({ item_type: String(typeId) });
+  await skuSchemes.seedSchemes(db, context);
+  await db.collection('sku_schemes').insertOne({
+    license,
+    branch_id: branch,
+    item_type: null,
+    subcategory_id: 'readymade-store',
+    subcategory_label: 'Readymade Store',
+    template: '{type}-{brand}-{seq:2}',
+    next_seq: 1,
+    active: true,
+    created_date: new Date(),
+  });
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { brand: 'Acme' },
+  });
+  assert.equal(result.sku, 'SHT-ACME-01');
+});
+
+test('an item-type override beats its subcategory override and the default', async () => {
+  await skuSchemes.seedSchemes(db, context);
+  await db.collection('sku_schemes').insertOne({
+    license,
+    branch_id: branch,
+    item_type: null,
+    subcategory_id: 'readymade-store',
+    subcategory_label: 'Readymade Store',
+    template: '{type}-{brand}-{seq:2}',
+    next_seq: 1,
+    active: true,
+    created_date: new Date(),
+  });
+  const result = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { brand: 'Acme', colour: 'Navy', size: '40' },
+  });
+  assert.equal(result.sku, 'SHT-NV-40-001', 'the explicit item-type template won');
 });
 
 test('unknown item types fall back to the branch default scheme', async () => {
@@ -274,10 +351,10 @@ test('scheme management authorizes on the branch write matrix key, the settings 
     fakeReq({
       user: { usertype: 'staff', access: { branch: { read: true, write: true, delete: false } } },
       params: { id: String(scheme._id) },
-      body: { template: '{type}-{seq:4}' },
+      body: { template: '{type}-{seq:5}' },
     })
   );
-  assert.equal(granted.scheme.template, '{type}-{seq:4}');
+  assert.equal(granted.scheme.template, '{type}-{seq:5}');
 
   /* canManage on the list route follows the same key. */
   const staffList = await skuSchemes.list(
@@ -288,6 +365,31 @@ test('scheme management authorizes on the branch write matrix key, the settings 
     fakeReq({ user: { usertype: 'staff', access: { item: { read: true }, branch: { read: true, write: true } } } })
   );
   assert.equal(grantedList.canManage, true);
+});
+
+test('the create route adds a subcategory override which generation then uses', async () => {
+  await db.collection('sku_schemes').deleteMany({ item_type: String(typeId) });
+  const created = await skuSchemes.create(
+    fakeReq({
+      body: { subcategory_id: 'readymade-store', template: '{type}-{brand}-{seq:2}' },
+    })
+  );
+  assert.equal(created.scheme.scope, 'subcategory');
+  assert.equal(created.scheme.subcategory_label, 'Readymade Store');
+  const generated = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { brand: 'Acme' },
+  });
+  assert.equal(generated.sku, 'SHT-ACME-01');
+  await assert.rejects(
+    skuSchemes.create(fakeReq({ body: { subcategory_id: 'readymade-store', template: '{type}-{seq:4}' } })),
+    /already the business default/,
+    'an override identical to the default recreates the noise this model removes'
+  );
+  await assert.rejects(
+    skuSchemes.create(fakeReq({ body: { subcategory_id: 'readymade-store', template: '{type}-{seq:3}' } })),
+    /already has/
+  );
 });
 
 test('the update route requires branch write permission and validates', async () => {
@@ -306,6 +408,11 @@ test('the update route requires branch write permission and validates', async ()
   await assert.rejects(
     skuSchemes.update(fakeReq({ params: { id: String(scheme._id) }, body: { template: '{type}' } })),
     /seq/
+  );
+  await assert.rejects(
+    skuSchemes.update(fakeReq({ params: { id: String(scheme._id) }, body: { template: '{type}-{seq:4}' } })),
+    /already the business default/,
+    'editing an override into a copy of the default is refused too'
   );
   const updated = await skuSchemes.update(
     fakeReq({ params: { id: String(scheme._id) }, body: { template: '{type}-{size}-{seq:2}', active: true } })

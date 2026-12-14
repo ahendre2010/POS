@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "此条形码出现在多个粘贴行上。",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "该条形码尚未出现在匹配的商品上 - 确认将其附加为备用条形码。",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "该产品名称出现在多个粘贴行上 - 合并这些行或重命名其中一行。",
-  "Your role cannot change goods receipts.": "您的角色无法更改收货。"
+  "Your role cannot change goods receipts.": "您的角色无法更改收货。",
+  "The SKU schemes could not be saved: ": "无法保存 SKU 方案： "
 }

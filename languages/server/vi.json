@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Mã vạch này xuất hiện trên nhiều hàng được dán.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Mã vạch này chưa có trên mặt hàng trùng khớp - việc xác nhận sẽ gắn nó làm mã vạch thay thế.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Tên sản phẩm này xuất hiện trên nhiều hàng được dán - kết hợp các hàng hoặc đổi tên một hàng.",
-  "Your role cannot change goods receipts.": "Vai trò của bạn không thể thay đổi biên lai hàng hóa."
+  "Your role cannot change goods receipts.": "Vai trò của bạn không thể thay đổi biên lai hàng hóa.",
+  "The SKU schemes could not be saved: ": "Không thể lưu các lược đồ SKU: "
 }

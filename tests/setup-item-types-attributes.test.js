@@ -25,7 +25,10 @@ test('setup item types expose scheme attribute segments even when variant_fields
   const typeId = new ObjectId();
   const collections = {
     item_types: cursor([{ _id: typeId, name: 'Mobile Cover', variant_fields: ['model'], sku_scheme: '{type}-{seq:4}' }]),
-    sku_schemes: cursor([{ item_type: String(typeId), template: '{type}-{brand}-{seq:3}' }]),
+    sku_schemes: cursor([
+      { item_type: null, subcategory_id: null, template: '{type}-{seq:4}', active: true },
+      { item_type: String(typeId), template: '{type}-{brand}-{seq:3}', active: true },
+    ]),
   };
   const res = {
     payload: null,
@@ -42,18 +45,45 @@ test('setup item types expose scheme attribute segments even when variant_fields
   assert.equal(res.payload.data[0].sku_scheme, '{type}-{brand}-{seq:3}');
 });
 
-test('the seed catalog is consistent: every inherited {brand} scheme exposes a brand attribute', () => {
+test('setup item types present the business fallback without writing schemes on a read', async () => {
+  const branch = new ObjectId();
+  const license = new ObjectId();
+  const typeId = new ObjectId();
+  const collections = {
+    item_types: cursor([{ _id: typeId, name: 'Rice', code: 'RIC', variant_fields: [], subcategory_id: 'grocery-staples' }]),
+    /* Deliberately no write methods: the old lazy seeding path would throw
+       here, proving this GET is presentation-only. */
+    sku_schemes: cursor([]),
+  };
+  const res = {
+    payload: null,
+    json(value) { this.payload = value; return this; },
+  };
+  await controller.itemTypes({
+    db: { collection: (name) => ({ find: () => collections[name] }) },
+    tenantContext: { branchId: String(branch), licenseId: String(license) },
+    user: {},
+  }, res);
+  assert.equal(res.payload.type, 'success');
+  assert.equal(res.payload.data[0].sku_scheme, '{type}-{seq:4}');
+  assert.equal(res.payload.data[0].sku_scheme_scope, 'default');
+});
+
+test('the seed catalog carries no per-type or per-subcategory scheme ownership', () => {
   const catalog = JSON.parse(fs.readFileSync(require.resolve('../api/src/data/business-catalog.json'), 'utf8'));
-  const missing = [];
+  const problems = [];
   for (const vertical of catalog.verticals || []) {
+    if (vertical.suggestedSkuScheme && typeof vertical.suggestedSkuScheme !== 'string') {
+      problems.push(`${vertical.id}: suggestion is not one scalar pattern`);
+    }
     for (const sub of vertical.subcategories || []) {
+      if ('skuScheme' in sub) problems.push(`${sub.id}: subcategory scheme ownership remains`);
       for (const type of sub.itemTypes || []) {
-        const scheme = type.skuScheme || sub.skuScheme || catalog.defaultSkuScheme || '';
-        if (scheme.includes('{brand}') && !(type.variantFields || []).includes('brand')) {
-          missing.push(type.name);
-        }
+        if ('skuScheme' in type) problems.push(`${type.name}: item-type scheme ownership remains`);
       }
     }
   }
-  assert.deepEqual(missing, []);
+  const garment = (catalog.verticals || []).find((v) => v.id === 'garment-apparel');
+  assert.match(garment.suggestedSkuScheme || '', /\{brand\}/, 'apparel suggestion keeps universal brand semantics');
+  assert.deepEqual(problems, []);
 });

@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "මෙම තීරු කේතය අලවන ලද පේළි එකකට වඩා වැඩි ගණනක දිස්වේ.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "මෙම තීරු කේතය තවම ගැළපෙන අයිතමයේ නැත - තහවුරු කිරීමෙන් එය විකල්ප තීරු කේතයක් ලෙස අමුණයි.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "මෙම නිෂ්පාදන නාමය අලවන ලද පේළි එකකට වඩා දිස් වේ - පේළි ඒකාබද්ධ කරන්න හෝ එකක් නැවත නම් කරන්න.",
-  "Your role cannot change goods receipts.": "ඔබේ කාර්යභාරය භාණ්ඩ ලැබීම් වෙනස් කළ නොහැක."
+  "Your role cannot change goods receipts.": "ඔබේ කාර්යභාරය භාණ්ඩ ලැබීම් වෙනස් කළ නොහැක.",
+  "The SKU schemes could not be saved: ": "SKU යෝජනා ක්‍රම සුරැකිය නොහැක: "
 }

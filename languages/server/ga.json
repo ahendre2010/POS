@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Tá an barrachóid seo le feiceáil ar níos mó ná ró ghreamaithe amháin.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Níl an barrachóid seo ar an mír chomhoiriúnaithe fós - má dheimhnítear go bhfuil sé ceangailte mar bharrachód malartach.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Tá an t-ainm táirge seo le feiceáil ar níos mó ná sraith ghreamaithe amháin - cuir na sraitheanna le chéile nó athainmnigh ceann amháin.",
-  "Your role cannot change goods receipts.": "Ní féidir le do ról admhálacha earraí a athrú."
+  "Your role cannot change goods receipts.": "Ní féidir le do ról admhálacha earraí a athrú.",
+  "The SKU schemes could not be saved: ": "Níorbh fhéidir na scéimeanna SKU a shábháil: "
 }

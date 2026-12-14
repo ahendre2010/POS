@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "이 바코드는 두 개 이상의 붙여넣은 행에 나타납니다.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "이 바코드는 아직 일치하는 항목에 없습니다. 확인하면 대체 바코드로 첨부됩니다.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "이 제품 이름은 붙여넣은 행 2개 이상에 나타납니다. 행을 결합하거나 이름을 바꾸세요.",
-  "Your role cannot change goods receipts.": "귀하의 역할은 입고를 변경할 수 없습니다."
+  "Your role cannot change goods receipts.": "귀하의 역할은 입고를 변경할 수 없습니다.",
+  "The SKU schemes could not be saved: ": "SKU 구성표를 저장할 수 없습니다: "
 }

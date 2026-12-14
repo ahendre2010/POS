@@ -21,15 +21,14 @@ const MENU = {
     {
       id: 'clothing',
       label: 'Clothing & Fashion',
+      suggestedSkuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
       subcategories: [
         {
           id: 'inner-wear', label: 'Innerwear', itemTypeCount: 7, seeded: true,
-          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
           itemTypes: [{ name: 'Bra', code: 'BRA', hsn: '6212', gstRule: 'apparel-threshold' }],
         },
         {
           id: 'kids-wear', label: 'Kids wear', itemTypeCount: 5, seeded: false,
-          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
           itemTypes: [{ name: 'Shorts', code: 'SHR', hsn: '6103', gstRule: 'apparel-threshold' }],
         },
       ],
@@ -52,6 +51,7 @@ function boot() {
   dom.window.jQuery = $;
 
   const posts = [];
+  const puts = [];
   const alerts = [];
   const PosnicPro = {
     local: { get: () => null },
@@ -62,6 +62,23 @@ function boot() {
     get: (params, ok) => {
       const url = typeof params === 'string' ? params : params.url;
       if (url === 'setup/catalog') return ok({ type: 'success', data: JSON.parse(JSON.stringify(MENU)) });
+      if (url === 'items/skuSchemes') {
+        return ok({
+          type: 'success',
+          data: {
+            canManage: true,
+            defaultScheme: { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
+            schemes: [
+              { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
+              { id: 'override1', scope: 'subcategory', subcategory_id: 'kids-wear', subcategory_label: 'Kids wear', template: '{type}-{size}-{seq:3}', next_seq: 2, active: true },
+            ],
+            itemTypes: [
+              { id: 'type1', name: 'Bra', code: 'BRA', subcategory_id: 'inner-wear', subcategory_label: 'Innerwear' },
+              { id: 'type2', name: 'Shorts', code: 'SHR', subcategory_id: 'kids-wear', subcategory_label: 'Kids wear' },
+            ],
+          },
+        });
+      }
       return ok({ type: 'success', data: { canManage: true, enabled: false, days: 3, values: {}, schemes: [] } });
     },
     post: (params, ok) => {
@@ -71,12 +88,15 @@ function boot() {
         data: { categories: { created: 2, existing: 1 }, variants: { created: 1, existing: 0 }, itemTypes: { created: 5, existing: 2 } },
       });
     },
-    put: (params, ok) => ok({ type: 'success', data: {} }),
+    put: (params, ok) => {
+      puts.push({ url: params.url, body: JSON.parse(params.data) });
+      return ok({ type: 'success', data: { warnings: [] } });
+    },
   };
   dom.window.PosnicPro = PosnicPro;
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
-  return { dom, $, PosnicPro, posts, alerts };
+  return { dom, $, PosnicPro, posts, puts, alerts };
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -101,6 +121,49 @@ test('the tab and section exist in the shipped inventory settings page, not a Fe
   } finally { dom.window.close(); }
 });
 
+test('the SKU settings tab makes the business default prominent and lists overrides under their scope', async () => {
+  const { dom, $ } = boot();
+  try {
+    $('a[href="#inv-sub-sku-schemes"]').trigger('shown.bs.tab');
+    await wait(10);
+    assert.equal($('#sku_default_template').val(), '{type}-{seq:4}', 'default is the prominent editor');
+    assert.equal($('#sku_default_next').text(), '7');
+    assert.match($('#sku_default_example').text(), /BRA-0001/, 'live example preview');
+    assert.equal($('#sku_scheme_rows tr[data-scheme-id="default1"]').length, 0,
+      'the default is not buried as just another override row');
+    const override = $('#sku_scheme_rows tr[data-scheme-id="override1"]');
+    assert.match(override.children().first().text(), /Kids wear/);
+    assert.match(override.children().first().text(), /Subcategory/);
+    assert.equal($('#sku_override_subcategory option').length, 1, 'subcategories already overridden are not offered twice');
+    assert.equal($('#sku_override_subcategory option').val(), 'inner-wear');
+  } finally { dom.window.close(); }
+});
+
+test('the SKU settings tab saves the default and posts a new subcategory override', async () => {
+  const { dom, $, posts, puts } = boot();
+  try {
+    $('a[href="#inv-sub-sku-schemes"]').trigger('shown.bs.tab');
+    await wait(10);
+    $('#sku_default_template').val('{type}-{brand}-{seq:4}');
+    $('#sku_default_save').trigger('click');
+    await wait(10);
+    assert.equal(puts[0].url, 'items/skuSchemes/default1');
+    assert.deepEqual(puts[0].body, { template: '{type}-{brand}-{seq:4}', active: true });
+
+    $('#sku_override_subcategory').val('inner-wear');
+    $('#sku_override_template').val('{type}-{colour}-{seq:3}');
+    $('#sku_override_add').trigger('click');
+    await wait(10);
+    const create = posts.find((p) => p.url === 'items/skuSchemes');
+    assert.ok(create, 'override create posted');
+    assert.deepEqual(create.body, {
+      subcategory_id: 'inner-wear',
+      template: '{type}-{colour}-{seq:3}',
+      active: true,
+    });
+  } finally { dom.window.close(); }
+});
+
 test('the tree renders verticals with subcategories and marks the seeded ones', async () => {
   const { dom, $ } = boot();
   try {
@@ -117,7 +180,7 @@ test('the tree renders verticals with subcategories and marks the seeded ones', 
   } finally { dom.window.close(); }
 });
 
-test('subcategories expand to their item types and read-only SKU scheme', async () => {
+test('subcategories expand to item types while the vertical carries at most one suggested scheme', async () => {
   const { dom, $ } = boot();
   try {
     openTab($);
@@ -136,12 +199,14 @@ test('subcategories expand to their item types and read-only SKU scheme', async 
     assert.ok(firstSummary.children().eq(1).hasClass('catalog-subcategory'),
       'the checkbox label follows the arrow in the same summary row');
     /* expanding one reveals what it represents: item types with the HSN and
-       GST rule hints, plus the scheme it seeds - read-only here */
+       GST rule hints. Scheme ownership is not repeated under each row; the
+       vertical carries one advisory suggestion at most. */
     const inner = $('#catalog_seed_tree details.catalog-subcategory-details').first();
     assert.match(inner.find('.catalog-subcategory-body').text(), /Bra \(BRA\)/);
     assert.match(inner.find('.catalog-subcategory-body').text(), /HSN 6212/);
     assert.match(inner.find('.catalog-subcategory-body').text(), /apparel-threshold/);
-    assert.match(inner.find('.catalog-subcategory-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
+    assert.equal(inner.find('.catalog-subcategory-scheme').length, 0, 'no per-subcategory scheme ownership');
+    assert.match(verticals.first().find('.catalog-vertical-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
     assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
     /* expansion is presentational: the checkbox selection is unchanged */
     assert.equal($('.catalog-seed-check').length, 3, 'still exactly one checkbox per subcategory');

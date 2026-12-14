@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "يظهر هذا الباركود على أكثر من صف ملصق.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "هذا الرمز الشريطي ليس موجودًا على العنصر المطابق بعد - مما يؤكد إرفاقه كرمز شريطي بديل.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "يظهر اسم المنتج هذا في أكثر من صف واحد ملصق - قم بدمج الصفوف أو إعادة تسمية أحدها.",
-  "Your role cannot change goods receipts.": "لا يمكن لدورك تغيير إيصالات البضائع."
+  "Your role cannot change goods receipts.": "لا يمكن لدورك تغيير إيصالات البضائع.",
+  "The SKU schemes could not be saved: ": "لا يمكن حفظ مخططات SKU: "
 }

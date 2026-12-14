@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Цей штрих-код відображається в кількох вставлених рядках.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Цього штрих-коду ще немає на відповідному товарі – підтвердження додає його як альтернативний штрих-код.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Ця назва продукту відображається в кількох вставлених рядках – об’єднайте рядки або перейменуйте один.",
-  "Your role cannot change goods receipts.": "Ваша роль не може змінювати товарні чеки."
+  "Your role cannot change goods receipts.": "Ваша роль не може змінювати товарні чеки.",
+  "The SKU schemes could not be saved: ": "Не вдалося зберегти схеми SKU: "
 }

@@ -81,20 +81,22 @@ license and branch.
 ## Scheme-driven SKU generation
 
 Implementation of section 3 of
-`retail-onboarding-design.md`: per-item-type SKU templates rendered
-server-side with an atomic sequence.
+`retail-onboarding-design.md`: a business-level SKU template rendered
+server-side with an atomic sequence, with explicit exceptions only where a
+subcategory or item type genuinely needs one.
 
 - **Storage**: the branch-scoped `sku_schemes` collection —
-  `{ branch_id, license, item_type, template, active }` plus the legacy
-  embedded `next_seq`. One scheme per item type (`item_type` is the type
-  document id as a string); the branch default (`item_type: null`) applies
-  to types without their own scheme. Schemes are seeded lazily from
-  `item_types.sku_scheme` on first read and never overwrite an edited
-  scheme. A unique index on `(license, branch_id, item_type)` — migration
-  005 — backstops the one-scheme-per-type invariant; MongoDB indexes null
-  as a value, so the single branch default needs no sentinel. The write
-  lock remains the primary ordering; the index catches what a second cloud
-  process or a future bug would otherwise write.
+  `{ branch_id, license, item_type, subcategory_id, template, active }` plus
+  the legacy embedded `next_seq`. One business default (`item_type` and
+  `subcategory_id` both null) applies to every type. Resolution is
+  item-type override, then subcategory override, then business default.
+  Migration 006 collapses redundant per-type copies into the default,
+  consolidates uniform legacy catalog hints into one subcategory override,
+  preserves sequence high-water marks in the local lanes, removes obsolete
+  `item_types.sku_scheme` hints, and creates partial unique indexes for one
+  default and one override per target. The write lock remains the primary
+  ordering; the indexes catch what a second cloud process or a future bug
+  would otherwise write.
 - **Sync shape — template syncs, the counter never does**: `sku_schemes`
   syncs branch-scoped because two installations must render the same
   template, but the sequence lives in the installation-local
@@ -113,7 +115,14 @@ server-side with an atomic sequence.
   certain re-collision a shared counter guaranteed. Migration 005 seeds
   each existing scheme's lane once from its embedded `next_seq`, and
   allocation self-seeds on first use otherwise, so an upgraded installation
-  continues its sequence instead of restarting at 1.
+  continues its sequence instead of restarting at 1. New scheme rows use a
+  deterministic id derived from license, branch and logical target, so two
+  installations creating the same default or override offline converge as
+  one document rather than duplicate configuration rows. Subcategory overrides
+  are a schema-7 row shape: versions before the business-default migration
+  cannot distinguish them from the nullable-item-type default, so rollout of
+  cloud/Gateway/agent and tills must be coordinated before operators create
+  overrides in a mixed-version fleet.
 - **Template**: `{type}` item-type code, `{brand}`, `{colour}`, `{size}`,
   `{seq:n}` zero-padded atomic sequence, constant text. Validation refuses
   templates without exactly one sequence segment and constant characters

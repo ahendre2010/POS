@@ -27,6 +27,7 @@ const preferenceHandler = (fn) => async (req, res, next) => {
 };
 
 router.get('/skuSchemes', protect, preferenceHandler(skuSchemes.list));
+router.post('/skuSchemes', protect, preferenceHandler(skuSchemes.create));
 router.put('/skuSchemes/:id', protect, preferenceHandler(skuSchemes.update));
 router.post('/generate-sku', protect, preferenceHandler(skuSchemes.generate));
 

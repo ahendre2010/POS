@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Bu barkod birden fazla yapıştırılan satırda görünüyor.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Bu barkod henüz eşleşen üründe yok; onaylandığında alternatif barkod olarak eklenir.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Bu ürün adı yapıştırılan birden fazla satırda görünüyor; satırları birleştirin veya birini yeniden adlandırın.",
-  "Your role cannot change goods receipts.": "Rolünüz mal girişlerini değiştiremez."
+  "Your role cannot change goods receipts.": "Rolünüz mal girişlerini değiştiremez.",
+  "The SKU schemes could not be saved: ": "SKU şemaları kaydedilemedi: "
 }

@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Lumilitaw ang barcode na ito sa higit sa isang naka-paste na row.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ang barcode na ito ay wala pa sa katugmang item - ang pagkumpirma ay nakakabit dito bilang isang kahaliling barcode.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Lumalabas ang pangalan ng produkto na ito sa higit sa isang naka-paste na row - pagsamahin ang mga row o palitan ang pangalan ng isa.",
-  "Your role cannot change goods receipts.": "Hindi mababago ng iyong tungkulin ang mga resibo ng mga kalakal."
+  "Your role cannot change goods receipts.": "Hindi mababago ng iyong tungkulin ang mga resibo ng mga kalakal.",
+  "The SKU schemes could not be saved: ": "Hindi ma-save ang mga scheme ng SKU: "
 }

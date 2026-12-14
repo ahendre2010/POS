@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Šis brūkšninis kodas rodomas daugiau nei vienoje įklijuotoje eilutėje.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Šio brūkšninio kodo dar nėra ant atitikusios prekės – patvirtinus jis pridedamas kaip alternatyvus brūkšninis kodas.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkto pavadinimas rodomas daugiau nei vienoje įklijuotoje eilutėje – sujunkite eilutes arba pervardykite vieną.",
-  "Your role cannot change goods receipts.": "Jūsų vaidmuo negali pakeisti prekių kvitų."
+  "Your role cannot change goods receipts.": "Jūsų vaidmuo negali pakeisti prekių kvitų.",
+  "The SKU schemes could not be saved: ": "SKU schemų nepavyko išsaugoti: "
 }

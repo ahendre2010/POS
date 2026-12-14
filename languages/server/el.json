@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Αυτός ο γραμμωτός κώδικας εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Αυτός ο γραμμωτός κώδικας δεν υπάρχει ακόμη στο αντιστοιχισμένο στοιχείο - επιβεβαιώνοντας τον επισυνάπτει ως εναλλακτικό γραμμωτό κώδικα.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Αυτό το όνομα προϊόντος εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές - συνδυάστε τις σειρές ή μετονομάστε μία.",
-  "Your role cannot change goods receipts.": "Ο ρόλος σας δεν μπορεί να αλλάξει τις αποδείξεις αγαθών."
+  "Your role cannot change goods receipts.": "Ο ρόλος σας δεν μπορεί να αλλάξει τις αποδείξεις αγαθών.",
+  "The SKU schemes could not be saved: ": "Δεν ήταν δυνατή η αποθήκευση των σχημάτων SKU: "
 }

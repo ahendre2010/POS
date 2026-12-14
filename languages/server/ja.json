@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "このバーコードは、貼り付けられた複数の行に表示されます。",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "このバーコードは一致するアイテムにまだありません。確認すると、代替バーコードとして添付されます。",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "この製品名は貼り付けられた複数の行に表示されます。行を結合するか、行の名前を変更してください。",
-  "Your role cannot change goods receipts.": "あなたの役割は入庫を変更できません。"
+  "Your role cannot change goods receipts.": "あなたの役割は入庫を変更できません。",
+  "The SKU schemes could not be saved: ": "SKU スキームを保存できませんでした: "
 }
