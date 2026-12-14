@@ -382,6 +382,7 @@
   "Loyalty liability": "Lojalitetsansvar",
   "Loyalty reversed": "Lojalitet reversert",
   "Loyalty summary": "Lojalitetssammendrag",
+  "MRP must be zero or more.": "MRP må være null eller mer.",
   "Mail sent successfully": "E-post sendt med hell",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Administrert AI støtter for øyeblikket tekstspørsmål. Konfigurer en butikkeid leverandør for bildeassistanse.",
   "Managed Bedrock embeddings are not enabled.": "Managed Bedrock-innebygginger er ikke aktivert.",

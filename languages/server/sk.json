@@ -382,6 +382,7 @@
   "Loyalty liability": "Vernostná zodpovednosť",
   "Loyalty reversed": "Vernosť zvrátená",
   "Loyalty summary": "Zhrnutie vernosti",
+  "MRP must be zero or more.": "MRP musí byť nula alebo viac.",
   "Mail sent successfully": "Mail odoslaný úspešne",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Spravovaná AI momentálne podporuje textové otázky. Nakonfigurujte poskytovateľa vlastneného obchodu na pomoc pri obrázkoch.",
   "Managed Bedrock embeddings are not enabled.": "Spravované vloženia základného kameňa nie sú povolené.",

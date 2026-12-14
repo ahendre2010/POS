@@ -120,6 +120,7 @@
             "static/script/js/modules/js/device-notifications.js",
             "static/script/js/modules/js/item-translations.js",
             "static/script/js/core/identifier-settings.js",
+            "static/script/js/modules/js/intake_type_engine.js",
             "static/script/js/modules/js/quick_items.js",
             "static/script/js/modules/js/item-translations-v2.js",
             "static/script/js/modules/js/items-v2-details.js",

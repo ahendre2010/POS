@@ -382,6 +382,7 @@
   "Loyalty liability": "Одговорност за лојалност",
   "Loyalty reversed": "Лојалноста е обратна",
   "Loyalty summary": "Резиме на лојалноста",
+  "MRP must be zero or more.": "MRP мора да биде нула или повеќе.",
   "Mail sent successfully": "Поштата испратена успешно",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Управуваната AI моментално поддржува текстуални прашања. Конфигурирајте провајдер во сопственост на продавница за помош за слика.",
   "Managed Bedrock embeddings are not enabled.": "Управуваните вградувања на подлогата не се овозможени.",

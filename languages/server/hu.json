@@ -382,6 +382,7 @@
   "Loyalty liability": "Hűségfelelősség",
   "Loyalty reversed": "A hűség megfordult",
   "Loyalty summary": "Hűségösszefoglaló",
+  "MRP must be zero or more.": "Az MRP-nek nullának vagy nagyobbnak kell lennie.",
   "Mail sent successfully": "Sikeresen elküldött levelek",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "A felügyelt AI jelenleg támogatja a szöveges kérdéseket. Konfiguráljon egy üzlet tulajdonában lévő szolgáltatót a képsegítségnyújtáshoz.",
   "Managed Bedrock embeddings are not enabled.": "A felügyelt alapkő-beágyazások nincsenek engedélyezve.",

@@ -382,6 +382,7 @@
   "Loyalty liability": "אחריות נאמנות",
   "Loyalty reversed": "נאמנות התהפכה",
   "Loyalty summary": "סיכום נאמנות",
+  "MRP must be zero or more.": "MRP חייב להיות אפס או יותר.",
   "Mail sent successfully": "הדואר נשלח בהצלחה",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI מנוהל תומך כעת בשאלות טקסט. הגדר ספק בבעלות חנות לסיוע בתמונות.",
   "Managed Bedrock embeddings are not enabled.": "הטמעות סלע יסוד מנוהלות אינן מופעלות.",

@@ -29,9 +29,7 @@ PosnicPro.purchaseIntake = (function () {
         decisions: {},      // row_key -> { resolution, existing_item_id }
         committed: null,
         busy: false,
-        itemTypes: null,     // seeded types from GET setup/item-types
-        colourMaster: [],    // best-effort typeahead values, free entry regardless
-        variantMasters: {},  // lowercase master name -> values; Brand included when one exists
+        itemTypes: null,     // seeded types, cached by the shared intake type engine
         generateTimers: {},  // stable row key -> debounce handle
         nextRow: 1,          // physical supplier row numbers are stable; removal never renumbers survivors
         mode: 'quick'        // quick typed rows are the default; paste is a mode, not the door
@@ -122,10 +120,13 @@ PosnicPro.purchaseIntake = (function () {
         if (document.getElementById('po-intake-mode-style')) return;
         var style = document.createElement('style');
         style.id = 'po-intake-mode-style';
+        /* The row number is the piece number: the physical pieces in the
+           box are hand-numbered to match the screen, so the digit must be
+           readable at arm's length while standing, not a table ornament. */
         style.textContent = '#po_intake_grid.po-intake-quick-mode th[data-quick-optional],'
             + '#po_intake_grid.po-intake-quick-mode td[data-quick-optional]{display:none}'
-            + '#po_intake_grid .po-intake-row-no{width:42px;text-align:center;font-weight:700;color:#506fe4;background:#f7f9fc}'
-            + '#po_intake_grid .po-intake-row-no .po-intake-row-number{font-size:14px}';
+            + '#po_intake_grid .po-intake-row-no{width:52px;text-align:center;font-weight:700;color:#30448f;background:#eef2fb;vertical-align:middle}'
+            + '#po_intake_grid .po-intake-row-no .po-intake-row-number{font-size:22px;line-height:1.1}';
         document.head.appendChild(style);
     }
 
@@ -185,7 +186,16 @@ PosnicPro.purchaseIntake = (function () {
             : $(rowEl).find('input[data-col],select[data-col],.po-intake-attr').filter(function () {
                 return !$(this).prop('disabled') && !$(this).prop('readonly') && $(this).is(':visible');
             }).get();
-        if (fields.length) $(fields[0]).trigger('focus');
+        if (!fields.length) return;
+        /* A row whose type the stickiness already answered does not make the
+           operator Enter through a correct select: the first question the row
+           still asks is the leading attribute input. */
+        var target = fields[0];
+        if (state.mode === 'quick') {
+            var type = $(rowEl).find('select[data-col="item_type"]');
+            if (target === type[0] && $.trim(type.val() || '') && fields.length > 1) target = fields[1];
+        }
+        $(target).trigger('focus');
     }
 
     function toggle() {
@@ -226,40 +236,27 @@ PosnicPro.purchaseIntake = (function () {
      * SKU field, editable. A failure is a row warning, never a block; a
      * typed SKU is never overwritten.
      */
+    /* Types and masters come from the SHARED intake type engine
+       (intake_type_engine.js) - one fetch, one derivation, one rendering
+       contract across purchase intake and the bulk item grid. This module
+       keeps only what is genuinely its own: the grid, the review, the batch. */
+    function engine() { return PosnicPro.intakeTypeEngine; }
+
     function loadItemTypes(done) {
-        if (state.itemTypes) { if (done) done(); return; }
-        PosnicPro.get({ url: 'setup/item-types', data: '' }, function (response) {
-            state.itemTypes = (response && response.type === 'success' && Array.isArray(response.data)) ? response.data : [];
+        if (!engine()) { state.itemTypes = []; if (done) done(); return; }
+        engine().load(function () {
+            state.itemTypes = engine().types();
             rebuildTypeSelects();
-            if (done) done();
-        }, function () {
-            state.itemTypes = [];
+            /* The master answer is asynchronous while the operator may
+               already be typing the first physical row. Attach only the
+               missing datalists in place - never redraw the row under the
+               typing finger - so a Brand master that arrives a beat later
+               still typeaheads. */
+            $('#po_intake_rows tr').each(function () {
+                attachMissingAttributeSuggestions($(this));
+            });
             if (done) done();
         });
-        /* Colour typeahead values are a convenience, not a taxonomy wall:
-           the variant master is asked once, best-effort, and free typing
-           always works without it. */
-        if (!state.colourMaster.length) {
-            PosnicPro.get({ url: 'variants', data: { limit: 100 } }, function (response) {
-                var payload = response && response.data;
-                var rows = Array.isArray(payload)
-                    ? payload
-                    : ((payload && (payload.list || payload.variants || payload.rows || payload.data)) || []);
-                (rows || []).forEach(function (variant) {
-                    var values = (variant.fields || []).map(function (f) { return f.name; }).filter(Boolean);
-                    state.variantMasters[String(variant.name || '').toLowerCase()] = values;
-                    if (/^colou?r$/i.test(variant.name || '')) state.colourMaster = values;
-                });
-                /* The master answer is asynchronous while the operator may
-                   already be typing the first physical row. Attach only the
-                   missing datalists in place - never redraw the row under the
-                   typing finger - so a Brand master that arrives a beat later
-                   still typeaheads. */
-                $('#po_intake_rows tr').each(function () {
-                    attachMissingAttributeSuggestions($(this));
-                });
-            }, function () {});
-        }
     }
 
     function itemTypeById(id) {
@@ -290,12 +287,7 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     function schemeAttributeFields(template) {
-        var fields = [];
-        String(template || '').replace(/\{([a-z]+)(?::\d+)?\}/g, function (match, name) {
-            if (name !== 'type' && name !== 'seq' && fields.indexOf(name) === -1) fields.push(name);
-            return match;
-        });
-        return fields;
+        return engine().schemeAttributeFields(template);
     }
 
     /* The questions come from the SELECTED TYPE'S SCHEME, not from the two
@@ -305,95 +297,40 @@ PosnicPro.purchaseIntake = (function () {
        API also sends attribute_fields for already-seeded catalogs, but the
        client derives the same union so older servers cannot hide the input. */
     function attributeFields(type) {
-        if (!type) return [];
-        var fields = [];
-        schemeAttributeFields(type.sku_scheme).forEach(function (field) {
-            if (fields.indexOf(field) === -1) fields.push(field);
-        });
-        var declared = Array.isArray(type.attribute_fields) && type.attribute_fields.length
-            ? type.attribute_fields
-            : (type.variant_fields || []);
-        declared.forEach(function (field) {
-            if (fields.indexOf(field) === -1) fields.push(field);
-        });
-        return fields;
+        return engine().attributeFields(type);
     }
 
     function attributeSuggestions(type, field) {
-        if (field === 'size') return (type && type.sizes) || [];
-        if (field === 'colour') return state.colourMaster;
-        return state.variantMasters[field.toLowerCase()] || [];
+        return engine().suggestions(type, field);
     }
 
     function attachMissingAttributeSuggestions(rowEl) {
         var type = itemTypeById($(rowEl).find('select[data-col="item_type"]').val());
         if (!type) return;
         var rowKey = $(rowEl).attr('data-row-key') || 'r' + ($(rowEl).index() + 1);
-        $(rowEl).find('.po-intake-attr').each(function () {
-            var input = $(this);
-            if (input.attr('list')) return;
-            var field = input.attr('data-attr');
-            var suggestions = attributeSuggestions(type, field);
-            if (!suggestions.length) return;
-            var listId = 'po_attr_dl_' + rowKey + '_' + field;
-            input.attr('list', listId);
-            var datalist = $('<datalist></datalist>').attr('id', listId);
-            suggestions.forEach(function (value) { datalist.append($('<option></option>').attr('value', value)); });
-            $(rowEl).find('.po-intake-attrs').append(datalist);
-        });
+        engine().attachMissingSuggestions($(rowEl).find('.po-intake-attrs'), rowKey, type, 'po-intake-attr');
     }
 
     /* The attribute inputs a type needs, rendered under its select. Size,
        colour and Brand typeahead from seeded masters when such a master
-       exists through a per-row datalist; every attribute remains free text. */
+       exists through a per-row datalist; every attribute remains free text.
+       The rendering itself is the shared engine's, so both intake surfaces
+       ask the same questions the same way. */
     function renderAttributes(rowEl) {
-        var host = $(rowEl).find('.po-intake-attrs').empty();
+        var host = $(rowEl).find('.po-intake-attrs');
         var type = itemTypeById($(rowEl).find('select[data-col="item_type"]').val());
-        if (!type) return;
         var rowKey = $(rowEl).attr('data-row-key') || 'r' + ($(rowEl).index() + 1);
-        attributeFields(type).forEach(function (field) {
-            var listId = 'po_attr_dl_' + rowKey + '_' + field;
-            /* Literal translation keys: the coverage scanner cannot read a
-               composed key, and an untranslated placeholder is what a shop
-               types into. Unknown fields fall back to their own name. */
-            var label = field === 'size' ? t('lang_intake_attr_size', 'Size')
-                : field === 'colour' ? t('lang_intake_attr_colour', 'Colour')
-                : field === 'brand' ? t('lang_intake_attr_brand', 'Brand')
-                : field.charAt(0).toUpperCase() + field.slice(1);
-            var input = $('<input type="text" class="form-control form-control-sm po-intake-attr mt-1" autocomplete="off">')
-                .attr('data-attr', field)
-                .attr('placeholder', label)
-                .attr('aria-label', label);
-            var suggestions = attributeSuggestions(type, field);
-            if (suggestions.length) {
-                input.attr('list', listId);
-                var datalist = $('<datalist></datalist>').attr('id', listId);
-                suggestions.forEach(function (value) { datalist.append($('<option></option>').attr('value', value)); });
-                host.append(datalist);
-            }
-            host.append(input);
-        });
+        engine().renderInputs(host, rowKey, type, 'po-intake-attr');
         refreshNameSuggestion(rowEl);
     }
 
     function rowAttributes(rowEl) {
-        var out = {};
-        $(rowEl).find('.po-intake-attr').each(function () {
-            var value = $.trim($(this).val() || '');
-            if (value) out[$(this).attr('data-attr')] = value;
-        });
-        return out;
+        return engine().readInputs(rowEl, 'po-intake-attr');
     }
 
     function typeNameAndAttributes(rowEl) {
         var type = itemTypeById($(rowEl).find('select[data-col="item_type"]').val());
-        if (!type) return '';
-        var attributes = rowAttributes(rowEl);
-        var parts = [type.name];
-        attributeFields(type).forEach(function (field) {
-            if (attributes[field]) parts.push(attributes[field]);
-        });
-        return parts.join(' ');
+        return engine().suggestedName(type, rowAttributes(rowEl));
     }
 
     function generatedEditable(input) {
@@ -456,6 +393,57 @@ PosnicPro.purchaseIntake = (function () {
         host.toggle(!!message);
     }
 
+    /* Server-named row failures land ON the numbered row they belong to, in
+       red, and nothing the operator typed is cleared: the physical piece in
+       their hand still matches the row on screen while they fix what the
+       server pointed at. */
+    function rowError(rowEl, message) {
+        var host = $(rowEl).find('.po-intake-row-error');
+        if (!host.length) {
+            host = $('<small class="text-danger d-block po-intake-row-error font-weight-bold"></small>');
+            $(rowEl).find('select[data-col="item_type"]').closest('td').append(host);
+        }
+        host.text(message || '');
+        host.toggle(!!message);
+    }
+
+    function clearRowErrors() {
+        $('#po_intake_rows .po-intake-row-error').each(function () {
+            $(this).text('').hide();
+        });
+    }
+
+    /* The commit/preview error contract carries per-row rejections as
+       data.rows[].errors[].message keyed by row_key - the same stable keys
+       the grid rows carry. Anything not attributable to a row is joined
+       onto the batch as a whole and returned for the toast. */
+    function applyServerRowErrors(rows) {
+        var batchMessages = [];
+        (rows || []).forEach(function (row) {
+            var messages = (row.errors || []).map(function (e) { return e && e.message ? e.message : String(e); }).filter(Boolean);
+            if (!messages.length) return;
+            var rowEl = row.row_key ? $('#po_intake_rows tr[data-row-key="' + row.row_key + '"]') : $();
+            if (rowEl.length) {
+                rowError(rowEl, messages.join(' '));
+            } else {
+                batchMessages.push.apply(batchMessages, messages);
+            }
+        });
+        return batchMessages;
+    }
+
+    /* A failed unsafe request answers with the operator-facing message in
+       its JSON body. The failure callback receives the raw xhr, so the
+       message is read here - the generic fallback is for network failures
+       and non-JSON answers only, where there is nothing better to say. */
+    function failureBody(xhr) {
+        var body = xhr && xhr.responseJSON;
+        if (!body && xhr && xhr.responseText) {
+            try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+        }
+        return body && typeof body === 'object' ? body : null;
+    }
+
     /* The generation contract, client side: consent is the batch's SKU box;
        the target is a BLANK sku field or one this module itself filled and
        the operator has not since edited. Anything else is left alone. */
@@ -478,21 +466,14 @@ PosnicPro.purchaseIntake = (function () {
         var missing = required.filter(function (field) { return !attributes[field]; });
         if (missing.length) return;
         if (!skuFieldEditable(rowEl)) return;
-        PosnicPro.post({
-            url: 'items/generate-sku',
-            data: JSON.stringify({ item_type: typeId, attributes: attributes })
-        }, function (response) {
-            if (!response || response.type !== 'success' || !response.data || !response.data.sku) {
-                rowWarning(rowEl, (response && response.message) || t('lang_intake_sku_generation_failed', 'SKU generation failed - type one instead.'));
-                return;
-            }
+        engine().suggestSku(typeId, attributes, function (data) {
             if (!skuFieldEditable(rowEl)) return; // the operator typed while the server thought
             var sku = $(rowEl).find('input[data-col="sku"]');
-            sku.val(response.data.sku).attr('data-generated', '1');
+            sku.val(data.sku).attr('data-generated', '1');
             invalidateReview(); // a programmatic fill still changes the reviewed payload
-            rowWarning(rowEl, (response.data.warnings || []).join(' '));
-        }, function () {
-            rowWarning(rowEl, t('lang_intake_sku_generation_failed', 'SKU generation failed - type one instead.'));
+            rowWarning(rowEl, (data.warnings || []).join(' '));
+        }, function (message) {
+            rowWarning(rowEl, message || t('lang_intake_sku_generation_failed', 'SKU generation failed - type one instead.'));
         });
     }
 
@@ -506,6 +487,44 @@ PosnicPro.purchaseIntake = (function () {
         /* Physical row numbers are identities, not positions: deleting a
            mistaken line must not turn physical piece 3 into label row 2.
            Numbers are assigned once in addRow and survive removal. */
+    }
+
+    function rowUntouched(rowEl) {
+        /* "Nothing typed or chosen at all" - the test for whether a sticky
+           item type may be applied to a row without overriding anything a
+           person did. A row carrying only generated suggestions does not
+           count as untouched: those suggestions are row content already. */
+        var dirty = false;
+        $(rowEl).find('input[data-col],select[data-col]').each(function () {
+            if ($.trim($(this).val() || '')) dirty = true;
+        });
+        if (!dirty && Object.keys(rowAttributes(rowEl)).length) dirty = true;
+        return !dirty;
+    }
+
+    function applyTypeToRow(rowEl, typeId) {
+        var select = $(rowEl).find('select[data-col="item_type"]');
+        if (!select.length) return;
+        select.val(typeId);
+        renderAttributes(rowEl);
+    }
+
+    /* Receipts are overwhelmingly one type: a box of bras is a box of bras.
+       The type the operator last chose therefore sticks - every row sprouted
+       afterwards opens with it already selected, and choosing it on row one
+       offers it to the still-untouched rows below. Choosing a different type
+       later re-points the stickiness; clearing one row to "no type" is a
+       row-level decision and does not. */
+    function stickType(typeId, sourceRow) {
+        if (!typeId) return;
+        state.stickyTypeId = typeId;
+        $('#po_intake_rows tr').each(function () {
+            if (sourceRow && this === sourceRow[0]) return;
+            var select = $(this).find('select[data-col="item_type"]');
+            if ($.trim(select.val() || '')) return; // a chosen type is the operator's own
+            if (!rowUntouched(this)) return;
+            applyTypeToRow($(this), typeId);
+        });
     }
 
     function addRow(values) {
@@ -530,6 +549,12 @@ PosnicPro.purchaseIntake = (function () {
                 if (col === 'item_type') return;
                 if (values[index] != null) rowEl.find('input[data-col="' + col + '"]').val(values[index]);
             });
+        }
+        /* The sticky type lands on rows sprouted after the choice - the
+           common case is typing row after row of one type without ever
+           re-opening the picker. */
+        if (!values && state.stickyTypeId && itemTypeById(state.stickyTypeId)) {
+            applyTypeToRow(rowEl, state.stickyTypeId);
         }
         return rowEl;
     }
@@ -704,8 +729,9 @@ PosnicPro.purchaseIntake = (function () {
             return;
         }
         state.busy = true;
+        clearRowErrors();
         $('#po_intake_review_btn').prop('disabled', true);
-        PosnicPro.post({ url: 'purchaseOrders/intake/preview', data: JSON.stringify(body) }, function (response) {
+        PosnicPro.post({ url: 'purchaseOrders/intake/preview', data: JSON.stringify(body), quietStatuses: [400, 409] }, function (response) {
             state.busy = false;
             $('#po_intake_review_btn').prop('disabled', false);
             if (!response || response.type !== 'success') {
@@ -715,10 +741,12 @@ PosnicPro.purchaseIntake = (function () {
             state.review = response.data;
             state.reviewToken = response.data.review_token;
             renderReview(response.data);
-        }, function () {
+        }, function (xhr) {
             state.busy = false;
             $('#po_intake_review_btn').prop('disabled', false);
-            PosnicPro.alert('error', t('lang_intake_review_failed', 'The review failed - nothing was written.'));
+            var body2 = failureBody(xhr);
+            var message = (body2 && body2.message) || t('lang_intake_review_failed', 'The review failed - nothing was written.');
+            PosnicPro.alert('error', message);
         });
     }
 
@@ -820,29 +848,45 @@ PosnicPro.purchaseIntake = (function () {
         var body = payload();
         body.review_token = state.reviewToken;
         state.busy = true;
+        clearRowErrors();
         $('#po_intake_commit_btn').prop('disabled', true);
-        PosnicPro.post({ url: 'purchaseOrders/intake/commit', data: JSON.stringify(body) }, function (response) {
+        PosnicPro.post({ url: 'purchaseOrders/intake/commit', data: JSON.stringify(body), quietStatuses: [400, 409] }, function (response) {
             state.busy = false;
             if (!response || response.type !== 'success') {
-                var data = (response && response.data) || {};
-                var message = (response && response.message) || t('lang_intake_commit_failed', 'The batch could not be committed.');
-                if (data.code === 'partial-failure' && data.completed_row_keys && data.completed_row_keys.length) {
-                    message += ' ' + t('lang_intake_partial_detail', 'Some rows were written before the failure; committing again reuses them.');
-                }
-                if (data.code === 'review-mismatch') {
-                    message = t('lang_intake_review_again', 'The rows changed since the review - review again before committing.');
-                }
-                PosnicPro.alert('error', message);
-                $('#po_intake_commit_btn').prop('disabled', !state.reviewToken);
+                handleCommitFailure(response, null);
                 return;
             }
             state.committed = response.data;
             renderDone(response.data);
-        }, function () {
+        }, function (xhr) {
             state.busy = false;
-            $('#po_intake_commit_btn').prop('disabled', false);
-            PosnicPro.alert('error', t('lang_intake_commit_failed', 'The batch could not be committed.'));
+            handleCommitFailure(null, xhr);
         });
+    }
+
+    /* A refused commit never costs the operator their typed rows: the grid
+       is untouched, the server's own sentence is the toast, and every
+       row-keyed rejection is pinned onto the numbered row it belongs to.
+       The generic sentence is kept for network failures only, where the
+       server said nothing at all. */
+    function handleCommitFailure(response, xhr) {
+        var body = response || failureBody(xhr) || {};
+        var data = body.data && typeof body.data === 'object' ? body.data : {};
+        var message = body.message || t('lang_intake_commit_failed', 'The batch could not be committed.');
+        if (data.code === 'partial-failure' && data.completed_row_keys && data.completed_row_keys.length) {
+            message += ' ' + t('lang_intake_partial_detail', 'Some rows were written before the failure; committing again reuses them.');
+        }
+        if (data.code === 'review-mismatch') {
+            message = t('lang_intake_review_again', 'The rows changed since the review - review again before committing.');
+        }
+        var unplaced = applyServerRowErrors(data.rows);
+        if (unplaced.length) message += ' ' + unplaced.join(' ');
+        PosnicPro.alert('error', message);
+        /* The review token survives a commit refusal only when the rows
+           themselves were accepted and the failure was infrastructural;
+           validation answers mean the payload must be re-reviewed after
+           the operator edits, which the input listeners already force. */
+        $('#po_intake_commit_btn').prop('disabled', !state.reviewToken);
     }
 
     /* After commit the grid is READ-ONLY evidence of what was written.
@@ -994,6 +1038,7 @@ PosnicPro.purchaseIntake = (function () {
         var rowEl = $(this).closest('tr');
         renderAttributes(rowEl);
         refreshNameSuggestion(rowEl);
+        stickType($.trim($(this).val() || ''), rowEl);
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);

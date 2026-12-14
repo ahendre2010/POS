@@ -382,6 +382,7 @@
   "Loyalty liability": "ロイヤルティ責任",
   "Loyalty reversed": "ロイヤルティが逆転しました。",
   "Loyalty summary": "ロイヤルティの概要",
+  "MRP must be zero or more.": "MRP はゼロ以上でなければなりません。",
   "Mail sent successfully": "メールは正常に送信されました",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "マネージド AI は現在、テキスト形式の質問をサポートしています。店舗所有のプロバイダーに画像アシスタンス機能を設定してください。",
   "Managed Bedrock embeddings are not enabled.": "マネージド Bedrock 埋め込みは有効化されていません。",

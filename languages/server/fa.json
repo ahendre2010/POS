@@ -382,6 +382,7 @@
   "Loyalty liability": "مسئولیت وفاداری",
   "Loyalty reversed": "وفاداری معکوس شد",
   "Loyalty summary": "خلاصه وفاداری",
+  "MRP must be zero or more.": "MRP باید صفر یا بیشتر باشد.",
   "Mail sent successfully": "ایمیل با موفقیت ارسال شد",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "مدیریت هوش مصنوعی در حال حاضر از سوالات متنی پشتیبانی می کند. یک ارائه دهنده متعلق به فروشگاه را برای کمک به تصویر پیکربندی کنید.",
   "Managed Bedrock embeddings are not enabled.": "جاسازی های مدیریت شده Bedrock فعال نیستند.",

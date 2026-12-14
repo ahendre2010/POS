@@ -382,6 +382,7 @@
   "Loyalty liability": "Răspunderea loialității",
   "Loyalty reversed": "Loialitatea inversată",
   "Loyalty summary": "Rezumatul loialității",
+  "MRP must be zero or more.": "MRP trebuie să fie zero sau mai mare.",
   "Mail sent successfully": "Mail trimis cu succes",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI gestionat acceptă în prezent întrebări text. Configurați un furnizor deținut de magazin pentru asistență pentru imagini.",
   "Managed Bedrock embeddings are not enabled.": "Încorporările Managed Bedrock nu sunt activate.",

@@ -382,6 +382,7 @@
   "Loyalty liability": "Uskollisuusvastuu",
   "Loyalty reversed": "Uskollisuus kääntyi",
   "Loyalty summary": "Kanta-asiakasyhteenveto",
+  "MRP must be zero or more.": "MRP:n on oltava nolla tai enemmän.",
   "Mail sent successfully": "Sähköposti lähetettiin onnistuneesti",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Hallittu tekoäly tukee tällä hetkellä tekstikysymyksiä. Määritä myymälän omistama palveluntarjoaja kuvaavustusta varten.",
   "Managed Bedrock embeddings are not enabled.": "Hallitut Bedrock-upotukset eivät ole käytössä.",

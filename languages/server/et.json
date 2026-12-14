@@ -382,6 +382,7 @@
   "Loyalty liability": "Lojaalsusvastutus",
   "Loyalty reversed": "Lojaalsus on vastupidi",
   "Loyalty summary": "Lojaalsuse kokkuvõte",
+  "MRP must be zero or more.": "MRP peab olema null või rohkem.",
   "Mail sent successfully": "E-post saadeti edukalt",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Hallatud tehisintellekt toetab praegu tekstiküsimusi. Konfigureerige poe omanduses oleva pakkuja pildiabi saamiseks.",
   "Managed Bedrock embeddings are not enabled.": "Hallatud aluskivi kinnistamised pole lubatud.",

@@ -287,6 +287,13 @@ function validateRowNumbers(row) {
   if (row.selling_price != null && (!Number.isFinite(row.selling_price) || row.selling_price < 0)) {
     errors.push({ field: 'selling_price', message: MESSAGES.price });
   }
+  /* MRP is optional - blank falls back to the selling price in the catalog
+     batch - but a SUPPLIED value is validated here exactly as the commit
+     validates it. A number the review accepts may never be one the commit
+     rejects. */
+  if (row.mrp_price != null && (!Number.isFinite(row.mrp_price) || row.mrp_price < 0)) {
+    errors.push({ field: 'mrp_price', message: 'MRP must be zero or more.' });
+  }
   return errors;
 }
 

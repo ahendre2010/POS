@@ -382,6 +382,7 @@
   "Loyalty liability": "Відповідальність за лояльність",
   "Loyalty reversed": "Лояльність змінилася",
   "Loyalty summary": "Підсумок лояльності",
+  "MRP must be zero or more.": "MRP має дорівнювати нулю або більше.",
   "Mail sent successfully": "Пошта успішно відправлена",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "В даний час керований штучний інтелект підтримує текстові запитання. Налаштуйте постачальника послуг магазину для допомоги із зображеннями.",
   "Managed Bedrock embeddings are not enabled.": "Вбудовування керованої основи не ввімкнено.",

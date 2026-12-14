@@ -382,6 +382,7 @@
   "Loyalty liability": "Përgjegjësia e bes",
   "Loyalty reversed": "Besnikëria e kth",
   "Loyalty summary": "Përmbledhje besnik",
+  "MRP must be zero or more.": "MRP duhet të jetë zero ose më shumë.",
   "Mail sent successfully": "Postë dërguar me sukses",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "AI e menaxhuar aktualisht mbështet pyetjet me tekst. Konfiguroni një ofrues në pronësi të dyqanit për ndihmën e imazhit.",
   "Managed Bedrock embeddings are not enabled.": "Përfundimet e menaxhuara të themelit nuk janë të aktivizuara.",

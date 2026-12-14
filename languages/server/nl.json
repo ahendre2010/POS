@@ -382,6 +382,7 @@
   "Loyalty liability": "Aansprakelijkheid voor loyaliteit",
   "Loyalty reversed": "Loyaliteit omgekeerd",
   "Loyalty summary": "Samenvatting van de loyaliteit",
+  "MRP must be zero or more.": "MRP moet nul of meer zijn.",
   "Mail sent successfully": "Mail is succesvol verzonden",
   "Managed AI currently supports text questions. Configure a shop-owned provider for image assistance.": "Managed AI ondersteunt momenteel tekstvragen. Configureer een provider die eigendom is van een winkel voor beeldondersteuning.",
   "Managed Bedrock embeddings are not enabled.": "Beheerde Bedrock-inbeddingen zijn niet ingeschakeld.",
