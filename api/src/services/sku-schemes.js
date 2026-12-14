@@ -4,9 +4,10 @@
  * Scheme-driven SKU generation (retail-onboarding design §3).
  *
  * A SKU scheme is a branch-scoped template of typed segments, e.g.
- * `{type}-{brand}-{colour}-{size}-{seq:3}`. One scheme per item type; a
- * branch default (`item_type: null`) applies when the type has none. The
- * sequence is per-scheme atomic server-side so two operators on one
+ * `{type}-{brand}-{colour}-{size}-{seq:3}`. One business default
+ * (`item_type` and `subcategory_id` both null) serves the whole branch;
+ * explicit item-type or subcategory rows are the exceptions and win before
+ * the default. The sequence is per-scheme atomic server-side so two operators on one
  * installation never hand out the same number, and the generated value is
  * checked against branch-scoped SKU uniqueness exactly like purchase intake
  * matching before it is returned.
@@ -15,8 +16,10 @@
  * operator can edit the result. Nothing here writes an item.
  *
  * SYNC SHAPE (see api/src/sync/collections.json and docs/PURCHASE_INTAKE.md):
- * the scheme document - license, branch, item type, template, active flag -
- * is shared business data and syncs. The sequence counter does NOT. A synced
+ * the scheme document - license, branch, logical target, template, active
+ * flag - is shared business data and syncs. New rows carry deterministic
+ * logical-target ids so the same override created offline on two machines
+ * converges as one document. The sequence counter does NOT. A synced
  * `next_seq` is a last-writer-wins integer: two installations allocating
  * offline both win their own write, one clobbered update is lost on sync,
  * and the loser re-hands numbers it already used. So the counter lives in
@@ -48,18 +51,13 @@
 const { ObjectId } = require('mongodb');
 const itemBarcodes = require('../utils/item-barcodes');
 const internalIdentifiers = require('./internal-identifiers');
+const { parseTemplate, validateTemplate, fragment, render, lengthWarning } = require('./sku-template');
+const { COUNTERS_COLLECTION, allocateSequence, laneValues } = require('./sku-sequence-lanes');
+const { stableSchemeId } = require('./sku-scheme-identity');
 const { allowed, fail } = require('../utils/branch-access');
 
 const COLLECTION = 'sku_schemes';
-/* Installation-local sequence lanes. NEVER synced - see the header. One lane
-   per scheme per installation, keyed (license, branch_id, scheme_id); the
-   installation dimension is inherent because the collection itself does not
-   travel. */
-const COUNTERS_COLLECTION = 'sku_scheme_counters';
 const MAX_ATTEMPTS = 25;
-const LENGTH_GUIDANCE = 16;
-const TOKEN_RE = /\{([a-z]+)(?::(\d+))?\}/g;
-const KNOWN_TOKENS = new Set(['type', 'brand', 'colour', 'size', 'seq']);
 
 const objectId = (value) =>
   value instanceof ObjectId
@@ -67,148 +65,6 @@ const objectId = (value) =>
     : ObjectId.isValid(String(value))
       ? new ObjectId(String(value))
       : value;
-
-/* ---------------------------------------------------------------- parsing */
-
-function parseTemplate(template) {
-  const source = String(template || '');
-  const segments = [];
-  let cursor = 0;
-  for (const match of source.matchAll(TOKEN_RE)) {
-    if (match.index > cursor) {
-      segments.push({ kind: 'text', text: source.slice(cursor, match.index) });
-    }
-    const name = match[1];
-    if (name === 'seq') {
-      segments.push({ kind: 'seq', width: Number(match[2] || 3) });
-    } else if (name === 'type') {
-      segments.push({ kind: 'type' });
-    } else {
-      segments.push({ kind: 'attr', name });
-    }
-    cursor = match.index + match[0].length;
-  }
-  if (cursor < source.length) segments.push({ kind: 'text', text: source.slice(cursor) });
-  return segments;
-}
-
-/*
- * Validation is a save-time gate, not a render-time surprise. A template
- * that cannot produce a unique uppercase code is refused; a merely long or
- * unconventional one is accepted with warnings the settings page can show.
- */
-function validateTemplate(template) {
-  const errors = [];
-  const warnings = [];
-  const source = String(template || '').trim();
-  if (!source) errors.push('The template is empty.');
-  const segments = parseTemplate(source);
-  const seqs = segments.filter((s) => s.kind === 'seq');
-  if (seqs.length !== 1) {
-    errors.push('The template needs exactly one {seq:n} segment - the sequence is what keeps generated SKUs unique.');
-  }
-  for (const seq of seqs) {
-    if (!Number.isInteger(seq.width) || seq.width < 1 || seq.width > 8) {
-      errors.push('The sequence width in {seq:n} must be between 1 and 8.');
-    }
-  }
-  if (!segments.some((s) => s.kind === 'type')) {
-    warnings.push('The template has no {type} segment - every item type will share one sequence of lookalike SKUs.');
-  }
-  for (const segment of segments) {
-    if (segment.kind !== 'text') continue;
-    if (!/^[A-Za-z0-9-]*$/.test(segment.text)) {
-      errors.push('Constant text may use only letters, digits and dashes - no spaces or special characters.');
-      break;
-    }
-  }
-  const bracesStripped = source.replace(TOKEN_RE, '');
-  if (/{|}/.test(bracesStripped)) {
-    errors.push('A segment brace is unclosed or unknown. Use {type}, {brand}, {colour}, {size} or {seq:n}.');
-  }
-  /* Length guidance uses the fixed parts only: attribute lengths are not
-     knowable at save time, so the live warning at generation is the precise
-     one and this is the early one. */
-  const fixedLength =
-    segments
-      .filter((s) => s.kind === 'text')
-      .reduce((n, s) => n + s.text.length, 0) + (seqs[0] ? seqs[0].width : 0);
-  if (fixedLength > LENGTH_GUIDANCE) {
-    warnings.push(`The constant text and sequence alone already exceed ${LENGTH_GUIDANCE} characters.`);
-  }
-  return { ok: errors.length === 0, errors, warnings, segments };
-}
-
-/* -------------------------------------------------------------- rendering */
-
-/*
- * Attribute value -> code fragment. Letters O and I are dropped wherever
- * they appear, because digits 0 and 1 are legitimate elsewhere in the SKU
- * and a person reading a printed tag cannot tell the pairs apart. If that
- * stripping would empty the fragment the original letters are kept - an
- * imperfect code beats an absent segment.
- */
-function fragment(value, cap) {
-  let out = String(value == null ? '' : value)
-    .toUpperCase()
-    .replace(/\s+/g, '')
-    .replace(/[^A-Z0-9]/g, '');
-  if (!out) return '';
-  const stripped = out.replace(/[OI]/g, '');
-  if (stripped) out = stripped;
-  return cap ? out.slice(0, cap) : out;
-}
-
-function colourFragment(value) {
-  const name = String(value || '').trim().toLowerCase();
-  if (!name) return '';
-  try {
-    /* The seeded colour master carries hand-chosen ambiguity-free codes;
-       a colour the shop knows by the master's name uses that code instead
-       of a mechanical abbreviation. */
-    const master = require('./business-catalog').catalog().colourMaster || [];
-    const hit = master.find((c) => String(c.name || '').toLowerCase() === name);
-    if (hit && hit.code) return fragment(hit.code, 4);
-  } catch (e) {
-    /* The catalog file is static seed data; never let a lookup aid break generation. */
-  }
-  return fragment(value, 4);
-}
-
-function renderSegments(segments, { typeCode, attributes = {}, seq }) {
-  const parts = [];
-  for (const segment of segments) {
-    if (segment.kind === 'text') {
-      parts.push(segment.text.toUpperCase());
-    } else if (segment.kind === 'type') {
-      parts.push(fragment(typeCode || '', 0));
-    } else if (segment.kind === 'seq') {
-      parts.push(String(seq).padStart(segment.width, '0'));
-    } else if (segment.kind === 'attr') {
-      const raw = attributes[segment.name];
-      if (segment.name === 'colour') parts.push(colourFragment(raw));
-      else if (segment.name === 'brand') parts.push(fragment(raw, 4));
-      else if (segment.name === 'size') parts.push(fragment(raw, 5));
-      else parts.push(fragment(raw, 4));
-    }
-  }
-  return parts.join('');
-}
-
-function render(template, input) {
-  /* Blank optional attributes (an unbranded piece, a one-size item) must not
-     leave doubled separators behind: fragments never contain dashes, so a
-     dash run is always an empty segment's artefact. */
-  return renderSegments(parseTemplate(template), input)
-    .replace(/-{2,}/g, '-')
-    .replace(/^-|-$/g, '');
-}
-
-function lengthWarning(sku) {
-  return sku.length > LENGTH_GUIDANCE
-    ? `This SKU is ${sku.length} characters - beyond the ${LENGTH_GUIDANCE}-character scanning guidance. Shorten the template or the values.`
-    : null;
-}
 
 /* -------------------------------------------------------------- schemes  */
 
@@ -219,141 +75,124 @@ function schemeWall(context) {
   };
 }
 
+function defaultTemplate() {
+  let fallback = '{type}-{seq:4}';
+  try {
+    fallback = require('./business-catalog').catalog().defaultSkuScheme || fallback;
+  } catch (e) {
+    /* static seed data - absent in a partial checkout, never fatal */
+  }
+  return fallback;
+}
+
+const isDefaultScheme = (scheme) => !scheme.item_type && !scheme.subcategory_id;
+const activeScheme = (scheme) => scheme && scheme.active !== false;
+const normalizeTemplate = (template) => String(template || '').trim();
+
 /*
- * Schemes are seeded lazily from the item types the business catalog
- * already wrote: each type's `sku_scheme` hint becomes its scheme the first
- * time the settings page or the generator asks. Seeding never overwrites -
- * a scheme the shop edited is a scheme the shop keeps.
+ * Only the business default is automatic. Item-type and subcategory rows are
+ * explicit overrides: seeding every catalog type would recreate exactly the
+ * forest of redundant copies this ownership model exists to remove.
  *
- * The check-then-insert runs inside the license-scoped write lock: twelve
- * concurrent first generations otherwise seed twelve duplicate schemes and
- * hand out sequence 1 twelve times. The lock is re-entrant within a wider
- * locked operation, so generation can compose seeding and allocation.
+ * The check-then-insert runs inside the license-scoped write lock so
+ * concurrent first generations cannot insert duplicate defaults. The lock is
+ * re-entrant within a wider locked operation, so generation can compose
+ * seeding and allocation.
  */
 async function seedSchemes(db, context) {
   const normalized = { licenseId: context.licenseId || context.license, branchId: context.branchId };
   return itemBarcodes.withWriteLock(normalized, () => seedSchemesUnlocked(db, normalized));
 }
 
-async function seedSchemesUnlocked(db, context) {
+async function seedSchemesUnlocked(db, context, template) {
   const wall = schemeWall(context);
   const schemes = db.collection(COLLECTION);
-  const types = await db
-    .collection('item_types')
-    .find({ ...wall, del_status: { $nin: [1, '1', true] } })
-    .toArray();
   const existing = await schemes.find(wall).toArray();
-  const byType = new Map(existing.map((s) => [String(s.item_type || ''), s]));
-
-  if (!byType.has('')) {
-    let fallback = '{type}-{seq:4}';
-    try {
-      fallback = require('./business-catalog').catalog().defaultSkuScheme || fallback;
-    } catch (e) {
-      /* static seed data - absent in a partial checkout, never fatal */
-    }
+  let branchDefault = existing.find(isDefaultScheme);
+  if (!branchDefault) {
     const doc = {
+      _id: stableSchemeId(wall),
       ...wall,
       item_type: null,
       item_type_name: '',
       item_type_code: '',
-      template: fallback,
+      subcategory_id: null,
+      subcategory_label: '',
+      template: normalizeTemplate(template) || defaultTemplate(),
       next_seq: 1,
       active: true,
       seeded_by: 'sku-scheme-default',
       created_date: new Date(),
     };
-    const inserted = await schemes.insertOne(doc);
-    existing.push({ ...doc, _id: inserted.insertedId });
-    byType.set('', existing[existing.length - 1]);
-  }
-
-  for (const type of types) {
-    const key = String(type._id);
-    if (byType.has(key)) continue;
-    const doc = {
-      ...wall,
-      item_type: key,
-      item_type_name: type.name || '',
-      item_type_code: type.code || '',
-      template: type.sku_scheme || byType.get('').template,
-      next_seq: 1,
-      active: true,
-      seeded_by: 'item-type',
-      created_date: new Date(),
-    };
-    const inserted = await schemes.insertOne(doc);
-    existing.push({ ...doc, _id: inserted.insertedId });
-    byType.set(key, existing[existing.length - 1]);
+    try {
+      const inserted = await schemes.insertOne(doc);
+      branchDefault = { ...doc, _id: inserted.insertedId };
+    } catch (error) {
+      /* A second API process sharing this database can win the same first
+         seed despite the process-local write lock. Deterministic identity
+         makes that a duplicate-key race, not a second logical default. */
+      if (!error || error.code !== 11000) throw error;
+      branchDefault = await schemes.findOne({ ...wall, item_type: null, subcategory_id: null });
+      if (!branchDefault) throw error;
+    }
+    existing.push(branchDefault);
   }
   return existing;
+}
+
+/* Resolve the one scheme that governs a type: explicit item-type override,
+   then the type's subcategory override, then the business default. */
+async function resolveScheme(db, context, itemType, schemes) {
+  const wall = schemeWall(context);
+  const rows = schemes || (await db.collection(COLLECTION).find(wall).toArray());
+  const key = String(itemType || '');
+  const typeDoc = key
+    ? await db.collection('item_types').findOne({ _id: objectId(key), ...wall })
+    : null;
+  let scheme = rows.find((s) => s.item_type && String(s.item_type) === key && activeScheme(s));
+  if (!scheme && typeDoc && typeDoc.subcategory_id) {
+    scheme = rows.find(
+      (s) => !s.item_type && String(s.subcategory_id || '') === String(typeDoc.subcategory_id) && activeScheme(s)
+    );
+  }
+  if (!scheme) scheme = rows.find((s) => isDefaultScheme(s) && activeScheme(s));
+  return { scheme, typeDoc };
+}
+
+/* Effective templates for a list of item types, using the same precedence as
+   generation. Kept bulk-shaped so setup/item-types does not query per row. */
+function effectiveTemplates(types, schemes) {
+  const byType = new Map();
+  const bySubcategory = new Map();
+  let branchDefault = null;
+  for (const scheme of schemes || []) {
+    if (!activeScheme(scheme)) continue;
+    if (scheme.item_type) byType.set(String(scheme.item_type), scheme);
+    else if (scheme.subcategory_id) bySubcategory.set(String(scheme.subcategory_id), scheme);
+    else branchDefault = scheme;
+  }
+  return new Map((types || []).map((type) => {
+    const scheme =
+      byType.get(String(type._id)) ||
+      bySubcategory.get(String(type.subcategory_id || '')) ||
+      branchDefault;
+    return [String(type._id), scheme || null];
+  }));
 }
 
 
 /* ------------------------------------------------------------ generation */
 
-/*
- * Allocate the next sequence value from the installation-local lane.
- *
- * The lane is seeded once from the scheme's embedded `next_seq` (written by
- * this or an older version), so an installation upgrading in place continues
- * where it left off instead of restarting at 1 and burning its way through
- * every SKU it ever generated. After seeding the embedded field is inert.
- *
- * Callers already hold the license-scoped write lock, so the read-seed-inc
- * sequence cannot race within a process. Across processes on one database
- * (a cloud deployment serving the same shop twice) the unique lane key is
- * the backstop: a losing seed insert hits duplicate-key and retries as an
- * ordinary increment. Migration 005 creates that index; the retry here
- * costs nothing when it is absent because the insert simply wins.
- */
-async function allocateSequence(db, wall, scheme) {
-  const counters = db.collection(COUNTERS_COLLECTION);
-  const key = { license: wall.license, branch_id: wall.branch_id, scheme_id: scheme._id };
-  for (let tries = 0; tries < 3; tries += 1) {
-    const result = await counters.findOneAndUpdate(
-      key,
-      { $inc: { next_seq: 1 }, $set: { updated_date: new Date() } },
-      { returnDocument: 'before' }
-    );
-    const lane = result && (result.value || result);
-    if (lane && lane._id) return lane.next_seq;
-    const seed = Number(scheme.next_seq) || 1;
-    try {
-      await counters.insertOne({
-        ...key,
-        next_seq: seed + 1,
-        seeded_from: 'scheme-next-seq',
-        created_date: new Date(),
-      });
-      return seed;
-    } catch (error) {
-      if (error && error.code === 11000) continue;
-      throw error;
-    }
-  }
-  const error = new Error('Could not allocate a SKU sequence lane.');
-  error.code = 'lane-exhausted';
-  throw error;
-}
-
-/* Read the lane values for display; a scheme never allocated on this
-   installation falls back to its embedded seed. */
-async function laneValues(db, wall, schemes) {
-  if (!schemes.length) return new Map();
-  const lanes = await db
-    .collection(COUNTERS_COLLECTION)
-    .find({ license: wall.license, branch_id: wall.branch_id, scheme_id: { $in: schemes.map((s) => s._id) } })
-    .toArray();
-  return new Map(lanes.map((lane) => [String(lane.scheme_id), lane.next_seq]));
-}
-
 function presentScheme(scheme, laneNext) {
+  const scope = scheme.item_type ? 'item-type' : scheme.subcategory_id ? 'subcategory' : 'default';
   return {
     id: String(scheme._id),
+    scope,
     item_type: scheme.item_type || null,
     item_type_name: scheme.item_type_name || '',
     item_type_code: scheme.item_type_code || '',
+    subcategory_id: scheme.subcategory_id || null,
+    subcategory_label: scheme.subcategory_label || '',
     template: scheme.template,
     next_seq: laneNext != null ? laneNext : scheme.next_seq,
     active: scheme.active !== false,
@@ -371,8 +210,8 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
   const wall = schemeWall(context);
   const schemes = await seedSchemes(db, context);
   const key = String(itemType || '');
-  let scheme = schemes.find((s) => String(s.item_type || '') === key && s.active !== false);
-  if (!scheme) scheme = schemes.find((s) => !s.item_type && s.active !== false);
+  const resolved = await resolveScheme(db, context, key, schemes);
+  const scheme = resolved.scheme;
   if (!scheme) {
     const error = new Error('No active SKU scheme exists for this item type or branch.');
     error.code = 'no-scheme';
@@ -380,13 +219,10 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
   }
 
   /* The type's code is read off the type being generated for, even when the
-     branch default scheme is what renders: a rice type without its own
-     scheme still earns its RIC prefix. */
-  const typeKey = key || scheme.item_type;
-  const typeDoc = typeKey
-    ? await db.collection('item_types').findOne({ _id: objectId(typeKey) })
-    : null;
-  const typeCode = scheme.item_type_code || (typeDoc && typeDoc.code) || '';
+     business default or a wider subcategory override is what renders: a rice
+     type without its own scheme still earns its RIC prefix. */
+  const typeDoc = resolved.typeDoc;
+  const typeCode = (typeDoc && typeDoc.code) || (scheme.item_type === key ? scheme.item_type_code : '') || '';
   const collection = db.collection('items');
 
   return itemBarcodes.withWriteLock(context, async () => {
@@ -421,6 +257,91 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
   });
 }
 
+/* ------------------------------------------------------ configuration */
+
+function validatedTemplateOrFail(template) {
+  const clean = normalizeTemplate(template);
+  const validation = validateTemplate(clean);
+  if (!validation.ok) {
+    fail('The SKU template is not usable: ' + validation.errors.join(' '));
+  }
+  return { clean, validation };
+}
+
+function subcategoryCatalogLabel(id) {
+  try {
+    const hit = require('./business-catalog').selectedSubcategories([id])[0];
+    return hit ? hit.label || '' : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+async function upsertSubcategoryOverrideUnlocked(db, wall, subcategoryId, template, seededBy) {
+  const schemes = db.collection(COLLECTION);
+  const existing = await schemes.findOne({ ...wall, item_type: null, subcategory_id: subcategoryId });
+  if (existing) {
+    await schemes.updateOne(
+      { _id: existing._id },
+      { $set: { template, active: true, updated_date: new Date() } }
+    );
+    return { ...existing, template, active: true };
+  }
+  const type = await db.collection('item_types').findOne({
+    ...wall,
+    subcategory_id: subcategoryId,
+    del_status: { $nin: [1, '1', true] },
+  });
+  const doc = {
+    _id: stableSchemeId(wall, { subcategoryId }),
+    ...wall,
+    item_type: null,
+    item_type_name: '',
+    item_type_code: '',
+    subcategory_id: subcategoryId,
+    subcategory_label: (type && (type.subcategory_label || type.subcategory_id)) || subcategoryCatalogLabel(subcategoryId),
+    template,
+    next_seq: 1,
+    active: true,
+    seeded_by: seededBy || 'subcategory-override',
+    created_date: new Date(),
+  };
+  const inserted = await schemes.insertOne(doc);
+  return { ...doc, _id: inserted.insertedId };
+}
+
+/*
+ * The wizard's one business default plus any explicit subcategory exceptions.
+ * A requested override identical to the default is not written: sameness is
+ * precisely what the default owns. The function is idempotent so a resumed
+ * wizard submit can replay safely.
+ */
+async function configureBusinessSchemes(db, context, { defaultTemplate: template, overrides } = {}) {
+  const normalized = { licenseId: context.licenseId || context.license, branchId: context.branchId };
+  return itemBarcodes.withWriteLock(normalized, async () => {
+    const wall = schemeWall(normalized);
+    const cleanDefault = template ? validatedTemplateOrFail(template).clean : '';
+    const rows = await seedSchemesUnlocked(db, normalized, cleanDefault);
+    let branchDefault = rows.find(isDefaultScheme);
+    if (cleanDefault && normalizeTemplate(branchDefault.template) !== cleanDefault) {
+      await db.collection(COLLECTION).updateOne(
+        { _id: branchDefault._id },
+        { $set: { template: cleanDefault, active: true, updated_date: new Date() } }
+      );
+      branchDefault = { ...branchDefault, template: cleanDefault, active: true };
+    }
+    const written = [];
+    for (const [subcategoryId, raw] of Object.entries(overrides || {})) {
+      const clean = normalizeTemplate(raw);
+      if (!clean) continue;
+      validatedTemplateOrFail(clean);
+      if (clean === normalizeTemplate(branchDefault.template)) continue;
+      written.push(await upsertSubcategoryOverrideUnlocked(db, wall, String(subcategoryId), clean, 'setup-wizard'));
+    }
+    return { defaultScheme: branchDefault, overrides: written };
+  });
+}
+
 /* --------------------------------------------------------------- routes */
 
 const canRead = (user) => allowed(user, 'item', 'read');
@@ -439,10 +360,114 @@ async function list(req) {
   const schemes = await seedSchemes(req.db, context);
   const wall = schemeWall(context);
   const lanes = await laneValues(req.db, wall, schemes);
+  const presented = schemes
+    .map((s) => presentScheme(s, lanes.get(String(s._id))))
+    .sort((a, b) => {
+      const rank = (s) => (s.scope === 'default' ? 0 : s.scope === 'subcategory' ? 1 : 2);
+      return rank(a) - rank(b) || String(a.subcategory_label || a.item_type_name).localeCompare(String(b.subcategory_label || b.item_type_name));
+    });
+  const itemTypes = await req.db
+    .collection('item_types')
+    .find(
+      { ...wall, del_status: { $nin: [1, '1', true] } },
+      { projection: { name: 1, code: 1, subcategory_id: 1, subcategory_label: 1 } }
+    )
+    .sort({ subcategory_label: 1, name: 1 })
+    .limit(1000)
+    .toArray();
   return {
-    schemes: schemes.map((s) => presentScheme(s, lanes.get(String(s._id)))),
+    schemes: presented,
+    itemTypes: itemTypes.map((type) => ({
+      id: String(type._id),
+      name: type.name || '',
+      code: type.code || '',
+      subcategory_id: type.subcategory_id || '',
+      subcategory_label: type.subcategory_label || '',
+    })),
+    defaultScheme: presented.find((s) => s.scope === 'default') || null,
     canManage: canWrite(req.user),
   };
+}
+
+/* Add one explicit exception. The default itself already exists through
+   seeding; creation is only for item-type or subcategory overrides. */
+async function create(req) {
+  if (!req.user || !canWrite(req.user)) {
+    fail('An administrator must choose the SKU schemes.', 403);
+  }
+  const c = await require('../utils/branch-access').context(req);
+  const context = { branchId: c.branchId, licenseId: c.license };
+  const wall = schemeWall(context);
+  const input = req.body && typeof req.body === 'object' ? req.body : {};
+  const { clean: template, validation } = validatedTemplateOrFail(input.template);
+  const itemType = String(input.item_type || '').trim();
+  const subcategoryId = String(input.subcategory_id || '').trim();
+  if ((itemType ? 1 : 0) + (subcategoryId ? 1 : 0) !== 1) {
+    fail('Choose exactly one item type or subcategory for the override.');
+  }
+  const normalized = { licenseId: c.license, branchId: c.branchId };
+  const doc = await itemBarcodes.withWriteLock(normalized, async () => {
+    await seedSchemesUnlocked(req.db, normalized);
+    const schemes = req.db.collection(COLLECTION);
+    const branchDefault = await schemes.findOne({ ...wall, item_type: null, subcategory_id: null });
+    if (branchDefault && normalizeTemplate(branchDefault.template) === template) {
+      fail('This template is already the business default - no override is needed.', 409);
+    }
+    let insert;
+    if (itemType) {
+      if (!ObjectId.isValid(itemType)) fail('Choose a valid item type for the override.');
+      const type = await req.db.collection('item_types').findOne({
+        _id: new ObjectId(itemType),
+        ...wall,
+        del_status: { $nin: [1, '1', true] },
+      });
+      if (!type) fail('The item type was not found in this branch.', 404);
+      const duplicate = await schemes.findOne({ ...wall, item_type: itemType });
+      if (duplicate) fail('This item type already has a SKU scheme override.', 409);
+      insert = {
+        ...wall,
+        item_type: itemType,
+        item_type_name: type.name || '',
+        item_type_code: type.code || '',
+        subcategory_id: null,
+        subcategory_label: type.subcategory_label || '',
+      };
+    } else {
+      const type = await req.db.collection('item_types').findOne({
+        ...wall,
+        subcategory_id: subcategoryId,
+        del_status: { $nin: [1, '1', true] },
+      });
+      if (!type) fail('The subcategory was not found in this branch.', 404);
+      const duplicate = await schemes.findOne({ ...wall, item_type: null, subcategory_id: subcategoryId });
+      if (duplicate) fail('This subcategory already has a SKU scheme override.', 409);
+      insert = {
+        ...wall,
+        item_type: null,
+        item_type_name: '',
+        item_type_code: '',
+        subcategory_id: subcategoryId,
+        subcategory_label: type.subcategory_label || subcategoryCatalogLabel(subcategoryId),
+      };
+    }
+    insert = {
+      _id: stableSchemeId(wall, { itemType, subcategoryId }),
+      ...insert,
+      template,
+      next_seq: 1,
+      active: input.active !== false,
+      seeded_by: 'manual-override',
+      created_date: new Date(),
+    };
+    try {
+      const inserted = await schemes.insertOne(insert);
+      return { ...insert, _id: inserted.insertedId };
+    } catch (error) {
+      if (error && error.code === 11000) fail('That SKU scheme override already exists.', 409);
+      throw error;
+    }
+  });
+  return { scheme: presentScheme(doc), warnings: validation.warnings };
 }
 
 async function update(req) {
@@ -460,18 +485,30 @@ async function update(req) {
   if (!validation.ok) {
     fail('The SKU template is not usable: ' + validation.errors.join(' '));
   }
-  const result = await req.db.collection(COLLECTION).findOneAndUpdate(
-    { _id: id, ...wall },
-    {
-      $set: {
-        template,
-        active: input.active !== false,
-        updated_date: new Date(),
+  const normalized = { licenseId: c.license, branchId: c.branchId };
+  const doc = await itemBarcodes.withWriteLock(normalized, async () => {
+    const schemes = req.db.collection(COLLECTION);
+    const existing = await schemes.findOne({ _id: id, ...wall });
+    if (!existing || !existing._id) fail('The SKU scheme was not found in this branch.', 404);
+    if (!isDefaultScheme(existing)) {
+      const branchDefault = await schemes.findOne({ ...wall, item_type: null, subcategory_id: null });
+      if (branchDefault && normalizeTemplate(branchDefault.template) === template) {
+        fail('This template is already the business default - deactivate the override instead of duplicating the default.', 409);
+      }
+    }
+    const result = await schemes.findOneAndUpdate(
+      { _id: id, ...wall },
+      {
+        $set: {
+          template,
+          active: input.active !== false,
+          updated_date: new Date(),
+        },
       },
-    },
-    { returnDocument: 'after' }
-  );
-  const doc = result && (result.value || result);
+      { returnDocument: 'after' }
+    );
+    return result && (result.value || result);
+  });
   if (!doc || !doc._id) fail('The SKU scheme was not found in this branch.', 404);
   return { scheme: presentScheme(doc), warnings: validation.warnings };
 }
@@ -508,9 +545,15 @@ module.exports = {
   validateTemplate,
   fragment,
   render,
+  defaultTemplate,
+  stableSchemeId,
   seedSchemes,
+  resolveScheme,
+  effectiveTemplates,
+  configureBusinessSchemes,
   generateSku,
   list,
+  create,
   update,
   generate,
 };

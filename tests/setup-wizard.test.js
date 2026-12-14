@@ -26,13 +26,13 @@ const CATALOG = {
     {
       id: 'garment-apparel',
       label: 'Garment & Apparel Stores',
+      suggestedSkuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
       subcategories: [
         {
           id: 'inner-wear',
           label: 'Inner Wear',
           categories: ['Inner Wear'],
           itemTypeCount: 7,
-          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
           itemTypes: [{ name: 'Bra', code: 'BRA', variantFields: ['brand', 'size', 'colour'], hsn: '6212', gstRule: 'apparel-threshold' }],
         },
         {
@@ -40,7 +40,6 @@ const CATALOG = {
           label: 'Readymade Store',
           categories: ['Readymade'],
           itemTypeCount: 6,
-          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
           itemTypes: [{ name: 'Shirt', code: 'SHT', variantFields: ['brand', 'size', 'colour'], hsn: '6205', gstRule: 'apparel-threshold' }],
         },
       ],
@@ -54,7 +53,6 @@ const CATALOG = {
           label: 'Footwear Store',
           categories: ['Footwear'],
           itemTypeCount: 5,
-          skuScheme: '{type}-{brand}-{size}-{seq:3}',
           itemTypes: [{ name: 'Shoe', code: 'SHO', variantFields: ['size'] }],
         },
       ],
@@ -256,39 +254,65 @@ test('expanding is purely presentational - the subcategory checkbox still select
   } finally { window.close(); }
 });
 
-test('each subcategory shows its SKU scheme inline, editable, prefilled with the catalog default', async () => {
+test('one business SKU editor has a live example and adopts the vertical suggestion until edited', async () => {
   const { window } = boot();
   try {
     await flush();
     const d = window.document;
-    const inputs = d.querySelectorAll('#sw_catalog .sku-scheme-input');
-    assert.ok(inputs.length >= 3, 'one scheme input per subcategory');
-    const inner = d.querySelector('.sku-scheme-input[data-subcategory="inner-wear"]');
-    assert.equal(inner.value, '{type}-{brand}-{colour}-{size}-{seq:3}', 'prefilled with the default');
-    assert.equal(inner.getAttribute('data-default'), '{type}-{brand}-{colour}-{size}-{seq:3}');
-    const example = inner.closest('.sku-scheme-edit').querySelector('small');
-    assert.match(example.textContent, /BRA-BRND-BL-38-001/,
-      'the live example makes the universal brand segment visible');
-    inner.value = '{type}-{brand}-{seq:4}';
-    inner.dispatchEvent(new window.Event('input'));
-    assert.match(example.textContent, /BRA-BRND-0001/, 'the example follows inline edits');
-    inner.value = '{type}-{brand}-{colour}-{size}-{seq:3}';
-    /* untouched inputs send no override */
-    assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {});
-    /* editing a SELECTED subcategory's template produces an override */
-    inner.value = '{type}-{size}-{seq:4}';
+    assert.equal(d.querySelectorAll('#sw_catalog .sku-scheme-input').length, 0,
+      'subcategory rows no longer carry repeated inline scheme editors');
+    const input = d.getElementById('sw_sku_default');
+    assert.ok(input, 'one business-level editor');
+    assert.equal(input.value, '{type}-{seq:4}', 'catalog default before a business is chosen');
+    assert.match(d.getElementById('sw_sku_example').textContent, /BRA-0001/);
+    input.value = '{type}-{seq:5}';
+    input.dispatchEvent(new window.Event('input'));
+    assert.match(d.getElementById('sw_sku_example').textContent, /BRA-00001/, 'the example follows edits');
+    input.value = '{type}-{seq:4}';
+    input.dispatchEvent(new window.Event('input'));
     d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
+    assert.equal(input.value, '{type}-{seq:4}', 'an operator edit is never overwritten by the suggestion');
+  } finally { window.close(); }
+});
+
+test('an untouched business default adopts the apparel brand/colour/size suggestion', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
+    const input = d.getElementById('sw_sku_default');
+    assert.equal(input.value, '{type}-{brand}-{colour}-{size}-{seq:3}');
+    assert.match(d.getElementById('sw_sku_example').textContent, /BRA-BRND-BL-38-001/,
+      'the live example makes the universal brand segment visible');
+  } finally { window.close(); }
+});
+
+test('the advanced affordance adds, replaces and removes subcategory overrides', async () => {
+  const { window } = boot();
+  try {
+    await flush();
+    const d = window.document;
+    d.querySelector('#sw_catalog input[type=checkbox][value="inner-wear"]').click();
+    const select = d.getElementById('sw_override_subcategory');
+    assert.equal(select.value, 'inner-wear', 'selected subcategory is offered');
+    assert.equal(d.getElementById('sw_override_template').value, '{type}-{brand}-{colour}-{size}-{seq:3}',
+      'the vertical suggestion seeds the exception editor');
+    d.getElementById('sw_override_template').value = '{type}-{size}-{seq:4}';
+    d.getElementById('sw_override_add').click();
     assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {
       'inner-wear': '{type}-{size}-{seq:4}',
     });
-    /* an edited but UNSELECTED subcategory sends nothing */
-    const shoe = d.querySelector('.sku-scheme-input[data-subcategory="footwear-store"]');
-    shoe.value = '{type}-{seq:5}';
+    const row = d.querySelector('.sku-override-row[data-subcategory="inner-wear"]');
+    assert.match(row.textContent, /Inner Wear/);
+    /* re-adding replaces rather than duplicating */
+    d.getElementById('sw_override_template').value = '{type}-{colour}-{seq:4}';
+    d.getElementById('sw_override_add').click();
+    assert.equal(d.querySelectorAll('.sku-override-row[data-subcategory="inner-wear"]').length, 1);
     assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {
-      'inner-wear': '{type}-{size}-{seq:4}',
-    }, 'unselected edit ignored');
-    /* a blanked input is no override, never an empty template */
-    inner.value = '';
+      'inner-wear': '{type}-{colour}-{seq:4}',
+    });
+    d.querySelector('.sku-override-row[data-subcategory="inner-wear"]').remove();
     assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {});
   } finally { window.close(); }
 });
@@ -413,9 +437,9 @@ test('submit posts the full wizard payload once, with a stable setup_id', async 
     d.getElementById('sw_shop_gstin').value = '22AAAAA0000A1Z5';
     d.querySelector('#sw_catalog input[type=checkbox]').click();
     d.getElementById('sw_header').value = 'Corner Textiles';
-    /* edit the selected subcategory's scheme so the payload carries it */
-    const schemeInput = d.querySelector('.sku-scheme-input[data-subcategory="inner-wear"]');
-    schemeInput.value = '{type}-{size}-{seq:4}';
+    /* add one explicit subcategory exception so the payload carries it */
+    d.getElementById('sw_override_template').value = '{type}-{size}-{seq:4}';
+    d.getElementById('sw_override_add').click();
     window.PosnicSetup.showStep(5);
     await window.PosnicSetup.submit();
     const posts = requests.filter((r) => r.url.includes('api/install/wizard'));
@@ -430,8 +454,10 @@ test('submit posts the full wizard payload once, with a stable setup_id', async 
     assert.equal(body.admin.password, 'Owner!pass194');
     assert.equal(body.admin.password_confirm, 'Owner!pass194');
     assert.deepEqual(body.businessCategories, ['inner-wear']);
+    assert.equal(body.skuSchemeDefault, '{type}-{brand}-{colour}-{size}-{seq:3}',
+      'the one business-level pattern travels separately');
     assert.deepEqual(body.skuSchemeOverrides, { 'inner-wear': '{type}-{size}-{seq:4}' },
-      'the edited template travels as a per-subcategory override');
+      'the added template travels as an explicit subcategory override');
     assert.equal(body.printDesign.paper, 'thermal');
     assert.equal(body.printDesign.header, 'Corner Textiles');
     /* recovery codes shown once, and the login link carries the username */

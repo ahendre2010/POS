@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Kode batang ini muncul di lebih dari satu baris yang ditempel.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Kode batang ini belum ada pada item yang cocok - konfirmasi akan melampirkannya sebagai kode batang alternatif.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Nama produk ini muncul di lebih dari satu baris yang ditempel - gabungkan baris tersebut atau ganti namanya.",
-  "Your role cannot change goods receipts.": "Peran Anda tidak dapat mengubah penerimaan barang."
+  "Your role cannot change goods receipts.": "Peran Anda tidak dapat mengubah penerimaan barang.",
+  "The SKU schemes could not be saved: ": "Skema SKU tidak dapat disimpan: "
 }

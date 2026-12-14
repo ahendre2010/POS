@@ -36,14 +36,23 @@
             .setup-catalog { max-height: 320px; overflow-y: auto; border: 1px solid #eae8e8; border-radius: 6px; padding: 10px 14px; }
             .setup-catalog .vertical { margin-bottom: 8px; }
             .setup-catalog small { color: #777; margin-left: 6px; }
-            .setup-scheme-row { border: 1px solid #eae8e8; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; }
-            .setup-scheme-row code { background: #f2f4fa; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
+            .setup-scheme-default { border: 1px solid #e3e6f0; border-radius: 6px; padding: 12px 14px; margin: 12px 0; background: #fafbff; }
+            .setup-scheme-default input, .setup-scheme-override-editor input { font-family: monospace; }
+            .setup-scheme-overrides { margin: 0 0 12px; }
+            .setup-scheme-overrides summary { cursor: pointer; color: #506fe4; font-size: 14px; }
+            .setup-scheme-override-editor { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(170px, 1.4fr) auto; gap: 8px; margin: 10px 0; }
+            .sku-override-row { display: flex; align-items: center; gap: 8px; border: 1px solid #eae8e8; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+            .sku-override-row code { flex: 1; background: #f2f4fa; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
             .setup-recovery { background: #fff8e6; border: 1px solid #f0d98c; border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
             .setup-recovery code { display: inline-block; background: #fff; border: 1px solid #e3d5a1; border-radius: 4px; padding: 3px 8px; margin: 3px 4px; font-size: 14px; letter-spacing: .03em; }
             .setup-cred-fields { border-top: 1px dashed #d9dcea; margin-top: 16px; padding-top: 12px; }
             .setup-note { color: #666; font-size: 13.5px; }
             .form-group { margin-bottom: 1.4rem !important; }
             input.form-control, select.form-control { border: 1px solid #eae8e8; }
+            @media (max-width: 520px) {
+                .setup-scheme-override-editor { grid-template-columns: 1fr; }
+                .sku-override-row { align-items: flex-start; flex-wrap: wrap; }
+            }
         </style>
     </head>
     <body class="vertical-layout">
@@ -140,13 +149,26 @@
                         </div>
                     </section>
 
-                    <!-- Step 3: business categories. Each line of business
-                         expands to the item types it seeds and the SKU code
-                         pattern it will use - editable inline, so the old
-                         read-only SKU review step is this step now. -->
+                    <!-- Step 3: business categories plus ONE business-level
+                         SKU pattern. Subcategory exceptions are an advanced
+                         opt-in, not a form repeated under every row. -->
                     <section class="setup-step" data-step="3" aria-label="What do you sell?" data-t-aria-label="lang_setup_step_categories">
                         <h5><lang class="lang_setup_step_categories">What do you sell?</lang></h5>
-                        <p class="setup-note"><lang class="lang_setup_categories_note">Pick every line of business you stock. Expand one to see the item types it seeds and adjust the item code pattern it will use - you can change all of it later.</lang></p>
+                        <p class="setup-note"><lang class="lang_setup_categories_note">Pick every line of business you stock. Expand one to see the item types it seeds. Choose one item code pattern for the business; add an exception only when a line genuinely needs one.</lang></p>
+                        <div class="setup-scheme-default">
+                            <label for="sw_sku_default"><lang class="lang_setup_business_sku_pattern">Business item code pattern</lang></label>
+                            <input type="text" class="form-control" id="sw_sku_default" maxlength="120" spellcheck="false">
+                            <small class="setup-note" id="sw_sku_example"></small>
+                        </div>
+                        <details class="setup-scheme-overrides" id="sw_scheme_advanced">
+                            <summary><lang class="lang_setup_sku_override_advanced">Advanced: add a subcategory exception</lang></summary>
+                            <div class="setup-scheme-override-editor">
+                                <select id="sw_override_subcategory" class="form-control" aria-label="Subcategory" data-t-aria-label="lang_subcategory_title"></select>
+                                <input type="text" class="form-control" id="sw_override_template" maxlength="120" spellcheck="false" aria-label="Exception item code pattern" data-t-aria-label="lang_setup_override_pattern">
+                                <button type="button" class="btn btn-outline-primary" id="sw_override_add"><lang class="lang_setup_add_sku_override">Add exception</lang></button>
+                            </div>
+                            <div id="sw_override_rows" class="setup-scheme-override-rows"></div>
+                        </details>
                         <div id="sw_catalog" class="setup-catalog catalog-tree"></div>
                     </section>
 

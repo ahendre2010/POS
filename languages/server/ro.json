@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Acest cod de bare apare pe mai multe rânduri lipite.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Acest cod de bare nu este încă pe articolul potrivit - confirmarea îl atașează ca cod de bare alternativ.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Acest nume de produs apare pe mai multe rânduri lipite - combinați rândurile sau redenumiți unul.",
-  "Your role cannot change goods receipts.": "Rolul dumneavoastră nu poate schimba intrarea mărfurilor."
+  "Your role cannot change goods receipts.": "Rolul dumneavoastră nu poate schimba intrarea mărfurilor.",
+  "The SKU schemes could not be saved: ": "Schemele SKU nu au putut fi salvate: "
 }

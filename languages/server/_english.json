@@ -2458,6 +2458,9 @@
   "The SKU matches an existing item, but this barcode is not on it - confirm the same product to attach the barcode, or create a new item.": [
     "src/services/purchase-intake.js"
   ],
+  "The SKU schemes could not be saved: ": [
+    "src/services/install-wizard.service.js"
+  ],
   "The assistant could not place this dish. Fill it in by hand.": [
     "src/services/ai-dish-facts.js"
   ],

@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "ברקוד זה מופיע ביותר משורה אחת מודבקת.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ברקוד זה עדיין לא נמצא בפריט המותאם - אישור מצרף אותו כברקוד חלופי.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "שם מוצר זה מופיע ביותר משורה מודבקת אחת - שלבו את השורות או שנה שם אחת.",
-  "Your role cannot change goods receipts.": "התפקיד שלך לא יכול לשנות את קבלות הסחורה."
+  "Your role cannot change goods receipts.": "התפקיד שלך לא יכול לשנות את קבלות הסחורה.",
+  "The SKU schemes could not be saved: ": "לא ניתן היה לשמור את סכימות ה-SKU: "
 }

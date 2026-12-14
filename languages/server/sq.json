@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Ky barkod shfaqet në më shumë se një rresht të ngjitur.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ky barkod nuk është ende në artikullin e përputhur - duke konfirmuar e bashkëngjit atë si një barkod alternativ.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Ky emër produkti shfaqet në më shumë se një rresht të ngjitur - kombinoni rreshtat ose riemërtoni njërin.",
-  "Your role cannot change goods receipts.": "Roli juaj nuk mund të ndryshojë faturat e mallrave."
+  "Your role cannot change goods receipts.": "Roli juaj nuk mund të ndryshojë faturat e mallrave.",
+  "The SKU schemes could not be saved: ": "Skemat SKU nuk mund të ruheshin: "
 }

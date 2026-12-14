@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Þetta strikamerki birtist á fleiri en einni límdu línu.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Þetta strikamerki er ekki enn á hlutnum sem samsvarar - sem staðfestir að það festir það sem varastrikamerkjamerki.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Þetta vöruheiti birtist á fleiri en einni límdri línu - sameinaðu línurnar eða endurnefna eina.",
-  "Your role cannot change goods receipts.": "Hlutverk þitt getur ekki breytt vörumóttöku."
+  "Your role cannot change goods receipts.": "Hlutverk þitt getur ekki breytt vörumóttöku.",
+  "The SKU schemes could not be saved: ": "Ekki var hægt að vista SKU kerfin: "
 }

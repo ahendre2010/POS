@@ -70,24 +70,28 @@ Grades are architecture grades, not a judgment of product value. A module can be
 
 ## 3. SKU schemes and template generation
 
-- **Architecture grade: C** - parsing/rendering are focused, but one 516-line service also owns validation, seeding, tenant reads, generation, sequence lanes, permission checks and route handlers; lazy singleton catalog access and hidden database state make isolated testing harder.
-- **Purpose:** branch-configurable SKU templates such as `{type}-{brand}-{colour}-{size}-{seq:3}`, installation-local sequence lanes, collision burn-and-retry, and explicit operator consent before a generated SKU fills a blank field.
+- **Architecture grade: C** - template rendering and installation-local sequence persistence are separate focused modules, but the scheme service still orchestrates seeding, tenant reads, generation, permission checks and route handlers; lazy singleton catalog access and hidden database state make isolated testing harder.
+- **Purpose:** one branch/business-default SKU template such as `{type}-{brand}-{colour}-{size}-{seq:3}` with explicit item-type or subcategory overrides, installation-local sequence lanes, collision burn-and-retry, and explicit operator consent before a generated SKU fills a blank field.
 - **Files owned:**
   - `api/src/services/sku-schemes.js`
+  - `api/src/services/sku-template.js`
+  - `api/src/services/sku-sequence-lanes.js`
+  - `api/src/services/sku-scheme-identity.js`
   - `api/src/routes/sku-schemes.routes.js`
   - `api/src/db/migrations/sku-scheme-backstops.js`
+  - `api/src/db/migrations/sku-scheme-business-default.js`
   - fork registration in `api/src/routes/index.js` and `api/src/db/migrations/index.js`
   - SKU UI portions of `frontend/static/script/js/modules/js/item-settings-report.js`, `purchase_intake.js`, `quick_items.js`, and `settings_write.html`
 - **Data written and sync classification:**
-  - `sku_schemes` (`branch`): template per item type plus nullable branch default.
+  - `sku_schemes` (`branch`): one nullable-target business default plus explicit item-type/subcategory override templates. New rows use deterministic logical-target ids so independent offline creations converge as one document.
   - `sku_scheme_counters` (`local`): per-installation sequence lanes keyed by scheme and installation/license lane. Never replay or last-write-merge these counters.
-  - `item_types` (`branch`) are read to seed schemes; not written by this module.
+  - `item_types` (`branch`) are read for type/subcategory resolution; migration 006 removes their obsolete embedded scheme hints.
   - `items` (`existing branch lane`) receive generated SKU values only through normal item/batch writes.
-- **Settings introduced:** Inventory Settings -> SKU schemes; per-type scheme activation/editing. Schemes are business configuration, not a Features-card switch.
-- **Permissions and routes:** `GET /api/items/skuSchemes` requires item read; `PUT /api/items/skuSchemes/:id` requires branch write; `POST /api/items/generate-sku` requires item write. The isolated router is deliberately mounted before the legacy parameterised `/items/:id` route.
+- **Settings introduced:** Inventory Settings -> SKU schemes; prominent business-default editing plus optional subcategory/item-type override creation and activation. Schemes are business configuration, not a Features-card switch.
+- **Permissions and routes:** `GET /api/items/skuSchemes` requires item read; `POST /api/items/skuSchemes` and `PUT /api/items/skuSchemes/:id` require branch write; `POST /api/items/generate-sku` requires item write. The isolated router is deliberately mounted before the legacy parameterised `/items/:id` route.
 - **External dependencies:** MongoDB only. No external package or service.
 - **Upstream files touched:** routes index/migration index, item settings UI, intake UIs, sync collection manifest and translation catalogs.
-- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `tests/setup-item-types-attributes.test.js`, `tests/purchase-intake-sku.test.js`.
+- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/setup-item-types-attributes.test.js`, `tests/catalog-seeding-settings.test.js`, `tests/purchase-intake-sku.test.js`.
 - **Known limitations / maintenance notes:**
   - Migration 005 creates best-effort unique indexes and collapses legacy duplicates; inspect production/index build failures before assuming the backstop exists.
   - Concurrent seeding can still hit duplicate-key errors because insert conflicts are not converted to re-reads.
@@ -97,7 +101,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 ## 4. Business catalog, item types and catalog seeding
 
 - **Architecture grade: C** - the service has one clear job and accepts an injectable database in key paths, but it bypasses repository/domain write paths for three collections, keeps static data in a hidden module cache, seeds non-transactionally, and its name-based idempotency does not survive multi-installation convergence.
-- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and SKU templates for first-run and later inventory setup.
+- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU override suggestion for first-run and later inventory setup.
 - **Files owned:**
   - `api/src/services/business-catalog.js`
   - `api/src/data/business-catalog.json`
@@ -109,7 +113,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `categories` (`existing branch lane`): exact-name additive seed rows and variant-axis metadata.
   - `variants` (`existing branch lane`): shared Colour/Size masters and values.
   - `item_types` (`branch`): type records with variant fields, HSN and GST rule metadata.
-  - `sku_schemes` (`branch`) are lazily materialized from item types by the scheme service rather than written wholesale by the catalog service.
+  - `sku_schemes` (`branch`) are written separately by the wizard/settings scheme service as one business default plus explicit overrides; catalog seeding never copies templates onto item types.
 - **Settings introduced:** Inventory Settings -> Business types/catalog seeding tree. No independent feature switch; applying a selected subcategory is the operator action.
 - **Permissions and routes:** authenticated `GET /api/setup/catalog` and `/item-types`; `POST /api/setup/seed-catalog` requires branch write. The unauthenticated install copy is only the static menu (`GET /api/install/catalog`).
 - **External dependencies:** static committed JSON and MongoDB. The taxonomy itself has no live external dependency.

@@ -41,4 +41,9 @@ module.exports = [
     description: 'Collapse duplicate SKU schemes, add unique backstops, seed local sequence lanes',
     up: require('./sku-scheme-backstops'),
   },
+  {
+    id: '006-sku-scheme-business-default',
+    description: 'Collapse redundant item-type SKU schemes into the business default or subcategory overrides',
+    up: require('./sku-scheme-business-default'),
+  },
 ];

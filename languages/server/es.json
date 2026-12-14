@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Este código de barras aparece en más de una fila pegada.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Este código de barras aún no está en el artículo coincidente; al confirmarlo, se adjunta como un código de barras alternativo.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "El nombre de este producto aparece en más de una fila pegada: combine las filas o cambie el nombre de una.",
-  "Your role cannot change goods receipts.": "Su función no puede modificar las entradas de mercancías."
+  "Your role cannot change goods receipts.": "Su función no puede modificar las entradas de mercancías.",
+  "The SKU schemes could not be saved: ": "No se pudieron guardar los esquemas de SKU: "
 }

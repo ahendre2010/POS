@@ -21,7 +21,7 @@ test('the isolated SKU router exposes exactly the preserved item-prefixed endpoi
   const paths = router.stack
     .filter((layer) => layer.route)
     .map((layer) => `${Object.keys(layer.route.methods)[0]} ${layer.route.path}`);
-  expect(paths).toEqual(['get /skuSchemes', 'put /skuSchemes/:id', 'post /generate-sku']);
+  expect(paths).toEqual(['get /skuSchemes', 'post /skuSchemes', 'put /skuSchemes/:id', 'post /generate-sku']);
 });
 
 test('the hot legacy item router no longer owns SKU scheme routes', () => {
@@ -74,7 +74,7 @@ test('authentication is endpoint-specific so public item storefront routes still
      endpoints themselves. */
   expect(router.stack.some((layer) => !layer.route)).toBe(false);
   const endpoints = router.stack.filter((layer) => layer.route);
-  expect(endpoints.length).toBe(3);
+  expect(endpoints.length).toBe(4);
   for (const layer of endpoints) {
     expect(layer.route.stack.some((handler) => handler.handle === protect)).toBe(true);
   }

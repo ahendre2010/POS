@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Tento čiarový kód sa zobrazuje vo viac ako jednom prilepenom riadku.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tento čiarový kód ešte nie je na zhodnej položke – po potvrdení sa pripojí ako alternatívny čiarový kód.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Tento názov produktu sa zobrazuje vo viac ako jednom prilepenom riadku – skombinujte riadky alebo jeden premenujte.",
-  "Your role cannot change goods receipts.": "Vaša rola nemôže meniť príjemky tovaru."
+  "Your role cannot change goods receipts.": "Vaša rola nemôže meniť príjemky tovaru.",
+  "The SKU schemes could not be saved: ": "Schémy SKU sa nepodarilo uložiť: "
 }

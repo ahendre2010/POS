@@ -83,22 +83,30 @@ async function itemTypes(req, res) {
   if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
   const rows = await db
     .collection('item_types')
-    .find({ ...wall, del_status: { $nin: [1, '1', true] } }, { projection: { name: 1, code: 1, variant_fields: 1, sizes: 1, hsn: 1, gst_rule: 1, sku_scheme: 1, subcategory_label: 1, categories: 1 } })
+    .find({ ...wall, del_status: { $nin: [1, '1', true] } }, { projection: { name: 1, code: 1, variant_fields: 1, sizes: 1, hsn: 1, gst_rule: 1, sku_scheme: 1, subcategory_id: 1, subcategory_label: 1, categories: 1 } })
     .sort({ name: 1 })
     .limit(500)
     .toArray();
   /* A scheme segment is an intake question even when the field is not a
-     controlled variant master. Existing shops seeded before brand appeared
-     in variant_fields therefore still expose it here, derived from the
-     type's scheme (or the branch scheme when one has already been saved).
-     This is read-time presentation, not a migration or a rewrite of the
-     shop's catalog. */
+     controlled variant master. Resolution is the generator's own order:
+     item-type override, subcategory override, business default. The old
+     embedded per-type catalog hint is deliberately not consulted here -
+     migration 006 either promoted a genuinely different one into an explicit
+     override or discarded it as a duplicate of the default. */
+  const skuSchemes = require('../services/sku-schemes');
   const schemes = await db
     .collection('sku_schemes')
-    .find({ ...wall, active: { $ne: false } }, { projection: { item_type: 1, template: 1 } })
-    .limit(500)
+    .find(wall, { projection: { item_type: 1, subcategory_id: 1, template: 1, active: 1 } })
+    .limit(1000)
     .toArray();
-  const schemeByType = new Map(schemes.map((scheme) => [String(scheme.item_type || ''), scheme.template]));
+  /* A read endpoint must not lazily write configuration. Before the wizard
+     or migration has materialized the default row, present the catalog
+     fallback virtually; the first actual generation still owns creating the
+     persistent scheme under its write lock. */
+  if (!schemes.some((scheme) => !scheme.item_type && !scheme.subcategory_id)) {
+    schemes.push({ item_type: null, subcategory_id: null, template: skuSchemes.defaultTemplate(), active: true });
+  }
+  const effective = skuSchemes.effectiveTemplates(rows, schemes);
   const fieldsInScheme = (template) => {
     const fields = [];
     for (const match of String(template || '').matchAll(/\{([a-z]+)(?::\d+)?\}/g)) {
@@ -107,10 +115,17 @@ async function itemTypes(req, res) {
     return fields;
   };
   return ok(res, rows.map((r) => {
-    const template = schemeByType.get(String(r._id)) || r.sku_scheme || schemeByType.get('') || '';
+    const scheme = effective.get(String(r._id));
+    const template = scheme ? scheme.template : '';
     const variantFields = Array.isArray(r.variant_fields) ? r.variant_fields : [];
     const attributeFields = [...new Set([...fieldsInScheme(template), ...variantFields])];
-    return { ...r, _id: String(r._id), sku_scheme: template || r.sku_scheme, attribute_fields: attributeFields };
+    return {
+      ...r,
+      _id: String(r._id),
+      sku_scheme: template,
+      sku_scheme_scope: scheme ? (scheme.item_type ? 'item-type' : scheme.subcategory_id ? 'subcategory' : 'default') : '',
+      attribute_fields: attributeFields,
+    };
   }));
 }
 

@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Ez a vonalkód egynél több beillesztett sorban jelenik meg.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ez a vonalkód még nem szerepel az egyező tételen – a megerősítéssel alternatív vonalkódként csatolja.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Ez a terméknév egynél több beillesztett sorban jelenik meg – egyesítse a sorokat, vagy nevezzen át egyet.",
-  "Your role cannot change goods receipts.": "Az Ön szerepe nem módosíthatja az árubevételeket."
+  "Your role cannot change goods receipts.": "Az Ön szerepe nem módosíthatja az árubevételeket.",
+  "The SKU schemes could not be saved: ": "Az SKU-sémákat nem sikerült elmenteni: "
 }

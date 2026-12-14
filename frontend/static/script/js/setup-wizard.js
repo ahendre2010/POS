@@ -130,6 +130,7 @@
     }
     if (step === 3) {
       if (!selectedCategories().length) return t('Pick at least one line of business.');
+      if (!value('sw_sku_default')) return t('Choose the business item code pattern.');
       return null;
     }
     return null;
@@ -159,8 +160,9 @@
 
   /* The catalog tree: verticals expand to their subcategories, and each
      subcategory expands to the item types it will seed (with the HSN and
-     GST rule hints that say what the type really is) plus its SKU scheme
-     template as an editable input. Expansion is purely presentational -
+     GST rule hints that say what the type really is). SKU ownership is the
+     one business editor above the tree, not an input repeated per row.
+     Expansion is purely presentational -
      selection stays the subcategory checkbox, exactly the granularity the
      seed understands. Native <details>/<summary> stays the keyboard-operable
      disclosure control; the explicit leading arrow keeps the affordance on
@@ -182,11 +184,142 @@
       .replace(/\{seq:(\d+)\}/g, (match, width) => '1'.padStart(Number(width) || 3, '0'));
   }
 
+  function firstCatalogType(catalog) {
+    for (const vertical of (catalog && catalog.verticals) || []) {
+      for (const sub of vertical.subcategories || []) {
+        if ((sub.itemTypes || []).length) return sub.itemTypes[0];
+      }
+    }
+    return { code: 'ABC' };
+  }
+
+  function updateDefaultExample() {
+    const input = $('sw_sku_default');
+    const example = $('sw_sku_example');
+    if (!input || !example) return;
+    const template = input.value.trim();
+    example.textContent = template
+      ? t('e.g.') + ' ' + schemeExample(template, firstCatalogType(PosnicSetup.catalog))
+      : '';
+  }
+
+  function verticalById(id) {
+    return ((PosnicSetup.catalog && PosnicSetup.catalog.verticals) || []).find((v) => v.id === id) || null;
+  }
+
+  function subcategoryRecord(id) {
+    for (const vertical of (PosnicSetup.catalog && PosnicSetup.catalog.verticals) || []) {
+      const hit = (vertical.subcategories || []).find((sub) => sub.id === id);
+      if (hit) return { vertical, sub: hit };
+    }
+    return null;
+  }
+
+  /* The first vertical with a meaningful pattern is the best business-level
+     starting point while the operator has not touched the default. A garment
+     shop therefore starts with brand/colour/size; a grocery stays simple. */
+  function applyVerticalDefaultSuggestion() {
+    const input = $('sw_sku_default');
+    if (!input || input.getAttribute('data-touched') === '1') return;
+    for (const box of document.querySelectorAll('#sw_catalog input[type=checkbox]:checked')) {
+      const vertical = verticalById(box.getAttribute('data-vertical'));
+      if (vertical && vertical.suggestedSkuScheme) {
+        input.value = vertical.suggestedSkuScheme;
+        updateDefaultExample();
+        return;
+      }
+    }
+  }
+
+  function refreshOverrideChoices() {
+    const select = $('sw_override_subcategory');
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = '';
+    const chosen = selectedCategories();
+    for (const id of chosen) {
+      const found = subcategoryRecord(id);
+      if (!found) continue;
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = found.sub.label;
+      select.appendChild(option);
+    }
+    if (chosen.includes(current)) select.value = current;
+    prefillOverrideTemplate();
+    /* Rows for a subcategory the operator unselected are inert and removed
+       here rather than travelling silently in the payload. */
+    document.querySelectorAll('#sw_override_rows .sku-override-row').forEach((row) => {
+      if (!chosen.includes(row.getAttribute('data-subcategory'))) row.remove();
+    });
+  }
+
+  function prefillOverrideTemplate() {
+    const select = $('sw_override_subcategory');
+    const template = $('sw_override_template');
+    if (!select || !template) return;
+    const row = document.querySelector('#sw_override_rows .sku-override-row[data-subcategory="' + select.value + '"]');
+    if (row) {
+      template.value = row.getAttribute('data-template') || '';
+      return;
+    }
+    const found = subcategoryRecord(select.value);
+    template.value = (found && found.vertical.suggestedSkuScheme) || value('sw_sku_default');
+  }
+
+  function addSchemeOverride() {
+    const select = $('sw_override_subcategory');
+    const templateInput = $('sw_override_template');
+    if (!select || !templateInput || !select.value) return;
+    const template = templateInput.value.trim();
+    if (!template) return;
+    const existing = document.querySelector('#sw_override_rows .sku-override-row[data-subcategory="' + select.value + '"]');
+    if (existing) existing.remove();
+    const found = subcategoryRecord(select.value);
+    const row = document.createElement('div');
+    row.className = 'sku-override-row';
+    row.setAttribute('data-subcategory', select.value);
+    row.setAttribute('data-template', template);
+    const label = document.createElement('span');
+    label.textContent = (found ? found.sub.label : select.value) + ': ';
+    const code = document.createElement('code');
+    code.textContent = template;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-sm btn-light sku-override-remove';
+    remove.textContent = t('Remove');
+    remove.addEventListener('click', () => row.remove());
+    row.appendChild(label);
+    row.appendChild(code);
+    row.appendChild(remove);
+    $('sw_override_rows').appendChild(row);
+  }
+
+  function bindSchemeEditor() {
+    const input = $('sw_sku_default');
+    if (!input || input.getAttribute('data-bound') === '1') return;
+    input.setAttribute('data-bound', '1');
+    input.addEventListener('input', () => {
+      input.setAttribute('data-touched', '1');
+      updateDefaultExample();
+    });
+    const select = $('sw_override_subcategory');
+    if (select) select.addEventListener('change', prefillOverrideTemplate);
+    const add = $('sw_override_add');
+    if (add) add.addEventListener('click', addSchemeOverride);
+  }
+
   function renderCatalog(catalog) {
     PosnicSetup.catalog = catalog;
     const host = $('sw_catalog');
     if (!host) return;
     host.innerHTML = '';
+    bindSchemeEditor();
+    const defaultInput = $('sw_sku_default');
+    if (defaultInput && !defaultInput.getAttribute('data-touched')) {
+      defaultInput.value = catalog.defaultSkuScheme || '{type}-{seq:4}';
+    }
+    updateDefaultExample();
     for (const vertical of catalog.verticals || []) {
       const group = document.createElement('details');
       group.className = 'vertical';
@@ -213,6 +346,10 @@
            input, which would otherwise bubble up through the summary. */
         label.addEventListener('click', (event) => event.stopPropagation());
         box.addEventListener('click', (event) => event.stopPropagation());
+        box.addEventListener('change', () => {
+          refreshOverrideChoices();
+          applyVerticalDefaultSuggestion();
+        });
         label.appendChild(box);
         label.appendChild(document.createTextNode(sub.label));
         const count = document.createElement('small');
@@ -240,31 +377,6 @@
           }
           body.appendChild(list);
         }
-        /* The SKU scheme template, editable inline: this input is what
-           replaced the old read-only review step. The catalog default is
-           the prefilled value; an untouched input sends no override. */
-        const schemeRow = document.createElement('label');
-        schemeRow.className = 'sku-scheme-edit';
-        schemeRow.appendChild(document.createTextNode(t('Item code pattern') + ' '));
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'sku-scheme-input';
-        input.setAttribute('data-subcategory', sub.id);
-        input.setAttribute('data-default', sub.skuScheme || '');
-        input.value = sub.skuScheme || '';
-        input.maxLength = 120;
-        input.spellcheck = false;
-        schemeRow.appendChild(input);
-        const example = document.createElement('small');
-        const firstType = types[0];
-        example.textContent = firstType ? 'e.g. ' + schemeExample(input.value, firstType) : '';
-        input.addEventListener('input', () => {
-          example.textContent = firstType && input.value.trim()
-            ? 'e.g. ' + schemeExample(input.value, firstType)
-            : '';
-        });
-        schemeRow.appendChild(example);
-        body.appendChild(schemeRow);
         subDetails.appendChild(body);
         group.appendChild(subDetails);
       }
@@ -272,19 +384,16 @@
     }
   }
 
-  /* Per-subcategory template overrides for the submit: only for SELECTED
-     subcategories, only where the operator actually changed the template,
-     and a blanked input means "no override" rather than a broken empty
-     template the server would have to refuse. */
+  /* Explicit subcategory exceptions only. Rows for unselected subcategories
+     are removed when the checkbox changes; the selected check stays as a
+     second line of defence for the payload. */
   function collectSchemeOverrides() {
     const chosen = new Set(selectedCategories());
     const overrides = {};
-    document.querySelectorAll('#sw_catalog .sku-scheme-input').forEach((input) => {
-      const sub = input.getAttribute('data-subcategory');
-      if (!chosen.has(sub)) return;
-      const edited = String(input.value || '').trim();
-      const original = input.getAttribute('data-default') || '';
-      if (edited && edited !== original) overrides[sub] = edited;
+    document.querySelectorAll('#sw_override_rows .sku-override-row').forEach((row) => {
+      const sub = row.getAttribute('data-subcategory');
+      const template = String(row.getAttribute('data-template') || '').trim();
+      if (chosen.has(sub) && template) overrides[sub] = template;
     });
     return overrides;
   }
@@ -339,6 +448,7 @@
         password_confirm: value('sw_password_confirm'),
       },
       businessCategories: selectedCategories(),
+      skuSchemeDefault: value('sw_sku_default'),
       skuSchemeOverrides: collectSchemeOverrides(),
       printDesign: {
         paper: value('sw_paper') || 'thermal',
@@ -660,6 +770,9 @@
   PosnicSetup.validateStep = validateStep;
   PosnicSetup.renderCatalog = renderCatalog;
   PosnicSetup.collectSchemeOverrides = collectSchemeOverrides;
+  PosnicSetup.addSchemeOverride = addSchemeOverride;
+  PosnicSetup.refreshOverrideChoices = refreshOverrideChoices;
+  PosnicSetup.updateDefaultExample = updateDefaultExample;
   PosnicSetup.loadStates = loadStates;
   PosnicSetup.loadCurrencies = loadCurrencies;
   PosnicSetup.autoSelectCurrency = autoSelectCurrency;

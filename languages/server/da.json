@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Denne stregkode vises på mere end én indsat række.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Denne stregkode er ikke på den matchede vare endnu - bekræftelse vedhæfter den som en alternativ stregkode.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Dette produktnavn vises på mere end én indsat række - kombiner rækkerne eller omdøb én.",
-  "Your role cannot change goods receipts.": "Din rolle kan ikke ændre varemodtagelser."
+  "Your role cannot change goods receipts.": "Din rolle kan ikke ændre varemodtagelser.",
+  "The SKU schemes could not be saved: ": "SKU-skemaerne kunne ikke gemmes: "
 }

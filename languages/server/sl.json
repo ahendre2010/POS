@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Ta črtna koda se pojavi v več kot eni prilepljeni vrstici.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Te črtne kode še ni na ujemajočem se artiklu – s potrditvijo jo pripnete kot nadomestno črtno kodo.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "To ime izdelka se pojavi v več kot eni prilepljeni vrstici – združite vrstice ali eno preimenujte.",
-  "Your role cannot change goods receipts.": "Vaša vloga ne more spremeniti prejemov blaga."
+  "Your role cannot change goods receipts.": "Vaša vloga ne more spremeniti prejemov blaga.",
+  "The SKU schemes could not be saved: ": "Shem SKU ni bilo mogoče shraniti: "
 }

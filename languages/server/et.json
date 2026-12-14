@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "See vöötkood kuvatakse rohkem kui ühel kleebitud real.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "See vöötkood ei ole veel sobitatud üksusel – kinnitamine lisab selle alternatiivse vöötkoodina.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "See tootenimi esineb rohkem kui ühel kleebitud real – ühendage read või nimetage üks ümber.",
-  "Your role cannot change goods receipts.": "Teie roll ei saa muuta kaubakviitungeid."
+  "Your role cannot change goods receipts.": "Teie roll ei saa muuta kaubakviitungeid.",
+  "The SKU schemes could not be saved: ": "SKU skeeme ei saanud salvestada: "
 }

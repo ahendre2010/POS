@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "Msimbopau huu unaonekana kwenye zaidi ya safu mlalo moja iliyobandikwa.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Msimbopau huu bado hauko kwenye kipengee kinacholingana - ukithibitisha huiambatisha kama msimbopau mbadala.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "Jina la bidhaa hii linaonekana kwenye zaidi ya safu mlalo moja iliyobandikwa - unganisha safu mlalo au ubadilishe jina moja.",
-  "Your role cannot change goods receipts.": "Jukumu lako haliwezi kubadilisha risiti za bidhaa."
+  "Your role cannot change goods receipts.": "Jukumu lako haliwezi kubadilisha risiti za bidhaa.",
+  "The SKU schemes could not be saved: ": "Mipango ya SKU haikuweza kuhifadhiwa: "
 }

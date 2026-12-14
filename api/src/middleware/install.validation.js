@@ -238,13 +238,24 @@ const validateWizard = [
     .isLength({ max: 32 })
     .withMessage('shop.gstin must be a short string'),
 
-  /* Per-subcategory SKU template overrides, edited inline on the wizard's
-     catalog step. Unlike the GSTIN these ARE blocking: a template that
-     cannot produce unique SKUs seeds broken schemes into a brand-new shop,
-     and the operator is right there on the step that edits them - naming
-     the problem is a correction, not a dead end. Overrides for subcategories
-     the operator did not pick are ignored by the seed, but still validated
-     here so a mangled template never travels silently. */
+  /* One business-level SKU default plus optional subcategory exceptions.
+     Unlike the GSTIN these ARE blocking: a template that cannot produce
+     unique SKUs seeds broken schemes into a brand-new shop, and the operator
+     is right there on the step that edits them - naming the problem is a
+     correction, not a dead end. */
+  body('skuSchemeDefault')
+    .optional({ nullable: true })
+    .isString()
+    .isLength({ max: 120 })
+    .withMessage('The business SKU scheme must be a short string')
+    .bail()
+    .custom((template) => {
+      if (!String(template || '').trim()) return true;
+      const { validateTemplate } = require('../services/sku-template');
+      const result = validateTemplate(template);
+      if (!result.ok) throw new Error(`Business SKU scheme: ${result.errors.join(' ')}`);
+      return true;
+    }),
   body('skuSchemeOverrides').optional({ nullable: true }).isObject(),
   body('skuSchemeOverrides.*')
     .isString()
@@ -252,7 +263,7 @@ const validateWizard = [
     .withMessage('SKU scheme templates must be short strings')
     .bail()
     .custom((template, { path }) => {
-      const { validateTemplate } = require('../services/sku-schemes');
+      const { validateTemplate } = require('../services/sku-template');
       const result = validateTemplate(template);
       if (!result.ok) {
         const key = String(path || '').replace(/^skuSchemeOverrides\.?/, '') || 'template';

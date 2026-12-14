@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "บาร์โค้ดนี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "บาร์โค้ดนี้ไม่ได้อยู่ในรายการที่ตรงกัน - เป็นการยืนยันว่าแนบเป็นบาร์โค้ดสำรอง",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "ชื่อผลิตภัณฑ์นี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว - รวมแถวหรือเปลี่ยนชื่อหนึ่งแถว",
-  "Your role cannot change goods receipts.": "บทบาทของคุณไม่สามารถเปลี่ยนการรับสินค้าได้"
+  "Your role cannot change goods receipts.": "บทบาทของคุณไม่สามารถเปลี่ยนการรับสินค้าได้",
+  "The SKU schemes could not be saved: ": "ไม่สามารถบันทึกโครงร่าง SKU ได้: "
 }

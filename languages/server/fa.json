@@ -1016,5 +1016,6 @@
   "This barcode appears on more than one pasted row.": "این بارکد در بیش از یک ردیف چسبانده شده ظاهر می شود.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "این بارکد هنوز روی مورد منطبق نیست - تأیید آن را به عنوان بارکد جایگزین پیوست می کند.",
   "This product name appears on more than one pasted row - combine the rows or rename one.": "این نام محصول در بیش از یک ردیف چسبانده شده ظاهر می شود - ردیف ها را ترکیب کنید یا نام یکی را تغییر دهید.",
-  "Your role cannot change goods receipts.": "نقش شما نمی تواند رسید کالا را تغییر دهد."
+  "Your role cannot change goods receipts.": "نقش شما نمی تواند رسید کالا را تغییر دهد.",
+  "The SKU schemes could not be saved: ": "طرح های SKU را نمی توان ذخیره کرد: "
 }

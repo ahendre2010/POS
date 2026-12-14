@@ -127,20 +127,55 @@
         PosnicPro.put({url:'items/expiryReminders/preference',data:JSON.stringify({enabled:$('#expiry_reminders_enabled').prop('checked'),days:days})},function(r){button.prop('disabled',false);if(r.type!=='success'){failed();return;}PosnicPro.alert('success',PosnicPro.i18n.t('lang_expiry_preferences_saved','Expiry reminder settings saved.'));PosnicPro.expiryReminders.refresh();},function(){button.prop('disabled',false);failed();});
     });
     /* ---------------------------------------------------------------
-       SKU schemes (retail-onboarding design section 3): the per-item-type
-       templates purchase intake uses when it suggests SKUs for blank
-       fields. This tab is where a shop reads and edits them - the Features
-       grid stays switches-only. The list shows the template, the next
-       sequence the generator will hand out, and a save per scheme; the
-       server validates and refuses a template that cannot stay unique. */
+       SKU schemes: ONE business default, prominent first, and exceptions
+       only where a subcategory or item type genuinely differs. The Features
+       grid stays switches-only; this inventory page owns the policy. */
     function skuSchemesFailed() {
         PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_schemes_load_failed', 'Could not load the SKU schemes. Please try again.'));
     }
-    function renderSkuSchemes(schemes, canManage) {
+    function skuSchemeExample(template, typeCode) {
+        return String(template || '')
+            .replace(/\{type\}/g, typeCode || 'ABC')
+            .replace(/\{brand\}/g, 'BRND')
+            .replace(/\{colour\}/g, 'BL')
+            .replace(/\{size\}/g, '38')
+            .replace(/\{seq:(\d+)\}/g, function (match, width) { return '1'.padStart(Number(width) || 3, '0'); });
+    }
+    function refreshSkuDefaultExample() {
+        var first = ($('#sku_override_subcategory option:first').data('code') || 'ABC');
+        $('#sku_default_example').text($('#sku_default_template').val() ? 'e.g. ' + skuSchemeExample($('#sku_default_template').val(), first) : '');
+    }
+    function renderSkuSchemes(data, canManage) {
+        data = data || {};
+        var schemes = data.schemes || [];
+        var branchDefault = data.defaultScheme || schemes.filter(function (s) { return s.scope === 'default'; })[0] || null;
+        if (branchDefault) {
+            $('#sku_default_panel').attr('data-scheme-id', branchDefault.id);
+            $('#sku_default_template').val(branchDefault.template).prop('disabled', !canManage);
+            $('#sku_default_active').prop('checked', branchDefault.active !== false).prop('disabled', !canManage);
+            $('#sku_default_next').text(branchDefault.next_seq);
+            $('#sku_default_save').prop('disabled', !canManage);
+        }
+        var typeBySub = {};
+        (data.itemTypes || []).forEach(function (type) {
+            if (!type.subcategory_id) return;
+            if (!typeBySub[type.subcategory_id]) typeBySub[type.subcategory_id] = { label: type.subcategory_label || type.subcategory_id, code: type.code || 'ABC' };
+        });
+        var existingSubcategories = {};
+        schemes.forEach(function (scheme) { if (scheme.scope === 'subcategory') existingSubcategories[scheme.subcategory_id] = true; });
+        var select = $('#sku_override_subcategory').empty();
+        Object.keys(typeBySub).sort(function (a, b) { return typeBySub[a].label.localeCompare(typeBySub[b].label); }).forEach(function (id) {
+            if (existingSubcategories[id]) return;
+            $('<option></option>').val(id).text(typeBySub[id].label).attr('data-code', typeBySub[id].code).appendTo(select);
+        });
+        $('#sku_override_add,#sku_override_template,#sku_override_subcategory').prop('disabled', !canManage || !select.find('option').length);
+
         var host = $('#sku_scheme_rows').empty();
-        schemes.forEach(function (scheme) {
+        schemes.filter(function (scheme) { return scheme.scope !== 'default'; }).forEach(function (scheme) {
             var tr = $('<tr></tr>').attr('data-scheme-id', scheme.id);
-            var label = scheme.item_type ? scheme.item_type_name : PosnicPro.i18n.t('lang_sku_scheme_branch_default', 'Branch default');
+            var label = scheme.scope === 'subcategory'
+                ? (scheme.subcategory_label || scheme.subcategory_id) + ' · ' + PosnicPro.i18n.t('lang_subcategory_title', 'Subcategory')
+                : scheme.item_type_name + (scheme.subcategory_label ? ' · ' + scheme.subcategory_label : '');
             $('<td></td>').text(label + (scheme.item_type_code ? ' (' + scheme.item_type_code + ')' : '')).appendTo(tr);
             $('<td></td>').append($('<input type="text" class="form-control form-control-sm sku-scheme-template">')
                 .val(scheme.template).prop('disabled', !canManage)).appendTo(tr);
@@ -150,6 +185,10 @@
                 .text(PosnicPro.i18n.t('lang_save_title', 'Save')).prop('disabled', !canManage)).appendTo(tr);
             host.append(tr);
         });
+        if (!host.children().length) {
+            host.append($('<tr></tr>').append($('<td colspan="5" class="text-muted"></td>').text(PosnicPro.i18n.t('lang_no_sku_overrides', 'No overrides - the business default applies everywhere.'))));
+        }
+        refreshSkuDefaultExample();
         $('#sku_scheme_status').text(canManage ? '' : PosnicPro.i18n.t('lang_item_settings_admin', 'An administrator can change item settings.'));
     }
     function loadSkuSchemes() {
@@ -158,25 +197,57 @@
         PosnicPro.get({ url: 'items/skuSchemes' }, function (response) {
             if (response.type !== 'success' || !response.data) { $('#sku_scheme_status').text(''); skuSchemesFailed(); return; }
             $('#sku_scheme_status').text('');
-            renderSkuSchemes(response.data.schemes || [], response.data.canManage);
+            renderSkuSchemes(response.data, response.data.canManage);
         }, function () { $('#sku_scheme_status').text(''); skuSchemesFailed(); });
     }
-    $(document).on('shown.bs.tab', 'a[href="#inv-sub-sku-schemes"]', loadSkuSchemes);
-    $(document).on('click', '.sku-scheme-save', function () {
-        var button = $(this).prop('disabled', true);
-        var tr = $(this).closest('tr');
-        var payload = {
-            template: tr.find('.sku-scheme-template').val(),
-            active: tr.find('.sku-scheme-active').prop('checked')
-        };
-        PosnicPro.put({ url: 'items/skuSchemes/' + tr.attr('data-scheme-id'), data: JSON.stringify(payload) }, function (response) {
-            button.prop('disabled', false);
+    function saveSkuScheme(id, payload, button) {
+        PosnicPro.put({ url: 'items/skuSchemes/' + id, data: JSON.stringify(payload) }, function (response) {
+            if (button) button.prop('disabled', false);
             if (response.type !== 'success') {
                 PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
                 return;
             }
             var warnings = (response.data && response.data.warnings) || [];
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_sku_scheme_saved', 'SKU scheme saved.') + (warnings.length ? ' ' + warnings.join(' ') : ''));
+            loadSkuSchemes();
+        }, function () {
+            if (button) button.prop('disabled', false);
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
+        });
+    }
+    $(document).on('shown.bs.tab', 'a[href="#inv-sub-sku-schemes"]', loadSkuSchemes);
+    $(document).on('input', '#sku_default_template', refreshSkuDefaultExample);
+    $(document).on('click', '#sku_default_save', function () {
+        var button = $(this).prop('disabled', true);
+        saveSkuScheme($('#sku_default_panel').attr('data-scheme-id'), {
+            template: $('#sku_default_template').val(),
+            active: $('#sku_default_active').prop('checked')
+        }, button);
+    });
+    $(document).on('click', '.sku-scheme-save', function () {
+        var button = $(this).prop('disabled', true);
+        var tr = $(this).closest('tr');
+        saveSkuScheme(tr.attr('data-scheme-id'), {
+            template: tr.find('.sku-scheme-template').val(),
+            active: tr.find('.sku-scheme-active').prop('checked')
+        }, button);
+    });
+    $(document).on('click', '#sku_override_add', function () {
+        var button = $(this).prop('disabled', true);
+        var payload = {
+            subcategory_id: $('#sku_override_subcategory').val(),
+            template: $('#sku_override_template').val(),
+            active: true
+        };
+        PosnicPro.post({ url: 'items/skuSchemes', data: JSON.stringify(payload) }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success') {
+                PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
+                return;
+            }
+            $('#sku_override_template').val('');
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_sku_override_added', 'SKU override added.'));
+            loadSkuSchemes();
         }, function () {
             button.prop('disabled', false);
             PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
@@ -204,15 +275,22 @@
         var host = $('#catalog_seed_tree').empty();
         (menu.verticals || []).forEach(function (vertical) {
             /* Verticals expand to subcategories; each subcategory expands to
-               the item types it would seed - name, HSN hint, GST rule - and
-               the SKU scheme it carries, read-only here because editing
-               schemes lives in the SKU schemes tab above. Native details/
+               the item types it would seed - name, HSN hint, GST rule. At
+               most one vertical-level SKU suggestion is shown as advice;
+               scheme ownership and editing live in the SKU schemes tab above.
+               Native details/
                summary keeps the disclosure keyboard-operable and
                presentational: the checkbox is still the only thing the seed
                reads, while the explicit leading arrow stays inline with the
                row it expands. */
             var box = $('<details class="catalog-vertical mb-2"></details>').appendTo(host);
             $('<summary class="catalog-tree-summary font-weight-bold"></summary>').append(disclosureArrow(), document.createTextNode(vertical.label)).appendTo(box);
+            if (vertical.suggestedSkuScheme) {
+                $('<div class="small text-muted ml-4 mb-1 catalog-vertical-scheme"></div>')
+                    .text(PosnicPro.i18n.t('lang_catalog_suggested_sku_scheme', 'Suggested exception pattern') + ': ')
+                    .append($('<code></code>').text(vertical.suggestedSkuScheme))
+                    .appendTo(box);
+            }
             (vertical.subcategories || []).forEach(function (sub) {
                 var subDetails = $('<details class="catalog-subcategory-details"></details>').appendTo(box);
                 var summary = $('<summary class="catalog-tree-summary"></summary>').appendTo(subDetails);
@@ -241,12 +319,6 @@
                         if (hints.length) text += ' - ' + hints.join(', ');
                         $('<li></li>').text(text).appendTo(list);
                     });
-                }
-                if (sub.skuScheme) {
-                    $('<div class="catalog-subcategory-scheme"></div>')
-                        .text(PosnicPro.i18n.t('lang_catalog_sku_scheme', 'Item code pattern') + ': ')
-                        .append($('<code></code>').text(sub.skuScheme))
-                        .appendTo(body);
                 }
             });
         });
