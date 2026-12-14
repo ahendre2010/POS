@@ -214,6 +214,39 @@
                 return false;
             }
 
+            /* The keyboard path (Enter in price or quantity) is the same
+               save() - these checks are the difference between the Add
+               button's validation and no validation. The server refuses
+               the same numbers; catching them here keeps the item out of
+               the cart BEFORE the write, with the focus on the culprit. */
+            var numericCheck = [
+                ['#qa_selling_price', 'selling price'],
+                ['#qa_company_price', 'cost price'],
+                ['#qa_mrp_price', 'MRP']
+            ];
+            for (var n = 0; n < numericCheck.length; n++) {
+                var raw = $.trim($(numericCheck[n][0]).val() || '');
+                if (raw !== '' && (!isFinite(Number(raw)) || Number(raw) < 0)) {
+                    PosnicPro.alert('error', 'Enter a valid non-negative ' + numericCheck[n][1] + '.');
+                    $(numericCheck[n][0]).focus();
+                    return false;
+                }
+            }
+            var qtyRaw = $.trim($('#qa_quantity').val() || '');
+            if (qtyRaw !== '') {
+                var qtyNum = Number(qtyRaw);
+                if (!isFinite(qtyNum) || qtyNum < 0) {
+                    PosnicPro.alert('error', PosnicPro.i18n.t('lang_enter_a_valid_non_negative_quantity', 'Enter a valid non-negative quantity.'));
+                    $('#qa_quantity').focus();
+                    return false;
+                }
+                if (qtyNum > 10000000) {
+                    PosnicPro.alert('error', 'The quantity ' + qtyNum + ' is not a realistic stock count. Check the number and try again.');
+                    $('#qa_quantity').focus();
+                    return false;
+                }
+            }
+
             var $cat = $('#qa_category').find('option:selected');
             var $unit = $('#qa_unit').find('option:selected');
             var $tax = $('#qa_tax').find('option:selected');
@@ -467,6 +500,30 @@
         typeEngine().suggestSku(typeId, attributes, function (data) {
             if (!bulkGeneratedEditable(sku)) return; // the operator typed while the server thought
             sku.val(data.sku).attr('data-generated', '1');
+            /* The SKU column lives behind 'More columns' - writing a value
+               into a hidden cell is the same as not showing it at all. The
+               status column mirrors the suggestion until the row is saved
+               or the operator edits the cell, so the generated identifier
+               is always visible BEFORE the write. */
+            if (!sku.is(':visible')) {
+                var mirror = sku.closest('tr').find('.bulk-status');
+                if (mirror.length && !$.trim(mirror.text() || '')) {
+                    mirror.text('SKU: ' + data.sku).css('color', '#6c757d')
+                        .attr('data-sku-mirror', '1');
+                }
+            }
+            /* The product's own 16-character guidance is the server's live
+               warning - a generated code longer than that risks not fitting
+               labels and scanners. Saying nothing while silently writing an
+               over-long SKU is how the guidance became decoration. */
+            var warns = (data && data.warnings) || [];
+            if (warns.length) {
+                var warner = sku.closest('tr').find('.bulk-status');
+                if (warner.length) {
+                    warner.text($.trim(warner.text() || '') + ( $.trim(warner.text() || '') ? ' · ' : '') + warns.join(' '))
+                        .css('color', '#856404');
+                }
+            }
         }, function () {
             /* A generation failure is quiet here, never a block: the SKU cell
                stays editable and the batch can still be saved with typed or
@@ -592,6 +649,15 @@
                 cell.show();
                 if (!cell.find('select.bulk-type').length) {
                     cell.html(bulkTypeSelectHtml() + '<span class="bulk-attrs"></span>');
+                } else {
+                    /* A reseed mid-sitting brings types the existing selects
+                       never heard of. Refresh the options in place, keeping
+                       each row's own choice - rebuilding wholesale would
+                       throw away selections already made. */
+                    var sel = cell.find('select.bulk-type');
+                    var chosen = sel.val();
+                    sel.html($(bulkTypeSelectHtml()).html());
+                    if (chosen) sel.val(chosen);
                 }
             });
         },
@@ -669,7 +735,31 @@
                 if (!$row.next('tr').length && $.trim($(this).val()) !== '') {
                     PosnicPro.bulkitems.addRows(1);
                 }
+                /* Typing again is the correction: a red 'Nothing to save' or
+                   'fix the rows' banner from the previous attempt is about a
+                   grid that no longer exists, and leaving it up next to the
+                   operator's new work reads as if the correction failed. */
+                $('#bulk_status').empty();
             });
+
+            /* A batch typed from paper is work a refresh must not eat in
+               silence. Unsaved rows arm the browser's leave confirmation;
+               once every content row is saved the grid is evidence, not a
+               draft, and the warning stands down. */
+            if (!PosnicPro.bulkitems._unloadArmed) {
+                PosnicPro.bulkitems._unloadArmed = true;
+                window.addEventListener('beforeunload', function (event) {
+                    var dirty = false;
+                    $('#bulk_rows tr').each(function () {
+                        if ($(this).data('saved')) return;
+                        var f = PosnicPro.bulkitems.rowFields($(this));
+                        if (COLUMNS.some(function (col) { return !!f[col]; })) dirty = true;
+                    });
+                    if (!dirty) return;
+                    event.preventDefault();
+                    event.returnValue = '';
+                });
+            }
 
             /*
              * Enter walks the row and sprouts the next one at the end.
@@ -790,7 +880,10 @@
 
             var entries = PosnicPro.bulkitems.collectEntries();
             if (!entries.length) {
-                PosnicPro.bulkitems.status('error',
+                /* Not an error red: on a grid whose rows are already saved
+                   this is simply the truth, and painting it as a failure
+                   overwrites the green success the operator just earned. */
+                PosnicPro.bulkitems.status('info',
                     PosnicPro.i18n.t('lang_bulk_nothing_to_save', 'Nothing to save - every row with a name is already in.'));
                 return;
             }
@@ -932,8 +1025,11 @@
                     return;
                 }
                 NUMERIC_COLUMNS.forEach(function (col) {
-                    if (e.fields[col] && isNaN(parseFloat(e.fields[col]))) {
+                    if (!e.fields[col]) return;
+                    if (isNaN(parseFloat(e.fields[col]))) {
                         mark(e, col, PosnicPro.i18n.t('lang_bulk_not_a_number', 'not a number'));
+                    } else if (parseFloat(e.fields[col]) < 0) {
+                        mark(e, col, PosnicPro.i18n.t('lang_bulk_not_negative', 'cannot be negative'));
                     }
                 });
                 if (e.fields.barcode) {
@@ -1020,9 +1116,34 @@
                 if (r.status === 'created' || r.status === 'existing') {
                     e.$tr.data('saved', true);
                     e.$tr.find('.bulk-cell').prop('readonly', true).css('background', '#f6f6f6');
+                    /* Lock EVERYTHING, not only the text cells: the type
+                       select and its attribute inputs feed the same item,
+                       and an editable-looking control whose edits silently
+                       go nowhere is a lie. A saved row is evidence, not a
+                       form. */
+                    e.$tr.find('select.bulk-type, .bulk-attr').prop('disabled', true)
+                        .css('background', '#f6f6f6');
+                    /* Write the server's authoritative identifiers back into
+                       the row: a generated SKU or barcode the operator never
+                       saw typed must be readable in the locked row, exactly
+                       as it now exists in the catalogue. */
+                    if (r.itemid) {
+                        var skuCell = e.$tr.find('input[data-col="sku"]');
+                        if (skuCell.length && !$.trim(skuCell.val() || '')) skuCell.val(r.itemid);
+                    }
+                    if (r.barcode_id) {
+                        var bcCell = e.$tr.find('input[data-col="barcode"]');
+                        if (bcCell.length && !$.trim(bcCell.val() || '')) bcCell.val(r.barcode_id);
+                    }
                     if (r.status === 'created') {
                         created++;
-                        e.$tr.find('.bulk-status').text('').removeAttr('title');
+                        var ids = [];
+                        if (r.itemid) ids.push('SKU ' + r.itemid);
+                        if (r.barcode_id) ids.push('barcode ' + r.barcode_id);
+                        e.$tr.find('.bulk-status')
+                            .text(ids.length ? ids.join(' · ') : '')
+                            .css('color', '#155724')
+                            .removeAttr('title').removeAttr('data-sku-mirror');
                     } else {
                         existing++;
                         e.$tr.find('.bulk-status')
@@ -1144,6 +1265,8 @@
                         saved++;
                         e.$tr.data('saved', true);
                         e.$tr.find('.bulk-cell').prop('readonly', true).css('background', '#f6f6f6');
+                        e.$tr.find('select.bulk-type, .bulk-attr').prop('disabled', true)
+                            .css('background', '#f6f6f6');
                         e.$tr.find('.bulk-status').text('').removeAttr('title');
                     } else {
                         failed++;

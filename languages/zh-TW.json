@@ -5793,5 +5793,9 @@
   "lang_subcategory_title": "子類別",
   "lang_setup_categories_note": "選擇您庫存的每一項業務。展開一項即可查看其播種的項目類型。為業務選擇一項碼型；僅當一行確實需要例外時才添加例外。",
   "lang_sku_scheme_default_note": "只要不存在活動覆蓋，就會套用業務預設值。儲存使範本生效；無法使用的會被拒絕。",
-  "lang_sku_schemes_help": "一種業務預設模式適用於每種項目類型。僅針對真正需要不同模式的子類別或項目類型新增覆蓋。段：{type}項目類型代碼、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常數文字。字母 O 和 I 永遠不會出現在產生的值中，因此列印的標籤永遠不會與數字 0 和 1 混淆。將結果保持在 16 個字元或更少。"
+  "lang_sku_schemes_help": "一種業務預設模式適用於每種項目類型。僅針對真正需要不同模式的子類別或項目類型新增覆蓋。段：{type}項目類型代碼、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常數文字。字母 O 和 I 永遠不會出現在產生的值中，因此列印的標籤永遠不會與數字 0 和 1 混淆。將結果保持在 16 個字元或更少。",
+  "lang_bulk_not_negative": "不能為負數",
+  "lang_intake_supplier_blocking": "在提交之前選擇該批次的供應商 - 如果沒有供應商，則無法儲存採購訂單。",
+  "lang_po_receive_margin": "成本利潤率 % - 建議售價",
+  "lang_enter_a_valid_non_negative_quantity": "輸入有效的非負數量。"
 }

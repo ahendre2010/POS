@@ -5793,5 +5793,9 @@
   "lang_subcategory_title": "子类别",
   "lang_setup_categories_note": "选择您库存的每一项业务。展开一项即可查看其播种的项目类型。为业务选择一项码型；仅当一行确实需要例外时才添加例外。",
   "lang_sku_scheme_default_note": "只要不存在活动覆盖，就会应用业务默认值。保存使模板生效；无法使用的会被拒绝。",
-  "lang_sku_schemes_help": "一种业务默认模式适用于每种项目类型。仅针对真正需要不同模式的子类别或项目类型添加覆盖。段：{type}项目类型代码、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常量文本。字母 O 和 I 永远不会出现在生成的值中，因此打印的标签永远不会与数字 0 和 1 混淆。将结果保持在 16 个字符或更少。"
+  "lang_sku_schemes_help": "一种业务默认模式适用于每种项目类型。仅针对真正需要不同模式的子类别或项目类型添加覆盖。段：{type}项目类型代码、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常量文本。字母 O 和 I 永远不会出现在生成的值中，因此打印的标签永远不会与数字 0 和 1 混淆。将结果保持在 16 个字符或更少。",
+  "lang_bulk_not_negative": "不能为负数",
+  "lang_intake_supplier_blocking": "在提交之前选择该批次的供应商 - 如果没有供应商，则无法保存采购订单。",
+  "lang_po_receive_margin": "成本利润率 % - 建议售价",
+  "lang_enter_a_valid_non_negative_quantity": "输入有效的非负数量。"
 }

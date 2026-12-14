@@ -830,9 +830,15 @@ PosnicPro.purchaseIntake = (function () {
         host.append(table);
 
         var unresolved = (data.rows || []).some(function (r) { return r.status === 'error' || r.status === 'needs-review'; });
-        $('#po_intake_commit_btn').prop('disabled', unresolved || !state.reviewToken);
+        /* A missing supplier is a BLOCKING problem, not a footnote: the
+           purchase order cannot exist without one, so 'Review clean' with
+           an enabled Commit was a lie the click itself had to correct. */
+        var supplierMissing = !!(data.supplier && data.supplier.status !== 'existing');
+        $('#po_intake_commit_btn').prop('disabled', unresolved || supplierMissing || !state.reviewToken);
         if (unresolved) {
             host.append('<small class="text-muted">' + esc(t('lang_intake_resolve_first', 'Resolve the flagged rows, then review again. Nothing has been written.')) + '</small>');
+        } else if (supplierMissing) {
+            host.append('<small class="text-danger">' + esc(t('lang_intake_supplier_blocking', 'Choose a supplier for this batch before committing - a purchase order cannot be saved without one.')) + '</small>');
         } else {
             host.append('<small class="text-success">' + esc(t('lang_intake_ready', 'Review clean - commit writes the items and one purchase order together.')) + '</small>');
         }
@@ -1078,6 +1084,31 @@ PosnicPro.purchaseIntake = (function () {
     $(document).on('change', '#po_intake_gen_barcode', function () {
         invalidateReview();
     });
+
+    /*
+     * Rows keyed in from a physical supplier sheet are work. A browser
+     * refresh or crash used to discard the whole unreviewed batch without a
+     * word - the grid reverted to empty and the intake panel closed. The
+     * browser's own leave confirmation is the honest floor: it cannot save
+     * the rows, but it never lets them go silently. A committed batch is
+     * evidence, not a draft, and no longer warns.
+     */
+    if (!window.__poIntakeUnloadArmed) {
+        window.__poIntakeUnloadArmed = true;
+        window.addEventListener('beforeunload', function (event) {
+            if (state.committed) return;
+            var dirty = false;
+            $('#po_intake_rows tr').each(function () {
+                if (dirty) return;
+                $(this).find('input[data-col], .po-intake-attr').each(function () {
+                    if ($.trim($(this).val() || '')) { dirty = true; return false; }
+                });
+            });
+            if (!dirty) return;
+            event.preventDefault();
+            event.returnValue = '';
+        });
+    }
 
     return {
         toggle: toggle,

@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Underkategori",
   "lang_setup_categories_note": "Välj varje bransch du har i lager. Expandera en för att se objekttyperna som den frön. Välj ett artikelkodmönster för verksamheten; lägg till ett undantag endast när en linje verkligen behöver ett.",
   "lang_sku_scheme_default_note": "Affärsstandarden gäller där det inte finns någon aktiv åsidosättning. Att spara validerar mallen; en oanvändbar nekas.",
-  "lang_sku_schemes_help": "Ett affärsstandardmönster gäller för varje artikeltyp. Lägg till en åsidosättning endast för en underkategori eller objekttyp som verkligen behöver ett annat mönster. Segment:{type}objekttypskod,{brand},{colour},{size}, {seq:3} den nollstoppade sekvensen och konstant text. Bokstäverna O och I visas aldrig i genererade värden, så en utskriven tagg förväxlas aldrig med siffrorna 0 och 1. Behåll resultatet på 16 tecken eller färre."
+  "lang_sku_schemes_help": "Ett affärsstandardmönster gäller för varje artikeltyp. Lägg till en åsidosättning endast för en underkategori eller objekttyp som verkligen behöver ett annat mönster. Segment:{type}objekttypskod,{brand},{colour},{size}, {seq:3} den nollstoppade sekvensen och konstant text. Bokstäverna O och I visas aldrig i genererade värden, så en utskriven tagg förväxlas aldrig med siffrorna 0 och 1. Behåll resultatet på 16 tecken eller färre.",
+  "lang_bulk_not_negative": "kan inte vara negativ",
+  "lang_intake_supplier_blocking": "Välj en leverantör för denna batch innan du binder dig - en inköpsorder kan inte sparas utan en.",
+  "lang_po_receive_margin": "Marginal % på kostnad - föreslår försäljningspriser",
+  "lang_enter_a_valid_non_negative_quantity": "Ange en giltig icke-negativ kvantitet."
 }

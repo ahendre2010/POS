@@ -5871,5 +5871,9 @@
   "lang_subcategory_title": "Kitengo kidogo",
   "lang_setup_categories_note": "Chagua kila biashara unayohifadhi. Panua moja ili kuona kipengee kinatia mbegu. Chagua muundo wa msimbo wa bidhaa kwa biashara; ongeza ubaguzi tu wakati mstari unahitaji moja kwa kweli.",
   "lang_sku_scheme_default_note": "Chaguomsingi la biashara hutumika popote pale ambapo hakuna ubatilishaji unaoendelea. Kuhifadhi kunathibitisha kiolezo; isiyotumika inakataliwa.",
-  "lang_sku_schemes_help": "Mchoro mmoja chaguomsingi wa biashara hutumika kwa kila aina ya bidhaa. Ongeza ubatilishaji wa kitengo kidogo au aina ya kipengee ambacho kinahitaji mchoro tofauti kikweli. Sehemu: msimbo wa aina ya kipengee {type},{brand},{colour},{size}, {seq:3} mfuatano wa vipengee sifuri, na maandishi yasiyobadilika. Herufi O na mimi hazionekani kamwe katika thamani zinazozalishwa, kwa hivyo lebo iliyochapishwa haichanganyikiwi na tarakimu 0 na 1. Weka matokeo katika herufi 16 au chache zaidi."
+  "lang_sku_schemes_help": "Mchoro mmoja chaguomsingi wa biashara hutumika kwa kila aina ya bidhaa. Ongeza ubatilishaji wa kitengo kidogo au aina ya kipengee ambacho kinahitaji mchoro tofauti kikweli. Sehemu: msimbo wa aina ya kipengee {type},{brand},{colour},{size}, {seq:3} mfuatano wa vipengee sifuri, na maandishi yasiyobadilika. Herufi O na mimi hazionekani kamwe katika thamani zinazozalishwa, kwa hivyo lebo iliyochapishwa haichanganyikiwi na tarakimu 0 na 1. Weka matokeo katika herufi 16 au chache zaidi.",
+  "lang_bulk_not_negative": "haiwezi kuwa hasi",
+  "lang_intake_supplier_blocking": "Chagua mtoa huduma wa kundi hili kabla ya kujitoa - agizo la ununuzi haliwezi kuhifadhiwa bila moja.",
+  "lang_po_receive_margin": "Kiwango cha asilimia kwa gharama - inapendekeza bei za kuuza",
+  "lang_enter_a_valid_non_negative_quantity": "Weka kiasi halali kisicho hasi."
 }

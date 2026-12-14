@@ -5871,5 +5871,9 @@
   "lang_subcategory_title": "Sous-catégorie",
   "lang_setup_categories_note": "Choisissez chaque secteur d’activité que vous avez en stock. Développez-en un pour voir les types d’éléments qu’il génère. Choisissez un modèle de code d'article pour l'entreprise ; ajoutez une exception uniquement lorsqu'une ligne en a réellement besoin.",
   "lang_sku_scheme_default_note": "La valeur par défaut de l'entreprise s'applique partout où aucun remplacement actif n'existe. L'enregistrement valide le modèle ; un inutilisable est refusé.",
-  "lang_sku_schemes_help": "Un modèle métier par défaut s’applique à chaque type d’élément. Ajoutez un remplacement uniquement pour une sous-catégorie ou un type d'élément qui nécessite réellement un modèle différent. Segments : code de type d'élément {type},{brand},{colour},{size}, {seq:3} la séquence remplie de zéros et le texte constant. Les lettres O et I n'apparaissent jamais dans les valeurs générées, donc une étiquette imprimée n'est jamais confondue avec les chiffres 0 et 1. Conservez le résultat à 16 caractères ou moins."
+  "lang_sku_schemes_help": "Un modèle métier par défaut s’applique à chaque type d’élément. Ajoutez un remplacement uniquement pour une sous-catégorie ou un type d'élément qui nécessite réellement un modèle différent. Segments : code de type d'élément {type},{brand},{colour},{size}, {seq:3} la séquence remplie de zéros et le texte constant. Les lettres O et I n'apparaissent jamais dans les valeurs générées, donc une étiquette imprimée n'est jamais confondue avec les chiffres 0 et 1. Conservez le résultat à 16 caractères ou moins.",
+  "lang_bulk_not_negative": "ne peut pas être négatif",
+  "lang_intake_supplier_blocking": "Choisissez un fournisseur pour ce lot avant de vous engager - un bon de commande ne peut être sauvegardé sans un.",
+  "lang_po_receive_margin": "% de marge sur le coût - suggère les prix de vente",
+  "lang_enter_a_valid_non_negative_quantity": "Saisissez une quantité valide et non négative."
 }

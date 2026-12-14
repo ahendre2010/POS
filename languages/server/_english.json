@@ -388,6 +388,9 @@
   "Cancelling a sale requires POST": [
     "src/routes/sales.routes.js"
   ],
+  "Cannot receive ": [
+    "src/models/receiving.model.js"
+  ],
   "Card is required": [
     "src/services/authorization.service.js"
   ],
@@ -843,6 +846,9 @@
   ],
   "Enter a valid email address": [
     "app.js"
+  ],
+  "Enter a valid non-negative ": [
+    "src/repositories/item.repository.js"
   ],
   "Enter a valid non-negative purchase rate.": [
     "src/models/receiving.model.js"
@@ -1898,6 +1904,9 @@
   "Purchase order not found": [
     "src/repositories/purchase-order.repository.js"
   ],
+  "Purchase order not found for this receiving.": [
+    "src/models/receiving.model.js"
+  ],
   "Purchase order placed": [
     "src/repositories/purchase-order.repository.js"
   ],
@@ -2493,6 +2502,9 @@
   ],
   "The outlet total differs from the displayed bill. Review prices and charges before saving.": [
     "src/services/sale.service.js"
+  ],
+  "The quantity ": [
+    "src/services/purchase-intake.js"
   ],
   "The sale behind this invoice was not found": [
     "src/services/invoice-sync.js"

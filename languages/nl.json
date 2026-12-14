@@ -5883,5 +5883,9 @@
   "lang_subcategory_title": "Subcategory",
   "lang_setup_categories_note": "Kies elke branche waarin u actief bent. Vouw er één uit om de itemtypen te zien die erin worden geplaatst. Kies één artikelcodepatroon voor het bedrijf; voeg alleen een uitzondering toe als een regel er echt een nodig heeft.",
   "lang_sku_scheme_default_note": "De zakelijke standaard geldt overal waar er geen actieve overschrijving bestaat. Door op te slaan wordt de sjabloon gevalideerd; een onbruikbaar exemplaar wordt geweigerd.",
-  "lang_sku_schemes_help": "Voor elk artikeltype geldt één zakelijk standaardpatroon. Voeg alleen een overschrijving toe voor een subcategorie of itemtype dat echt een ander patroon nodig heeft. Segmenten:{type}itemtypecode,{brand},{colour},{size}, {seq:3} de nul-opgevulde reeks en constante tekst. De letters O en I verschijnen nooit in gegenereerde waarden, dus een afgedrukte tag wordt nooit verward met de cijfers 0 en 1. Houd het resultaat op 16 tekens of minder."
+  "lang_sku_schemes_help": "Voor elk artikeltype geldt één zakelijk standaardpatroon. Voeg alleen een overschrijving toe voor een subcategorie of itemtype dat echt een ander patroon nodig heeft. Segmenten:{type}itemtypecode,{brand},{colour},{size}, {seq:3} de nul-opgevulde reeks en constante tekst. De letters O en I verschijnen nooit in gegenereerde waarden, dus een afgedrukte tag wordt nooit verward met de cijfers 0 en 1. Houd het resultaat op 16 tekens of minder.",
+  "lang_bulk_not_negative": "kan niet negatief zijn",
+  "lang_intake_supplier_blocking": "Kies een leverancier voor deze batch voordat u zich vastlegt - zonder een inkooporder kan deze niet worden opgeslagen.",
+  "lang_po_receive_margin": "Marge% op kosten - suggereert verkoopprijzen",
+  "lang_enter_a_valid_non_negative_quantity": "Voer een geldige, niet-negatieve hoeveelheid in."
 }

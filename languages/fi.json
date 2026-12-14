@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Alaluokka",
   "lang_setup_categories_note": "Valitse jokainen varastossa oleva liiketoiminta. Laajenna yksi nähdäksesi tuotetyypit, joihin se alkaa. Valitse yritykselle yksi tuotekoodimalli; lisää poikkeus vain, kun rivi todella tarvitsee sellaisen.",
   "lang_sku_scheme_default_note": "Liiketoiminnan oletusasetus on voimassa aina, kun aktiivista ohitusta ei ole. Tallentaminen vahvistaa mallin; käyttökelvoton hylätään.",
-  "lang_sku_schemes_help": "Yksi yrityksen oletusmalli koskee jokaista tuotetyyppiä. Lisää ohitus vain alaluokalle tai nimiketyypille, joka todella tarvitsee erilaisen kuvion. Segmentit:{type}alkiotyyppinen koodi,{brand},{colour},{size}, {seq:3} nollatäytteinen sekvenssi ja vakioteksti. Kirjaimet O ja I eivät koskaan näy luoduissa arvoissa, joten tulostettua tunnistetta ei koskaan sekoita numeroihin 0 ja 1. Pidä tulos enintään 16 merkin pituisena."
+  "lang_sku_schemes_help": "Yksi yrityksen oletusmalli koskee jokaista tuotetyyppiä. Lisää ohitus vain alaluokalle tai nimiketyypille, joka todella tarvitsee erilaisen kuvion. Segmentit:{type}alkiotyyppinen koodi,{brand},{colour},{size}, {seq:3} nollatäytteinen sekvenssi ja vakioteksti. Kirjaimet O ja I eivät koskaan näy luoduissa arvoissa, joten tulostettua tunnistetta ei koskaan sekoita numeroihin 0 ja 1. Pidä tulos enintään 16 merkin pituisena.",
+  "lang_bulk_not_negative": "ei voi olla negatiivinen",
+  "lang_intake_supplier_blocking": "Valitse toimittaja tälle erälle ennen sitoutumista - ostotilausta ei voi tallentaa ilman sitä.",
+  "lang_po_receive_margin": "Margin % on cost - suggests selling prices",
+  "lang_enter_a_valid_non_negative_quantity": "Anna kelvollinen ei-negatiivinen määrä."
 }

@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Podkategorija",
   "lang_setup_categories_note": "Izberite vsako poslovno linijo, ki jo imate. Razširite enega, da si ogledate vrste elementov, ki jih seme. Izberite en vzorec kode artikla za podjetje; dodajte izjemo le, če jo vrstica resnično potrebuje.",
   "lang_sku_scheme_default_note": "Poslovna privzeta vrednost velja povsod, kjer ni aktivne preglasitve. Shranjevanje potrdi predlogo; neuporabnega zavrnejo.",
-  "lang_sku_schemes_help": "En poslovni privzeti vzorec velja za vsako vrsto artikla. Dodajte preglasitev samo za podkategorijo ali vrsto predmeta, ki resnično potrebuje drugačen vzorec. Segmenti: koda vrste postavke {type}, {brand}, {colour}, {size}, {seq:3} zaporedje z ničlami ​​in konstantno besedilo. Črki O in I se nikoli ne pojavita v ustvarjenih vrednostih, zato se natisnjena oznaka nikoli ne zamenja s števkama 0 in 1. Rezultat naj bo dolg 16 znakov ali manj."
+  "lang_sku_schemes_help": "En poslovni privzeti vzorec velja za vsako vrsto artikla. Dodajte preglasitev samo za podkategorijo ali vrsto predmeta, ki resnično potrebuje drugačen vzorec. Segmenti: koda vrste postavke {type}, {brand}, {colour}, {size}, {seq:3} zaporedje z ničlami ​​in konstantno besedilo. Črki O in I se nikoli ne pojavita v ustvarjenih vrednostih, zato se natisnjena oznaka nikoli ne zamenja s števkama 0 in 1. Rezultat naj bo dolg 16 znakov ali manj.",
+  "lang_bulk_not_negative": "ne more biti negativna",
+  "lang_intake_supplier_blocking": "Izberite dobavitelja za to serijo, preden se zavežete – naročila ni mogoče shraniti brez njega.",
+  "lang_po_receive_margin": "Marža % na stroške - predlaga prodajne cene",
+  "lang_enter_a_valid_non_negative_quantity": "Vnesite veljavno nenegativno količino."
 }

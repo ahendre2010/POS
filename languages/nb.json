@@ -5790,5 +5790,9 @@
   "lang_subcategory_title": "Underkategori",
   "lang_setup_categories_note": "Velg hver bransje du lagerfører. Utvid en for å se varetypene den frø. Velg ett varekodemønster for virksomheten; legg til et unntak bare når en linje virkelig trenger en.",
   "lang_sku_scheme_default_note": "Forretningsstandarden gjelder der det ikke finnes noen aktiv overstyring. Lagring validerer malen; en ubrukelig blir nektet.",
-  "lang_sku_schemes_help": "Ett forretningsstandardmønster gjelder for hver varetype. Legg til en overstyring kun for en underkategori eller varetype som virkelig trenger et annet mønster. Segmenter:{type}elementtypekode,{brand},{colour},{size}, {seq:3} den nullpolstrede sekvensen og konstant tekst. Bokstavene O og I vises aldri i genererte verdier, så en utskrevet kode forveksles aldri med sifrene 0 og 1. Hold resultatet på 16 tegn eller færre."
+  "lang_sku_schemes_help": "Ett forretningsstandardmønster gjelder for hver varetype. Legg til en overstyring kun for en underkategori eller varetype som virkelig trenger et annet mønster. Segmenter:{type}elementtypekode,{brand},{colour},{size}, {seq:3} den nullpolstrede sekvensen og konstant tekst. Bokstavene O og I vises aldri i genererte verdier, så en utskrevet kode forveksles aldri med sifrene 0 og 1. Hold resultatet på 16 tegn eller færre.",
+  "lang_bulk_not_negative": "kan ikke være negativ",
+  "lang_intake_supplier_blocking": "Velg en leverandør for denne batchen før du forplikter deg - en innkjøpsordre kan ikke lagres uten en.",
+  "lang_po_receive_margin": "Margin % på kostnad - antyder salgspriser",
+  "lang_enter_a_valid_non_negative_quantity": "Angi et gyldig ikke-negativt antall."
 }

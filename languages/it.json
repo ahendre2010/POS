@@ -5871,5 +5871,9 @@
   "lang_subcategory_title": "Sottocategoria",
   "lang_setup_categories_note": "Scegli ogni settore di attività che hai in magazzino. Espandine uno per vedere i tipi di oggetto che semina. Scegli un modello di codice articolo per l'azienda; aggiungi un'eccezione solo quando una riga ne ha veramente bisogno.",
   "lang_sku_scheme_default_note": "L'impostazione predefinita aziendale si applica ovunque non esista alcuna sostituzione attiva. Il salvataggio convalida il modello; uno inutilizzabile viene rifiutato.",
-  "lang_sku_schemes_help": "A ogni tipo di articolo si applica un modello aziendale predefinito. Aggiungi una sostituzione solo per una sottocategoria o un tipo di articolo che necessita realmente di un modello diverso. Segmenti:{type}codice del tipo di elemento,{brand},{colour},{size}, {seq:3} la sequenza con riempimento zero e testo costante. Le lettere O e I non compaiono mai nei valori generati, quindi un tag stampato non viene mai confuso con le cifre 0 e 1. Mantieni il risultato a 16 caratteri o meno."
+  "lang_sku_schemes_help": "A ogni tipo di articolo si applica un modello aziendale predefinito. Aggiungi una sostituzione solo per una sottocategoria o un tipo di articolo che necessita realmente di un modello diverso. Segmenti:{type}codice del tipo di elemento,{brand},{colour},{size}, {seq:3} la sequenza con riempimento zero e testo costante. Le lettere O e I non compaiono mai nei valori generati, quindi un tag stampato non viene mai confuso con le cifre 0 e 1. Mantieni il risultato a 16 caratteri o meno.",
+  "lang_bulk_not_negative": "non può essere negativo",
+  "lang_intake_supplier_blocking": "Scegli un fornitore per questo lotto prima di impegnarti: un ordine d'acquisto non può essere salvato senza uno.",
+  "lang_po_receive_margin": "Margine% sul costo: suggerisce i prezzi di vendita",
+  "lang_enter_a_valid_non_negative_quantity": "Inserisci una quantità valida non negativa."
 }

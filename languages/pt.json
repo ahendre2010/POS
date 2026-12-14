@@ -5871,5 +5871,9 @@
   "lang_subcategory_title": "Subcategoria",
   "lang_setup_categories_note": "Escolha cada linha de negócios que você possui. Expanda um para ver os tipos de itens que ele semeia. Escolha um padrão de código de item para o negócio; adicione uma exceção somente quando uma linha realmente precisar de uma.",
   "lang_sku_scheme_default_note": "O padrão comercial se aplica sempre que não existir nenhuma substituição ativa. Salvar valida o modelo; um inutilizável é recusado.",
-  "lang_sku_schemes_help": "Um padrão comercial padrão se aplica a cada tipo de item. Adicione uma substituição apenas para uma subcategoria ou tipo de item que realmente precise de um padrão diferente. Segmentos: código do tipo de item {type},{brand},{colour},{size}, {seq:3} a sequência preenchida com zeros e texto constante. As letras O e I nunca aparecem nos valores gerados, portanto, uma tag impressa nunca é confundida com os dígitos 0 e 1. Mantenha o resultado com 16 caracteres ou menos."
+  "lang_sku_schemes_help": "Um padrão comercial padrão se aplica a cada tipo de item. Adicione uma substituição apenas para uma subcategoria ou tipo de item que realmente precise de um padrão diferente. Segmentos: código do tipo de item {type},{brand},{colour},{size}, {seq:3} a sequência preenchida com zeros e texto constante. As letras O e I nunca aparecem nos valores gerados, portanto, uma tag impressa nunca é confundida com os dígitos 0 e 1. Mantenha o resultado com 16 caracteres ou menos.",
+  "lang_bulk_not_negative": "não pode ser negativo",
+  "lang_intake_supplier_blocking": "Escolha um fornecedor para este lote antes de confirmar - um pedido de compra não pode ser salvo sem ele.",
+  "lang_po_receive_margin": "% de margem sobre o custo - sugere preços de venda",
+  "lang_enter_a_valid_non_negative_quantity": "Insira uma quantidade válida e não negativa."
 }

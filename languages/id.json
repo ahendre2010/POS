@@ -5871,5 +5871,9 @@
   "lang_subcategory_title": "Subkategori",
   "lang_setup_categories_note": "Pilih setiap lini bisnis yang Anda miliki. Perluas satu untuk melihat item mengetikkannya benih. Pilih satu pola kode item untuk bisnis; tambahkan pengecualian hanya ketika suatu baris benar-benar membutuhkannya.",
   "lang_sku_scheme_default_note": "Default bisnis berlaku jika tidak ada penggantian aktif. Menyimpan memvalidasi templat; yang tidak dapat digunakan ditolak.",
-  "lang_sku_schemes_help": "Satu pola default bisnis berlaku untuk setiap jenis item. Tambahkan penggantian hanya untuk subkategori atau jenis item yang benar-benar memerlukan pola berbeda. Segmen: kode tipe item {type},{brand},{colour},{size}, {seq:3} urutan dengan bantalan nol, dan teks konstan. Huruf O dan I tidak pernah muncul dalam nilai yang dihasilkan, sehingga tag yang dicetak tidak pernah tertukar dengan angka 0 dan 1. Jaga agar hasilnya tetap 16 karakter atau kurang."
+  "lang_sku_schemes_help": "Satu pola default bisnis berlaku untuk setiap jenis item. Tambahkan penggantian hanya untuk subkategori atau jenis item yang benar-benar memerlukan pola berbeda. Segmen: kode tipe item {type},{brand},{colour},{size}, {seq:3} urutan dengan bantalan nol, dan teks konstan. Huruf O dan I tidak pernah muncul dalam nilai yang dihasilkan, sehingga tag yang dicetak tidak pernah tertukar dengan angka 0 dan 1. Jaga agar hasilnya tetap 16 karakter atau kurang.",
+  "lang_bulk_not_negative": "tidak boleh negatif",
+  "lang_intake_supplier_blocking": "Pilih pemasok untuk batch ini sebelum melakukan - pesanan pembelian tidak dapat disimpan tanpa pemasok.",
+  "lang_po_receive_margin": "Margin% biaya - menyarankan harga jual",
+  "lang_enter_a_valid_non_negative_quantity": "Masukkan kuantitas non-negatif yang valid."
 }

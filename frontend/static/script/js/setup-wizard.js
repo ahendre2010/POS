@@ -153,9 +153,11 @@
   /* -------------------------------------------------------------- catalog */
 
   function selectedCategories() {
-    return Array.from(document.querySelectorAll('#sw_catalog input[type=checkbox]:checked')).map(
-      (c) => c.value
-    );
+    /* data-vertical marks the leaf subcategory boxes; the vertical cascade
+       boxes carry no value and are a bulk gesture, never a selection. */
+    return Array.from(
+      document.querySelectorAll('#sw_catalog input[type=checkbox][data-vertical]:checked')
+    ).map((c) => c.value);
   }
 
   /* The catalog tree: verticals expand to their subcategories, and each
@@ -221,7 +223,7 @@
   function applyVerticalDefaultSuggestion() {
     const input = $('sw_sku_default');
     if (!input || input.getAttribute('data-touched') === '1') return;
-    for (const box of document.querySelectorAll('#sw_catalog input[type=checkbox]:checked')) {
+    for (const box of document.querySelectorAll('#sw_catalog input[type=checkbox][data-vertical]:checked')) {
       const vertical = verticalById(box.getAttribute('data-vertical'));
       if (vertical && vertical.suggestedSkuScheme) {
         input.value = vertical.suggestedSkuScheme;
@@ -309,6 +311,27 @@
     if (add) add.addEventListener('click', addSchemeOverride);
   }
 
+  /* A selection change can satisfy a validation failure the operator is
+     still staring at - the red 'Pick at least one line of business' must
+     not outlive the correction that answers it. */
+  function clearSatisfiedError() {
+    const box = $('setup_error');
+    if (!box || !box.textContent) return;
+    if (PosnicSetup.step === 3 && !validateStep(3)) showError('');
+  }
+
+  /* Vertical cascade: one checkbox per vertical selects or clears every
+     subcategory beneath it, and mirrors the children back (checked when
+     all are on, indeterminate on a partial pick). Selecting stays at the
+     subcategory granularity the seed understands - the vertical box is a
+     bulk gesture over those same boxes, never a selection of its own. */
+  function syncVerticalBox(vbox, group) {
+    const subs = group.querySelectorAll('input[data-vertical][type=checkbox]');
+    const chosen = Array.from(subs).filter((c) => c.checked).length;
+    vbox.checked = subs.length > 0 && chosen === subs.length;
+    vbox.indeterminate = chosen > 0 && chosen < subs.length;
+  }
+
   function renderCatalog(catalog) {
     PosnicSetup.catalog = catalog;
     const host = $('sw_catalog');
@@ -326,7 +349,29 @@
       const title = document.createElement('summary');
       title.className = 'catalog-tree-summary';
       title.appendChild(disclosureArrow());
-      title.appendChild(document.createTextNode(vertical.label));
+      const vlabel = document.createElement('label');
+      vlabel.className = 'sub vertical-select';
+      const vbox = document.createElement('input');
+      vbox.type = 'checkbox';
+      vbox.className = 'vertical-cascade';
+      vbox.setAttribute('aria-label', vertical.label);
+      /* Same disclosure guard as the subcategory rows: checking the box
+         must never collapse the group it lives in. */
+      vlabel.addEventListener('click', (event) => event.stopPropagation());
+      vbox.addEventListener('click', (event) => event.stopPropagation());
+      vbox.addEventListener('change', () => {
+        const subs = group.querySelectorAll('input[data-vertical][type=checkbox]');
+        subs.forEach((c) => {
+          c.checked = vbox.checked;
+        });
+        vbox.indeterminate = false;
+        refreshOverrideChoices();
+        applyVerticalDefaultSuggestion();
+        clearSatisfiedError();
+      });
+      vlabel.appendChild(vbox);
+      vlabel.appendChild(document.createTextNode(vertical.label));
+      title.appendChild(vlabel);
       group.appendChild(title);
       for (const sub of vertical.subcategories || []) {
         const subDetails = document.createElement('details');
@@ -349,6 +394,9 @@
         box.addEventListener('change', () => {
           refreshOverrideChoices();
           applyVerticalDefaultSuggestion();
+          clearSatisfiedError();
+          const cascade = group.querySelector('.vertical-cascade');
+          if (cascade) syncVerticalBox(cascade, group);
         });
         label.appendChild(box);
         label.appendChild(document.createTextNode(sub.label));
@@ -401,12 +449,31 @@
   function renderReview() {
     const host = $('sw_review');
     if (!host) return;
+    /* The last look before a one-shot install. Everything the operator was
+       asked belongs here - identity AND the consequential choices: where
+       the shop is, how items will be coded, how receipts will print. A
+       review that omits a choice cannot catch its mistake. */
     const lines = [
       value('sw_shop_name'),
       value('sw_username') + ' · ' + value('sw_email'),
       selectedCategories().length + ' business categories',
     ];
+    const place = [value('sw_shop_state'), value('sw_shop_country')].filter(Boolean).join(', ');
+    if (place) lines.push(place);
+    if (value('sw_shop_currency')) lines.push(t('Currency') + ': ' + value('sw_shop_currency'));
     if (value('sw_shop_gstin')) lines.push('GSTIN ' + value('sw_shop_gstin'));
+    if (value('sw_sku_default')) lines.push(t('Item code pattern') + ': ' + value('sw_sku_default'));
+    const overrides = collectSchemeOverrides();
+    for (const sub of Object.keys(overrides)) {
+      const found = subcategoryRecord(sub);
+      lines.push(
+        (found ? found.sub.label : sub) + ' ' + t('pattern') + ': ' + overrides[sub]
+      );
+    }
+    const paper = value('sw_paper') || 'thermal';
+    lines.push(t('Receipt paper') + ': ' + paper);
+    if (value('sw_header')) lines.push(t('Receipt header') + ': ' + value('sw_header'));
+    if (value('sw_footer')) lines.push(t('Receipt footer') + ': ' + value('sw_footer'));
     host.innerHTML = '';
     const list = document.createElement('ul');
     for (const line of lines) {
@@ -492,6 +559,18 @@
     if (gotoLogin && data && data.username) {
       gotoLogin.href = 'login.html?username=' + encodeURIComponent(data.username);
     }
+    /* A value the server accepted the setup with but could not keep - the
+       malformed GSTIN is the live case - must be SAID here. Silently
+       dropping it leaves the owner discovering 'NO GSTIN' on the branch
+       weeks later with no idea the wizard ever heard it. */
+    if (data && data.gstinNote && done) {
+      const note = document.createElement('div');
+      note.className = 'alert alert-warning text-left';
+      note.id = 'sw_gstin_note';
+      note.style.marginTop = '12px';
+      note.textContent = data.gstinNote;
+      done.insertBefore(note, done.firstChild);
+    }
   }
 
   async function submit(event) {
@@ -524,7 +603,10 @@
         if (creds) creds.style.display = '';
         showError((json && json.message) || t('The install key or secret is wrong.'));
       } else {
-        showError((json && (json.message || (json.data && json.data.readable))) || t('Setup failed.'));
+        /* The field-level explanation lives in data.readable; message is
+           only the generic 'Validation Error' wrapper. The readable text
+           names the scheme and the token to fix, so it goes first. */
+        showError((json && ((json.data && json.data.readable) || json.message)) || t('Setup failed.'));
       }
     } catch (e) {
       showError(t('The server did not answer. Is it running?'));
@@ -696,8 +778,30 @@
 
   /* ----------------------------------------------------------------- boot */
 
+  /* A refresh mid-wizard used to throw away every typed field with no
+     warning. Secrets never rest in storage, so a draft restore would still
+     lose the passwords - the honest protection is the browser's own
+     leave confirmation, armed the moment anything is typed and disarmed
+     when setup completes. */
+  function armUnloadWarning() {
+    if (PosnicSetup.unloadArmed) return;
+    PosnicSetup.unloadArmed = true;
+    document.addEventListener('input', () => {
+      PosnicSetup.dirty = true;
+    });
+    document.addEventListener('change', () => {
+      PosnicSetup.dirty = true;
+    });
+    window.addEventListener('beforeunload', (event) => {
+      if (!PosnicSetup.dirty || PosnicSetup.result) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+  }
+
   async function boot() {
     PosnicSetup.setupId = newSetupId();
+    armUnloadWarning();
 
     /* First-run only: a server with users sends the page away. */
     let status = null;
