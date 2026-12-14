@@ -201,8 +201,10 @@ test('full wizard flow: user, branch, catalog seed and print design, no register
   assert.equal(status, 200, JSON.stringify(json));
   assert.equal(json.type, 'success');
   assert.equal(json.data.username, 'ashaowner');
-  assert.ok(Array.isArray(json.data.recoveryCodes) && json.data.recoveryCodes.length > 0,
-    'recovery codes are in the first answer');
+  assert.ok(
+    Array.isArray(json.data.recoveryCodes) && json.data.recoveryCodes.length > 0,
+    'recovery codes are in the first answer'
+  );
 
   const user = await db.collection('users').findOne({ username: 'ashaowner' });
   assert.ok(user, 'admin user exists');
@@ -252,7 +254,10 @@ test('a repeated setup_id replays the original result and creates nothing twice'
      replays even though a user now exists, because that user is its own. */
   const usersBefore = await db.collection('users').countDocuments();
   const branchesBefore = await db.collection('branches').countDocuments();
-  const again = await post('/api/install/wizard', { ...wizardPayload(), setup_id: ledger.setup_id });
+  const again = await post('/api/install/wizard', {
+    ...wizardPayload(),
+    setup_id: ledger.setup_id,
+  });
   assert.equal(again.status, 200, JSON.stringify(again.json));
   assert.equal(again.json.data.replayed, true);
   assert.equal(again.json.data.recoveryCodes, null, 'codes are shown once, never replayed');
@@ -278,4 +283,71 @@ test('bootstrap-credentials is loopback-only and dies after setup', async () => 
 test('status never leaks shop details', async () => {
   const { json } = await get('/api/install/status');
   assert.deepEqual(Object.keys(json.data).sort(), ['needsSetup', 'users']);
+});
+
+test('dropdown-derived country_id, state and currency round-trip into the installed shop', async () => {
+  /* The shared install above deliberately omits register_state - it is the
+     absent-state crash regression. The wizard refuses a second install on
+     the same database by design, so the dropdown round-trip gets its own
+     empty database on the same in-memory server: BaseModel.database is the
+     process-wide handle the repositories read per call, and it goes back
+     afterwards. */
+  const BaseModel = require('../src/models/base.model');
+  const originalDb = BaseModel.database;
+  const fresh = client.db('install_wizard_roundtrip');
+  BaseModel.database = fresh;
+  try {
+    const payload = wizardPayload();
+    payload.shop.state = 'Tamil Nadu';
+    payload.shop.country = 'India';
+    payload.shop.country_id = '101';
+    payload.shop.currency = 'INR';
+    const { status, json } = await post('/api/install/wizard', payload);
+    assert.equal(status, 200, JSON.stringify(json));
+
+    const branch = await fresh.collection('branches').findOne({});
+    assert.ok(branch, 'branch installed');
+    assert.equal(branch.country, 'India', 'the country name round-trips');
+    assert.equal(branch.country_id, '101', 'the dropdown country_id round-trips as a string');
+    assert.equal(branch.state, 'Tamil Nadu', 'the dropdown state round-trips');
+
+    /* The money: register_currency is the ISO-4217 code the currency
+       dropdown carries, and the install resolves it against currency.json -
+       code and symbol land on the branch. */
+    const money = branch.currency_value && branch.currency_value[0];
+    assert.equal(money.currency_text, 'INR', 'the ISO code resolved');
+    assert.equal(money.currency_sign, '₹', 'its symbol came with it');
+
+    /* The seeded default parties carry the same state, the path the original
+       crash regression walked. */
+    const customer = await fresh.collection('customers').findOne({ branch_id: branch._id });
+    assert.equal(customer.state, 'Tamil Nadu');
+    const supplier = await fresh.collection('suppliers').findOne({ branch_id: branch._id });
+    assert.equal(supplier.state, 'Tamil Nadu');
+  } finally {
+    BaseModel.database = originalDb;
+  }
+});
+
+test('an explicit currency override wins over the country default at install', async () => {
+  /* The wizard auto-selects the country's currency but the operator can
+     override it; the install must honour that override (a USD-priced shop
+     in India). Same isolated-database arrangement as above. */
+  const BaseModel = require('../src/models/base.model');
+  const originalDb = BaseModel.database;
+  const fresh = client.db('install_wizard_override');
+  BaseModel.database = fresh;
+  try {
+    const payload = wizardPayload();
+    payload.shop.state = 'Tamil Nadu';
+    payload.shop.currency = 'USD';
+    const { status, json } = await post('/api/install/wizard', payload);
+    assert.equal(status, 200, JSON.stringify(json));
+    const branch = await fresh.collection('branches').findOne({});
+    const money = branch.currency_value && branch.currency_value[0];
+    assert.equal(money.currency_text, 'USD', 'the override, not the country default');
+    assert.equal(money.currency_sign, '$');
+  } finally {
+    BaseModel.database = originalDb;
+  }
 });
