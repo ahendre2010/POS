@@ -24,12 +24,12 @@ const MENU = {
       subcategories: [
         {
           id: 'inner-wear', label: 'Innerwear', itemTypeCount: 7, seeded: true,
-          skuScheme: '{type}-{colour}-{size}-{seq:3}',
+          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
           itemTypes: [{ name: 'Bra', code: 'BRA', hsn: '6212', gstRule: 'apparel-threshold' }],
         },
         {
           id: 'kids-wear', label: 'Kids wear', itemTypeCount: 5, seeded: false,
-          skuScheme: '{type}-{colour}-{size}-{seq:3}',
+          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
           itemTypes: [{ name: 'Shorts', code: 'SHR', hsn: '6103', gstRule: 'apparel-threshold' }],
         },
       ],
@@ -111,8 +111,8 @@ test('the tree renders verticals with subcategories and marks the seeded ones', 
     const seeded = $('#catalog_seed_tree .catalog-subcategory.catalog-seeded input');
     assert.equal(seeded.length, 1, 'exactly the seeded subcategory is marked');
     assert.equal(seeded.val(), 'inner-wear');
-    assert.ok(seeded.prop('disabled'), 'a seeded subcategory is not a choice again');
-    assert.ok(seeded.prop('checked'), 'and shows as present');
+    assert.ok(!seeded.prop('disabled'), 'a seeded subcategory can be chosen again after catalog growth');
+    assert.ok(!seeded.prop('checked'), 'but reseeding is never preselected without the operator opting in');
     assert.ok(/already seeded/.test($('#catalog_seed_tree .catalog-seeded').text()));
   } finally { dom.window.close(); }
 });
@@ -128,13 +128,20 @@ test('subcategories expand to their item types and read-only SKU scheme', async 
     assert.ok(!verticals[0].open, 'collapsed until expanded');
     const subDetails = $('#catalog_seed_tree details.catalog-subcategory-details');
     assert.equal(subDetails.length, 3, 'one disclosure per subcategory');
+    const firstSummary = subDetails.first().children('summary');
+    assert.equal(firstSummary.prop('tagName'), 'SUMMARY', 'native keyboard-operable disclosure');
+    assert.ok(firstSummary.hasClass('catalog-tree-summary'));
+    assert.ok(firstSummary.children().first().hasClass('tree-disclosure'),
+      'arrow is the first inline cell of the row it expands');
+    assert.ok(firstSummary.children().eq(1).hasClass('catalog-subcategory'),
+      'the checkbox label follows the arrow in the same summary row');
     /* expanding one reveals what it represents: item types with the HSN and
        GST rule hints, plus the scheme it seeds - read-only here */
     const inner = $('#catalog_seed_tree details.catalog-subcategory-details').first();
     assert.match(inner.find('.catalog-subcategory-body').text(), /Bra \(BRA\)/);
     assert.match(inner.find('.catalog-subcategory-body').text(), /HSN 6212/);
     assert.match(inner.find('.catalog-subcategory-body').text(), /apparel-threshold/);
-    assert.match(inner.find('.catalog-subcategory-scheme').text(), /\{type\}-\{colour\}-\{size\}-\{seq:3\}/);
+    assert.match(inner.find('.catalog-subcategory-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
     assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
     /* expansion is presentational: the checkbox selection is unchanged */
     assert.equal($('.catalog-seed-check').length, 3, 'still exactly one checkbox per subcategory');
@@ -153,9 +160,23 @@ test('applying posts only the unseeded selection and shows the honest counts', a
     assert.equal(posts.length, 1);
     assert.equal(posts[0].url, 'setup/seed-catalog');
     assert.deepEqual(posts[0].body.subcategories.sort(), ['kids-wear', 'staples'],
-      'the disabled already-seeded box never joins the selection');
+      'the unselected already-seeded line does not join the post by default');
     const summary = $('#catalog_seed_result').text();
     assert.ok(/5/.test(summary) && /2/.test(summary), `created and kept counts visible: ${summary}`);
+  } finally { dom.window.close(); }
+});
+
+test('an already-seeded line can be deliberately reselected to pick up catalog additions', async () => {
+  const { dom, $, posts } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    $('.catalog-seed-check[value="inner-wear"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 1);
+    assert.deepEqual(posts[0].body.subcategories, ['inner-wear'],
+      'the additive server-side seed decides what is missing; the operator chose the refresh explicitly');
   } finally { dom.window.close(); }
 });
 

@@ -162,8 +162,26 @@
      GST rule hints that say what the type really is) plus its SKU scheme
      template as an editable input. Expansion is purely presentational -
      selection stays the subcategory checkbox, exactly the granularity the
-     seed understands. Native <details> does the disclosure so there is no
-     state to keep in sync. */
+     seed understands. Native <details>/<summary> stays the keyboard-operable
+     disclosure control; the explicit leading arrow keeps the affordance on
+     the row itself rather than as the browser's detached list marker. */
+  function disclosureArrow() {
+    const arrow = document.createElement('span');
+    arrow.className = 'tree-disclosure';
+    arrow.setAttribute('aria-hidden', 'true');
+    return arrow;
+  }
+
+  function schemeExample(template, type) {
+    if (!template || !type || !type.code) return '';
+    return String(template)
+      .replace(/\{type\}/g, type.code)
+      .replace(/\{brand\}/g, 'BRND')
+      .replace(/\{colour\}/g, 'BL')
+      .replace(/\{size\}/g, '38')
+      .replace(/\{seq:(\d+)\}/g, (match, width) => '1'.padStart(Number(width) || 3, '0'));
+  }
+
   function renderCatalog(catalog) {
     PosnicSetup.catalog = catalog;
     const host = $('sw_catalog');
@@ -173,12 +191,16 @@
       const group = document.createElement('details');
       group.className = 'vertical';
       const title = document.createElement('summary');
-      title.textContent = vertical.label;
+      title.className = 'catalog-tree-summary';
+      title.appendChild(disclosureArrow());
+      title.appendChild(document.createTextNode(vertical.label));
       group.appendChild(title);
       for (const sub of vertical.subcategories || []) {
         const subDetails = document.createElement('details');
         subDetails.className = 'sub-details';
         const subSummary = document.createElement('summary');
+        subSummary.className = 'catalog-tree-summary';
+        subSummary.appendChild(disclosureArrow());
         const label = document.createElement('label');
         label.className = 'sub';
         const box = document.createElement('input');
@@ -192,7 +214,7 @@
         label.addEventListener('click', (event) => event.stopPropagation());
         box.addEventListener('click', (event) => event.stopPropagation());
         label.appendChild(box);
-        label.appendChild(document.createTextNode(' ' + sub.label));
+        label.appendChild(document.createTextNode(sub.label));
         const count = document.createElement('small');
         count.textContent = sub.itemTypeCount
           ? sub.itemTypeCount + ' item types'
@@ -235,7 +257,12 @@
         schemeRow.appendChild(input);
         const example = document.createElement('small');
         const firstType = types[0];
-        example.textContent = firstType ? 'e.g. ' + firstType.code + '-BLU-38-001' : '';
+        example.textContent = firstType ? 'e.g. ' + schemeExample(input.value, firstType) : '';
+        input.addEventListener('input', () => {
+          example.textContent = firstType && input.value.trim()
+            ? 'e.g. ' + schemeExample(input.value, firstType)
+            : '';
+        });
         schemeRow.appendChild(example);
         body.appendChild(schemeRow);
         subDetails.appendChild(body);

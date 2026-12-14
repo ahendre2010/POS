@@ -44,6 +44,7 @@ function listVerticals() {
   return {
     version: cat.version,
     defaultSkuScheme: cat.defaultSkuScheme,
+    schemaNotes: cat.schemaNotes || {},
     verticals: cat.verticals.map((v) => ({
       id: v.id,
       label: v.label,

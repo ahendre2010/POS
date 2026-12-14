@@ -32,16 +32,16 @@ const CATALOG = {
           label: 'Inner Wear',
           categories: ['Inner Wear'],
           itemTypeCount: 7,
-          skuScheme: '{type}-{colour}-{size}-{seq:3}',
-          itemTypes: [{ name: 'Bra', code: 'BRA', variantFields: ['size', 'colour'], hsn: '6212', gstRule: 'apparel-threshold' }],
+          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
+          itemTypes: [{ name: 'Bra', code: 'BRA', variantFields: ['brand', 'size', 'colour'], hsn: '6212', gstRule: 'apparel-threshold' }],
         },
         {
           id: 'readymade-store',
           label: 'Readymade Store',
           categories: ['Readymade'],
           itemTypeCount: 6,
-          skuScheme: '{type}-{colour}-{size}-{seq:3}',
-          itemTypes: [{ name: 'Shirt', code: 'SHT', variantFields: ['size', 'colour'], hsn: '6105', gstRule: 'apparel-threshold' }],
+          skuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
+          itemTypes: [{ name: 'Shirt', code: 'SHT', variantFields: ['brand', 'size', 'colour'], hsn: '6205', gstRule: 'apparel-threshold' }],
         },
       ],
     },
@@ -197,11 +197,27 @@ test('the catalog tree expands verticals to subcategories and subcategories to i
     const verticals = d.querySelectorAll('#sw_catalog details.vertical');
     assert.ok(verticals.length >= 2, 'one disclosure per vertical');
     assert.equal(verticals[0].open, false, 'collapsed until expanded');
-    assert.match(verticals[0].querySelector('summary').textContent, /Garment/);
+    const verticalSummary = verticals[0].querySelector('summary');
+    assert.match(verticalSummary.textContent, /Garment/);
+    assert.equal(verticalSummary.tagName, 'SUMMARY', 'the keyboard-operable native disclosure control');
+    assert.ok(verticalSummary.classList.contains('catalog-tree-summary'));
+    assert.ok(verticalSummary.firstElementChild.classList.contains('tree-disclosure'),
+      'the arrow is the first inline cell of the row it expands');
+    assert.equal(verticalSummary.firstElementChild.getAttribute('aria-hidden'), 'true');
     /* expanding the vertical reveals the subcategory disclosures */
     verticals[0].open = true;
     const subs = verticals[0].querySelectorAll('details.sub-details');
     assert.equal(subs.length, 2, 'two subcategories under garment');
+    const subSummary = subs[0].querySelector('summary');
+    assert.ok(subSummary.firstElementChild.classList.contains('tree-disclosure'),
+      'subcategory arrow is inline before its checkbox row');
+    assert.ok(subSummary.querySelector('.sub input[type=checkbox]'), 'checkbox remains inside the same row');
+    assert.equal(subSummary.firstElementChild.nextElementSibling, subSummary.querySelector('.sub'),
+      'nothing floats above or outside the row between arrow and label');
+    subSummary.firstElementChild.click();
+    assert.equal(subs[0].open, true, 'clicking the leading arrow expands its own row');
+    subSummary.firstElementChild.click();
+    assert.equal(subs[0].open, false, 'and collapses it again');
     /* expanding a subcategory shows its item types with HSN and GST hints */
     subs[0].open = true;
     const body = subs[0].querySelector('.sub-detail-body');
@@ -209,6 +225,20 @@ test('the catalog tree expands verticals to subcategories and subcategories to i
     assert.match(body.textContent, /HSN 6212/);
     assert.match(body.textContent, /apparel-threshold/);
   } finally { window.close(); }
+});
+
+test('the shared catalog-tree stylesheet keeps arrows inline and marks open state', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'frontend/static/style/css/modules/catalog-tree.css'), 'utf8');
+  assert.ok(css.includes('display: flex;'), 'summary rows are flex rows');
+  assert.ok(css.includes('align-items: center;'), 'arrow, checkbox and label share one centre line');
+  assert.ok(css.includes('details[open] > summary.catalog-tree-summary > .tree-disclosure'),
+    'open state has its own visual rotation');
+  assert.ok(css.includes('transform: rotate(90deg);'), 'collapsed and expanded arrows differ');
+  assert.ok(css.includes('padding-left: 18px;'), 'item-type bullets stay indented under the subcategory');
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/pages_css_js_map.json'), 'utf8'));
+  const asset = 'static/style/css/modules/catalog-tree.css';
+  assert.ok(manifest.setup.css.includes(asset), 'the first-run wizard bundle loads it');
+  assert.ok(manifest.dashboard.css.includes(asset), 'the settings bundle loads it');
 });
 
 test('expanding is purely presentational - the subcategory checkbox still selects', async () => {
@@ -234,8 +264,15 @@ test('each subcategory shows its SKU scheme inline, editable, prefilled with the
     const inputs = d.querySelectorAll('#sw_catalog .sku-scheme-input');
     assert.ok(inputs.length >= 3, 'one scheme input per subcategory');
     const inner = d.querySelector('.sku-scheme-input[data-subcategory="inner-wear"]');
-    assert.equal(inner.value, '{type}-{colour}-{size}-{seq:3}', 'prefilled with the default');
-    assert.equal(inner.getAttribute('data-default'), '{type}-{colour}-{size}-{seq:3}');
+    assert.equal(inner.value, '{type}-{brand}-{colour}-{size}-{seq:3}', 'prefilled with the default');
+    assert.equal(inner.getAttribute('data-default'), '{type}-{brand}-{colour}-{size}-{seq:3}');
+    const example = inner.closest('.sku-scheme-edit').querySelector('small');
+    assert.match(example.textContent, /BRA-BRND-BL-38-001/,
+      'the live example makes the universal brand segment visible');
+    inner.value = '{type}-{brand}-{seq:4}';
+    inner.dispatchEvent(new window.Event('input'));
+    assert.match(example.textContent, /BRA-BRND-0001/, 'the example follows inline edits');
+    inner.value = '{type}-{brand}-{colour}-{size}-{seq:3}';
     /* untouched inputs send no override */
     assert.deepEqual(window.PosnicSetup.collectSchemeOverrides(), {});
     /* editing a SELECTED subcategory's template produces an override */

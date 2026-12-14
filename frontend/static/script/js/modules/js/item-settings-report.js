@@ -190,10 +190,15 @@
        signup. It lives here on the inventory settings page because that is
        where item types belong, never in a Features card. The tree is the
        catalog's own verticals and subcategories; a subcategory the branch
-       already carries is pre-marked and disabled, because seeding is
-       additive and re-seeding it changes nothing. */
+       already carries is marked but left unselected and selectable. Catalog
+       growth is exactly what re-seeding is for: existing types stay untouched
+       and only missing ones are added, so the operator must opt in to the
+       additions explicitly. */
     function catalogFailed() {
         PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_load_failed', 'Could not load the business catalog. Please try again.'));
+    }
+    function disclosureArrow() {
+        return $('<span class="tree-disclosure" aria-hidden="true"></span>');
     }
     function renderCatalogTree(menu) {
         var host = $('#catalog_seed_tree').empty();
@@ -202,13 +207,16 @@
                the item types it would seed - name, HSN hint, GST rule - and
                the SKU scheme it carries, read-only here because editing
                schemes lives in the SKU schemes tab above. Native details/
-               summary keeps the disclosure presentational: the checkbox is
-               still the only thing the seed reads. */
+               summary keeps the disclosure keyboard-operable and
+               presentational: the checkbox is still the only thing the seed
+               reads, while the explicit leading arrow stays inline with the
+               row it expands. */
             var box = $('<details class="catalog-vertical mb-2"></details>').appendTo(host);
-            $('<summary class="font-weight-bold"></summary>').text(vertical.label).appendTo(box);
+            $('<summary class="catalog-tree-summary font-weight-bold"></summary>').append(disclosureArrow(), document.createTextNode(vertical.label)).appendTo(box);
             (vertical.subcategories || []).forEach(function (sub) {
-                var subDetails = $('<details class="ml-3 catalog-subcategory-details"></details>').appendTo(box);
-                var summary = $('<summary></summary>').appendTo(subDetails);
+                var subDetails = $('<details class="catalog-subcategory-details"></details>').appendTo(box);
+                var summary = $('<summary class="catalog-tree-summary"></summary>').appendTo(subDetails);
+                summary.append(disclosureArrow());
                 var label = $('<label class="catalog-subcategory mb-0"></label>').appendTo(summary);
                 /* Checking the box must not toggle the disclosure: stop the
                    label's own click AND the synthetic click label activation
@@ -216,16 +224,15 @@
                 label.on('click', function (event) { event.stopPropagation(); });
                 var checkbox = $('<input type="checkbox" class="catalog-seed-check">').val(sub.id).prependTo(label);
                 checkbox.on('click', function (event) { event.stopPropagation(); });
-                label.append(document.createTextNode(' ' + sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
+                label.append(document.createTextNode(sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
                 if (sub.seeded) {
-                    checkbox.prop('disabled', true).prop('checked', true);
                     label.addClass('text-muted catalog-seeded');
                     label.append($('<small class="ml-1"></small>').text(PosnicPro.i18n.t('lang_catalog_already_seeded', 'already seeded')));
                 }
-                var body = $('<div class="ml-4 small text-muted catalog-subcategory-body"></div>').appendTo(subDetails);
+                var body = $('<div class="small text-muted catalog-subcategory-body"></div>').appendTo(subDetails);
                 var types = sub.itemTypes || [];
                 if (types.length) {
-                    var list = $('<ul class="mb-1 pl-3"></ul>').appendTo(body);
+                    var list = $('<ul class="mb-1"></ul>').appendTo(body);
                     types.forEach(function (type) {
                         var text = type.name + (type.code ? ' (' + type.code + ')' : '');
                         var hints = [];
@@ -264,7 +271,7 @@
     }
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-catalog"]', loadCatalogTree);
     $(document).on('click', '#catalog_seed_apply', function () {
-        var selected = $('.catalog-seed-check:checked:not(:disabled)').map(function () { return $(this).val(); }).get();
+        var selected = $('.catalog-seed-check:checked').map(function () { return $(this).val(); }).get();
         if (!selected.length) {
             PosnicPro.alert('warning', PosnicPro.i18n.t('lang_catalog_pick_one', 'Choose at least one business subcategory to seed.'));
             return;
