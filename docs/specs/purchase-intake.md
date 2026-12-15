@@ -47,6 +47,9 @@ The central invariant is **review-before-write**: preview validates and matches 
 | `PI-014` | Brand and size typeahead/filtering suggestions from existing items and masters  | `verified`    | `tests/purchase-intake-sku.test.js`; real-browser intake verification                       |
 | `PI-015` | Carry forward cost, selling, and MRP prices to the next row as editable prefill | `verified`    | `tests/purchase-intake.test.js`; real-browser intake verification                           |
 | `PI-016` | Multi-colour rapid entry with per-colour quantities                             | `verified`    | `tests/purchase-intake-sku.test.js`; real-browser intake verification                       |
+| `PI-017` | Brand/size suggestions harvest only committed item values and masters, never transient keystrokes | `open` | TBD (open) |
+| `PI-018` | MRP is visible and editable in typed intake so cost/selling/MRP carry-forward is fully reachable | `open` | TBD (open) |
+| `PI-019` | A committed batch is unmistakable when returning to New Purchase Order           | `open`        | TBD (open) |
 
 ---
 
@@ -210,6 +213,80 @@ The central invariant is **review-before-write**: preview validates and matches 
   - Expanded rows behave identically to manually entered rows through preview, conflict detection, review token, commit, and label printing — no separate write endpoint or stock shortcut is introduced.
 - **Verification:** `tests/purchase-intake-sku.test.js`; real-browser verification expanded Red 4 + Green 6 (running total 10) into ordinary rows `r2`/`r3`, generated distinct SKUs, reviewed and committed them into PO-000001 with quantities 4/6 and zero stock movement.
 
+### `PI-017`: Brand/size suggestions harvest only committed item values and masters, never transient input
+
+- **Status:** `open`
+- **Requirement:** (Defect-driven, GitHub issue #24 item 1.) The brand and size
+  datalist suggestions must be built exclusively from committed item values
+  (distinct brand/size values on saved catalog items in the branch), the
+  branch variant masters, and type-seeded sizes. Transient operator input -
+  keystroke fragments such as `e` or `P` captured while a cell is still being
+  typed or navigated away from - must never enter the suggestion lists. This
+  refines `PI-014`: the earlier "values entered earlier in the same intake
+  session" harvesting is narrowed to values that were actually committed,
+  because Enter-navigation blurs cells mid-typing and the blur `change` event
+  was harvesting fragments into every later row's datalist.
+- **Acceptance criteria:**
+  - Typing a partial fragment in a brand or size cell and navigating away
+    (Enter, Tab, click) never adds that fragment to any row's datalist.
+  - Values harvested from catalog items and variant masters continue to appear
+    exactly as under `PI-014`.
+  - Brand/size values on rows of a batch that successfully commits join the
+    suggestion set for subsequent rows of the session, because they are now
+    committed item values.
+  - Free-text entry remains fully valid and unblocked.
+- **Verification:** TBD (open)
+
+### `PI-018`: MRP is visible and editable in typed intake so carry-forward is fully reachable
+
+- **Status:** `open`
+- **Requirement:** (Defect-driven, GitHub issue #24 item 2, resolving the price
+  carry-forward scope question in §4 conservatively.) Quick typed mode must
+  show the MRP column as an editable input so that the `PI-015` cost/selling/
+  MRP carry-forward is fully reachable in typed intake. Round-7 quick mode hid
+  `mrp_price` among the optional columns while paste mode exposed it but
+  deliberately suppresses carry-forward, so no intake path could actually
+  carry MRP forward visibly. The documented decision is the cheapest coherent
+  one: surface MRP in typed mode (it is a commercial price the operator
+  already expects beside cost and selling), keeping paste order and paste
+  behavior unchanged.
+- **Acceptance criteria:**
+  - In quick typed mode the MRP input is visible and editable in every row,
+    positioned with the other price columns.
+  - Enter-navigation in typed mode walks the MRP cell in the same row pass as
+    cost and selling, and advancing to a new row prefills MRP per `PI-015` as
+    an editable carried value the operator can see and change.
+  - Spreadsheet paste column order, paste suppression of carry-forward, and
+    the hidden-state of genuinely optional columns (barcode, SKU, category,
+    unit, tax) are unchanged.
+- **Verification:** TBD (open)
+
+### `PI-019`: A committed batch is unmistakable when returning to New Purchase Order
+
+- **Status:** `open`
+- **Requirement:** (Defect-driven, GitHub issue #24 item 3.) After a batch
+  commits, and especially when the operator navigates away and returns to New
+  Purchase Order within the session, the intake grid must be unmistakable as
+  a completed, read-only batch rather than looking like a fresh editable one.
+  The committed state is presented as a clearly bannered completed batch whose
+  rows are collapsed into a summary by default; the operator can expand the
+  rows again for review exactly as today, and the batch panel's own actions
+  (open the order, receive stock, print labels, start a new batch) remain
+  available.
+- **Acceptance criteria:**
+  - Immediately after commit and on any later return to the page in the same
+    session, a prominent completed-batch banner (not just small print) states
+    the batch is committed and read-only, naming the purchase order.
+  - The committed rows are collapsed into a one-line-per-row or count summary
+    by default; expanding them for review is one deliberate click and the
+    rows remain read-only.
+  - **Start a new batch** still rotates the batch exactly as before, and the
+    re-open-for-review expansion never re-enables editing.
+  - The form gate (`PI` shadow-save protection) behavior is unchanged.
+- **Verification:** TBD (open)
+
+---
+
 ## 3. Non-goals
 
 - Purchase intake **never writes stock** or creates receiving documents. Physical stock counts belong exclusively to the receiving flow.
@@ -221,7 +298,7 @@ The central invariant is **review-before-write**: preview validates and matches 
 ## 4. Open questions
 
 1. **Multi-colour UI ergonomics (`PI-016`):** Answered conservatively in round 7: a compact inline drawer triggered from the intake toolbar. It is not an always-visible matrix and has no separate write endpoint.
-2. **Price carry-forward scope (`PI-015`):** Answered conservatively in round 7: copy only `cost_price`, `selling_price`, and `mrp_price`. Type, brand, size, references, barcodes and SKUs are deliberately not copied.
+2. **Price carry-forward scope (`PI-015`):** Answered conservatively in round 7: copy only `cost_price`, `selling_price`, and `mrp_price`. Type, brand, size, references, barcodes and SKUs are deliberately not copied. The round-7 defect that quick typed mode hid the MRP column (making MRP carry-forward unreachable) is resolved by `PI-018`: typed mode surfaces MRP as an editable prefill.
 3. **Review-token hardening:** Should supplier identity and resolved category/unit/tax IDs be added to the review-token fingerprint alongside the write-lock revalidation fix?
 4. **Database uniqueness backstops:** When should partial unique indexes for `(license, branch, intake_batch_id, intake_row_key)` on `items` and `(license, branch, intake_batch_id)` on `purchase_orders` ship as a migration?
 
