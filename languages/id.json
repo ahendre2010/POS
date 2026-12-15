@@ -5614,7 +5614,7 @@
   "lang_bulk_created_count": "{created} dibuat.",
   "lang_bulk_created_existing_count": "{created} dibuat; {existing} sudah ada dalam file.",
   "lang_bulk_fix_rows_first": "Perbaiki baris yang ditandai di kolom Status - belum ada yang ditulis.",
-  "lang_bulk_intake_column_order": "Tempel kolom dalam urutan kotak: nama, harga jual, biaya, kode batang, kategori, lalu SKU, satuan, pajak, MRP dan pemasok di bawah kolom Lainnya. Baris-baris diperiksa bersama-sama sebelum sesuatu ditulis - satu baris yang buruk menghentikan kumpulan, tidak pernah setengahnya. Stok dihitung melalui pembelian dan penerimaan, bukan diketik disini.",
+  "lang_bulk_intake_column_order": "Pilih jenis item terlebih dahulu dan atributnya akan menyusun nama untuk Anda, persis seperti asupan pembelian. Menempel mengisi kolom dalam urutan ini: nama, harga jual, biaya, barcode, kategori, lalu SKU, satuan, pajak, MRP dan pemasok di bawah kolom Lainnya - jenis barang dipilih per baris, tidak pernah ditempel. Baris-baris diperiksa bersama-sama sebelum sesuatu ditulis - satu baris yang buruk menghentikan kumpulan, tidak pernah setengahnya. Stok dihitung melalui pembelian dan penerimaan, bukan diketik disini.",
   "lang_bulk_legacy_done": "{saved} disimpan.",
   "lang_bulk_legacy_done_failed": "{saved} disimpan; {failed} perlu perhatian - lihat kolom Status.",
   "lang_bulk_legacy_saving": "Menyimpan",
@@ -5878,5 +5878,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Masukkan kuantitas non-negatif yang valid.",
   "lang_catalog_new_types_available": "tersedia tipe baru",
   "lang_intake_rows_over_limit": "{pasted} baris ditempel. Satu batch menampung paling banyak baris pemasok {max} . Baris melebihi batas:{dropped}; mereka tidak ditambahkan. Pisahkan faktur dan tempelkan sisanya sebagai batch berikutnya.",
-  "lang_po_receive_valid_number": "{item} : masukkan {field} non-negatif yang valid."
+  "lang_po_receive_valid_number": "{item} : masukkan {field} non-negatif yang valid.",
+  "lang_bulk_barcode_on_save": "kode batang dihasilkan saat disimpan",
+  "lang_intake_gate_committed": "Batch ini sudah menulis pesanan pembeliannya - buka dari panel batch di atas, atau mulai batch baru.",
+  "lang_intake_gate_rows": "Baris masukan adalah urutan ini. Tinjau dan lakukan di bawah - perintahnya ditulis di sana, bukan diduplikasi di sini."
 }

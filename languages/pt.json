@@ -5614,7 +5614,7 @@
   "lang_bulk_created_count": "{created} criado.",
   "lang_bulk_created_existing_count": "{created} criado; {existing} já está arquivado.",
   "lang_bulk_fix_rows_first": "Corrija as linhas marcadas na coluna Status - nada foi escrito ainda.",
-  "lang_bulk_intake_column_order": "Cole as colunas na ordem da grade: nome, preço de venda, custo, código de barras, categoria, depois SKU, unidade, imposto, MRP e fornecedor em Mais colunas. As linhas são verificadas juntas antes de qualquer coisa ser escrita - uma linha incorreta interrompe o lote, nunca metade dele. O estoque é contabilizado através de compras e recebimentos, não digitado aqui.",
+  "lang_bulk_intake_column_order": "Escolha primeiro o tipo de item e seus atributos compõem o nome para você, exatamente como a entrada de compra. A colagem preenche as colunas nesta ordem: nome, preço de venda, custo, código de barras, categoria, depois SKU, unidade, imposto, MRP e fornecedor em Mais colunas - o tipo de item é escolhido por linha, nunca colado. As linhas são verificadas juntas antes de qualquer coisa ser escrita - uma linha incorreta interrompe o lote, nunca metade dele. O estoque é contabilizado através de compras e recebimentos, não digitado aqui.",
   "lang_bulk_legacy_done": "{saved} salvo.",
   "lang_bulk_legacy_done_failed": "{saved} salvo; {failed} precisa de atenção - consulte a coluna Status.",
   "lang_bulk_legacy_saving": "Salvando",
@@ -5878,5 +5878,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Insira uma quantidade válida e não negativa.",
   "lang_catalog_new_types_available": "novos tipos disponíveis",
   "lang_intake_rows_over_limit": "linhas{pasted}coladas. Um lote contém no máximo linhas de fornecedor {max} . Linhas acima do limite:{dropped}; eles não foram adicionados. Divida a fatura e cole o restante no próximo lote.",
-  "lang_po_receive_valid_number": "{item} : insira um {field} não negativo válido."
+  "lang_po_receive_valid_number": "{item} : insira um {field} não negativo válido.",
+  "lang_bulk_barcode_on_save": "código de barras gerado ao salvar",
+  "lang_intake_gate_committed": "Este lote já escreveu seu pedido de compra - abra-o no painel de lote acima ou inicie um novo lote.",
+  "lang_intake_gate_rows": "As linhas de entrada estão nesta ordem. Revise e confirme-os abaixo - o pedido está escrito lá, não duplicado aqui."
 }

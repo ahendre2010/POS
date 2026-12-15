@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} creat.",
   "lang_bulk_created_existing_count": "{created} creat; {existing} deja în dosar.",
   "lang_bulk_fix_rows_first": "Remediați rândurile marcate în coloana Stare - încă nu a fost scris nimic.",
-  "lang_bulk_intake_column_order": "Inserați coloanele în ordinea rețelei: nume, preț de vânzare, cost, cod de bare, categorie, apoi SKU, unitate, taxă, MRP și furnizor sub Mai multe coloane. Rândurile sunt verificate împreună înainte de a fi scris ceva - un rând prost oprește lotul, niciodată jumătate din el. Stocurile sunt contorizate prin achiziții și primiri, nu sunt introduse aici.",
+  "lang_bulk_intake_column_order": "Alegeți mai întâi tipul de articol, iar atributele acestuia compun numele pentru dvs., exact ca aportul de achiziție. Lipirea umple coloanele în această ordine: nume, preț de vânzare, cost, cod de bare, categorie, apoi SKU, unitate, taxă, MRP și furnizor sub Mai multe coloane - tipul articolului este ales pe rând, nu este niciodată lipit. Rândurile sunt verificate împreună înainte de a fi scris ceva - un rând prost oprește lotul, niciodată jumătate din el. Stocurile sunt contorizate prin achiziții și primiri, nu sunt introduse aici.",
   "lang_bulk_legacy_done": "{saved} salvat.",
   "lang_bulk_legacy_done_failed": "{saved} salvat; {failed} necesită atenție - vezi coloana Stare.",
   "lang_bulk_legacy_saving": "Salvare",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Introduceți o cantitate validă nenegativă.",
   "lang_catalog_new_types_available": "noi tipuri disponibile",
   "lang_intake_rows_over_limit": "{pasted} rânduri lipite. Un lot conține cel mult rânduri de furnizori {max} . Rânduri peste limită:{dropped}; nu au fost adăugate. Împărțiți factura și lipiți restul ca lotul următor.",
-  "lang_po_receive_valid_number": "{item} : introduceți un {field} valid nenegativ."
+  "lang_po_receive_valid_number": "{item} : introduceți un {field} valid nenegativ.",
+  "lang_bulk_barcode_on_save": "cod de bare generat la salvare",
+  "lang_intake_gate_committed": "Acest lot și-a scris deja comanda de achiziție - deschideți-l din panoul de lot de mai sus sau începeți un lot nou.",
+  "lang_intake_gate_rows": "Rândurile de admisie sunt în această ordine. Examinează-le și comite-le mai jos - comanda este scrisă acolo, nu este duplicată aici."
 }

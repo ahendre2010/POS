@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} izveidots.",
   "lang_bulk_created_existing_count": "{created} izveidots; {existing} jau ir reģistrēts.",
   "lang_bulk_fix_rows_first": "Labojiet kolonnā Statuss atzīmētās rindas - vēl nekas nav uzrakstīts.",
-  "lang_bulk_intake_column_order": "Ielīmējiet kolonnas režģa secībā: nosaukums, pārdošanas cena, izmaksas, svītrkods, kategorija, pēc tam SKU, vienība, nodoklis, MRP un piegādātājs sadaļā Citas kolonnas. Rindas tiek pārbaudītas kopā, pirms kaut kas tiek rakstīts — viena nepareiza rinda aptur partiju, nevis pusi no tās. Krājumi tiek skaitīti, veicot pirkumus un saņemšanu, nevis šeit ierakstot.",
+  "lang_bulk_intake_column_order": "Vispirms izvēlieties preces veidu, un tā atribūti izveidos nosaukumu jūsu vietā, tieši tāpat kā pirkuma apjoms. Ielīmēšana aizpilda kolonnas šādā secībā: nosaukums, pārdošanas cena, izmaksas, svītrkods, kategorija, pēc tam SKU, vienība, nodoklis, MRP un piegādātājs sadaļā Citas kolonnas — preces veids tiek izvēlēts katrā rindā, nekad netiek ielīmēts. Rindas tiek pārbaudītas kopā, pirms kaut kas tiek rakstīts — viena nepareiza rinda aptur partiju, nevis pusi no tās. Krājumi tiek skaitīti, veicot pirkumus un saņemšanu, nevis šeit ierakstot.",
   "lang_bulk_legacy_done": "{saved} saglabāts.",
   "lang_bulk_legacy_done_failed": "{saved} saglabāts; {failed} ir jāpievērš uzmanība — skatiet sleju Statuss.",
   "lang_bulk_legacy_saving": "Saglabā",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Ievadiet derīgu daudzumu, kas nav negatīvs.",
   "lang_catalog_new_types_available": "pieejami jauni veidi",
   "lang_intake_rows_over_limit": "{pasted} rindas ielīmētas. Viena partija satur ne vairāk kā {max} piegādātāja rindas. Rindas, kas pārsniedz ierobežojumu:{dropped}; tie netika pievienoti. Sadaliet rēķinu un ielīmējiet pārējo kā nākamo partiju.",
-  "lang_po_receive_valid_number": "{item} : ievadiet derīgu nenegatīvu {field} ."
+  "lang_po_receive_valid_number": "{item} : ievadiet derīgu nenegatīvu {field} .",
+  "lang_bulk_barcode_on_save": "svītrkods, kas ģenerēts saglabāšanas laikā",
+  "lang_intake_gate_committed": "Šī partija jau ir uzrakstījusi pirkuma pasūtījumu — atveriet to iepriekš esošajā pakešu panelī vai sāciet jaunu partiju.",
+  "lang_intake_gate_rows": "Ieplūdes rindas ir šādā secībā. Pārskatiet un veiciet tos zemāk - pasūtījums ir rakstīts tur, nevis dublēts šeit."
 }

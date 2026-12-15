@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} loodud.",
   "lang_bulk_created_existing_count": "{created} loodud; {existing} on juba failis.",
   "lang_bulk_fix_rows_first": "Parandage Status veerus märgitud read - midagi pole veel kirjutatud.",
-  "lang_bulk_intake_column_order": "Kleepige veerud ruudustiku järjekorras: nimi, müügihind, maksumus, vöötkood, kategooria, seejärel SKU, ühik, maks, MRP ja tarnija jaotises Rohkem veerge. Ridu kontrollitakse koos enne, kui midagi kirjutatakse – üks vigane rida peatab partii, mitte kunagi pool sellest. Laoseisu loetakse ostude ja vastuvõtmise teel, mitte siia sisestada.",
+  "lang_bulk_intake_column_order": "Valige esmalt kauba tüüp ja selle atribuudid koostavad teie jaoks nime, täpselt nagu ostukogus. Kleepimine täidab veerud järgmises järjestuses: nimi, müügihind, maksumus, vöötkood, kategooria, seejärel SKU, ühik, maks, MRP ja tarnija jaotises Rohkem veerge – kauba tüüp valitakse rea kohta, seda ei kleebita kunagi. Ridu kontrollitakse koos enne, kui midagi kirjutatakse – üks vigane rida peatab partii, mitte kunagi pool sellest. Laoseisu loetakse ostude ja vastuvõtmise teel, mitte siia sisestada.",
   "lang_bulk_legacy_done": "{saved} salvestatud.",
   "lang_bulk_legacy_done_failed": "{saved} salvestatud; {failed} vajab tähelepanu – vaadake veergu Olek.",
   "lang_bulk_legacy_saving": "Salvestamine",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Sisestage kehtiv mittenegatiivne kogus.",
   "lang_catalog_new_types_available": "saadaval uued tüübid",
   "lang_intake_rows_over_limit": "{pasted} read on kleebitud. Üks partii sisaldab maksimaalselt {max} tarnija ridu. Ridasid üle piirangu:{dropped}; neid ei lisatud. Jagage arve osadeks ja kleepige ülejäänud osa järgmise partiina.",
-  "lang_po_receive_valid_number": "{item} : sisestage kehtiv mittenegatiivne {field} ."
+  "lang_po_receive_valid_number": "{item} : sisestage kehtiv mittenegatiivne {field} .",
+  "lang_bulk_barcode_on_save": "salvestamisel genereeritud vöötkood",
+  "lang_intake_gate_committed": "See partii juba kirjutas oma ostutellimuse – avage see ülalolevalt partiipaneelilt või alustage uut partiid.",
+  "lang_intake_gate_rows": "Sisselaske read on selles järjekorras. Vaadake need üle ja kinnitage need allpool – tellimus on seal kirjas, mitte siin dubleeritud."
 }

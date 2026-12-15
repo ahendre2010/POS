@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} vytvořeno.",
   "lang_bulk_created_existing_count": "{created} vytvořeno; {existing} již v evidenci.",
   "lang_bulk_fix_rows_first": "Opravte řádky označené ve sloupci Stav – zatím nebylo nic zapsáno.",
-  "lang_bulk_intake_column_order": "Vložte sloupce v pořadí mřížky: název, prodejní cena, náklady, čárový kód, kategorie, poté SKU, jednotka, daň, MRP a dodavatel do Další sloupce. Řádky jsou kontrolovány společně, než se něco zapíše - jeden špatný řádek zastaví dávku, nikdy polovinu. Zásoby se počítají prostřednictvím nákupů a příjmu, nezapisují se zde.",
+  "lang_bulk_intake_column_order": "Nejprve vyberte typ položky a její atributy vám vytvoří název, přesně jako příjem nákupu. Vložením se vyplní sloupce v tomto pořadí: název, prodejní cena, náklady, čárový kód, kategorie, poté SKU, jednotka, daň, MRP a dodavatel v části Další sloupce - typ položky se vybírá na řádek, nikdy se nevkládá. Řádky jsou kontrolovány společně, než se něco zapíše - jeden špatný řádek zastaví dávku, nikdy polovinu. Zásoby se počítají prostřednictvím nákupů a příjmu, nezapisují se zde.",
   "lang_bulk_legacy_done": "{saved} uloženo.",
   "lang_bulk_legacy_done_failed": "{saved} uloženo; {failed} vyžadují pozornost – viz sloupec Stav.",
   "lang_bulk_legacy_saving": "Ukládání",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Zadejte platné nezáporné množství.",
   "lang_catalog_new_types_available": "k dispozici nové typy",
   "lang_intake_rows_over_limit": "{pasted} vloženy řádky. Jedna dávka pojme maximálně {max} dodavatelských řádků. Řádky nad limit:{dropped}; nebyly přidány. Rozdělte fakturu a zbytek vložte jako další dávku.",
-  "lang_po_receive_valid_number": "{item} : zadejte platný nezáporný {field} ."
+  "lang_po_receive_valid_number": "{item} : zadejte platný nezáporný {field} .",
+  "lang_bulk_barcode_on_save": "čárový kód vygenerovaný při uložení",
+  "lang_intake_gate_committed": "Tato dávka již zapsala svou nákupní objednávku - otevřete ji z panelu dávky výše nebo spusťte novou dávku.",
+  "lang_intake_gate_rows": "Přívodní řady jsou v tomto pořadí. Zkontrolujte je a potvrďte je níže - objednávka je napsána tam, není zde duplikována."
 }

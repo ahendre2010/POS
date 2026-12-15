@@ -74,6 +74,46 @@ PosnicPro.purchaseIntake = (function () {
         return 'pi-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
     }
 
+    /*
+     * One purchase order, one door. The intake batch IS this form's order:
+     * it reads the same supplier, expected date and notes the form shows,
+     * and its commit writes exactly that purchase order. The form's own
+     * save buttons must never be a second, shadow creation path next to it -
+     * while the batch holds uncommitted supplier rows they would write an
+     * empty order beside the real one, and after the commit they would
+     * write it twice. The gate says why, in place, and lifts the moment the
+     * batch is cleared or the panel closed.
+     */
+    function updateFormGate() {
+        var buttons = $('#po_save_draft,#po_save_ordered');
+        if (!buttons.length) return;
+        var note = $('#po_intake_save_gate_note');
+        /* Rows are the gate, not the panel: a batch typed and then hidden
+           is still a batch, and committing it after a manual save would
+           write the order the manual save already wrote. */
+        var hasRows = false;
+        $('#po_intake_rows tr').each(function () {
+            if (rowHasSupplierContent(this)) { hasRows = true; return false; }
+        });
+        /* Editing an existing order is a different promise the intake never
+           joins - its save buttons are not the batch's shadow path. */
+        var editing = !!$.trim($('#po_form_id').val() || '');
+        var gated = !editing && (hasRows || !!state.committed);
+        buttons.prop('disabled', gated);
+        if (!gated) {
+            note.remove();
+            return;
+        }
+        var message = state.committed
+            ? t('lang_intake_gate_committed', 'This batch already wrote its purchase order - open it from the batch panel above, or start a new batch.')
+            : t('lang_intake_gate_rows', 'The intake rows are this order. Review and commit them below - the order is written there, not duplicated here.');
+        if (!note.length) {
+            note = $('<small id="po_intake_save_gate_note" class="text-muted d-block text-right mt-1"></small>');
+            buttons.last().closest('.card-footer').append(note);
+        }
+        note.text(message);
+    }
+
     function invalidateReview() {
         state.decisions = {};
         state.reviewToken = null;
@@ -230,6 +270,7 @@ PosnicPro.purchaseIntake = (function () {
         loadItemTypes();
         if (!$('#po_intake_rows tr').length) { for (var i = 0; i < 5; i++) addRow(); }
         focusFirstField($('#po_intake_rows tr').first());
+        updateFormGate();
     }
 
     function rowInputs(rowEl) {
@@ -471,13 +512,19 @@ PosnicPro.purchaseIntake = (function () {
         if (!generationChoice().sku) return;
         var typeId = $(rowEl).find('select[data-col="item_type"]').val();
         var type = itemTypeById(typeId);
-        if (!type) return;
-        var attributes = rowAttributes(rowEl);
+        /* A pasted row without a type still deserves its answer: the branch's
+           default scheme exists exactly for the rows a supplier sheet never
+           types, and "generate missing SKUs" means the missing ones. Typeless
+           rows carry no attribute inputs, so nothing gates them - but a row
+           with no supplier content at all is not a row, and must not burn a
+           sequence number. */
+        if (!type && !rowHasSupplierContent(rowEl)) return;
+        var attributes = type ? rowAttributes(rowEl) : {};
         /* Variant inputs help compose a readable item name, but they do not
            gate a scheme that does not use them: a {type}-{brand}-{seq}
            template must generate as soon as brand is known, without waiting
            for a size or colour the SKU will never encode. */
-        var required = schemeAttributeFields(type.sku_scheme);
+        var required = type ? schemeAttributeFields(type.sku_scheme) : [];
         var missing = required.filter(function (field) { return !attributes[field]; });
         if (missing.length) return;
         if (!skuFieldEditable(rowEl)) return;
@@ -608,6 +655,7 @@ PosnicPro.purchaseIntake = (function () {
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
+        updateFormGate();
     }
 
     function clearRows() {
@@ -615,6 +663,7 @@ PosnicPro.purchaseIntake = (function () {
         state.nextRow = 1;
         for (var i = 0; i < 5; i++) addRow();
         resetBatch();
+        updateFormGate();
     }
 
     /*
@@ -698,6 +747,7 @@ PosnicPro.purchaseIntake = (function () {
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
+        updateFormGate();
     }
 
     /* Scanner flow: Enter in the barcode column jumps to the next row's
@@ -1019,6 +1069,7 @@ PosnicPro.purchaseIntake = (function () {
     function renderDone(data) {
         $('#po_intake_review').empty();
         lockCommittedGrid();
+        updateFormGate();
         var host = $('#po_intake_done').show().empty();
         var order = data.purchase_order || {};
         var box = $('<div class="alert alert-success mb-2"></div>');
@@ -1115,6 +1166,7 @@ PosnicPro.purchaseIntake = (function () {
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
+        updateFormGate();
     });
 
     $(document).on('click', '.po-intake-decide', function () {
@@ -1145,6 +1197,12 @@ PosnicPro.purchaseIntake = (function () {
         var rowEl = $(this).closest('tr');
         refreshNameSuggestion(rowEl);
         refreshSellingSuggestion(rowEl);
+        /* Typed quantities are not scheme inputs, so a generated SKU never
+           regenerates for them - but a typeless row typed after consent was
+           given has no other trigger, and its first real content is what
+           makes it a supplier line. */
+        var sku = rowEl.find('input[data-col="sku"]');
+        if (!$.trim(sku.val() || '')) scheduleGenerate(rowEl);
     });
     $(document).on('input', '#po_intake_rows input[data-col="name"], #po_intake_rows input[data-col="selling_price"]', function () {
         $(this).attr('data-generated', $.trim($(this).val() || '') ? '' : '1');
@@ -1220,6 +1278,7 @@ PosnicPro.purchaseIntake = (function () {
         rowWarning: rowWarning,
         collectRows: collectRows,
         payload: payload,
+        updateFormGate: updateFormGate,
         _state: state
     };
 })();

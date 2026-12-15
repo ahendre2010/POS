@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} oprettet.",
   "lang_bulk_created_existing_count": "{created} oprettet; {existing} allerede på fil.",
   "lang_bulk_fix_rows_first": "Ret de rækker, der er markeret i kolonnen Status - intet er skrevet endnu.",
-  "lang_bulk_intake_column_order": "Indsæt kolonner i gitterrækkefølge: navn, salgspris, pris, stregkode, kategori, derefter SKU, enhed, skat, MRP og leverandør under Flere kolonner. Rækker kontrolleres sammen, før der skrives noget - en dårlig række stopper partiet, aldrig halvdelen. Lager tælles ved køb og modtagelse, ikke indtastet her.",
+  "lang_bulk_intake_column_order": "Vælg varetypen først, og dens attributter komponerer navnet for dig, nøjagtigt som købsindtaget. Indsættelse udfylder kolonner i denne rækkefølge: navn, salgspris, pris, stregkode, kategori, derefter SKU, enhed, moms, MRP og leverandør under Flere kolonner - varetypen vælges pr. række, indsættes aldrig. Rækker kontrolleres sammen, før der skrives noget - en dårlig række stopper partiet, aldrig halvdelen. Lager tælles ved køb og modtagelse, ikke indtastet her.",
   "lang_bulk_legacy_done": "{saved} gemt.",
   "lang_bulk_legacy_done_failed": "{saved} gemt; {failed} har brug for opmærksomhed - se kolonnen Status.",
   "lang_bulk_legacy_saving": "Gemmer",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Indtast en gyldig ikke-negativ mængde.",
   "lang_catalog_new_types_available": "nye typer tilgængelige",
   "lang_intake_rows_over_limit": "{pasted} rækker indsat. En batch rummer højst {max} leverandørrækker. Rækker over grænsen:{dropped}; de blev ikke tilføjet. Opdel fakturaen og indsæt resten som næste batch.",
-  "lang_po_receive_valid_number": "{item} : indtast en gyldig ikke-negativ {field} ."
+  "lang_po_receive_valid_number": "{item} : indtast en gyldig ikke-negativ {field} .",
+  "lang_bulk_barcode_on_save": "stregkode genereret ved gem",
+  "lang_intake_gate_committed": "Denne batch har allerede skrevet sin indkøbsordre - åbn den fra batchpanelet ovenfor, eller start en ny batch.",
+  "lang_intake_gate_rows": "Indtagsrækkerne er denne rækkefølge. Gennemgå og begå dem nedenfor - ordren er skrevet der, ikke duplikeret her."
 }

@@ -221,8 +221,10 @@
                         a spreadsheet. If your list is already a file,</lang>
                         <a href="#/items" onclick="PosnicPro.importTableFile('items');"><lang class="lang_import_the_csv">import
                         the CSV</lang></a> <lang class="lang_instead_that_takes_the_full_set_of_fields">instead - that takes the full set of fields.</lang>
-                        <lang class="lang_bulk_intake_column_order">Paste columns in grid order: name, selling price, cost, barcode,
-                        category, then SKU, unit, tax, MRP and supplier under More columns. Rows are checked
+                        <lang class="lang_bulk_intake_column_order">Choose the item type first and its attributes compose the name for you, exactly like
+                        purchase intake. Pasting fills columns in this order: name, selling price, cost, barcode,
+                        category, then SKU, unit, tax, MRP and supplier under More columns - the item type is chosen
+                        per row, never pasted. Rows are checked
                         together before anything is written - one bad row stops the batch, never half of it.
                         Stock is counted through purchases and receiving, not typed in here.</lang>
                     </p>
@@ -230,11 +232,18 @@
                     <div id="bulk_status"></div>
 
                     <div class="table-responsive">
-                        <table class="table table-bordered" id="bulk_table">
+                        <table class="table table-sm table-bordered" id="bulk_table">
                             <thead>
                                 <tr>
-                                    <th style="width:32px;">#</th>
-                                    <th><lang class="lang_item_name">Item name</lang> <span class="text-danger">*</span></th>
+                                    <th style="width:42px;" class="bulk-rowno-head">#</th>
+                                    <!-- Type leads, exactly like the purchase intake grid the
+                                         operator already knows: the type and its attributes are
+                                         what compose the item's name, so they are the first
+                                         question a row asks - never the last. Paste positions
+                                         are unaffected: pasted columns map by field, not by
+                                         where a column sits on screen. -->
+                                    <th class="bulk-type-head" style="min-width:150px;display:none;"><lang class="lang_intake_item_type">Item type</lang></th>
+                                    <th style="min-width:160px;"><lang class="lang_item_name">Item name</lang> <span class="text-danger">*</span></th>
                                     <th style="width:130px;"><lang class="lang_selling_price">Selling Price</lang></th>
                                     <th class="bulk-extra" style="width:120px;display:none;"><lang class="lang_cost_price">Cost Price</lang></th>
                                     <th class="bulk-extra" style="width:150px;display:none;"><lang class="lang_barcode_title">Barcode</lang></th>
@@ -244,7 +253,6 @@
                                     <th class="bulk-extra" style="width:110px;display:none;"><lang class="lang_module_tax">Tax</lang></th>
                                     <th class="bulk-extra" style="width:110px;display:none;"><lang class="lang_mrp">MRP</lang></th>
                                     <th class="bulk-extra" style="width:150px;display:none;"><lang class="lang_supplier_title">Supplier</lang></th>
-                                    <th class="bulk-type-head" style="min-width:150px;display:none;"><lang class="lang_intake_item_type">Item type</lang></th>
                                     <th style="width:170px;"><lang class="lang_userstatus">Status</lang></th>
                                 </tr>
                             </thead>

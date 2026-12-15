@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} luotu.",
   "lang_bulk_created_existing_count": "{created} luotu; {existing} on jo tiedossa.",
   "lang_bulk_fix_rows_first": "Korjaa Tila-sarakkeeseen merkityt rivit - mitään ei ole vielä kirjoitettu.",
-  "lang_bulk_intake_column_order": "Liitä sarakkeet ruudukon järjestyksessä: nimi, myyntihinta, hinta, viivakoodi, luokka, sitten SKU, yksikkö, vero, MRP ja toimittaja Lisää sarakkeita kohtaan. Rivit tarkistetaan yhdessä ennen kuin mitään kirjoitetaan - yksi huono rivi pysäyttää erän, ei koskaan puolta siitä. Varasto lasketaan ostojen ja vastaanoton kautta, ei kirjoiteta tähän.",
+  "lang_bulk_intake_column_order": "Valitse ensin tuotetyyppi ja sen attribuutit muodostavat nimen puolestasi, aivan kuten ostojen määrä. Liitäminen täyttää sarakkeet tässä järjestyksessä: nimi, myyntihinta, hinta, viivakoodi, luokka, sitten SKU, yksikkö, vero, MRP ja toimittaja kohdassa Lisää sarakkeita - nimiketyyppi valitaan riviä kohden, ei koskaan liitetty. Rivit tarkistetaan yhdessä ennen kuin mitään kirjoitetaan - yksi huono rivi pysäyttää erän, ei koskaan puolta siitä. Varasto lasketaan ostojen ja vastaanoton kautta, ei kirjoiteta tähän.",
   "lang_bulk_legacy_done": "{saved} tallennettu.",
   "lang_bulk_legacy_done_failed": "{saved} tallennettu; {failed} tarvitsee huomiota – katso Tila-sarake.",
   "lang_bulk_legacy_saving": "Tallennetaan",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Anna kelvollinen ei-negatiivinen määrä.",
   "lang_catalog_new_types_available": "uusia tyyppejä saatavilla",
   "lang_intake_rows_over_limit": "{pasted} riviä liitetty. Yhdessä erässä on enintään {max} -toimittajariviä. Rivit rajan yli:{dropped}; niitä ei lisätty. Jaa lasku ja liitä loput seuraavana eränä.",
-  "lang_po_receive_valid_number": "{item} : kirjoita kelvollinen ei-negatiivinen {field} ."
+  "lang_po_receive_valid_number": "{item} : kirjoita kelvollinen ei-negatiivinen {field} .",
+  "lang_bulk_barcode_on_save": "tallennuksen yhteydessä luotu viivakoodi",
+  "lang_intake_gate_committed": "Tämä erä on jo kirjoittanut ostotilauksensa – avaa se yllä olevasta eräpaneelista tai aloita uusi erä.",
+  "lang_intake_gate_rows": "Imurivit ovat tässä järjestyksessä. Tarkista ja sitouta ne alla – tilaus kirjoitetaan sinne, ei kopioida tänne."
 }

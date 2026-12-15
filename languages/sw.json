@@ -5614,7 +5614,7 @@
   "lang_bulk_created_count": "{created} imeundwa.",
   "lang_bulk_created_existing_count": "{created} imeundwa; {existing} tayari iko kwenye faili.",
   "lang_bulk_fix_rows_first": "Rekebisha safu mlalo zilizowekwa alama kwenye safu wima ya Hali - hakuna kilichoandikwa bado.",
-  "lang_bulk_intake_column_order": "Bandika safu wima katika mpangilio wa gridi: jina, bei ya kuuza, gharama, msimbo pau, kategoria, kisha SKU, kitengo, kodi, MRP na mtoa huduma chini ya safu wima Zaidi. Safu mlalo huangaliwa pamoja kabla ya chochote kuandikwa - safu mlalo moja mbaya husimamisha kundi, kamwe nusu yake. Hisa huhesabiwa kupitia ununuzi na kupokea, sio kuandikwa hapa.",
+  "lang_bulk_intake_column_order": "Chagua aina ya bidhaa kwanza na sifa zake hutungie jina, kama vile ulaji wa ununuzi. Kubandika hujaza safu wima kwa mpangilio huu: jina, bei ya kuuza, gharama, msimbo pau, kategoria, kisha SKU, kitengo, kodi, MRP na mtoa huduma chini ya Safu wima Zaidi - aina ya bidhaa huchaguliwa kwa kila safu, haibandikwi kamwe. Safu mlalo huangaliwa pamoja kabla ya chochote kuandikwa - safu mlalo moja mbaya husimamisha kundi, kamwe nusu yake. Hisa huhesabiwa kupitia ununuzi na kupokea, sio kuandikwa hapa.",
   "lang_bulk_legacy_done": "{saved} imehifadhiwa.",
   "lang_bulk_legacy_done_failed": "{saved} imehifadhiwa; {failed} zinahitaji kuzingatiwa - tazama safu wima ya Hali.",
   "lang_bulk_legacy_saving": "Kuhifadhi",
@@ -5878,5 +5878,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Weka kiasi halali kisicho hasi.",
   "lang_catalog_new_types_available": "aina mpya zinazopatikana",
   "lang_intake_rows_over_limit": "safu mlalo{pasted}zimebandikwa. Kundi moja linashikilia safumlalo zisizozidi {max} za wasambazaji. Safu mlalo zaidi ya kikomo:{dropped}; hazikuongezwa. Gawanya ankara na ubandike iliyobaki kama kundi linalofuata.",
-  "lang_po_receive_valid_number": "{item} : ingiza {field} halali isiyo hasi ."
+  "lang_po_receive_valid_number": "{item} : ingiza {field} halali isiyo hasi .",
+  "lang_bulk_barcode_on_save": "msimbopau unaozalishwa kwenye hifadhi",
+  "lang_intake_gate_committed": "Kundi hili tayari limeandika agizo lake la ununuzi - lifungue kutoka kwa paneli ya bechi hapo juu, au anza kundi jipya.",
+  "lang_intake_gate_rows": "Safu za ulaji ni agizo hili. Kagua na uyakabidhi hapa chini - agizo limeandikwa hapo, halijarudiwa hapa."
 }

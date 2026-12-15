@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} opprettet.",
   "lang_bulk_created_existing_count": "{created} opprettet; {existing} allerede på fil.",
   "lang_bulk_fix_rows_first": "Rett opp radene som er merket i Status-kolonnen - ingenting er skrevet ennå.",
-  "lang_bulk_intake_column_order": "Lim inn kolonner i ruterekkefølge: navn, salgspris, pris, strekkode, kategori, deretter SKU, enhet, avgift, MRP og leverandør under Flere kolonner. Rader kontrolleres sammen før noe skrives - én dårlig rad stopper partiet, aldri halvparten. Lager telles gjennom kjøp og mottak, ikke skrevet inn her.",
+  "lang_bulk_intake_column_order": "Velg varetypen først og dens attributter komponerer navnet for deg, akkurat som kjøpsinntaket. Liming fyller kolonner i denne rekkefølgen: navn, salgspris, pris, strekkode, kategori, deretter SKU, enhet, avgift, MRP og leverandør under Flere kolonner - varetypen velges per rad, limes aldri inn. Rader kontrolleres sammen før noe skrives - én dårlig rad stopper partiet, aldri halvparten. Lager telles gjennom kjøp og mottak, ikke skrevet inn her.",
   "lang_bulk_legacy_done": "{saved} lagret.",
   "lang_bulk_legacy_done_failed": "{saved} lagret; {failed} trenger oppmerksomhet - se Status-kolonnen.",
   "lang_bulk_legacy_saving": "Lagrer",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Angi et gyldig ikke-negativt antall.",
   "lang_catalog_new_types_available": "nye typer tilgjengelig",
   "lang_intake_rows_over_limit": "{pasted} rader limt inn. En batch inneholder maksimalt {max} leverandørrader. Rader over grensen:{dropped}; de ble ikke lagt til. Del opp fakturaen og lim inn resten som neste batch.",
-  "lang_po_receive_valid_number": "{item} : skriv inn en gyldig ikke-negativ {field} ."
+  "lang_po_receive_valid_number": "{item} : skriv inn en gyldig ikke-negativ {field} .",
+  "lang_bulk_barcode_on_save": "strekkode generert ved lagring",
+  "lang_intake_gate_committed": "Denne batchen har allerede skrevet innkjøpsordren sin – åpne den fra batchpanelet ovenfor, eller start en ny batch.",
+  "lang_intake_gate_rows": "Inntaksradene er denne rekkefølgen. Se gjennom og forplikt dem nedenfor - bestillingen er skrevet der, ikke duplisert her."
 }

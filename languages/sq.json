@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} krijuar.",
   "lang_bulk_created_existing_count": "{created} krijuar; {existing} tashmë në dosje.",
   "lang_bulk_fix_rows_first": "Rregulloni rreshtat e shënuar në kolonën e statusit - asgjë nuk është shkruar ende.",
-  "lang_bulk_intake_column_order": "Ngjitni kolonat sipas renditjes së rrjetit: emri, çmimi i shitjes, kostoja, barkodi, kategoria, më pas SKU, njësia, taksa, MRP dhe furnizuesi nën kolonat Më shumë. Rreshtat kontrollohen së bashku përpara se të shkruhet ndonjë gjë - një rresht i keq ndalon grupin, asnjëherë gjysma e tij. Stoku numërohet përmes blerjeve dhe marrjes, nuk shtypet këtu.",
+  "lang_bulk_intake_column_order": "Zgjidhni fillimisht llojin e artikullit dhe atributet e tij krijojnë emrin për ju, tamam si marrja e blerjes. Ngjitja plotëson kolonat në këtë renditje: emri, çmimi i shitjes, kostoja, barkodi, kategoria, më pas SKU, njësia, taksa, MRP dhe furnizuesi nën kolonat Më shumë - lloji i artikullit zgjidhet për rresht, nuk ngjitet kurrë. Rreshtat kontrollohen së bashku përpara se të shkruhet ndonjë gjë - një rresht i keq ndalon grupin, asnjëherë gjysma e tij. Stoku numërohet përmes blerjeve dhe marrjes, nuk shtypet këtu.",
   "lang_bulk_legacy_done": "{saved} i ruajtur.",
   "lang_bulk_legacy_done_failed": "{saved} ruajtur; {failed} kanë nevojë për vëmendje - shikoni kolonën e statusit.",
   "lang_bulk_legacy_saving": "Duke kursyer",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Fut një sasi të vlefshme jo negative.",
   "lang_catalog_new_types_available": "lloje të reja në dispozicion",
   "lang_intake_rows_over_limit": "Rreshtat{pasted}u ngjitën. Një grup përmban më së shumti rreshta furnizues {max} . Rreshtat mbi kufirin:{dropped}; nuk u shtuan. Ndani faturën dhe ngjisni pjesën tjetër si grupin tjetër.",
-  "lang_po_receive_valid_number": "{item}: futni një {field} jo negative të vlefshme."
+  "lang_po_receive_valid_number": "{item}: futni një {field} jo negative të vlefshme.",
+  "lang_bulk_barcode_on_save": "barkodi i krijuar në ruajtje",
+  "lang_intake_gate_committed": "Kjo grumbull e ka shkruar tashmë porosinë e saj të blerjes - hapeni nga paneli i grupit më lart ose filloni një grup të ri.",
+  "lang_intake_gate_rows": "Rreshtat e marrjes janë kjo renditje. Shqyrtoni dhe kryeni ato më poshtë - porosia është e shkruar atje, jo e dyfishuar këtu."
 }

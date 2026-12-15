@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} ustvarjen.",
   "lang_bulk_created_existing_count": "{created} ustvarjen; {existing} že v datoteki.",
   "lang_bulk_fix_rows_first": "Popravi označene vrstice v stolpcu Status - nič še ni napisano.",
-  "lang_bulk_intake_column_order": "Prilepite stolpce v vrstnem redu mreže: ime, prodajna cena, cena, črtna koda, kategorija, nato SKU, enota, davek, MRP in dobavitelj pod Več stolpcev. Vrstice se preverijo skupaj, preden se kar koli napiše - ena slaba vrstica ustavi paket, nikoli polovica. Zaloga se šteje skozi nakupe in prejeme, ne vnaša se tukaj.",
+  "lang_bulk_intake_column_order": "Najprej izberite vrsto artikla in njegovi atributi sestavijo ime za vas, natanko tako kot pri nakupu. Lepljenje zapolni stolpce v tem vrstnem redu: ime, prodajna cena, stroški, črtna koda, kategorija, nato SKU, enota, davek, MRP in dobavitelj v stolpcih Več – vrsta artikla je izbrana na vrstico, nikoli prilepljena. Vrstice se preverijo skupaj, preden se kar koli napiše - ena slaba vrstica ustavi paket, nikoli polovica. Zaloga se šteje skozi nakupe in prejeme, ne vnaša se tukaj.",
   "lang_bulk_legacy_done": "{saved} shranjeno.",
   "lang_bulk_legacy_done_failed": "{saved} shranjeno; {failed} potrebuje pozornost - glejte stolpec Status.",
   "lang_bulk_legacy_saving": "Varčevanje",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Vnesite veljavno nenegativno količino.",
   "lang_catalog_new_types_available": "na voljo nove vrste",
   "lang_intake_rows_over_limit": "{pasted} rows pasted. Ena serija vsebuje največ {max} vrstic dobaviteljev. Vrstice nad mejo:{dropped}; they were not added. Razdelite račun in prilepite preostanek kot naslednjo serijo.",
-  "lang_po_receive_valid_number": "{item} : vnesite veljavno nenegativno {field} ."
+  "lang_po_receive_valid_number": "{item} : vnesite veljavno nenegativno {field} .",
+  "lang_bulk_barcode_on_save": "črtna koda, ustvarjena ob shranjevanju",
+  "lang_intake_gate_committed": "Ta serija je že napisala naročilnico – odprite jo na zgornji plošči s serijami ali začnite novo serijo.",
+  "lang_intake_gate_rows": "Dovodne vrstice so v tem vrstnem redu. Preglejte in potrdite jih spodaj - naročilo je zapisano tam, ni podvojeno tukaj."
 }

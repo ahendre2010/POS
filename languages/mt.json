@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} maħluqa.",
   "lang_bulk_created_existing_count": "{created} maħluqa; {existing} diġà fil-fajl.",
   "lang_bulk_fix_rows_first": "Waħħal ir-ringieli mmarkati fil-kolonna Status - għadu ma nkiteb xejn.",
-  "lang_bulk_intake_column_order": "Pejst kolonni f'ordni tal-grilja: isem, prezz tal-bejgħ, spiża, barcode, kategorija, imbagħad SKU, unità, taxxa, MRP u fornitur taħt Aktar kolonni. Ir-ringieli jiġu ċċekkjati flimkien qabel ma tinkiteb xi ħaġa - ringiela waħda ħażina twaqqaf il-lott, qatt nofsu. L-istokk jingħadd permezz tax-xiri u r-riċeviment, mhux ittajpjat hawn.",
+  "lang_bulk_intake_column_order": "Agħżel it-tip ta 'oġġett l-ewwel u l-attributi tiegħu jikkomponu l-isem għalik, eżattament bħall-konsum tax-xiri. It-twaħħil jimla kolonni f'din l-ordni: l-isem, il-prezz tal-bejgħ, l-ispiża, il-barcode, il-kategorija, imbagħad SKU, l-unità, it-taxxa, l-MRP u l-fornitur taħt Aktar kolonni - it-tip ta 'oġġett jintgħażel għal kull ringiela, qatt ma pasted. Ir-ringieli jiġu ċċekkjati flimkien qabel ma tinkiteb xi ħaġa - ringiela waħda ħażina twaqqaf il-lott, qatt nofsu. L-istokk jingħadd permezz tax-xiri u r-riċeviment, mhux ittajpjat hawn.",
   "lang_bulk_legacy_done": "{saved} salvati.",
   "lang_bulk_legacy_done_failed": "{saved} salvati; {failed} jeħtieġu attenzjoni - ara l-kolonna Status.",
   "lang_bulk_legacy_saving": "Iffrankar",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Daħħal kwantità valida mhux negattiva.",
   "lang_catalog_new_types_available": "tipi ġodda disponibbli",
   "lang_intake_rows_over_limit": "ringieli{pasted}pasted. Lott wieħed iżomm l-aktar ringieli tal-fornitur {max} . Ringieli fuq il-limitu:{dropped}; ma ġewx miżjuda. Aqsam il-fattura u waħħal il-bqija bħala l-lott li jmiss.",
-  "lang_po_receive_valid_number": "{item} : daħħal {field} validu mhux negattiv."
+  "lang_po_receive_valid_number": "{item} : daħħal {field} validu mhux negattiv.",
+  "lang_bulk_barcode_on_save": "barcode iġġenerat meta tissejvja",
+  "lang_intake_gate_committed": "Dan il-lott diġà kiteb l-ordni tax-xiri tiegħu - iftaħ mill-pannell tal-lott ta 'hawn fuq, jew ibda lott ġdid.",
+  "lang_intake_gate_rows": "Ir-ringieli tad-dħul huma din l-ordni. Irrevedi u tikkommettihom hawn taħt - l-ordni hija miktuba hemm, mhux duplikata hawn."
 }

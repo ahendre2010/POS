@@ -5536,7 +5536,7 @@
   "lang_bulk_created_count": "{created} dibuat.",
   "lang_bulk_created_existing_count": "{created} dicipta; {existing} sudah ada dalam fail.",
   "lang_bulk_fix_rows_first": "Betulkan baris yang ditanda dalam lajur Status - tiada apa yang ditulis lagi.",
-  "lang_bulk_intake_column_order": "Tampal lajur dalam susunan grid: nama, harga jualan, kos, kod bar, kategori, kemudian SKU, unit, cukai, MRP dan pembekal di bawah Lagi lajur. Baris disemak bersama sebelum apa-apa ditulis - satu baris yang tidak baik menghentikan kumpulan, tidak sekali-kali separuh daripadanya. Stok dikira melalui pembelian dan penerimaan, bukan ditaip di sini.",
+  "lang_bulk_intake_column_order": "Pilih jenis item dahulu dan atributnya membentuk nama untuk anda, sama seperti pengambilan pembelian. Menampal mengisi lajur dalam susunan ini: nama, harga jualan, kos, kod bar, kategori, kemudian SKU, unit, cukai, MRP dan pembekal di bawah Lagi lajur - jenis item dipilih setiap baris, tidak pernah ditampal. Baris disemak bersama sebelum apa-apa ditulis - satu baris yang tidak baik menghentikan kumpulan, tidak sekali-kali separuh daripadanya. Stok dikira melalui pembelian dan penerimaan, bukan ditaip di sini.",
   "lang_bulk_legacy_done": "{saved} disimpan.",
   "lang_bulk_legacy_done_failed": "{saved} disimpan; {failed} memerlukan perhatian - lihat lajur Status.",
   "lang_bulk_legacy_saving": "Menyimpan",
@@ -5800,5 +5800,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Masukkan kuantiti bukan negatif yang sah.",
   "lang_catalog_new_types_available": "jenis baharu tersedia",
   "lang_intake_rows_over_limit": "baris{pasted}ditampal. Satu kumpulan memegang paling banyak baris pembekal {max} . Baris melebihi had:{dropped}; mereka tidak ditambah. Pisahkan invois dan tampal selebihnya sebagai kumpulan seterusnya.",
-  "lang_po_receive_valid_number": "{item} : masukkan {field} bukan negatif yang sah ."
+  "lang_po_receive_valid_number": "{item} : masukkan {field} bukan negatif yang sah .",
+  "lang_bulk_barcode_on_save": "kod bar dijana pada simpan",
+  "lang_intake_gate_committed": "Kumpulan ini sudah menulis pesanan pembeliannya - bukanya dari panel kelompok di atas atau mulakan kumpulan baharu.",
+  "lang_intake_gate_rows": "Barisan pengambilan adalah pesanan ini. Semak dan lakukannya di bawah - pesanan itu ditulis di sana, bukan pendua di sini."
 }

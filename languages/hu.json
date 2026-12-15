@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} létrehozva.",
   "lang_bulk_created_existing_count": "{created} létrehozva; {existing} már fájlban van.",
   "lang_bulk_fix_rows_first": "Javítsd ki az Állapot oszlopban jelölt sorokat - még nem írtak semmit.",
-  "lang_bulk_intake_column_order": "Illessze be az oszlopokat rácssorrendben: név, eladási ár, költség, vonalkód, kategória, majd SKU, egység, adó, MRP és szállító a További oszlopok alatt. A sorokat együtt ellenőrzik, mielőtt bármit is írnának – egy rossz sor leállítja a köteget, soha nem a fele. A készletet a vásárlás és az átvétel során számoljuk, nem írjuk ide.",
+  "lang_bulk_intake_column_order": "Először válassza ki a cikk típusát, és annak attribútumai állítják össze a nevet, pontosan úgy, mint a vásárlási idő. A beillesztés a következő sorrendben tölti ki az oszlopokat: név, eladási ár, költség, vonalkód, kategória, majd cikkszám, egység, adó, MRP és szállító a További oszlopok alatt – a cikk típusa soronként van kiválasztva, soha nem kerül beillesztésre. A sorokat együtt ellenőrzik, mielőtt bármit is írnának – egy rossz sor leállítja a köteget, soha nem a fele. A készletet a vásárlás és az átvétel során számoljuk, nem írjuk ide.",
   "lang_bulk_legacy_done": "{saved} mentve.",
   "lang_bulk_legacy_done_failed": "{saved} mentve; {failed} figyelmet igényel – lásd az Állapot oszlopot.",
   "lang_bulk_legacy_saving": "Mentés",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Adjon meg egy érvényes, nem negatív mennyiséget.",
   "lang_catalog_new_types_available": "új típusok állnak rendelkezésre",
   "lang_intake_rows_over_limit": "{pasted} sorok beillesztve. Egy tétel legfeljebb {max} beszállítói sort tartalmaz. Határon túli sorok:{dropped}; nem adták hozzá. Ossza fel a számlát, és illessze be a többit a következő kötegként.",
-  "lang_po_receive_valid_number": "{item} : adjon meg egy érvényes, nem negatív {field} értéket."
+  "lang_po_receive_valid_number": "{item} : adjon meg egy érvényes, nem negatív {field} értéket.",
+  "lang_bulk_barcode_on_save": "mentéskor generált vonalkód",
+  "lang_intake_gate_committed": "Ez a köteg már megírta a beszerzési megrendelését – nyissa meg a fenti kötegelt panelről, vagy indítson új köteget.",
+  "lang_intake_gate_rows": "A szívósorok ebben a sorrendben vannak. Tekintse át és hagyja jóvá őket alább – a megrendelés oda van írva, nem itt duplikálódik."
 }

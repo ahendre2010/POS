@@ -5536,7 +5536,7 @@
   "lang_bulk_created_count": "{created} 建立。",
   "lang_bulk_created_existing_count": "{created} 建立； {existing} 已存檔。",
   "lang_bulk_fix_rows_first": "修復“狀態”列中標記的行 - 尚未寫入任何內容。",
-  "lang_bulk_intake_column_order": "依網格順序貼上欄位：名稱、銷售價格、成本、條碼、類別，然後在更多欄位下方貼上 SKU、單位、稅金、MRP 和供應商。在寫入任何內容之前，都會對行進行一起檢查 - 一個壞行會停止批次處理，而不是一半。庫存是透過採購和接收來計算的，而不是在這裡輸入。",
+  "lang_bulk_intake_column_order": "首先選擇物品類型，其屬性為您組成名稱，就像購買量一樣。貼上依此順序填入欄位：名稱、銷售價格、成本、條碼、類別，然後是「更多列」下的 SKU、單位、稅費、MRP 和供應商 - 每行選擇項目類型，從不貼上。在寫入任何內容之前，都會對行進行一起檢查 - 一個壞行會停止批次處理，而不是一半。庫存是透過採購和接收來計算的，而不是在這裡輸入。",
   "lang_bulk_legacy_done": "{saved} 已儲存。",
   "lang_bulk_legacy_done_failed": "{saved}已儲存； {failed} 需要注意 - 請參閱「狀態」欄位。",
   "lang_bulk_legacy_saving": "節省",
@@ -5800,5 +5800,8 @@
   "lang_enter_a_valid_non_negative_quantity": "輸入有效的非負數量。",
   "lang_catalog_new_types_available": "可用新類型",
   "lang_intake_rows_over_limit": "{pasted} 行已貼上。一批最多容納 {max} 供應商行。超出限制的行数：{dropped}；他们没有被添加。拆分发票并将其余部分粘贴为下一批。",
-  "lang_po_receive_valid_number": "{item} ：輸入有效的非負 {field} 。"
+  "lang_po_receive_valid_number": "{item} ：輸入有效的非負 {field} 。",
+  "lang_bulk_barcode_on_save": "儲存時產生條碼",
+  "lang_intake_gate_committed": "This batch already wrote its purchase order - open it from the batch panel above, or start a new batch.",
+  "lang_intake_gate_rows": "進氣行是這個順序。在下面查看並提交它們 - 訂單寫在那裡，不在這裡重複。"
 }

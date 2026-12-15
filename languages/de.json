@@ -5614,7 +5614,7 @@
   "lang_bulk_created_count": "{created} erstellt.",
   "lang_bulk_created_existing_count": "{created} erstellt; {existing} bereits gespeichert.",
   "lang_bulk_fix_rows_first": "Korrigieren Sie die in der Statusspalte markierten Zeilen – es wurde noch nichts geschrieben.",
-  "lang_bulk_intake_column_order": "Fügen Sie Spalten in der Rasterreihenfolge ein: Name, Verkaufspreis, Kosten, Barcode, Kategorie, dann SKU, Einheit, Steuer, MRP und Lieferant unter Weitere Spalten. Zeilen werden zusammen überprüft, bevor etwas geschrieben wird – eine fehlerhafte Zeile stoppt den Stapel, niemals die Hälfte davon. Der Bestand wird durch Einkäufe und Wareneingang gezählt und hier nicht eingegeben.",
+  "lang_bulk_intake_column_order": "Wählen Sie zuerst den Artikeltyp und seine Attribute bilden den Namen für Sie, genau wie beim Kaufeingang. Beim Einfügen werden die Spalten in dieser Reihenfolge ausgefüllt: Name, Verkaufspreis, Kosten, Barcode, Kategorie, dann SKU, Einheit, Steuer, MRP und Lieferant unter Weitere Spalten – der Artikeltyp wird pro Zeile ausgewählt und nie eingefügt. Zeilen werden zusammen überprüft, bevor etwas geschrieben wird – eine fehlerhafte Zeile stoppt den Stapel, niemals die Hälfte davon. Der Bestand wird durch Einkäufe und Wareneingang gezählt und hier nicht eingegeben.",
   "lang_bulk_legacy_done": "{saved} gespeichert.",
   "lang_bulk_legacy_done_failed": "{saved} gespeichert; {failed} benötigt Aufmerksamkeit – siehe Spalte „Status“.",
   "lang_bulk_legacy_saving": "Sparen",
@@ -5878,5 +5878,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Geben Sie eine gültige, nicht negative Menge ein.",
   "lang_catalog_new_types_available": "neue Typen verfügbar",
   "lang_intake_rows_over_limit": "{pasted} Zeilen eingefügt. Ein Stapel enthält höchstens {max} Lieferantenzeilen. Zeilen über dem Limit:{dropped}; sie wurden nicht hinzugefügt. Teilen Sie die Rechnung auf und fügen Sie den Rest als nächsten Stapel ein.",
-  "lang_po_receive_valid_number": "{item}: Geben Sie ein gültiges, nicht negatives {field} ein."
+  "lang_po_receive_valid_number": "{item}: Geben Sie ein gültiges, nicht negatives {field} ein.",
+  "lang_bulk_barcode_on_save": "Beim Speichern generierter Barcode",
+  "lang_intake_gate_committed": "Dieser Batch hat bereits seine Bestellung geschrieben – öffnen Sie ihn über das Batch-Panel oben oder starten Sie einen neuen Batch.",
+  "lang_intake_gate_rows": "Die Einlassreihen sind in dieser Reihenfolge. Überprüfen Sie sie unten und übernehmen Sie sie. Die Bestellung steht dort und wird hier nicht dupliziert."
 }
