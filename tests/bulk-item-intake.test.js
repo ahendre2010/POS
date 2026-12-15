@@ -51,6 +51,13 @@ function boot(options = {}) {
       if (url.includes('setup/item-types')) {
         return ok({ type: 'success', data: options.itemTypes || [] });
       }
+      if (url === 'variants') {
+        return ok({ type: 'success', data: { list: options.variants || [] } });
+      }
+      if (url === 'items') {
+        const list = options.items || [];
+        return ok({ type: 'success', data: { list, total: list.length, total_pages: 1, current_page: 1 } });
+      }
       if (url.includes('internalIdentifierSettings')) {
         if (options.identifierSettings) {
           return ok({ type: 'success', data: { values: options.identifierSettings } });
@@ -409,24 +416,25 @@ test('generation fills blanks only, and only when setting and operator both opt 
 
   assert.notStrictEqual($('#bulk_generate_box')[0].style.display, 'none',
     'the opt-in boxes appear when the shop setting allows generation');
-  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), false, 'the box starts unticked - generation is a fresh decision');
+  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), true, 'the box starts at the branch policy default - ticked when generation is enabled');
 
   fillRow($, 0, { name: 'Blank codes' });
   fillRow($, 1, { name: 'Scanned', barcode: '8901234567890', sku: 'MANU-1' });
 
-  // Without the operator ticking the boxes the flags stay false.
+  // The branch policy is the batch default; typed/scanned values are still never replaced.
   PosnicPro.bulkitems.saveAll();
-  assert.deepStrictEqual(batches[0].rows[0].generate, { sku: false, barcode: false });
+  assert.deepStrictEqual(batches[0].rows[0].generate, { sku: true, barcode: true });
+  assert.deepStrictEqual(batches[0].rows[1].generate, { sku: false, barcode: false });
 
-  // Tick them for the next batch.
-  $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', true);
+  // A manual untick is honoured for the next active batch.
+  $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', false).trigger('change');
   fillRow($, 2, { name: 'Also blank' });
   PosnicPro.bulkitems.saveAll();
 
   const rows = batches[1].rows;
   assert.strictEqual(rows.length, 1);
-  assert.deepStrictEqual(rows[0].generate, { sku: true, barcode: true },
-    'blank values may be filled when both the setting and the operator agree');
+  assert.deepStrictEqual(rows[0].generate, { sku: false, barcode: false },
+    'blank values are not filled after the operator withdraws batch consent');
 });
 
 test('a scanned or typed code is never handed back for replacement', () => {
@@ -476,35 +484,35 @@ test('clearing the grid resets unsaved rows and their keys for a genuinely fresh
   assert.strictEqual(batches[1].rows[0].name, 'Replacement');
 });
 
-test('a finished batch never carries generation consent into the next one', () => {
+test('a finished batch resets generation consent to the policy default', () => {
   const { $, PosnicPro } = boot({
     identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
   });
   showGrid(PosnicPro);
-  $('#bulk_gen_barcode').prop('checked', true);
-  $('#bulk_gen_sku').prop('checked', true);
+  $('#bulk_gen_barcode').prop('checked', false).trigger('change');
+  $('#bulk_gen_sku').prop('checked', false).trigger('change');
   fillRow($, 0, { name: 'Consent Reset Rice', selling_price: '60', company_price: '50' });
 
   PosnicPro.bulkitems.saveAll();
 
-  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), false,
-    'barcode generation consent resets after a fully answered batch');
-  assert.strictEqual($('#bulk_gen_sku').is(':checked'), false,
-    'SKU generation consent resets after a fully answered batch');
+  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), true,
+    'barcode generation consent resets to the policy default after a fully answered batch');
+  assert.strictEqual($('#bulk_gen_sku').is(':checked'), true,
+    'SKU generation consent resets to the policy default after a fully answered batch');
 });
 
-test('clearing the grid never carries generation consent into the next batch', () => {
+test('clearing the grid resets generation consent to the policy default', () => {
   const { $, PosnicPro } = boot({
     identifierSettings: { enabled: true, generate_barcode: true, generate_sku: true },
   });
   showGrid(PosnicPro);
-  $('#bulk_gen_barcode').prop('checked', true);
+  $('#bulk_gen_barcode').prop('checked', false).trigger('change');
   fillRow($, 0, { name: 'Unsaved Row', selling_price: '10' });
 
   PosnicPro.bulkitems.clear();
 
-  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), false,
-    'a fresh grid starts without inherited barcode generation consent');
+  assert.strictEqual($('#bulk_gen_barcode').is(':checked'), true,
+    'a fresh grid starts at the branch policy default rather than inheriting the manual untick');
 });
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -609,4 +617,113 @@ test('Clear empties type and attribute content so Save has nothing to rediscover
   assert.strictEqual(row.find('input[data-col="name"]').val(), '');
   PosnicPro.bulkitems.saveAll();
   assert.strictEqual(batches.length, 0, 'the abandoned row is genuinely empty');
+});
+
+test('BA-010: brand and size datalists combine masters and existing branch items while free text remains valid', () => {
+  const { dom, $, PosnicPro } = boot({
+    itemTypes: [{
+      _id: 'type-shirt',
+      name: 'Shirt',
+      code: 'SHT',
+      sku_scheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
+      attribute_fields: ['brand', 'colour', 'size'],
+      variant_fields: ['brand', 'colour', 'size'],
+      sizes: ['38'],
+    }],
+    variants: [
+      { name: 'Brand', fields: [{ name: 'Jockey' }] },
+      { name: 'Size', fields: [{ name: '32-C' }] },
+    ],
+    items: [
+      { brand: 'Nike', attributes: { size: '32-c' } },
+      { brand: 'nike', variant_axis: 'size', variant_value: '34-D' },
+    ],
+  });
+  try {
+    showGrid(PosnicPro);
+    const row = $('#bulk_rows tr').eq(0);
+    row.find('select.bulk-type').val('type-shirt').trigger('change');
+    const brand = row.find('.bulk-attr[data-attr="brand"]');
+    const brandValues = row.find('datalist#' + brand.attr('list') + ' option').map((i, el) => $(el).attr('value')).get();
+    assert.ok(brandValues.includes('Jockey'), 'brand master value');
+    assert.ok(brandValues.includes('Nike'), 'brand used on an existing branch item');
+    assert.equal(brandValues.filter((v) => v.toLowerCase() === 'nike').length, 1, 'case-insensitive dedupe');
+
+    const size = row.find('.bulk-attr[data-attr="size"]');
+    const sizeValues = row.find('datalist#' + size.attr('list') + ' option').map((i, el) => $(el).attr('value')).get();
+    assert.ok(sizeValues.includes('38'), 'type-seeded size');
+    assert.ok(sizeValues.includes('32-C'), 'Size master value');
+    assert.ok(sizeValues.includes('34-D'), 'size already used by a variant item');
+    assert.equal(sizeValues.filter((v) => v.toLowerCase() === '32-c').length, 1, 'case-insensitive size dedupe');
+
+    size.val('31-custom').trigger('input');
+    assert.equal(size.val(), '31-custom', 'new free-text sizes remain valid');
+  } finally { dom.window.close(); }
+});
+
+test('BA-011: advancing into a blank row carries editable cost selling and MRP only, and carried prices alone stay empty', () => {
+  const { dom, $, PosnicPro } = boot();
+  const enter = (el) => {
+    const event = $.Event('keydown');
+    event.key = 'Enter';
+    el.trigger(event);
+  };
+  try {
+    showGrid(PosnicPro);
+    const first = $('#bulk_rows tr').eq(0);
+    first.find('[data-col="name"]').val('Shirt Black');
+    first.find('[data-col="selling_price"]').val('150');
+    first.find('[data-col="company_price"]').val('100');
+    first.find('[data-col="mrp_price"]').val('180');
+
+    enter(first.find('[data-col="selling_price"]'));
+
+    const second = $('#bulk_rows tr').eq(1);
+    assert.equal(second.find('[data-col="company_price"]').val(), '100');
+    assert.equal(second.find('[data-col="selling_price"]').val(), '150');
+    assert.equal(second.find('[data-col="mrp_price"]').val(), '180');
+    assert.equal(second.find('[data-col="selling_price"]').attr('data-carried'), '1');
+    assert.equal(second.find('[data-col="sku"]').val(), '', 'identifiers never carry forward');
+    assert.equal(PosnicPro.bulkitems.collectEntries().length, 1,
+      'a row containing only carried prices is not submitted as a nameless item');
+
+    second.find('[data-col="selling_price"]').val('155').trigger('input');
+    assert.equal(second.find('[data-col="selling_price"]').attr('data-carried'), undefined,
+      'the operator can overwrite the prefill and owns the edited value');
+    second.find('[data-col="name"]').val('Shirt White');
+    enter(second.find('[data-col="selling_price"]'));
+
+    const third = $('#bulk_rows tr').eq(2);
+    assert.equal(third.find('[data-col="company_price"]').val(), '100');
+    assert.equal(third.find('[data-col="selling_price"]').val(), '155', 'the edited price carries forward');
+    assert.equal(third.find('[data-col="mrp_price"]').val(), '180');
+  } finally { dom.window.close(); }
+});
+
+test('BA-011: rows created for spreadsheet paste do not receive carry-forward prices', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    showGrid(PosnicPro);
+    const first = $('#bulk_rows tr').eq(0);
+    first.find('[data-col="name"]').val('Typed source');
+    first.find('[data-col="selling_price"]').val('150');
+    first.find('[data-col="company_price"]').val('100');
+    first.find('[data-col="mrp_price"]').val('180');
+
+    const last = $('#bulk_rows tr').last();
+    const event = $.Event('paste');
+    event.originalEvent = {
+      preventDefault: () => {},
+      clipboardData: { getData: () => 'Paste full\t90\t80\t123456\tCat\tSKU1\tpiece\tTax\t95\tSupplier\nPaste short\t91' },
+    };
+    last.find('[data-col="name"]').trigger(event);
+
+    const overflow = $('#bulk_rows tr').eq(last.index() + 1);
+    assert.equal(overflow.find('[data-col="name"]').val(), 'Paste short');
+    assert.equal(overflow.find('[data-col="selling_price"]').val(), '91');
+    assert.equal(overflow.find('[data-col="company_price"]').val(), '',
+      'paste-overflow rows are not silently filled from the previous row');
+    assert.equal(overflow.find('[data-col="selling_price"]').attr('data-carried'), undefined,
+      'pasted values are never mislabeled as carried prefill');
+  } finally { dom.window.close(); }
 });

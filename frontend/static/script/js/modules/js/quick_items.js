@@ -334,6 +334,47 @@
         'sku', 'unit', 'tax', 'mrp_price', 'supplier'];
     var NUMERIC_COLUMNS = ['selling_price', 'company_price', 'mrp_price'];
 
+    /* Round 7 price carry-forward (BA-011): prices only, never type,
+       attributes, references or identifiers. A carried value is marked so a
+       row containing nothing else is still empty; manual typing claims the
+       cell, and paste writes remove the marker. */
+    function bulkRowHasOperatorContent($tr) {
+        var dirty = false;
+        $tr.find('.bulk-cell').each(function () {
+            if (dirty) return;
+            var input = $(this);
+            var col = input.data('col');
+            var value = $.trim(input.val() || '');
+            if (!value) return;
+            if (input.attr('data-carried') === '1') return;
+            if ((col === 'name' || col === 'sku') && input.attr('data-generated') === '1') return;
+            dirty = true;
+        });
+        if (!dirty && typeEngine() && Object.keys(bulkReadAttributes($tr)).length) dirty = true;
+        return dirty;
+    }
+
+    function applyBulkPriceCarryForward($tr) {
+        if (!$tr || !$tr.length || $tr.data('priceCarryApplied')) return;
+        var priceCols = ['company_price', 'selling_price', 'mrp_price'];
+        var hasEmpty = priceCols.some(function (col) {
+            return !$.trim($tr.find('input[data-col="' + col + '"]').val() || '');
+        });
+        if (!hasEmpty) return;
+        var previous = $tr.prev('tr');
+        if (!previous.length || !bulkRowHasOperatorContent(previous)) return;
+        var copied = false;
+        priceCols.forEach(function (col) {
+            var target = $tr.find('input[data-col="' + col + '"]');
+            if ($.trim(target.val() || '')) return;
+            var value = $.trim(previous.find('input[data-col="' + col + '"]').val() || '');
+            if (!value) return;
+            target.val(value).attr('data-carried', '1');
+            copied = true;
+        });
+        if (copied) $tr.data('priceCarryApplied', true);
+    }
+
     /*
      * Categories the shop already has, so a typed name can become a real one.
      *
@@ -743,7 +784,7 @@
             PosnicPro.bulkitems.showDataTablePage();
         },
 
-        addRows: function (n) {
+        addRows: function (n, suppressCarry) {
             var start = $('#bulk_rows tr').length;
             var html = '';
             for (var i = 0; i < n; i++) {
@@ -801,6 +842,11 @@
                     }
                 });
             }
+            if (!suppressCarry) {
+                $('#bulk_rows tr').slice(start).each(function () {
+                    applyBulkPriceCarryForward($(this));
+                });
+            }
             PosnicPro.bulkitems.bind();
         },
 
@@ -814,6 +860,7 @@
              * many rows they need. Typing in the last row adds another.
              */
             $('#bulk_rows').on('input', '.bulk-cell', function () {
+                if ($(this).attr('data-carried')) $(this).removeAttr('data-carried');
                 var $row = $(this).closest('tr');
                 if (!$row.next('tr').length && $.trim($(this).val()) !== '') {
                     PosnicPro.bulkitems.addRows(1);
@@ -875,6 +922,7 @@
                     PosnicPro.bulkitems.addRows(1);
                     next = $tr.next('tr');
                 }
+                applyBulkPriceCarryForward(next);
                 var first = next.find('.bulk-cell, .bulk-attr, select.bulk-type').filter(function () {
                     return !$(this).prop('disabled') && !$(this).prop('readonly') && $(this).is(':visible');
                 }).first();
@@ -902,7 +950,7 @@
                 var startCol = COLUMNS.indexOf($(this).data('col'));
 
                 var needed = startRow + rows.length - $('#bulk_rows tr').length;
-                if (needed > 0) PosnicPro.bulkitems.addRows(needed);
+                if (needed > 0) PosnicPro.bulkitems.addRows(needed, true);
 
                 var landedInHidden = false;
                 $.each(rows, function (r, line) {
@@ -916,7 +964,7 @@
                         // replaces them rather than leaving stale values
                         // behind; only a real value is worth opening a column
                         // for.
-                        $cell.val($.trim(value));
+                        $cell.val($.trim(value)).removeAttr('data-carried');
                         if ($.trim(value) && $cell.closest('td').hasClass('bulk-extra')) {
                             landedInHidden = true;
                         }
@@ -1072,6 +1120,9 @@
                        fallback scheme can fill the SKU the moment a type is
                        chosen; without this distinction every barely touched
                        row would become a nameless catalogue entry. */
+                    if ($tr.find('input[data-col="' + col + '"]').attr('data-carried') === '1') {
+                        return false;
+                    }
                     if ((col === 'name' || col === 'sku')
                         && $tr.find('input[data-col="' + col + '"]').attr('data-generated') === '1') {
                         return false;
@@ -1426,7 +1477,8 @@
                 if ($(this).data('saved')) return;
                 var row = $(this);
                 row.find('.bulk-cell').val('').prop('readonly', false).css('background', '')
-                    .removeAttr('data-generated');
+                    .removeAttr('data-generated').removeAttr('data-carried');
+                row.removeData('priceCarryApplied');
                 /* Type and attribute inputs are row content too. Leaving them
                    behind makes the next Save rediscover a row the operator
                    just abandoned. */

@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Hindi mabuo ang mga barcode. Pakisubukang muli.",
   "lang_sl_generate_barcodes_hint": "Ang mga panloob na barcode ay nakasulat sa mga produkto upang ang bawat pag-print at pag-scan sa hinaharap ay mahahanap ang mga ito.",
   "lang_sl_generate_barcodes_partial": "Ang ilang mga barcode ay hindi mabuo",
-  "lang_sl_missing_barcode_selected_count": "{count} (mga) napiling produkto ay walang barcode - ang mga label ay magpi-print nang walang isa."
+  "lang_sl_missing_barcode_selected_count": "{count} (mga) napiling produkto ay walang barcode - ang mga label ay magpi-print nang walang isa.",
+  "lang_intake_add_colour": "Kulay",
+  "lang_intake_expand_colours": "Magdagdag ng mga hilera ng kulay",
+  "lang_intake_mc_colour_required": "Nangangailangan ng kulay ang hilera ng kulay {row}.",
+  "lang_intake_mc_duplicate_colour": "Dalawang beses na ipinasok ang kulay na \"{colour}\".",
+  "lang_intake_mc_invalid_number": "Ang{field}ay dapat na zero o higit pa.",
+  "lang_intake_mc_no_lines": "Maglagay ng kahit isang kulay at dami.",
+  "lang_intake_mc_qty_positive": "Ang hanay ng kulay na{row}ay nangangailangan ng dami sa itaas ng zero.",
+  "lang_intake_mc_qty_unrealistic": "May hindi makatotohanang dami ang hilera ng kulay {row}.",
+  "lang_intake_mc_required": "{field} ang kailangan.",
+  "lang_intake_mc_rows_added": "idinagdag ang mga hilera ng kulay ng {count}. Suriin ang mga ito sa ibaba bago gumawa.",
+  "lang_intake_mc_type_unknown": "Pumili muna ng uri ng item.",
+  "lang_intake_multicolour_entry": "Multi-color na entry",
+  "lang_intake_multicolour_hint": "Ilagay ang mga nakabahaging detalye nang isang beses, pagkatapos ay isang dami para sa bawat kulay. Ang mga row ay idinaragdag sa ibaba para sa normal na pagsusuri.",
+  "lang_intake_multicolour_title": "Isang item, maraming kulay",
+  "lang_intake_multicolour_total": "Kabuuan: {count}",
+  "lang_intake_shared_attributes": "Mga nakabahaging katangian"
 }

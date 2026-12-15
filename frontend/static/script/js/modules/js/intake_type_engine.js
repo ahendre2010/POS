@@ -21,7 +21,10 @@ PosnicPro.intakeTypeEngine = (function () {
         listeners: [],
         itemTypes: null,      // seeded types from GET setup/item-types
         variantMasters: {},   // lowercase master name -> values
-        colourMaster: []      // best-effort typeahead values, free entry regardless
+        colourMaster: [],     // best-effort typeahead values, free entry regardless
+        catalogSuggestions: { brand: [], size: [] }, // distinct values already used on branch items
+        catalogLoading: false,
+        catalogLoaded: false
     };
 
     function t(key, english) {
@@ -56,6 +59,7 @@ PosnicPro.intakeTypeEngine = (function () {
             state.itemTypes = [];
             ready();
         });
+        loadCatalogSuggestions();
         PosnicPro.get({ url: 'variants', data: { limit: 100 } }, function (response) {
             var payload = response && response.data;
             var rows = Array.isArray(payload)
@@ -67,6 +71,126 @@ PosnicPro.intakeTypeEngine = (function () {
                 if (/^colou?r$/i.test(variant.name || '')) state.colourMaster = values;
             });
         }, function () {});
+    }
+
+    function appendUnique(list, value) {
+        var text = $.trim(value == null ? '' : String(value));
+        if (!text) return false;
+        var folded = text.toLowerCase();
+        for (var i = 0; i < list.length; i++) {
+            if (String(list[i]).toLowerCase() === folded) return false;
+        }
+        list.push(text);
+        return true;
+    }
+
+    function addCatalogValue(field, value) {
+        if (field !== 'brand' && field !== 'size') return false;
+        return appendUnique(state.catalogSuggestions[field], value);
+    }
+
+    /* Items carry brand as a first-class catalog fact. Size is older and
+       messier: seeded intake rows use it as a scheme attribute, while variant
+       families persist it as the variant axis/value. Read every honest shape
+       rather than inventing another item schema for the typeahead. */
+    function harvestItem(item) {
+        if (!item || typeof item !== 'object') return;
+        addCatalogValue('brand', item.brand);
+        addCatalogValue('size', item.size);
+        if (/^size$/i.test(String(item.variant_axis || ''))) addCatalogValue('size', item.variant_value);
+        var attrs = item.attributes;
+        if (attrs && typeof attrs === 'object' && !Array.isArray(attrs)) {
+            Object.keys(attrs).forEach(function (key) {
+                if (/^size$/i.test(key)) addCatalogValue('size', attrs[key]);
+                if (/^brand$/i.test(key)) addCatalogValue('brand', attrs[key]);
+            });
+        }
+    }
+
+    function rowsFromItemsResponse(response) {
+        var payload = response && response.data;
+        if (Array.isArray(payload)) return { rows: payload, pages: 1 };
+        if (payload && Array.isArray(payload.list)) {
+            return { rows: payload.list, pages: Number(payload.total_pages) || 1 };
+        }
+        if (response && Array.isArray(response.list)) {
+            return { rows: response.list, pages: Number(response.total_pages) || 1 };
+        }
+        return { rows: [], pages: 1 };
+    }
+
+    /* The item list API deliberately caps a page at 100 rows, so the walk is
+       sequential rather than one unbounded catalogue export. It happens once
+       per sitting and uses the ordinary branch-scoped items read: license and
+       branch isolation are enforced by the API exactly as they are for the
+       item list itself. */
+    function loadCatalogSuggestions() {
+        if (state.catalogLoaded || state.catalogLoading) return;
+        state.catalogLoading = true;
+        var fetchPage = function (page) {
+            PosnicPro.get({ url: 'items', data: { limit: 100, page: page, sort: 'recent' } }, function (response) {
+                var result = rowsFromItemsResponse(response);
+                result.rows.forEach(harvestItem);
+                var pages = result.pages || 1;
+                if (page < pages && result.rows.length) {
+                    fetchPage(page + 1);
+                    return;
+                }
+                state.catalogLoaded = true;
+                state.catalogLoading = false;
+                /* Existing datalist options are live DOM, not a rerender:
+                   refresh them in place when the catalogue answer arrives. */
+                refreshOpenSuggestionLists();
+            }, function () {
+                state.catalogLoaded = true;
+                state.catalogLoading = false;
+            });
+        };
+        fetchPage(1);
+    }
+
+    function merged() {
+        var values = Array.prototype.slice.call(arguments);
+        var out = [];
+        values.forEach(function (list) {
+            (list || []).forEach(function (value) { appendUnique(out, value); });
+        });
+        return out;
+    }
+
+    function refreshOpenSuggestionLists() {
+        $('input[data-attr][list]').each(function () {
+            var input = $(this);
+            var listId = input.attr('list');
+            var list = document.getElementById(listId);
+            if (!list) return;
+            var host = input.closest('span,div,td,tr');
+            var typeId = input.attr('data-type-id') || host.find('select[data-col="item_type"],select.bulk-type').first().val();
+            refreshDatalistOptions(input, list, typeId);
+        });
+    }
+
+    function refreshDatalistOptions(input, list, typeId) {
+        var field = input.attr('data-attr');
+        var type = typeById(typeId);
+        var values = suggestions(type, field);
+        if (!values.length) return;
+        list = $(list);
+        list.empty();
+        values.forEach(function (value) { list.append($('<option></option>').attr('value', value)); });
+    }
+
+    function rememberTypedValue(input) {
+        var field = input.attr('data-attr');
+        if (field !== 'brand' && field !== 'size') return;
+        if (!addCatalogValue(field, input.val())) return;
+        var listId = input.attr('list');
+        var list = listId && document.getElementById(listId);
+        if (list) {
+            var host = input.closest('span,div,td,tr');
+            var typeId = input.attr('data-type-id') || host.find('select[data-col="item_type"],select.bulk-type').first().val();
+            refreshDatalistOptions(input, list, typeId);
+        }
     }
 
     function typeById(id) {
@@ -102,7 +226,12 @@ PosnicPro.intakeTypeEngine = (function () {
     }
 
     function suggestions(type, field) {
-        if (field === 'size') return (type && type.sizes) || [];
+        if (field === 'size') {
+            return merged((type && type.sizes) || [], state.variantMasters.size || [], state.catalogSuggestions.size || []);
+        }
+        if (field === 'brand') {
+            return merged(state.variantMasters.brand || [], state.catalogSuggestions.brand || []);
+        }
         if (field === 'colour') return state.colourMaster;
         return state.variantMasters[field.toLowerCase()] || [];
     }
@@ -125,25 +254,38 @@ PosnicPro.intakeTypeEngine = (function () {
      * `inputClass` names the inputs so the host surface can find them; the
      * change callback lets the host re-derive names and SKUs.
      */
-    function renderInputs(host, rowKey, type, inputClass) {
+    function renderInputs(host, rowKey, type, inputClass, options) {
         host = $(host);
         host.empty();
         if (!type) return;
-        attributeFields(type).forEach(function (field) {
+        var exclude = options && Array.isArray(options.exclude) ? options.exclude : [];
+        var fields = attributeFields(type);
+        (options && Array.isArray(options.include) ? options.include : []).forEach(function (field) {
+            if (fields.indexOf(field) === -1) fields.push(field);
+        });
+        fields.forEach(function (field) {
+            if (exclude.indexOf(field) !== -1) return;
             var listId = 'ite_dl_' + rowKey + '_' + field;
             var label = fieldLabel(field);
             var input = $('<input type="text" class="form-control form-control-sm mt-1" autocomplete="off">')
                 .addClass(inputClass)
                 .attr('data-attr', field)
+                .attr('data-type-id', type && type._id ? type._id : '')
                 .attr('placeholder', label)
                 .attr('aria-label', label);
             var values = suggestions(type, field);
-            if (values.length) {
+            /* Brand/size suggestions can arrive a beat after the row because
+               they are harvested from the branch catalogue. Attach an empty
+               datalist up front for those two fields and fill it in place;
+               other free-text attributes still get a list only when a master
+               has answers. */
+            if (values.length || field === 'brand' || field === 'size') {
                 input.attr('list', listId);
                 var datalist = $('<datalist></datalist>').attr('id', listId);
                 values.forEach(function (value) { datalist.append($('<option></option>').attr('value', value)); });
                 host.append(datalist);
             }
+            input.on('change.iteSuggestions', function () { rememberTypedValue($(this)); });
             host.append(input);
         });
     }
@@ -182,7 +324,12 @@ PosnicPro.intakeTypeEngine = (function () {
     function suggestedName(type, attributes) {
         if (!type) return '';
         var parts = [type.name];
-        attributeFields(type).forEach(function (field) {
+        var fields = attributeFields(type).slice();
+        /* Multi-colour expansion always carries a colour even when a type's
+           older metadata omitted it; the name still has to say which physical
+           row this is. Scheme-declared attributes keep their normal order. */
+        if (attributes && attributes.colour && fields.indexOf('colour') === -1) fields.push('colour');
+        fields.forEach(function (field) {
             if (attributes[field]) parts.push(attributes[field]);
         });
         return parts.join(' ');
@@ -235,6 +382,13 @@ PosnicPro.intakeTypeEngine = (function () {
         attachMissingSuggestions: attachMissingSuggestions,
         readInputs: readInputs,
         suggestedName: suggestedName,
-        suggestSku: suggestSku
+        suggestSku: suggestSku,
+        catalogSuggestions: function () { return state.catalogSuggestions; },
+        registerSuggestion: addCatalogValue,
+        reloadSuggestions: function () {
+            state.catalogLoaded = false;
+            state.catalogLoading = false;
+            loadCatalogSuggestions();
+        }
     };
 })();

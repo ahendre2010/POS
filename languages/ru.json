@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "Не удалось сгенерировать штрих-коды. Пожалуйста, попробуйте еще раз.",
   "lang_sl_generate_barcodes_hint": "Внутренние штрих-коды написаны на продуктах, поэтому они будут обнаружены при каждой последующей печати и сканировании.",
   "lang_sl_generate_barcodes_partial": "Некоторые штрих-коды не удалось сгенерировать",
-  "lang_sl_missing_barcode_selected_count": "{count} выбранные продукты не имеют штрих-кода — этикетки будут печататься без него."
+  "lang_sl_missing_barcode_selected_count": "{count} выбранные продукты не имеют штрих-кода — этикетки будут печататься без него.",
+  "lang_intake_add_colour": "Цвет",
+  "lang_intake_expand_colours": "Добавить цветные строки",
+  "lang_intake_mc_colour_required": "Цветной строке{row}нужен цвет.",
+  "lang_intake_mc_duplicate_colour": "Цвет «{colour}» вводится дважды.",
+  "lang_intake_mc_invalid_number": "{field} должно быть числом от нуля или больше.",
+  "lang_intake_mc_no_lines": "Введите хотя бы один цвет и количество.",
+  "lang_intake_mc_qty_positive": "Цветовая строка{row}требует количества больше нуля.",
+  "lang_intake_mc_qty_unrealistic": "Цветной ряд{row}имеет нереальное количество.",
+  "lang_intake_mc_required": "требуется {field}.",
+  "lang_intake_mc_rows_added": "Добавлены цветовые строки {count}. Прежде чем совершать действия, просмотрите их ниже.",
+  "lang_intake_mc_type_unknown": "Сначала выберите тип элемента.",
+  "lang_intake_multicolour_entry": "Многоцветная запись",
+  "lang_intake_multicolour_hint": "Введите общие данные один раз, а затем количество для каждого цвета. Строки добавляются ниже для обычного просмотра.",
+  "lang_intake_multicolour_title": "Один предмет, несколько цветов",
+  "lang_intake_multicolour_total": "Итого: {count}",
+  "lang_intake_shared_attributes": "Общие атрибуты"
 }

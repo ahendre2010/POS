@@ -382,11 +382,11 @@ PosnicPro.purchaseIntake = (function () {
        exists through a per-row datalist; every attribute remains free text.
        The rendering itself is the shared engine's, so both intake surfaces
        ask the same questions the same way. */
-    function renderAttributes(rowEl) {
+    function renderAttributes(rowEl, options) {
         var host = $(rowEl).find('.po-intake-attrs');
         var type = itemTypeById($(rowEl).find('select[data-col="item_type"]').val());
         var rowKey = $(rowEl).attr('data-row-key') || 'r' + ($(rowEl).index() + 1);
-        engine().renderInputs(host, rowKey, type, 'po-intake-attr');
+        engine().renderInputs(host, rowKey, type, 'po-intake-attr', options);
         refreshNameSuggestion(rowEl);
     }
 
@@ -615,7 +615,52 @@ PosnicPro.purchaseIntake = (function () {
         }).join('') + '<td><button type="button" class="btn btn-sm btn-link text-danger px-1" onclick="PosnicPro.purchaseIntake.removeRow(this);" aria-label="Remove row" data-t-aria-label="lang_intake_remove_row">&times;</button></td></tr>';
     }
 
-    function prepareAddedRow(rowEl, values) {
+
+    /* Round 7 price carry-forward (PI-015): only the three commercial prices
+       copy - never type, brand, size, references or identifiers. The copy is
+       explicitly marked as a prefill: alone it does not make a supplier line,
+       paste can overwrite it, and the first manual keystroke claims the cell. */
+    function rowHasOperatorContent(rowEl) {
+        var dirty = false;
+        $(rowEl).find('input[data-col],select[data-col]').each(function () {
+            if (dirty) return;
+            var input = $(this);
+            var col = input.data('col');
+            var value = $.trim(input.val() || '');
+            if (!value) return;
+            if (input.attr('data-carried') === '1') return;
+            if (['name', 'sku', 'selling_price'].indexOf(col) !== -1 && input.attr('data-generated') === '1') return;
+            dirty = true;
+        });
+        if (!dirty && Object.keys(rowAttributes(rowEl)).length) dirty = true;
+        return dirty;
+    }
+
+    function applyPriceCarryForward(rowEl) {
+        rowEl = $(rowEl);
+        if (!rowEl.length || rowEl.data('priceCarryApplied')) return;
+        var priceCols = ['cost_price', 'selling_price', 'mrp_price'];
+        /* Copying one missing price into a row that already has another typed
+           price is still a prefill, not an overwrite. */
+        var targetsEmpty = priceCols.some(function (col) {
+            return !$.trim(rowEl.find('input[data-col="' + col + '"]').val() || '');
+        });
+        if (!targetsEmpty) return;
+        var previous = rowEl.prev('tr');
+        if (!previous.length || !rowHasOperatorContent(previous)) return;
+        var copied = false;
+        priceCols.forEach(function (col) {
+            var target = rowEl.find('input[data-col="' + col + '"]');
+            if ($.trim(target.val() || '')) return;
+            var value = $.trim(previous.find('input[data-col="' + col + '"]').val() || '');
+            if (!value) return;
+            target.val(value).attr('data-carried', '1');
+            copied = true;
+        });
+        if (copied) rowEl.data('priceCarryApplied', true);
+    }
+
+    function prepareAddedRow(rowEl, values, suppressCarry) {
         renumberRows();
         if (values) {
             COLUMNS.forEach(function (col, index) {
@@ -629,6 +674,7 @@ PosnicPro.purchaseIntake = (function () {
         if (!values && state.stickyTypeId && itemTypeById(state.stickyTypeId)) {
             applyTypeToRow(rowEl, state.stickyTypeId);
         }
+        if (!values && !suppressCarry) applyPriceCarryForward(rowEl);
     }
 
     function addRow(values) {
@@ -653,7 +699,7 @@ PosnicPro.purchaseIntake = (function () {
            only one new row still arranges the shared header, without making
            a large paste walk every row again. */
         arrangeColumns(rows.first());
-        rows.each(function () { prepareAddedRow($(this)); });
+        rows.each(function () { prepareAddedRow($(this), null, true); });
         return rows;
     }
 
@@ -675,6 +721,234 @@ PosnicPro.purchaseIntake = (function () {
         resetBatch();
         updateFormGate();
     }
+
+
+    /* ------------------------------------------------ PI-016 multi-colour entry
+     *
+     * Conservative surface: a compact inline drawer opened only from the
+     * intake toolbar. It is not a variant matrix and it has no write path of
+     * its own - expanding it fills ordinary grid rows, which then travel the
+     * same preview/token/commit route as typed rows.
+     */
+    function mcError(message) {
+        $('#po_mc_error').text(message || '');
+    }
+
+    function multiColourTypeOptions() {
+        var html = '<option value="">' + esc(t('lang_intake_type_none', '—')) + '</option>';
+        (state.itemTypes || []).forEach(function (type) {
+            html += '<option value="' + esc(type._id) + '">' + esc(type.name) + '</option>';
+        });
+        return html;
+    }
+
+    function refreshMultiColourTypes() {
+        var select = $('#po_mc_type');
+        var chosen = select.val();
+        select.html(multiColourTypeOptions());
+        if (chosen) select.val(chosen);
+    }
+
+    function renderMultiColourBase() {
+        var type = itemTypeById($('#po_mc_type').val());
+        engine().renderInputs($('#po_mc_attrs'), 'mc_base', type, 'po-mc-attr', { exclude: ['colour'] });
+        refreshMultiColourDatalist();
+    }
+
+    function refreshMultiColourDatalist() {
+        var list = $('#po_mc_colour_list');
+        if (!list.length) {
+            list = $('<datalist id="po_mc_colour_list"></datalist>');
+            $('#po_intake_multicolour').append(list);
+        }
+        list.empty();
+        var type = itemTypeById($('#po_mc_type').val());
+        (engine().suggestions(type, 'colour') || []).forEach(function (value) {
+            list.append($('<option></option>').attr('value', value));
+        });
+    }
+
+    function updateMultiColourTotal() {
+        var total = 0;
+        $('#po_mc_rows input[data-mc="quantity"]').each(function () {
+            var value = Number($.trim($(this).val() || ''));
+            if (Number.isFinite(value) && value > 0) total += value;
+        });
+        $('#po_mc_total').text(fill(t('lang_intake_multicolour_total', 'Total: {count}'), { count: total }));
+    }
+
+    function multiColourLineHtml() {
+        return '<tr>'
+            + '<td><input type="text" class="form-control form-control-sm" data-mc="colour" list="po_mc_colour_list" autocomplete="off" aria-label="' + esc(t('lang_intake_attr_colour', 'Colour')) + '"></td>'
+            + '<td><input type="text" inputmode="decimal" class="form-control form-control-sm text-right" data-mc="quantity" autocomplete="off" aria-label="' + esc(t('lang_intake_qty', 'Qty')) + '"></td>'
+            + '<td><button type="button" class="btn btn-sm btn-link text-danger px-1" data-mc-remove="1" aria-label="Remove row" data-t-aria-label="lang_intake_remove_row">&times;</button></td>'
+            + '</tr>';
+    }
+
+    function addMultiColourLine() {
+        $('#po_mc_rows').append(multiColourLineHtml());
+        updateMultiColourTotal();
+    }
+
+    function resetMultiColourLines(count) {
+        $('#po_mc_rows').empty();
+        for (var i = 0; i < (count || 3); i++) addMultiColourLine();
+    }
+
+    function toggleMultiColour(show) {
+        var panel = $('#po_intake_multicolour');
+        var visible = show === undefined ? !panel.is(':visible') : !!show;
+        if (!visible) { panel.hide(); return; }
+        panel.show();
+        mcError('');
+        loadItemTypes(function () {
+            refreshMultiColourTypes();
+            renderMultiColourBase();
+        });
+        if (!$('#po_mc_rows tr').length) resetMultiColourLines(3);
+        updateMultiColourTotal();
+        $('#po_mc_rows input[data-mc="colour"]').first().trigger('focus');
+    }
+
+    function mcNumber(id, label, errors, required) {
+        var raw = $.trim($(id).val() || '');
+        if (!raw) {
+            if (required) errors.push(fill(t('lang_intake_mc_required', '{field} is required.'), { field: label }));
+            return null;
+        }
+        var value = Number(raw);
+        if (!Number.isFinite(value) || value < 0) {
+            errors.push(fill(t('lang_intake_mc_invalid_number', '{field} must be a number of zero or more.'), { field: label }));
+            return null;
+        }
+        return raw;
+    }
+
+    /* Rows deliberately reuse the blank rows the grid already opened with.
+       A reused blank is reset first; a committed/typed row is never touched. */
+    function expandableBlankRow() {
+        var candidate = null;
+        $('#po_intake_rows tr').each(function () {
+            if (candidate) return;
+            if (rowHasSupplierContent(this)) return;
+            candidate = $(this);
+        });
+        return candidate || addRow();
+    }
+
+    function readMultiColourLines() {
+        var lines = [];
+        var errors = [];
+        var seen = {};
+        $('#po_mc_rows tr').each(function (index) {
+            var colour = $.trim($(this).find('input[data-mc="colour"]').val() || '');
+            var qtyText = $.trim($(this).find('input[data-mc="quantity"]').val() || '');
+            if (!colour && !qtyText) return;
+            var rowNo = index + 1;
+            if (!colour) {
+                errors.push(fill(t('lang_intake_mc_colour_required', 'Colour row {row} needs a colour.'), { row: rowNo }));
+                return;
+            }
+            var qty = Number(qtyText);
+            if (!qtyText || !Number.isFinite(qty) || qty <= 0) {
+                errors.push(fill(t('lang_intake_mc_qty_positive', 'Colour row {row} needs a quantity above zero.'), { row: rowNo }));
+                return;
+            }
+            if (qty > 10000000) {
+                errors.push(fill(t('lang_intake_mc_qty_unrealistic', 'Colour row {row} has an unrealistic quantity.'), { row: rowNo }));
+                return;
+            }
+            var folded = colour.toLowerCase();
+            if (seen[folded]) {
+                errors.push(fill(t('lang_intake_mc_duplicate_colour', 'Colour "{colour}" is entered twice.'), { colour: colour }));
+                return;
+            }
+            seen[folded] = true;
+            lines.push({ colour: colour, quantity: qtyText });
+        });
+        if (!lines.length && !errors.length) {
+            errors.push(t('lang_intake_mc_no_lines', 'Enter at least one colour and quantity.'));
+        }
+        return { lines: lines, errors: errors };
+    }
+
+    function expandMultiColour() {
+        mcError('');
+        var errors = [];
+        var typeId = $.trim($('#po_mc_type').val() || '');
+        if (!typeId) errors.push(fill(t('lang_intake_mc_required', '{field} is required.'), { field: t('lang_intake_item_type', 'Item type') }));
+        var type = itemTypeById(typeId);
+        if (!type) errors.push(t('lang_intake_mc_type_unknown', 'Choose an item type first.'));
+        var cost = mcNumber('#po_mc_cost', t('lang_intake_cost', 'Cost'), errors, false);
+        var selling = mcNumber('#po_mc_selling', t('lang_intake_selling', 'Selling'), errors, true);
+        var mrp = mcNumber('#po_mc_mrp', t('lang_intake_mrp', 'MRP'), errors, false);
+        var linesAnswer = readMultiColourLines();
+        errors.push.apply(errors, linesAnswer.errors);
+        if (errors.length) {
+            mcError(errors.join(' '));
+            return;
+        }
+
+        var sharedAttributes = engine().readInputs($('#po_mc_attrs'), 'po-mc-attr');
+        var shared = {
+            cost_price: cost,
+            selling_price: selling,
+            mrp_price: mrp,
+            category: $.trim($('#po_mc_category').val() || ''),
+            unit: $.trim($('#po_mc_unit').val() || ''),
+            tax: $.trim($('#po_mc_tax').val() || '')
+        };
+        linesAnswer.lines.forEach(function (line) {
+            var rowEl = expandableBlankRow();
+            /* A reusable blank can still contain generated suggestions or a
+               sticky type. Reset it before it becomes this colour row; rows
+               with real supplier content were never candidates. */
+            rowEl.find('input[data-col]').val('').removeAttr('data-generated').removeAttr('data-carried');
+            rowEl.find('select[data-col="item_type"]').val(typeId);
+            renderAttributes(rowEl, { include: ['colour'] });
+            Object.keys(sharedAttributes).forEach(function (field) {
+                rowEl.find('.po-intake-attr[data-attr="' + field + '"]').val(sharedAttributes[field]);
+            });
+            rowEl.find('.po-intake-attr[data-attr="colour"]').val(line.colour);
+            ['category', 'unit', 'tax'].forEach(function (col) {
+                rowEl.find('input[data-col="' + col + '"]').val(shared[col]);
+            });
+            ['cost_price', 'selling_price', 'mrp_price'].forEach(function (col) {
+                rowEl.find('input[data-col="' + col + '"]').val(shared[col] == null ? '' : shared[col]);
+            });
+            rowEl.find('input[data-col="quantity"]').val(line.quantity);
+            refreshNameSuggestion(rowEl);
+            scheduleGenerate(rowEl);
+        });
+        resetMultiColourLines(3);
+        toggleMultiColour(false);
+        invalidateReview();
+        updateFormGate();
+        PosnicPro.alert('success', fill(t('lang_intake_mc_rows_added', '{count} colour rows added. Review them below before committing.'), { count: linesAnswer.lines.length }));
+    }
+
+    $(document).on('change', '#po_mc_type', renderMultiColourBase);
+    $(document).on('input', '#po_mc_rows input[data-mc="quantity"]', updateMultiColourTotal);
+    $(document).on('click', '#po_mc_rows [data-mc-remove]', function () {
+        $(this).closest('tr').remove();
+        if (!$('#po_mc_rows tr').length) addMultiColourLine();
+        updateMultiColourTotal();
+    });
+    $(document).on('keydown', '#po_mc_rows input', function (event) {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        var rowEl = $(this).closest('tr');
+        if ($(this).data('mc') === 'colour') {
+            rowEl.find('input[data-mc="quantity"]').trigger('focus');
+            return;
+        }
+        var next = rowEl.next('tr');
+        if (!next.length) {
+            addMultiColourLine();
+            next = rowEl.next('tr');
+        }
+        next.find('input[data-mc="colour"]').trigger('focus');
+    });
 
     /*
      * Spreadsheet paste: tab-separated columns, newline-separated rows - the
@@ -737,7 +1011,7 @@ PosnicPro.purchaseIntake = (function () {
             COLUMNS.forEach(function (col, colIndex) {
                 if (col === 'item_type') return; // chosen per row, never pasted
                 if (colIndex < pasteRow.cells.length) {
-                    target.find('input[data-col="' + col + '"]').val($.trim(pasteRow.cells[colIndex]));
+                    target.find('input[data-col="' + col + '"]').val($.trim(pasteRow.cells[colIndex])).removeAttr('data-carried');
                 }
             });
         });
@@ -775,6 +1049,7 @@ PosnicPro.purchaseIntake = (function () {
         if (input.data('col') === 'barcode') {
             var scanNext = rowEl.next('tr');
             if (!scanNext.length) scanNext = addRow();
+            applyPriceCarryForward(scanNext);
             scanNext.find('input[data-col="barcode"]').trigger('focus');
             return;
         }
@@ -791,6 +1066,7 @@ PosnicPro.purchaseIntake = (function () {
         }
         var next = rowEl.next('tr');
         if (!next.length) next = addRow();
+        applyPriceCarryForward(next);
         focusFirstField(next);
     }
 
@@ -806,8 +1082,10 @@ PosnicPro.purchaseIntake = (function () {
                    exists. A fallback scheme can fill SKU the moment a type is
                    chosen; without this distinction every barely touched row
                    would become a quantity-less supplier line. */
+                var cell = $(rowEl).find('input[data-col="' + col + '"]');
+                if (cell.attr('data-carried') === '1') return true;
                 if (['name', 'sku', 'selling_price'].indexOf(col) !== -1
-                    && $(rowEl).find('input[data-col="' + col + '"]').attr('data-generated') === '1') {
+                    && cell.attr('data-generated') === '1') {
                     return true;
                 }
                 return false;
@@ -1203,6 +1481,9 @@ PosnicPro.purchaseIntake = (function () {
         refreshNameSuggestion(rowEl);
         scheduleGenerate(rowEl);
     });
+    $(document).on('input', '#po_intake_rows input[data-col="cost_price"], #po_intake_rows input[data-col="selling_price"], #po_intake_rows input[data-col="mrp_price"]', function () {
+        $(this).removeAttr('data-carried');
+    });
     $(document).on('input', '#po_intake_rows input[data-col="quantity"], #po_intake_rows input[data-col="cost_price"]', function () {
         var rowEl = $(this).closest('tr');
         refreshNameSuggestion(rowEl);
@@ -1291,6 +1572,11 @@ PosnicPro.purchaseIntake = (function () {
         collectRows: collectRows,
         payload: payload,
         updateFormGate: updateFormGate,
+        applyPriceCarryForward: applyPriceCarryForward,
+        toggleMultiColour: toggleMultiColour,
+        addMultiColourLine: addMultiColourLine,
+        expandMultiColour: expandMultiColour,
+        _expandableBlankRow: expandableBlankRow,
         _state: state
     };
 })();

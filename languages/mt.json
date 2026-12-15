@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Ma setgħetx tiġġenera l-barcodes. Jekk jogħġbok erġa' pprova.",
   "lang_sl_generate_barcodes_hint": "Barcodes interni huma miktuba fuq il-prodotti sabiex kull stampar u skan futur issibhom.",
   "lang_sl_generate_barcodes_partial": "Xi barcodes ma setgħux jiġu ġġenerati",
-  "lang_sl_missing_barcode_selected_count": "{count} prodott(i) magħżul(a) m'għandhom l-ebda barcode - it-tikketti jistampaw mingħajr wieħed."
+  "lang_sl_missing_barcode_selected_count": "{count} prodott(i) magħżul(a) m'għandhom l-ebda barcode - it-tikketti jistampaw mingħajr wieħed.",
+  "lang_intake_add_colour": "Kulur",
+  "lang_intake_expand_colours": "Żid ringieli tal-kulur",
+  "lang_intake_mc_colour_required": "Ir-ringiela tal-kulur{row}teħtieġ kulur.",
+  "lang_intake_mc_duplicate_colour": "Il-kulur \"{colour}\" jiddaħħal darbtejn.",
+  "lang_intake_mc_invalid_number": "{field} għandu jkun numru ta' żero jew aktar.",
+  "lang_intake_mc_no_lines": "Daħħal mill-inqas kulur u kwantità waħda.",
+  "lang_intake_mc_qty_positive": "Ir-ringiela tal-kulur{row}teħtieġ kwantità 'l fuq minn żero.",
+  "lang_intake_mc_qty_unrealistic": "Ir-ringiela tal-kulur{row}għandha kwantità mhux realistika.",
+  "lang_intake_mc_required": "{field} huwa meħtieġ.",
+  "lang_intake_mc_rows_added": "ringieli tal-kulur{count}miżjuda. Irrevedihom hawn taħt qabel ma tikkommetti.",
+  "lang_intake_mc_type_unknown": "Agħżel tip ta 'oġġett l-ewwel.",
+  "lang_intake_multicolour_entry": "Dħul b'ħafna kuluri",
+  "lang_intake_multicolour_hint": "Daħħal id-dettalji kondiviżi darba, imbagħad kwantità għal kull kulur. Ir-ringieli huma miżjuda hawn taħt għar-reviżjoni normali.",
+  "lang_intake_multicolour_title": "Oġġett wieħed, diversi kuluri",
+  "lang_intake_multicolour_total": "Total: {count}",
+  "lang_intake_shared_attributes": "Attributi kondiviżi"
 }

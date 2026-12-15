@@ -44,9 +44,9 @@ The central invariant is **review-before-write**: preview validates and matches 
 | `PI-011` | Branch isolation, dual write permissions, and quantity realism guards           | `verified`    | `api/tests/purchase-intake.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`    |
 | `PI-012` | Branch-policy-driven identifier generation consent defaults                     | `verified`    | `tests/generation-chain.test.js`, `tests/purchase-intake-sku.test.js`                        |
 | `PI-013` | Browser-generated SKU provenance accuracy                                       | `implemented` | Known defect: browser-generated SKUs persist as `operator` (see §5.11)                       |
-| `PI-014` | Brand and size typeahead/filtering suggestions from existing items and masters  | `open`        | TBD (open — round 7)                                                                         |
-| `PI-015` | Carry forward cost, selling, and MRP prices to the next row as editable prefill | `open`        | TBD (open — round 7)                                                                         |
-| `PI-016` | Multi-colour rapid entry with per-colour quantities                             | `open`        | TBD (open — round 7)                                                                         |
+| `PI-014` | Brand and size typeahead/filtering suggestions from existing items and masters  | `verified`    | `tests/purchase-intake-sku.test.js`; real-browser intake verification                       |
+| `PI-015` | Carry forward cost, selling, and MRP prices to the next row as editable prefill | `verified`    | `tests/purchase-intake.test.js`; real-browser intake verification                           |
+| `PI-016` | Multi-colour rapid entry with per-colour quantities                             | `verified`    | `tests/purchase-intake-sku.test.js`; real-browser intake verification                       |
 
 ---
 
@@ -178,7 +178,7 @@ The central invariant is **review-before-write**: preview validates and matches 
 
 ### `PI-014`: Brand and size typeahead/filtering suggestions from existing items and masters
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** In the purchase intake table, once a brand or size has been added on any existing item in the branch (or exists in the branch Size variant master), it must appear as a selectable, filterable typeahead suggestion in subsequent rows (for example, typing `32-C` filters matching size suggestions immediately), while keeping free-text entry fully allowed.
 - **Acceptance criteria:**
   - Brand suggestions include distinct non-blank brand values already saved on active items in the current branch (plus values entered earlier in the same intake session where helpful), deduplicated case-insensitively.
@@ -186,29 +186,29 @@ The central invariant is **review-before-write**: preview validates and matches 
   - Typing a partial value (such as `32-C` or `Nik`) filters the dropdown/suggestion list in real time and allows keyboard or click selection.
   - Free-text entry of a brand or size not yet in the suggestions remains completely valid and unblocked.
   - Suggestions are loaded through the shared `intake_type_engine.js` (same behavior as `BA-010` in [bulk-item-add.md](bulk-item-add.md)) and respect license/branch isolation.
-- **Verification:** TBD (open — round 7)
+- **Verification:** `tests/purchase-intake-sku.test.js`; real-browser verification on port 3101 / `PosnicPro_r7_intake` confirmed catalog/master datalist options, keyboard selection of `Jockey`, free-text `34Z`, and committed rows.
 
 ### `PI-015`: Carry forward cost, selling, and MRP prices to the next row as editable prefill
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** When an operator adds or advances to the next row in typed purchase intake (for example, entering colour-only variants of the same garment), cost price, selling price, and MRP from the previous row carry forward as editable prefills so changing only the colour requires zero price retyping.
 - **Acceptance criteria:**
   - Creating or advancing into a new blank row in typed mode prefills `cost_price`, `selling_price`, and `mrp_price` from the immediately preceding populated row when those cells on the new row are empty.
   - Prefilled prices remain freely editable; editing any price on the new row updates the value carried to the subsequent row.
   - Spreadsheet paste never gets clobbered by carry-forward prefills, and a row that only received carried-forward prices (with no item identity/name/barcode/SKU) is still treated as empty rather than becoming a nameless supplier line.
   - Behavior is aligned with `BA-011` in [bulk-item-add.md](bulk-item-add.md).
-- **Verification:** TBD (open — round 7)
+- **Verification:** `tests/purchase-intake.test.js`; real-browser verification confirmed Enter-advance prefilled cost/selling/MRP `100/150/180` as editable carried values without copying identifiers.
 
 ### `PI-016`: Multi-colour rapid entry with per-colour quantities
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** Operators can enter one piece type (shared item type, brand, size, and prices) across multiple colours with per-colour quantities in one rapid flow (for example, 10 total pieces split across Black 4, White 3, Navy 3), expanding cleanly into normal reviewable intake rows.
 - **Acceptance criteria:**
   - From the purchase intake surface, an operator can trigger a multi-colour entry flow for a base item (item type, optional brand, optional size, cost/selling/MRP, optional category/unit/tax) and enter multiple `(colour, quantity)` pairs with a visible running total quantity.
   - Submitting the multi-colour flow appends one normal intake row per colour with quantity > 0, each receiving its own stable `row_key`, suggested name, shared prices/attributes, and (when SKU consent is on) distinct SKU suggestion.
   - Zero-quantity or blank-colour entries are skipped or rejected cleanly before row expansion; negative/unrealistic quantities are refused under the same validation rules as `PI-011`.
   - Expanded rows behave identically to manually entered rows through preview, conflict detection, review token, commit, and label printing — no separate write endpoint or stock shortcut is introduced.
-- **Verification:** TBD (open — round 7)
+- **Verification:** `tests/purchase-intake-sku.test.js`; real-browser verification expanded Red 4 + Green 6 (running total 10) into ordinary rows `r2`/`r3`, generated distinct SKUs, reviewed and committed them into PO-000001 with quantities 4/6 and zero stock movement.
 
 ## 3. Non-goals
 
@@ -220,8 +220,8 @@ The central invariant is **review-before-write**: preview validates and matches 
 
 ## 4. Open questions
 
-1. **Multi-colour UI ergonomics (`PI-016`):** Should multi-colour rapid entry open as an inline expandable drawer on a row, a dedicated compact modal triggered from the toolbar/row, or both?
-2. **Price carry-forward scope (`PI-015`):** Should carry-forward copy only `cost_price`, `selling_price`, and `mrp_price`, or also optionally copy `item_type`, `brand`, and `size` when using an explicit "Add colour variant" action?
+1. **Multi-colour UI ergonomics (`PI-016`):** Answered conservatively in round 7: a compact inline drawer triggered from the intake toolbar. It is not an always-visible matrix and has no separate write endpoint.
+2. **Price carry-forward scope (`PI-015`):** Answered conservatively in round 7: copy only `cost_price`, `selling_price`, and `mrp_price`. Type, brand, size, references, barcodes and SKUs are deliberately not copied.
 3. **Review-token hardening:** Should supplier identity and resolved category/unit/tax IDs be added to the review-token fingerprint alongside the write-lock revalidation fix?
 4. **Database uniqueness backstops:** When should partial unique indexes for `(license, branch, intake_batch_id, intake_row_key)` on `items` and `(license, branch, intake_batch_id)` on `purchase_orders` ship as a migration?
 
@@ -229,7 +229,7 @@ The central invariant is **review-before-write**: preview validates and matches 
 
 ## 5. As-built reference
 
-_Everything below describes the currently implemented behavior on this branch. Open requirements (`PI-014`–`PI-016`) are not yet reflected here._
+_Everything below describes the currently implemented behavior on this branch, including round-7 `PI-014`–`PI-016`._
 
 ### 5.1 UX flow
 
@@ -259,13 +259,21 @@ The cap is **500 rows**. The client mirrors the server cap. Rows over the cap ar
 
 - Enter in a barcode cell moves to the next row's barcode cell and creates a row when needed.
 - In typed mode, Enter walks visible inputs/selects/attribute inputs and sprouts the next row at the end.
+- Advancing into a blank typed row prefills only `cost_price`, `selling_price`, and `mrp_price` from the immediately preceding populated row. The values are marked as carried, remain editable, do not make an otherwise empty row a supplier line, and paste-created rows do not receive them. Type, brand, size, references, SKU and barcode deliberately do not copy.
 - Physical row numbers are identities. Removing a row does not renumber survivors, because labels/physical pieces may already have been hand-numbered.
 
 #### Type and SKU assistance
 
-Each row can choose a seeded item type. The shared `intakeTypeEngine` renders the attribute inputs required by the effective SKU scheme and/or variant metadata. Attributes are free text with datalist suggestions; they are not forced selects.
+Each row can choose a seeded item type. The shared `intakeTypeEngine` renders the attribute inputs required by the effective SKU scheme and/or variant metadata. Attributes are free text with native datalist suggestions; they are not forced selects. Brand suggestions combine the branch Brand variant master, distinct nonblank brands on active items in the current branch/license, and values completed earlier in the same page session. Size suggestions combine type-seeded sizes, the branch Size variant master, and distinct size/variant values already present on active branch items. Values are deduplicated case-insensitively and partial typing is filtered by the browser's native datalist UI while unseen free text remains valid.
 
 When SKU generation consent is on and required scheme attributes exist, the browser debounce-calls `POST /api/items/generate-sku`. The answer lands in the SKU input marked generated and remains editable. A typed or edited value is never overwritten. Failure is a row warning/nonblocking state.
+
+
+#### Multi-colour rapid entry
+
+The intake toolbar offers **Multi-colour entry**, implemented as a compact inline drawer rather than a persistent variant matrix or modal. The operator chooses the base type, shared brand/size attributes, prices, and optional category/unit/tax once, then enters colour/quantity rows. The drawer shows a running total. Blank rows are ignored; a colour without a positive realistic quantity, a positive quantity without a colour, duplicate colours, negative/non-finite quantities, and quantities over 10,000,000 are rejected before expansion.
+
+Expansion writes nothing by itself. It fills ordinary intake grid rows - reusing blank rows where possible and appending stable-keyed rows when needed - with one row per positive colour quantity, shared prices/references/attributes, the line colour, a generated editable name suggestion, and the normal debounced SKU suggestion. Preview, review-token validation, commit, labels and receiving follow exactly the ordinary intake path.
 
 #### Review and commit UX
 
@@ -572,6 +580,8 @@ Sync classification (`api/src/sync/collections.json`):
 - references (`categories`, `variants`, `item_types`, suppliers/units/taxes): existing lanes.
 - preview state/review tokens: transient, never synchronized.
 
+Round-7 ergonomics introduce no new persisted collection or field: typeahead data is read from the already synchronized `items`, `variants` and `item_types` lanes; multi-colour rows persist only as ordinary `items`/`purchase_orders`; carry-forward markers are browser-local DOM state and never sync.
+
 Gateway/sync-agent lane delivery is not proven in this checkout; do not claim end-to-end cloud synchronization until verified there.
 
 ### 5.11 Known limitations
@@ -583,12 +593,13 @@ Gateway/sync-agent lane delivery is not proven in this checkout; do not claim en
 - **Blank SKU fallback:** can still result in the legacy numeric `itemid`.
 - **Browser-generated SKU provenance (`PI-013`):** a SKU generated live in the browser and placed into the SKU input is currently persisted as `operator` because the final payload carries no trusted generated marker.
 - **PO edit lineage:** editing a purchase order re-attaches `intake_row_key` by item queues plus line position; reordered or duplicate lines can misattribute physical-row lineage.
+- **Historical size harvesting:** the typeahead reads top-level `size`, size variant axis/value pairs, and persisted size-like attributes when the Items API returns them. Because intake-created catalog rows still do not persist arbitrary colour/size attributes (§5.6), newly entered free-text sizes are available later in the same browser session but cannot reappear after reload until the variant model persists them.
 
 ### 5.12 Tests
 
 - `api/tests/purchase-intake.integration.cjs` — matching, conflicts, duplicate rows, references, generation snapshots, token mismatch, retry, attach-as-alternate, tenant isolation, partial failure and no-stock boundary.
-- `tests/purchase-intake.test.js` — shipped DOM panel: paste parsing, scanner Enter flow, review/commit payload, decisions, labels and failure honesty.
-- `tests/purchase-intake-sku.test.js` — type columns, attributes, debounced generation, consent and typed-SKU protection.
+- `tests/purchase-intake.test.js` — shipped DOM panel: paste parsing, scanner Enter flow, review/commit payload, decisions, labels, failure honesty, price carry-forward and paste suppression.
+- `tests/purchase-intake-sku.test.js` — type columns, attributes, catalog/master datalist suggestions, session suggestions, debounced generation, consent, typed-SKU protection, blank-brand SKU-template collapse, and multi-colour validation/expansion.
 - `tests/intake-ux-integration.test.js` — round-6 intake UX, receive layout and PO integration gates.
 - `tests/generation-chain.test.js` — round-6 end-to-end SKU/barcode generation chain.
 - `api/tests/item-intake-batches.integration.cjs` — catalog batch service contract.

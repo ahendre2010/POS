@@ -5901,5 +5901,21 @@
   "lang_sl_generate_barcodes_failed": "ไม่สามารถสร้างบาร์โค้ดได้ โปรดลองอีกครั้ง",
   "lang_sl_generate_barcodes_hint": "บาร์โค้ดภายในจะถูกเขียนลงบนผลิตภัณฑ์ ดังนั้นการพิมพ์และการสแกนทุกครั้งในอนาคตจึงสามารถค้นหาได้",
   "lang_sl_generate_barcodes_partial": "ไม่สามารถสร้างบาร์โค้ดบางอันได้",
-  "lang_sl_missing_barcode_selected_count": "ผลิตภัณฑ์ที่เลือก{count}ไม่มีบาร์โค้ด - ฉลากจะพิมพ์ได้โดยไม่ต้องใช้บาร์โค้ด"
+  "lang_sl_missing_barcode_selected_count": "ผลิตภัณฑ์ที่เลือก{count}ไม่มีบาร์โค้ด - ฉลากจะพิมพ์ได้โดยไม่ต้องใช้บาร์โค้ด",
+  "lang_intake_add_colour": "สี",
+  "lang_intake_expand_colours": "เพิ่มแถวสี",
+  "lang_intake_mc_colour_required": "แถวสี{row}ต้องมีสี",
+  "lang_intake_mc_duplicate_colour": "ป้อนสี \"{colour}\" สองครั้ง",
+  "lang_intake_mc_invalid_number": "{field} ต้องเป็นตัวเลขศูนย์หรือมากกว่า",
+  "lang_intake_mc_no_lines": "ป้อนอย่างน้อยหนึ่งสีและจำนวน",
+  "lang_intake_mc_qty_positive": "แถวสี{row}ต้องมีปริมาณมากกว่าศูนย์",
+  "lang_intake_mc_qty_unrealistic": "แถวสี{row}มีปริมาณที่ไม่สมจริง",
+  "lang_intake_mc_required": "จำเป็นต้องมี {field}",
+  "lang_intake_mc_rows_added": "เพิ่มแถวสี{count}แล้ว ตรวจสอบด้านล่างก่อนตัดสินใจ",
+  "lang_intake_mc_type_unknown": "เลือกประเภทรายการก่อน",
+  "lang_intake_multicolour_entry": "รายการหลายสี",
+  "lang_intake_multicolour_hint": "ป้อนรายละเอียดที่ใช้ร่วมกันหนึ่งครั้ง จากนั้นระบุจำนวนสำหรับแต่ละสี มีการเพิ่มแถวด้านล่างสำหรับการตรวจสอบตามปกติ",
+  "lang_intake_multicolour_title": "สินค้าชิ้นเดียวมีหลายสี",
+  "lang_intake_multicolour_total": "รวมทั้งหมด: {count}",
+  "lang_intake_shared_attributes": "คุณสมบัติที่ใช้ร่วมกัน"
 }

@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "Không thể tạo mã vạch. Vui lòng thử lại.",
   "lang_sl_generate_barcodes_hint": "Mã vạch bên trong được ghi lên sản phẩm để mỗi lần in và quét sau này đều tìm thấy chúng.",
   "lang_sl_generate_barcodes_partial": "Không thể tạo một số mã vạch",
-  "lang_sl_missing_barcode_selected_count": "(Các) sản phẩm được chọn{count}không có mã vạch - nhãn sẽ in mà không có mã vạch."
+  "lang_sl_missing_barcode_selected_count": "(Các) sản phẩm được chọn{count}không có mã vạch - nhãn sẽ in mà không có mã vạch.",
+  "lang_intake_add_colour": "Màu sắc",
+  "lang_intake_expand_colours": "Thêm hàng màu",
+  "lang_intake_mc_colour_required": "Hàng màu{row}cần một màu.",
+  "lang_intake_mc_duplicate_colour": "Màu \"{colour}\" được nhập hai lần.",
+  "lang_intake_mc_invalid_number": "{field} phải là số từ 0 trở lên.",
+  "lang_intake_mc_no_lines": "Nhập ít nhất một màu sắc và số lượng.",
+  "lang_intake_mc_qty_positive": "Hàng màu{row}cần số lượng trên 0.",
+  "lang_intake_mc_qty_unrealistic": "Hàng màu{row}có số lượng không thực tế.",
+  "lang_intake_mc_required": "{field} là bắt buộc.",
+  "lang_intake_mc_rows_added": "Đã thêm hàng màu {count}. Hãy xem lại chúng dưới đây trước khi cam kết.",
+  "lang_intake_mc_type_unknown": "Chọn một loại mục đầu tiên.",
+  "lang_intake_multicolour_entry": "Mục nhập nhiều màu",
+  "lang_intake_multicolour_hint": "Nhập chi tiết được chia sẻ một lần, sau đó nhập số lượng cho mỗi màu. Hàng được thêm vào bên dưới để xem xét bình thường.",
+  "lang_intake_multicolour_title": "Một món đồ, nhiều màu sắc",
+  "lang_intake_multicolour_total": "Tổng cộng: {count}",
+  "lang_intake_shared_attributes": "Thuộc tính được chia sẻ"
 }

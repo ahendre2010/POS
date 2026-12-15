@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Nepavyko sugeneruoti brūkšninių kodų. Bandykite dar kartą.",
   "lang_sl_generate_barcodes_hint": "Ant gaminių užrašomi vidiniai brūkšniniai kodai, todėl kiekvienas spausdinimas ir nuskaitymas juos randa.",
   "lang_sl_generate_barcodes_partial": "Kai kurių brūkšninių kodų nepavyko sugeneruoti",
-  "lang_sl_missing_barcode_selected_count": "{count} pasirinktas produktas (-iai) neturi brūkšninio kodo – etiketės būtų spausdinamos be jo."
+  "lang_sl_missing_barcode_selected_count": "{count} pasirinktas produktas (-iai) neturi brūkšninio kodo – etiketės būtų spausdinamos be jo.",
+  "lang_intake_add_colour": "Spalva",
+  "lang_intake_expand_colours": "Pridėkite spalvų eilutes",
+  "lang_intake_mc_colour_required": "Spalvų eilutei{row}reikia spalvos.",
+  "lang_intake_mc_duplicate_colour": "Spalva „{colour}“ įvedama du kartus.",
+  "lang_intake_mc_invalid_number": "{field} turi būti nulis arba daugiau.",
+  "lang_intake_mc_no_lines": "Įveskite bent vieną spalvą ir kiekį.",
+  "lang_intake_mc_qty_positive": "Spalvų eilutėje{row}reikalingas kiekis, didesnis nei nulis.",
+  "lang_intake_mc_qty_unrealistic": "Spalvų eilutės{row}kiekis yra nerealus.",
+  "lang_intake_mc_required": "{field} reikia.",
+  "lang_intake_mc_rows_added": "Pridėtos{count}spalvų eilutės. Prieš įsipareigodami peržiūrėkite juos toliau.",
+  "lang_intake_mc_type_unknown": "Pirmiausia pasirinkite elemento tipą.",
+  "lang_intake_multicolour_entry": "Daugiaspalvis įrašas",
+  "lang_intake_multicolour_hint": "Vieną kartą įveskite bendrinamą informaciją, tada kiekvienos spalvos kiekį. Toliau pridedamos eilutės įprastai peržiūrai.",
+  "lang_intake_multicolour_title": "Vienas daiktas, kelios spalvos",
+  "lang_intake_multicolour_total": "Iš viso: {count}",
+  "lang_intake_shared_attributes": "Bendrinami atributai"
 }

@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "بارکدها تولید نشد. لطفا دوباره امتحان کنید.",
   "lang_sl_generate_barcodes_hint": "بارکدهای داخلی روی محصولات نوشته می‌شوند، بنابراین هر چاپ و اسکن آینده آنها را پیدا می‌کند.",
   "lang_sl_generate_barcodes_partial": "برخی از بارکدها تولید نشدند",
-  "lang_sl_missing_barcode_selected_count": "{count} محصول(های) انتخاب شده فاقد بارکد هستند - برچسب ها بدون بارکد چاپ می شوند."
+  "lang_sl_missing_barcode_selected_count": "{count} محصول(های) انتخاب شده فاقد بارکد هستند - برچسب ها بدون بارکد چاپ می شوند.",
+  "lang_intake_add_colour": "رنگ",
+  "lang_intake_expand_colours": "ردیف های رنگی را اضافه کنید",
+  "lang_intake_mc_colour_required": "ردیف رنگ{row}به رنگ نیاز دارد.",
+  "lang_intake_mc_duplicate_colour": "رنگ \"{colour}\" دو بار وارد می شود.",
+  "lang_intake_mc_invalid_number": "{field} باید عددی صفر یا بیشتر باشد.",
+  "lang_intake_mc_no_lines": "حداقل یک رنگ و مقدار را وارد کنید.",
+  "lang_intake_mc_qty_positive": "ردیف رنگی{row}به مقدار بالای صفر نیاز دارد.",
+  "lang_intake_mc_qty_unrealistic": "ردیف رنگ{row}دارای کمیت غیر واقعی است.",
+  "lang_intake_mc_required": "{field} مورد نیاز است.",
+  "lang_intake_mc_rows_added": "ردیف های رنگ{count}اضافه شد. قبل از ارتکاب، آنها را در زیر مرور کنید.",
+  "lang_intake_mc_type_unknown": "ابتدا یک نوع مورد را انتخاب کنید.",
+  "lang_intake_multicolour_entry": "ورودی چند رنگ",
+  "lang_intake_multicolour_hint": "جزئیات به اشتراک گذاشته شده را یک بار وارد کنید، سپس یک مقدار برای هر رنگ وارد کنید. ردیف‌هایی در زیر برای بررسی عادی اضافه می‌شوند.",
+  "lang_intake_multicolour_title": "یک مورد، چند رنگ",
+  "lang_intake_multicolour_total": "مجموع: {count}",
+  "lang_intake_shared_attributes": "ویژگی های مشترک"
 }

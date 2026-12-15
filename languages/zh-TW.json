@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "无法生成条形码。請再試一次。",
   "lang_sl_generate_barcodes_hint": "Internal barcodes are written onto the products so every future print and scan finds them.",
   "lang_sl_generate_barcodes_partial": "Some barcodes could not be generated",
-  "lang_sl_missing_barcode_selected_count": "{count} 所選產品沒有條碼 - 標籤將在沒有條碼的情況下列印。"
+  "lang_sl_missing_barcode_selected_count": "{count} 所選產品沒有條碼 - 標籤將在沒有條碼的情況下列印。",
+  "lang_intake_add_colour": "顏色",
+  "lang_intake_expand_colours": "新增顏色行",
+  "lang_intake_mc_colour_required": "顏色行{row}需要一種顏色。",
+  "lang_intake_mc_duplicate_colour": "顏色“{colour}”輸入兩次。",
+  "lang_intake_mc_invalid_number": "{field} 必須是零或更大的數字。",
+  "lang_intake_mc_no_lines": "輸入至少一種顏色和數量。",
+  "lang_intake_mc_qty_positive": "顏色行{row}需要大於零的數量。",
+  "lang_intake_mc_qty_unrealistic": "顏色行{row}的數量不切實際。",
+  "lang_intake_mc_required": "{field} 是必需的。",
+  "lang_intake_mc_rows_added": "新增了{count}顏色行。在提交之前查看下面的內容。",
+  "lang_intake_mc_type_unknown": "首先選擇一個項目類型。",
+  "lang_intake_multicolour_entry": "多色輸入",
+  "lang_intake_multicolour_hint": "輸入共享詳細資訊一次，然後輸入每種顏色的數量。下面新增行以進行正常審核。",
+  "lang_intake_multicolour_title": "一件商品，多種顏色",
+  "lang_intake_multicolour_total": "總計：{count}",
+  "lang_intake_shared_attributes": "共享屬性"
 }

@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Неуспешно генериране на баркодовете. Моля, опитайте отново.",
   "lang_sl_generate_barcodes_hint": "Вътрешните баркодове се изписват върху продуктите, така че всеки бъдещ печат и сканиране ги намира.",
   "lang_sl_generate_barcodes_partial": "Някои баркодове не можаха да бъдат генерирани",
-  "lang_sl_missing_barcode_selected_count": "{count} избраните продукти нямат баркод - етикетите биха се отпечатали без такъв."
+  "lang_sl_missing_barcode_selected_count": "{count} избраните продукти нямат баркод - етикетите биха се отпечатали без такъв.",
+  "lang_intake_add_colour": "Цвят",
+  "lang_intake_expand_colours": "Добавете цветни редове",
+  "lang_intake_mc_colour_required": "Цветен ред{row}се нуждае от цвят.",
+  "lang_intake_mc_duplicate_colour": "Цвят \"{colour}\" се въвежда два пъти.",
+  "lang_intake_mc_invalid_number": "{field} трябва да е число нула или повече.",
+  "lang_intake_mc_no_lines": "Въведете поне един цвят и количество.",
+  "lang_intake_mc_qty_positive": "Цветният ред{row}се нуждае от количество над нулата.",
+  "lang_intake_mc_qty_unrealistic": "Цветният ред{row}има нереално количество.",
+  "lang_intake_mc_required": "{field} се изисква.",
+  "lang_intake_mc_rows_added": "{count} цветни редове добавени. Прегледайте ги по-долу, преди да се ангажирате.",
+  "lang_intake_mc_type_unknown": "Първо изберете тип артикул.",
+  "lang_intake_multicolour_entry": "Многоцветен вход",
+  "lang_intake_multicolour_hint": "Въведете споделените данни веднъж, след това количество за всеки цвят. По-долу се добавят редове за нормален преглед.",
+  "lang_intake_multicolour_title": "Един артикул, няколко цвята",
+  "lang_intake_multicolour_total": "Общо: {count}",
+  "lang_intake_shared_attributes": "Споделени атрибути"
 }

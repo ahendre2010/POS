@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "બારકોડ જનરેટ કરી શકાયા નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
   "lang_sl_generate_barcodes_hint": "આંતરિક બારકોડ ઉત્પાદનો પર લખવામાં આવે છે જેથી દરેક ભાવિ પ્રિન્ટ અને સ્કેન તેમને શોધી શકે.",
   "lang_sl_generate_barcodes_partial": "કેટલાક બારકોડ્સ જનરેટ કરી શકાયા નથી",
-  "lang_sl_missing_barcode_selected_count": "{count} પસંદ કરેલ ઉત્પાદન(ઓ) પાસે કોઈ બારકોડ નથી - લેબલ્સ એક વગર છાપશે."
+  "lang_sl_missing_barcode_selected_count": "{count} પસંદ કરેલ ઉત્પાદન(ઓ) પાસે કોઈ બારકોડ નથી - લેબલ્સ એક વગર છાપશે.",
+  "lang_intake_add_colour": "રંગ",
+  "lang_intake_expand_colours": "રંગ પંક્તિઓ ઉમેરો",
+  "lang_intake_mc_colour_required": "રંગ પંક્તિ{row}ને રંગની જરૂર છે.",
+  "lang_intake_mc_duplicate_colour": "રંગ \"{colour}\" બે વાર દાખલ થયેલ છે.",
+  "lang_intake_mc_invalid_number": "{field} શૂન્ય અથવા વધુની સંખ્યા હોવી આવશ્યક છે.",
+  "lang_intake_mc_no_lines": "ઓછામાં ઓછો એક રંગ અને જથ્થો દાખલ કરો.",
+  "lang_intake_mc_qty_positive": "રંગ પંક્તિ{row}ને શૂન્યથી ઉપરના જથ્થાની જરૂર છે.",
+  "lang_intake_mc_qty_unrealistic": "રંગ પંક્તિ{row}માં અવાસ્તવિક જથ્થો છે.",
+  "lang_intake_mc_required": "{field} જરૂરી છે.",
+  "lang_intake_mc_rows_added": "{count} રંગ પંક્તિઓ ઉમેરી. પ્રતિબદ્ધતા પહેલાં તેમની નીચે સમીક્ષા કરો.",
+  "lang_intake_mc_type_unknown": "પ્રથમ આઇટમ પ્રકાર પસંદ કરો.",
+  "lang_intake_multicolour_entry": "મલ્ટી-કલર એન્ટ્રી",
+  "lang_intake_multicolour_hint": "એકવાર શેર કરેલી વિગતો દાખલ કરો, પછી દરેક રંગ માટે એક જથ્થો. સામાન્ય સમીક્ષા માટે નીચે પંક્તિઓ ઉમેરવામાં આવી છે.",
+  "lang_intake_multicolour_title": "એક વસ્તુ, અનેક રંગો",
+  "lang_intake_multicolour_total": "કુલ: {count}",
+  "lang_intake_shared_attributes": "શેર કરેલ વિશેષતાઓ"
 }

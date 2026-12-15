@@ -5901,5 +5901,21 @@
   "lang_sl_generate_barcodes_failed": "تعذر إنشاء الرموز الشريطية. يرجى المحاولة مرة أخرى.",
   "lang_sl_generate_barcodes_hint": "تتم كتابة الرموز الشريطية الداخلية على المنتجات حتى تتمكن كل عملية طباعة ومسح ضوئي مستقبلية من العثور عليها.",
   "lang_sl_generate_barcodes_partial": "لا يمكن إنشاء بعض الرموز الشريطية",
-  "lang_sl_missing_barcode_selected_count": "لا يحتوي المنتج (المنتجات) المحدد من{count}على رمز شريطي - ستتم طباعة الملصقات بدون رمز شريطي."
+  "lang_sl_missing_barcode_selected_count": "لا يحتوي المنتج (المنتجات) المحدد من{count}على رمز شريطي - ستتم طباعة الملصقات بدون رمز شريطي.",
+  "lang_intake_add_colour": "لون",
+  "lang_intake_expand_colours": "إضافة صفوف ملونة",
+  "lang_intake_mc_colour_required": "صف اللون{row}يحتاج إلى لون.",
+  "lang_intake_mc_duplicate_colour": "تم إدخال اللون \"{colour}\" مرتين.",
+  "lang_intake_mc_invalid_number": "يجب أن يكون{field}رقمًا صفرًا أو أكثر.",
+  "lang_intake_mc_no_lines": "أدخل لونًا وكمية واحدة على الأقل.",
+  "lang_intake_mc_qty_positive": "يحتاج صف اللون{row}إلى كمية أعلى من الصفر.",
+  "lang_intake_mc_qty_unrealistic": "يحتوي صف اللون{row}على كمية غير واقعية.",
+  "lang_intake_mc_required": "مطلوب {field}.",
+  "lang_intake_mc_rows_added": "تمت إضافة صفوف الألوان {count}. قم بمراجعتها أدناه قبل الالتزام.",
+  "lang_intake_mc_type_unknown": "اختر نوع العنصر أولاً.",
+  "lang_intake_multicolour_entry": "دخول متعدد الألوان",
+  "lang_intake_multicolour_hint": "أدخل التفاصيل المشتركة مرة واحدة، ثم الكمية لكل لون. تتم إضافة الصفوف أدناه للمراجعة العادية.",
+  "lang_intake_multicolour_title": "عنصر واحد، عدة ألوان",
+  "lang_intake_multicolour_total": "المجموع: {count}",
+  "lang_intake_shared_attributes": "السمات المشتركة"
 }

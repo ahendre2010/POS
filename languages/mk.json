@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Не може да се генерираат бар-кодовите. Ве молиме обидете се повторно.",
   "lang_sl_generate_barcodes_hint": "Внатрешните баркодови се напишани на производите, така што секое идно печатење и скенирање ги наоѓа.",
   "lang_sl_generate_barcodes_partial": "Некои бар-кодови не може да се генерираат",
-  "lang_sl_missing_barcode_selected_count": "{count} избраните производи немаат баркод - етикетите би печателе без еден."
+  "lang_sl_missing_barcode_selected_count": "{count} избраните производи немаат баркод - етикетите би печателе без еден.",
+  "lang_intake_add_colour": "Боја",
+  "lang_intake_expand_colours": "Додадете редови во боја",
+  "lang_intake_mc_colour_required": "На редот во боја{row}му треба боја.",
+  "lang_intake_mc_duplicate_colour": "Бојата „{colour}“ се внесува двапати.",
+  "lang_intake_mc_invalid_number": "{field} мора да биде број од нула или повеќе.",
+  "lang_intake_mc_no_lines": "Внесете најмалку една боја и количина.",
+  "lang_intake_mc_qty_positive": "На редот во боја{row}му треба количина над нула.",
+  "lang_intake_mc_qty_unrealistic": "Редот во боја{row}има нереална количина.",
+  "lang_intake_mc_required": "{field} е потребно.",
+  "lang_intake_mc_rows_added": "Додадени се{count}редови во боја. Прегледајте ги подолу пред да извршите.",
+  "lang_intake_mc_type_unknown": "Прво изберете тип на ставка.",
+  "lang_intake_multicolour_entry": "Влез со повеќе бои",
+  "lang_intake_multicolour_hint": "Внесете ги споделените детали еднаш, а потоа количина за секоја боја. Редовите се додадени подолу за нормален преглед.",
+  "lang_intake_multicolour_title": "Еден предмет, неколку бои",
+  "lang_intake_multicolour_total": "Вкупно: {count}",
+  "lang_intake_shared_attributes": "Заеднички атрибути"
 }

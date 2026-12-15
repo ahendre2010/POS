@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "बारकोड व्युत्पन्न करू शकलो नाही. कृपया पुन्हा प्रयत्न करा.",
   "lang_sl_generate_barcodes_hint": "अंतर्गत बारकोड उत्पादनांवर लिहिलेले असतात त्यामुळे भविष्यातील प्रत्येक प्रिंट आणि स्कॅन ते शोधतात.",
   "lang_sl_generate_barcodes_partial": "काही बारकोड व्युत्पन्न केले जाऊ शकले नाहीत",
-  "lang_sl_missing_barcode_selected_count": "{count} निवडलेल्या उत्पादनांना बारकोड नाही - लेबले त्याशिवाय छापतील."
+  "lang_sl_missing_barcode_selected_count": "{count} निवडलेल्या उत्पादनांना बारकोड नाही - लेबले त्याशिवाय छापतील.",
+  "lang_intake_add_colour": "रंग",
+  "lang_intake_expand_colours": "रंग पंक्ती जोडा",
+  "lang_intake_mc_colour_required": "रंग पंक्ती{row}ला रंग आवश्यक आहे.",
+  "lang_intake_mc_duplicate_colour": "रंग \"{colour}\" दोनदा प्रविष्ट केला आहे.",
+  "lang_intake_mc_invalid_number": "{field} शून्य किंवा अधिक संख्या असणे आवश्यक आहे.",
+  "lang_intake_mc_no_lines": "किमान एक रंग आणि प्रमाण प्रविष्ट करा.",
+  "lang_intake_mc_qty_positive": "रंग पंक्ती{row}ला शून्यापेक्षा जास्त प्रमाण आवश्यक आहे.",
+  "lang_intake_mc_qty_unrealistic": "रंग पंक्ती{row}मध्ये एक अवास्तव परिमाण आहे.",
+  "lang_intake_mc_required": "{field} आवश्यक आहे.",
+  "lang_intake_mc_rows_added": "{count} रंग पंक्ती जोडल्या. कमिट करण्यापूर्वी खाली त्यांचे पुनरावलोकन करा.",
+  "lang_intake_mc_type_unknown": "प्रथम आयटम प्रकार निवडा.",
+  "lang_intake_multicolour_entry": "बहु-रंगीत प्रवेश",
+  "lang_intake_multicolour_hint": "सामायिक केलेले तपशील एकदा प्रविष्ट करा, नंतर प्रत्येक रंगासाठी एक प्रमाण. सामान्य पुनरावलोकनासाठी खाली पंक्ती जोडल्या आहेत.",
+  "lang_intake_multicolour_title": "एक आयटम, अनेक रंग",
+  "lang_intake_multicolour_total": "एकूण: {count}",
+  "lang_intake_shared_attributes": "सामायिक गुणधर्म"
 }

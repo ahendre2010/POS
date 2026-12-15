@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Kunne ikke generere strekkodene. Vennligst prøv igjen.",
   "lang_sl_generate_barcodes_hint": "Interne strekkoder er skrevet på produktene slik at hver fremtidig utskrift og skanning finner dem.",
   "lang_sl_generate_barcodes_partial": "Noen strekkoder kunne ikke genereres",
-  "lang_sl_missing_barcode_selected_count": "{count} valgte produkt(er) har ingen strekkode - etiketter vil skrives ut uten en."
+  "lang_sl_missing_barcode_selected_count": "{count} valgte produkt(er) har ingen strekkode - etiketter vil skrives ut uten en.",
+  "lang_intake_add_colour": "Farge",
+  "lang_intake_expand_colours": "Legg til fargerader",
+  "lang_intake_mc_colour_required": "Fargerad{row}trenger en farge.",
+  "lang_intake_mc_duplicate_colour": "Farge \"{colour}\" angis to ganger.",
+  "lang_intake_mc_invalid_number": "{field} må være et tall på null eller mer.",
+  "lang_intake_mc_no_lines": "Angi minst én farge og mengde.",
+  "lang_intake_mc_qty_positive": "Fargerad{row}trenger en mengde over null.",
+  "lang_intake_mc_qty_unrealistic": "Color row{row}har en urealistisk mengde.",
+  "lang_intake_mc_required": "{field} kreves.",
+  "lang_intake_mc_rows_added": "{count} fargerader lagt til. Gjennomgå dem nedenfor før du forplikter deg.",
+  "lang_intake_mc_type_unknown": "Velg en varetype først.",
+  "lang_intake_multicolour_entry": "Flerfarget oppføring",
+  "lang_intake_multicolour_hint": "Skriv inn de delte detaljene én gang, deretter et antall for hver farge. Rader legges til nedenfor for normal gjennomgang.",
+  "lang_intake_multicolour_title": "En vare, flere farger",
+  "lang_intake_multicolour_total": "Totalt: {count}",
+  "lang_intake_shared_attributes": "Delte attributter"
 }

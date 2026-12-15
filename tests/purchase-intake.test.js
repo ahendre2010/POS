@@ -472,3 +472,79 @@ test('multi-line paste still works and automatically opens the spreadsheet grid'
     assert.equal($('#po_intake_rows input[data-col="name"]').first().val(), 'Salt');
   } finally { dom.window.close(); }
 });
+
+test('PI-015: advancing into a blank typed row carries only editable cost selling and MRP prefills', () => {
+  const { dom, $, PosnicPro } = boot();
+  const enter = (el) => {
+    const event = $.Event('keydown');
+    event.key = 'Enter';
+    el.trigger(event);
+  };
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const first = $('#po_intake_rows tr').eq(0);
+    first.find('input[data-col="quantity"]').val('2');
+    first.find('input[data-col="cost_price"]').val('100');
+    first.find('input[data-col="selling_price"]').val('150');
+    first.find('input[data-col="mrp_price"]').val('180');
+
+    enter(first.find('input[data-col="selling_price"]'));
+
+    const second = $('#po_intake_rows tr').eq(1);
+    assert.equal(second.find('input[data-col="cost_price"]').val(), '100');
+    assert.equal(second.find('input[data-col="selling_price"]').val(), '150');
+    assert.equal(second.find('input[data-col="mrp_price"]').val(), '180');
+    assert.equal(second.find('input[data-col="cost_price"]').attr('data-carried'), '1');
+    assert.equal(second.find('input[data-col="sku"]').val(), '', 'identifiers never carry forward');
+    assert.equal(PosnicPro.purchaseIntake.collectRows().length, 1,
+      'carried prices alone do not turn the blank next row into a supplier line');
+
+    second.find('input[data-col="selling_price"]').val('155').trigger('input');
+    assert.equal(second.find('input[data-col="selling_price"]').attr('data-carried'), undefined,
+      'editing claims the prefilled price as the operator value');
+    second.find('input[data-col="quantity"]').val('1');
+    enter(second.find('input[data-col="selling_price"]'));
+
+    const third = $('#po_intake_rows tr').eq(2);
+    assert.equal(third.find('input[data-col="cost_price"]').val(), '100', 'unchanged cost cascades');
+    assert.equal(third.find('input[data-col="selling_price"]').val(), '155', 'the edited selling price is what carries next');
+    assert.equal(third.find('input[data-col="mrp_price"]').val(), '180');
+  } finally { dom.window.close(); }
+});
+
+test('PI-015: rows created for spreadsheet paste do not receive carry-forward prices', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const first = $('#po_intake_rows tr').eq(0);
+    first.find('input[data-col="quantity"]').val('2');
+    first.find('input[data-col="cost_price"]').val('100');
+    first.find('input[data-col="selling_price"]').val('150');
+    first.find('input[data-col="mrp_price"]').val('180');
+
+    const fifth = $('#po_intake_rows tr').eq(4);
+    const event = $.Event('paste');
+    event.originalEvent = {
+      preventDefault: () => {},
+      clipboardData: {
+        getData: () => '8901\tSKU1\tPaste one\t1\t10\t12\t12\tCat\tpiece\tTax\n8902\tSKU2\tPaste two\t2\t20\t24\t24\tCat\tpiece\tTax',
+      },
+    };
+    fifth.find('input[data-col="barcode"]').trigger(event);
+
+    const sixth = $('#po_intake_rows tr').eq(5);
+    assert.equal(sixth.find('input[data-col="name"]').val(), 'Paste two');
+    assert.equal(sixth.find('input[data-col="cost_price"]').val(), '20', 'the pasted value lands exactly');
+    assert.equal(sixth.find('input[data-col="cost_price"]').attr('data-carried'), undefined,
+      'pasted prices are operator data, never marked as carry-forward prefill');
+    const seventhPaste = $.Event('paste');
+    seventhPaste.originalEvent = {
+      preventDefault: () => {},
+      clipboardData: { getData: () => '8903\tSKU3\tOverwrite paste\t3\t30\t35\t35\tCat\tpiece\tTax\n8904\tSKU4\tShort paste\t4' },
+    };
+    sixth.find('input[data-col="barcode"]').trigger(seventhPaste);
+    const seventh = $('#po_intake_rows tr').eq(6);
+    assert.equal(seventh.find('input[data-col="cost_price"]').val(), '',
+      'a new paste-overflow row with no pasted price is not silently prefilled');
+  } finally { dom.window.close(); }
+});

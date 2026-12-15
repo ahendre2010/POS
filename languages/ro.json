@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Nu s-au putut genera codurile de bare. Vă rugăm să încercați din nou.",
   "lang_sl_generate_barcodes_hint": "Codurile de bare interne sunt scrise pe produse, astfel încât fiecare tipărire și scanare viitoare le găsesc.",
   "lang_sl_generate_barcodes_partial": "Unele coduri de bare nu au putut fi generate",
-  "lang_sl_missing_barcode_selected_count": "Produsele selectate{count}nu au cod de bare - etichetele ar fi tipărite fără unul."
+  "lang_sl_missing_barcode_selected_count": "Produsele selectate{count}nu au cod de bare - etichetele ar fi tipărite fără unul.",
+  "lang_intake_add_colour": "Culoare",
+  "lang_intake_expand_colours": "Adăugați rânduri de culoare",
+  "lang_intake_mc_colour_required": "Rândul de culoare{row}are nevoie de o culoare.",
+  "lang_intake_mc_duplicate_colour": "Culoarea „{colour}” este introdusă de două ori.",
+  "lang_intake_mc_invalid_number": "{field} trebuie să fie un număr de zero sau mai mult.",
+  "lang_intake_mc_no_lines": "Introduceți cel puțin o culoare și o cantitate.",
+  "lang_intake_mc_qty_positive": "Rândul de culoare{row}are nevoie de o cantitate peste zero.",
+  "lang_intake_mc_qty_unrealistic": "Rândul de culoare{row}are o cantitate nerealistă.",
+  "lang_intake_mc_required": "{field} este necesar.",
+  "lang_intake_mc_rows_added": "{count} rânduri de culoare adăugate. Revizuiește-le mai jos înainte de a te angaja.",
+  "lang_intake_mc_type_unknown": "Alegeți mai întâi un tip de articol.",
+  "lang_intake_multicolour_entry": "Intrare multicoloră",
+  "lang_intake_multicolour_hint": "Introduceți detaliile partajate o dată, apoi o cantitate pentru fiecare culoare. Rândurile sunt adăugate mai jos pentru examinarea normală.",
+  "lang_intake_multicolour_title": "Un articol, mai multe culori",
+  "lang_intake_multicolour_total": "Total: {count}",
+  "lang_intake_shared_attributes": "Atribute partajate"
 }

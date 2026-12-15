@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Čiarové kódy sa nepodarilo vygenerovať. Skúste to znova.",
   "lang_sl_generate_barcodes_hint": "Vnútorné čiarové kódy sú napísané na produkty, takže každý budúci výtlačok a sken ich nájde.",
   "lang_sl_generate_barcodes_partial": "Niektoré čiarové kódy sa nepodarilo vygenerovať",
-  "lang_sl_missing_barcode_selected_count": "{count} vybrané produkty nemajú čiarový kód – štítky by sa bez neho tlačili."
+  "lang_sl_missing_barcode_selected_count": "{count} vybrané produkty nemajú čiarový kód – štítky by sa bez neho tlačili.",
+  "lang_intake_add_colour": "Farba",
+  "lang_intake_expand_colours": "Pridajte farebné riadky",
+  "lang_intake_mc_colour_required": "Farebný riadok{row}potrebuje farbu.",
+  "lang_intake_mc_duplicate_colour": "Farba \"{colour}\" sa zadáva dvakrát.",
+  "lang_intake_mc_invalid_number": "{field} musí byť číslo nula alebo viac.",
+  "lang_intake_mc_no_lines": "Zadajte aspoň jednu farbu a množstvo.",
+  "lang_intake_mc_qty_positive": "Farebný riadok{row}potrebuje množstvo nad nulou.",
+  "lang_intake_mc_qty_unrealistic": "Farebný rad{row}má neskutočné množstvo.",
+  "lang_intake_mc_required": "Vyžaduje sa {field}.",
+  "lang_intake_mc_rows_added": "{count} pridané farebné riadky. Pred vykonaním ich skontrolujte nižšie.",
+  "lang_intake_mc_type_unknown": "Najprv vyberte typ položky.",
+  "lang_intake_multicolour_entry": "Viacfarebný vstup",
+  "lang_intake_multicolour_hint": "Zadajte zdieľané podrobnosti raz, potom množstvo pre každú farbu. Riadky sú pridané nižšie pre normálnu kontrolu.",
+  "lang_intake_multicolour_title": "Jedna položka, niekoľko farieb",
+  "lang_intake_multicolour_total": "Celkom: {count}",
+  "lang_intake_shared_attributes": "Zdieľané atribúty"
 }

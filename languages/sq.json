@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Barkodet nuk mund të krijoheshin. Ju lutemi provoni përsëri.",
   "lang_sl_generate_barcodes_hint": "Barkodet e brendshme shkruhen në produkte, kështu që çdo printim dhe skanim i ardhshëm i gjen ato.",
   "lang_sl_generate_barcodes_partial": "Disa barkode nuk mund të krijoheshin",
-  "lang_sl_missing_barcode_selected_count": "{count} produktet e zgjedhura nuk kanë barkod - etiketat do të printoheshin pa një të tillë."
+  "lang_sl_missing_barcode_selected_count": "{count} produktet e zgjedhura nuk kanë barkod - etiketat do të printoheshin pa një të tillë.",
+  "lang_intake_add_colour": "Ngjyra",
+  "lang_intake_expand_colours": "Shtoni rreshta me ngjyra",
+  "lang_intake_mc_colour_required": "Rreshti i ngjyrave{row}ka nevojë për një ngjyrë.",
+  "lang_intake_mc_duplicate_colour": "Ngjyra \"{colour}\" futet dy herë.",
+  "lang_intake_mc_invalid_number": "{field} duhet të jetë një numër zero ose më shumë.",
+  "lang_intake_mc_no_lines": "Shkruani të paktën një ngjyrë dhe sasi.",
+  "lang_intake_mc_qty_positive": "Rreshti me ngjyra{row}ka nevojë për një sasi mbi zero.",
+  "lang_intake_mc_qty_unrealistic": "Rreshti me ngjyra{row}ka një sasi joreale.",
+  "lang_intake_mc_required": "{field} kërkohet.",
+  "lang_intake_mc_rows_added": "U shtuan rreshtat me ngjyra {count}. Shqyrtoni ato më poshtë përpara se të kryeni.",
+  "lang_intake_mc_type_unknown": "Së pari zgjidhni një lloj artikulli.",
+  "lang_intake_multicolour_entry": "Hyrja me shumë ngjyra",
+  "lang_intake_multicolour_hint": "Futni detajet e përbashkëta një herë, pastaj një sasi për secilën ngjyrë. Rreshtat janë shtuar më poshtë për rishikimin normal.",
+  "lang_intake_multicolour_title": "Një artikull, disa ngjyra",
+  "lang_intake_multicolour_total": "Gjithsej: {count}",
+  "lang_intake_shared_attributes": "Atributet e përbashkëta"
 }

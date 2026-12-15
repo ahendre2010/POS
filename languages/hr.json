@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Nije moguće generirati crtične kodove. Molimo pokušajte ponovo.",
   "lang_sl_generate_barcodes_hint": "Interni crtični kodovi ispisani su na proizvodima kako bi ih svaki budući ispis i skeniranje pronašao.",
   "lang_sl_generate_barcodes_partial": "Neki crtični kodovi nisu se mogli generirati",
-  "lang_sl_missing_barcode_selected_count": "{count} odabrani proizvod(i) nemaju crtični kod - naljepnice bi se ispisivale bez njega."
+  "lang_sl_missing_barcode_selected_count": "{count} odabrani proizvod(i) nemaju crtični kod - naljepnice bi se ispisivale bez njega.",
+  "lang_intake_add_colour": "Boja",
+  "lang_intake_expand_colours": "Dodajte redove u boji",
+  "lang_intake_mc_colour_required": "Redak u boji{row}treba boju.",
+  "lang_intake_mc_duplicate_colour": "Boja \"{colour}\" se upisuje dva puta.",
+  "lang_intake_mc_invalid_number": "{field} mora biti broj nula ili više.",
+  "lang_intake_mc_no_lines": "Unesite barem jednu boju i količinu.",
+  "lang_intake_mc_qty_positive": "Redak boja{row}treba količinu iznad nule.",
+  "lang_intake_mc_qty_unrealistic": "Redak boja{row}ima nerealnu količinu.",
+  "lang_intake_mc_required": "{field} je potreban.",
+  "lang_intake_mc_rows_added": "{count} dodani redovi boja. Pregledajte ih u nastavku prije nego što se obvežete.",
+  "lang_intake_mc_type_unknown": "Najprije odaberite vrstu artikla.",
+  "lang_intake_multicolour_entry": "Unos u više boja",
+  "lang_intake_multicolour_hint": "Jednom unesite zajedničke podatke, a zatim količinu za svaku boju. Redovi su dodani ispod za normalan pregled.",
+  "lang_intake_multicolour_title": "Jedan artikal, više boja",
+  "lang_intake_multicolour_total": "Ukupno: {count}",
+  "lang_intake_shared_attributes": "Zajednički atributi"
 }

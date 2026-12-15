@@ -5901,5 +5901,21 @@
   "lang_sl_generate_barcodes_failed": "बारकोड जनरेट नहीं किया जा सका. कृपया पुन: प्रयास करें।",
   "lang_sl_generate_barcodes_hint": "आंतरिक बारकोड उत्पादों पर लिखे जाते हैं ताकि भविष्य में हर प्रिंट और स्कैन उन्हें ढूंढ सके।",
   "lang_sl_generate_barcodes_partial": "कुछ बारकोड जनरेट नहीं किये जा सके",
-  "lang_sl_missing_barcode_selected_count": "चयनित उत्पाद(उत्पादों) में कोई बारकोड नहीं है - लेबल बिना बारकोड के प्रिंट होंगे।"
+  "lang_sl_missing_barcode_selected_count": "{count} चयनित उत्पाद(उत्पादों) में कोई बारकोड नहीं है - लेबल बिना बारकोड के प्रिंट होंगे।",
+  "lang_intake_add_colour": "रंग",
+  "lang_intake_expand_colours": "रंग पंक्तियाँ जोड़ें",
+  "lang_intake_mc_colour_required": "रंग पंक्ति{row}को एक रंग की आवश्यकता है।",
+  "lang_intake_mc_duplicate_colour": "रंग \"{colour}\" दो बार दर्ज किया गया है।",
+  "lang_intake_mc_invalid_number": "{field} शून्य या अधिक की संख्या होनी चाहिए.",
+  "lang_intake_mc_no_lines": "कम से कम एक रंग और मात्रा दर्ज करें.",
+  "lang_intake_mc_qty_positive": "रंग पंक्ति{row}को शून्य से ऊपर की मात्रा की आवश्यकता है।",
+  "lang_intake_mc_qty_unrealistic": "रंग पंक्ति{row}में अवास्तविक मात्रा है।",
+  "lang_intake_mc_required": "{field} आवश्यक है.",
+  "lang_intake_mc_rows_added": "{count} रंग पंक्तियाँ जोड़ी गईं। प्रतिबद्ध होने से पहले नीचे उनकी समीक्षा करें।",
+  "lang_intake_mc_type_unknown": "पहले एक आइटम प्रकार चुनें.",
+  "lang_intake_multicolour_entry": "बहुरंगी प्रविष्टि",
+  "lang_intake_multicolour_hint": "साझा विवरण एक बार दर्ज करें, फिर प्रत्येक रंग के लिए एक मात्रा। सामान्य समीक्षा के लिए पंक्तियाँ नीचे जोड़ी गई हैं।",
+  "lang_intake_multicolour_title": "वस्तु एक, रंग अनेक",
+  "lang_intake_multicolour_total": "कुल: {count}",
+  "lang_intake_shared_attributes": "साझा गुण"
 }

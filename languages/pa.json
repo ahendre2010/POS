@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "ਬਾਰਕੋਡ ਤਿਆਰ ਨਹੀਂ ਕੀਤੇ ਜਾ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "lang_sl_generate_barcodes_hint": "ਅੰਦਰੂਨੀ ਬਾਰਕੋਡ ਉਤਪਾਦਾਂ 'ਤੇ ਲਿਖੇ ਜਾਂਦੇ ਹਨ ਤਾਂ ਜੋ ਭਵਿੱਖ ਵਿੱਚ ਹਰ ਪ੍ਰਿੰਟ ਅਤੇ ਸਕੈਨ ਉਹਨਾਂ ਨੂੰ ਲੱਭ ਸਕੇ।",
   "lang_sl_generate_barcodes_partial": "ਕੁਝ ਬਾਰਕੋਡ ਬਣਾਏ ਨਹੀਂ ਜਾ ਸਕੇ",
-  "lang_sl_missing_barcode_selected_count": "{count} ਚੁਣੇ ਗਏ ਉਤਪਾਦ(ਵਾਂ) ਦਾ ਕੋਈ ਬਾਰਕੋਡ ਨਹੀਂ ਹੈ - ਲੇਬਲ ਬਿਨਾਂ ਇੱਕ ਦੇ ਪ੍ਰਿੰਟ ਹੋਣਗੇ।"
+  "lang_sl_missing_barcode_selected_count": "{count} ਚੁਣੇ ਗਏ ਉਤਪਾਦ(ਵਾਂ) ਦਾ ਕੋਈ ਬਾਰਕੋਡ ਨਹੀਂ ਹੈ - ਲੇਬਲ ਬਿਨਾਂ ਇੱਕ ਦੇ ਪ੍ਰਿੰਟ ਹੋਣਗੇ।",
+  "lang_intake_add_colour": "ਰੰਗ",
+  "lang_intake_expand_colours": "ਰੰਗ ਦੀਆਂ ਕਤਾਰਾਂ ਸ਼ਾਮਲ ਕਰੋ",
+  "lang_intake_mc_colour_required": "ਰੰਗ ਕਤਾਰ{row}ਨੂੰ ਇੱਕ ਰੰਗ ਦੀ ਲੋੜ ਹੈ।",
+  "lang_intake_mc_duplicate_colour": "ਰੰਗ \"{colour}\" ਦੋ ਵਾਰ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ।",
+  "lang_intake_mc_invalid_number": "{field} ਜ਼ੀਰੋ ਜਾਂ ਵੱਧ ਦੀ ਸੰਖਿਆ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।",
+  "lang_intake_mc_no_lines": "ਘੱਟੋ-ਘੱਟ ਇੱਕ ਰੰਗ ਅਤੇ ਮਾਤਰਾ ਦਰਜ ਕਰੋ।",
+  "lang_intake_mc_qty_positive": "ਰੰਗ ਕਤਾਰ{row}ਨੂੰ ਜ਼ੀਰੋ ਤੋਂ ਉੱਪਰ ਦੀ ਮਾਤਰਾ ਦੀ ਲੋੜ ਹੈ।",
+  "lang_intake_mc_qty_unrealistic": "ਰੰਗ ਕਤਾਰ{row}ਵਿੱਚ ਇੱਕ ਅਵਿਸ਼ਵਾਸੀ ਮਾਤਰਾ ਹੈ।",
+  "lang_intake_mc_required": "{field} ਦੀ ਲੋੜ ਹੈ।",
+  "lang_intake_mc_rows_added": "{count} ਰੰਗ ਦੀਆਂ ਕਤਾਰਾਂ ਜੋੜੀਆਂ ਗਈਆਂ। ਕਮਿਟ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਹੇਠਾਂ ਉਹਨਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
+  "lang_intake_mc_type_unknown": "ਪਹਿਲਾਂ ਇੱਕ ਆਈਟਮ ਦੀ ਕਿਸਮ ਚੁਣੋ।",
+  "lang_intake_multicolour_entry": "ਮਲਟੀ-ਕਲਰ ਐਂਟਰੀ",
+  "lang_intake_multicolour_hint": "ਇੱਕ ਵਾਰ ਸਾਂਝੇ ਕੀਤੇ ਵੇਰਵੇ ਦਾਖਲ ਕਰੋ, ਫਿਰ ਹਰੇਕ ਰੰਗ ਲਈ ਇੱਕ ਮਾਤਰਾ। ਸਧਾਰਣ ਸਮੀਖਿਆ ਲਈ ਹੇਠਾਂ ਕਤਾਰਾਂ ਜੋੜੀਆਂ ਗਈਆਂ ਹਨ।",
+  "lang_intake_multicolour_title": "ਇੱਕ ਵਸਤੂ, ਕਈ ਰੰਗ",
+  "lang_intake_multicolour_total": "ਕੁੱਲ: {count}",
+  "lang_intake_shared_attributes": "ਸਾਂਝੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ"
 }

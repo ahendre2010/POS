@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Vöötkoode ei saanud luua. Palun proovi uuesti.",
   "lang_sl_generate_barcodes_hint": "Toodetele kirjutatakse sisemised vöötkoodid, nii et iga tulevane väljatrükk ja skaneerimine leiab need üles.",
   "lang_sl_generate_barcodes_partial": "Mõnda vöötkoodi ei saanud luua",
-  "lang_sl_missing_barcode_selected_count": "{count} valitud toote(te)l puudub vöötkood – sildid prinditakse ilma selleta."
+  "lang_sl_missing_barcode_selected_count": "{count} valitud toote(te)l puudub vöötkood – sildid prinditakse ilma selleta.",
+  "lang_intake_add_colour": "Colour",
+  "lang_intake_expand_colours": "Add colour rows",
+  "lang_intake_mc_colour_required": "Värvirida{row}vajab värvi.",
+  "lang_intake_mc_duplicate_colour": "Värv \"{colour}\" sisestatakse kaks korda.",
+  "lang_intake_mc_invalid_number": "{field} peab olema arv nullist või rohkem.",
+  "lang_intake_mc_no_lines": "Sisestage vähemalt üks värv ja kogus.",
+  "lang_intake_mc_qty_positive": "Värvirida{row}vajab nullist suuremat kogust.",
+  "lang_intake_mc_qty_unrealistic": "Värvireal{row}on ebareaalne kogus.",
+  "lang_intake_mc_required": "{field} is required.",
+  "lang_intake_mc_rows_added": "{count}  colour rows added. Enne kohustuse võtmist vaadake need allpool üle.",
+  "lang_intake_mc_type_unknown": "Valige esmalt üksuse tüüp.",
+  "lang_intake_multicolour_entry": "Multi-colour entry",
+  "lang_intake_multicolour_hint": "Sisestage jagatud üksikasjad üks kord ja seejärel iga värvi kogus. Allpool on tavaliseks ülevaatuseks lisatud read.",
+  "lang_intake_multicolour_title": "Üks ese, mitu värvi",
+  "lang_intake_multicolour_total": "Total: {count}",
+  "lang_intake_shared_attributes": "Jagatud atribuudid"
 }

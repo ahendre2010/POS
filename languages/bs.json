@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Nije moguće generirati bar kodove. Molimo pokušajte ponovo.",
   "lang_sl_generate_barcodes_hint": "Interni bar kodovi su upisani na proizvode tako da ih svaki budući ispis i skeniranje pronađe.",
   "lang_sl_generate_barcodes_partial": "Neki bar kodovi se nisu mogli generirati",
-  "lang_sl_missing_barcode_selected_count": "{count} odabrani proizvod(i) nemaju bar kod - naljepnice bi se štampale bez njega."
+  "lang_sl_missing_barcode_selected_count": "{count} odabrani proizvod(i) nemaju bar kod - naljepnice bi se štampale bez njega.",
+  "lang_intake_add_colour": "Boja",
+  "lang_intake_expand_colours": "Dodajte redove boja",
+  "lang_intake_mc_colour_required": "Red boja{row}treba boju.",
+  "lang_intake_mc_duplicate_colour": "Boja \"{colour}\" se unosi dva puta.",
+  "lang_intake_mc_invalid_number": "{field} mora biti broj od nula ili više.",
+  "lang_intake_mc_no_lines": "Unesite barem jednu boju i količinu.",
+  "lang_intake_mc_qty_positive": "Redu boja{row}potrebna je količina iznad nule.",
+  "lang_intake_mc_qty_unrealistic": "Red boja{row}ima nerealnu količinu.",
+  "lang_intake_mc_required": "{field} je obavezan.",
+  "lang_intake_mc_rows_added": "{count} redovi boja dodani. Pregledajte ih u nastavku prije nego počnete.",
+  "lang_intake_mc_type_unknown": "Prvo odaberite vrstu stavke.",
+  "lang_intake_multicolour_entry": "Višebojni unos",
+  "lang_intake_multicolour_hint": "Unesite zajedničke detalje jednom, a zatim količinu za svaku boju. Redovi se dodaju ispod za normalan pregled.",
+  "lang_intake_multicolour_title": "Jedan predmet, nekoliko boja",
+  "lang_intake_multicolour_total": "Ukupno: {count}",
+  "lang_intake_shared_attributes": "Zajednički atributi"
 }
