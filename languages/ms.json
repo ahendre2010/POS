@@ -5793,7 +5793,6 @@
   "lang_subcategory_title": "Subkategori",
   "lang_setup_categories_note": "Pilih setiap baris perniagaan yang anda saham. Kembangkan satu untuk melihat jenis item yang ia benih. Pilih satu corak kod item untuk perniagaan; tambah pengecualian hanya apabila baris benar-benar memerlukannya.",
   "lang_sku_scheme_default_note": "Lalai perniagaan digunakan di mana-mana sahaja tiada penggantian aktif wujud. Menyimpan mengesahkan templat; yang tidak boleh digunakan ditolak.",
-  "lang_sku_schemes_help": "Satu corak lalai perniagaan digunakan pada setiap jenis item. Tambahkan penggantian hanya untuk subkategori atau jenis item yang benar-benar memerlukan corak yang berbeza. Segmen: kod jenis item {type},{brand},{colour},{size}, {seq:3} jujukan berlapik sifar dan teks tetap. Huruf O dan I tidak pernah muncul dalam nilai yang dijana, jadi teg yang dicetak tidak pernah dikelirukan dengan digit 0 dan 1. Pastikan hasilnya pada 16 aksara atau kurang.",
   "lang_bulk_not_negative": "cannot be negative",
   "lang_intake_supplier_blocking": "Choose a supplier for this batch before committing - a purchase order cannot be saved without one.",
   "lang_po_receive_margin": "% margin pada kos - mencadangkan harga jualan",
@@ -5823,5 +5822,19 @@
   "lang_sl_generate_barcodes_failed": "Tidak dapat menjana kod bar. Sila cuba lagi.",
   "lang_sl_generate_barcodes_hint": "Kod bar dalaman ditulis pada produk supaya setiap cetakan dan imbasan akan datang menemuinya.",
   "lang_sl_generate_barcodes_partial": "Beberapa kod bar tidak dapat dijana",
-  "lang_sl_missing_barcode_selected_count": "{count} produk terpilih tidak mempunyai kod bar - label akan dicetak tanpa satu."
+  "lang_sl_missing_barcode_selected_count": "{count} produk terpilih tidak mempunyai kod bar - label akan dicetak tanpa satu.",
+  "lang_sku_schemes_help": "Satu corak lalai perniagaan digunakan pada setiap jenis item. Tambahkan penggantian hanya untuk subkategori atau jenis item yang benar-benar memerlukan corak yang berbeza. Segmen: kod jenis item {type},{brand},{colour},{size}, {seq:3} jujukan berlapik sifar dan teks tetap. Medan pilihan kosong seperti Jenama hanya ditinggalkan daripada SKU yang dijana - tidak sekali-kali sempang berganda. Huruf O dan saya tidak pernah muncul dalam nilai yang dijana, jadi teg yang dicetak tidak pernah dikelirukan dengan digit 0 dan 1. 16 aksara ialah panduan mengimbas untuk label kod bar padat, bukan had keras: SKU yang lebih panjang masih menjana, menyimpan dan menjual. Gabungan panjang dipendekkan secara automatik, dan carian jualan sentiasa mencari item mengikut nama dan kod bar sama ada.",
+  "lang_sku_blank_brand_example": "Jenama dibiarkan kosong:{sku}- medan kosong ditinggalkan begitu sahaja, tidak sekali-kali sempang berganda.",
+  "lang_branch_item_types": "Jenis item dalam cawangan ini",
+  "lang_item_type_delete_help": "Sesuatu jenis boleh dipadamkan hanya apabila tiada item menggunakannya. Kiraan di sebelah setiap jenis menunjukkan bilangan item yang merujuknya - pada sifar jenis itu selamat untuk dialih keluar dan mengalih keluarnya tidak pernah menyentuh sebarang item.",
+  "lang_item_type_col_type": "Jenis item",
+  "lang_item_type_col_code": "Kod",
+  "lang_item_type_col_items": "Item yang menggunakannya",
+  "lang_item_types_load_failed": "Tidak dapat memuatkan jenis item. Sila cuba lagi.",
+  "lang_item_type_usage_count": "item {count}",
+  "lang_item_type_in_use_hint": "Sedang digunakan - alihkan atau padamkan itemnya dahulu.",
+  "lang_no_item_types_yet": "Tiada jenis item lagi - benih katalog di atas atau pengambilan menciptanya.",
+  "lang_item_type_delete_confirm": "Padamkan jenis item \"{name}\"? Tiada barang menggunakannya. Ini tidak menyentuh sebarang item dan anda boleh menyemai jenis itu semula kemudian.",
+  "lang_item_type_delete_failed": "Tidak dapat memadamkan jenis item.",
+  "lang_item_type_deleted": "Jenis item dipadamkan."
 }

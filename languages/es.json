@@ -5867,7 +5867,6 @@
   "lang_subcategory_title": "Subcategoría",
   "lang_setup_categories_note": "Elija cada línea de negocio que tenga. Expanda uno para ver los tipos de elementos que genera. Elija un patrón de código de artículo para la empresa; agregue una excepción solo cuando una línea realmente la necesite.",
   "lang_sku_scheme_default_note": "El valor predeterminado empresarial se aplica siempre que no exista una anulación activa. Guardar valida la plantilla; se rechaza uno inutilizable.",
-  "lang_sku_schemes_help": "Se aplica un patrón empresarial predeterminado a cada tipo de artículo. Agregue una anulación solo para una subcategoría o tipo de elemento que realmente necesite un patrón diferente. Segmentos: código de tipo de elemento {type}, {brand}, {colour}, {size}, {seq:3} la secuencia rellena con ceros y texto constante. Las letras O y I nunca aparecen en los valores generados, por lo que una etiqueta impresa nunca se confunde con los dígitos 0 y 1. Mantenga el resultado en 16 caracteres o menos.",
   "lang_bulk_not_negative": "no puede ser negativo",
   "lang_intake_supplier_blocking": "Elija un proveedor para este lote antes de comprometerse; una orden de compra no se puede guardar sin uno.",
   "lang_po_receive_margin": "Margen % sobre el costo: sugiere precios de venta",
@@ -5897,5 +5896,19 @@
   "lang_sl_generate_barcodes_failed": "No se pudieron generar los códigos de barras. Por favor inténtalo de nuevo.",
   "lang_sl_generate_barcodes_hint": "Los códigos de barras internos están escritos en los productos para que cada impresión y escaneo futuro los encuentre.",
   "lang_sl_generate_barcodes_partial": "No se pudieron generar algunos códigos de barras",
-  "lang_sl_missing_barcode_selected_count": "Los productos seleccionados no tienen código de barras; las etiquetas se imprimirían sin él."
+  "lang_sl_missing_barcode_selected_count": "{count} producto(s) seleccionado(s) no tienen código de barras - las etiquetas se imprimirían sin él.",
+  "lang_sku_schemes_help": "Se aplica un patrón empresarial predeterminado a cada tipo de artículo. Agregue una anulación solo para una subcategoría o tipo de elemento que realmente necesite un patrón diferente. Segmentos: código de tipo de elemento {type}, {brand}, {colour}, {size}, {seq:3} la secuencia rellena con ceros y texto constante. Los campos opcionales en blanco, como Marca, simplemente se omiten en el SKU generado, nunca un guión doble. Las letras O y I nunca aparecen en los valores generados, por lo que una etiqueta impresa nunca se confunde con los dígitos 0 y 1. 16 caracteres son una guía de escaneo para etiquetas de códigos de barras densas, no un límite estricto: los SKU más largos aún generan, guardan y venden. Las combinaciones largas se acortan automáticamente y la búsqueda de ofertas siempre encuentra artículos por nombre y código de barras en ambos sentidos.",
+  "lang_sku_blank_brand_example": "Marca dejada en blanco: {sku}: los campos en blanco simplemente se omiten, nunca un guión doble.",
+  "lang_branch_item_types": "Tipos de artículos en esta sucursal",
+  "lang_item_type_delete_help": "Un tipo se puede eliminar sólo cuando ningún elemento lo utiliza. El recuento al lado de cada tipo muestra cuántos elementos hacen referencia a él; en cero, el tipo se puede eliminar de forma segura y, al eliminarlo, nunca se toca ningún elemento.",
+  "lang_item_type_col_type": "tipo de artículo",
+  "lang_item_type_col_code": "Código",
+  "lang_item_type_col_items": "Artículos que lo usan",
+  "lang_item_types_load_failed": "No se pudieron cargar los tipos de elementos. Por favor inténtalo de nuevo.",
+  "lang_item_type_usage_count": "artículos {count}",
+  "lang_item_type_in_use_hint": "En uso: mueva o elimine sus elementos primero.",
+  "lang_no_item_types_yet": "Aún no hay tipos de artículos: inicialice el catálogo anterior o la ingesta los crea.",
+  "lang_item_type_delete_confirm": "¿Eliminar el tipo de elemento \"{name}\"? Ningún artículo lo usa. Esto no afecta a ningún elemento y puede volver a generar el tipo más tarde.",
+  "lang_item_type_delete_failed": "No se pudo eliminar el tipo de elemento.",
+  "lang_item_type_deleted": "Tipo de elemento eliminado."
 }

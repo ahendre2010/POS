@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Underkategori",
   "lang_setup_categories_note": "Velg hver bransje du lagerfører. Utvid en for å se varetypene den frø. Velg ett varekodemønster for virksomheten; legg til et unntak bare når en linje virkelig trenger en.",
   "lang_sku_scheme_default_note": "Forretningsstandarden gjelder der det ikke finnes noen aktiv overstyring. Lagring validerer malen; en ubrukelig blir nektet.",
-  "lang_sku_schemes_help": "Ett forretningsstandardmønster gjelder for hver varetype. Legg til en overstyring kun for en underkategori eller varetype som virkelig trenger et annet mønster. Segmenter:{type}elementtypekode,{brand},{colour},{size}, {seq:3} den nullpolstrede sekvensen og konstant tekst. Bokstavene O og I vises aldri i genererte verdier, så en utskrevet kode forveksles aldri med sifrene 0 og 1. Hold resultatet på 16 tegn eller færre.",
   "lang_bulk_not_negative": "kan ikke være negativ",
   "lang_intake_supplier_blocking": "Velg en leverandør for denne batchen før du forplikter deg - en innkjøpsordre kan ikke lagres uten en.",
   "lang_po_receive_margin": "Margin % på kostnad - antyder salgspriser",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Kunne ikke generere strekkodene. Vennligst prøv igjen.",
   "lang_sl_generate_barcodes_hint": "Interne strekkoder er skrevet på produktene slik at hver fremtidig utskrift og skanning finner dem.",
   "lang_sl_generate_barcodes_partial": "Noen strekkoder kunne ikke genereres",
-  "lang_sl_missing_barcode_selected_count": "{count} valgte produkt(er) har ingen strekkode - etiketter vil skrives ut uten en."
+  "lang_sl_missing_barcode_selected_count": "{count} valgte produkt(er) har ingen strekkode - etiketter vil skrives ut uten en.",
+  "lang_sku_schemes_help": "Ett forretningsstandardmønster gjelder for hver varetype. Legg til en overstyring kun for en underkategori eller varetype som virkelig trenger et annet mønster. Segmenter:{type}elementtypekode,{brand},{colour},{size}, {seq:3} den nullpolstrede sekvensen og konstant tekst. Tomme valgfrie felt, for eksempel merkevare, blir ganske enkelt utelatt fra den genererte SKU-en – aldri en doblet strek. Bokstavene O og I vises aldri i genererte verdier, så en trykt kode forveksles aldri med sifrene 0 og 1. 16 tegn er skanneveiledning for tette strekkodeetiketter, ikke en hard grense: lengre SKUer genererer, lagrer og selger fortsatt. Lange kombinasjoner forkortes automatisk, og salgssøk finner alltid varer etter navn og strekkode uansett.",
+  "lang_sku_blank_brand_example": "Merkevare venstre tomme:{sku}- tomme felt utelates ganske enkelt, aldri en doblet strek.",
+  "lang_branch_item_types": "Varetyper i denne grenen",
+  "lang_item_type_delete_help": "En type kan bare slettes når ingen elementer bruker den. Antallet ved siden av hver type viser hvor mange elementer som refererer til den - ved null er typen trygt å fjerne, og fjerning av den berører aldri noe element.",
+  "lang_item_type_col_type": "Varetype",
+  "lang_item_type_col_code": "Kode",
+  "lang_item_type_col_items": "Gjenstander som bruker det",
+  "lang_item_types_load_failed": "Kunne ikke laste inn varetypene. Vennligst prøv igjen.",
+  "lang_item_type_usage_count": "{count} elementer",
+  "lang_item_type_in_use_hint": "I bruk – flytt eller slett elementene først.",
+  "lang_no_item_types_yet": "Ingen varetyper ennå - se katalogen ovenfor eller inntak lager dem.",
+  "lang_item_type_delete_confirm": "Vil du slette elementtypen \"{name}\"? Ingen varer bruker det. Dette berører ikke noe element, og du kan seede typen igjen senere.",
+  "lang_item_type_delete_failed": "Kunne ikke slette elementtypen.",
+  "lang_item_type_deleted": "Varetype slettet."
 }

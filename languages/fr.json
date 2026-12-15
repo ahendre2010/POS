@@ -5871,7 +5871,6 @@
   "lang_subcategory_title": "Sous-catégorie",
   "lang_setup_categories_note": "Choisissez chaque secteur d’activité que vous avez en stock. Développez-en un pour voir les types d’éléments qu’il génère. Choisissez un modèle de code d'article pour l'entreprise ; ajoutez une exception uniquement lorsqu'une ligne en a réellement besoin.",
   "lang_sku_scheme_default_note": "La valeur par défaut de l'entreprise s'applique partout où aucun remplacement actif n'existe. L'enregistrement valide le modèle ; un inutilisable est refusé.",
-  "lang_sku_schemes_help": "Un modèle métier par défaut s’applique à chaque type d’élément. Ajoutez un remplacement uniquement pour une sous-catégorie ou un type d'élément qui nécessite réellement un modèle différent. Segments : code de type d'élément {type},{brand},{colour},{size}, {seq:3} la séquence remplie de zéros et le texte constant. Les lettres O et I n'apparaissent jamais dans les valeurs générées, donc une étiquette imprimée n'est jamais confondue avec les chiffres 0 et 1. Conservez le résultat à 16 caractères ou moins.",
   "lang_bulk_not_negative": "ne peut pas être négatif",
   "lang_intake_supplier_blocking": "Choisissez un fournisseur pour ce lot avant de vous engager - un bon de commande ne peut être sauvegardé sans un.",
   "lang_po_receive_margin": "% de marge sur le coût - suggère les prix de vente",
@@ -5901,5 +5900,19 @@
   "lang_sl_generate_barcodes_failed": "Impossible de générer les codes-barres. Veuillez réessayer.",
   "lang_sl_generate_barcodes_hint": "Les codes-barres internes sont inscrits sur les produits afin que chaque impression et numérisation ultérieure les trouve.",
   "lang_sl_generate_barcodes_partial": "Certains codes-barres n'ont pas pu être générés",
-  "lang_sl_missing_barcode_selected_count": "Les produits sélectionnés{count}n'ont pas de code-barres - les étiquettes s'imprimeraient sans code-barres."
+  "lang_sl_missing_barcode_selected_count": "Les produits sélectionnés{count}n'ont pas de code-barres - les étiquettes s'imprimeraient sans code-barres.",
+  "lang_sku_schemes_help": "Un modèle métier par défaut s’applique à chaque type d’élément. Ajoutez un remplacement uniquement pour une sous-catégorie ou un type d'élément qui nécessite réellement un modèle différent. Segments : code de type d'élément {type},{brand},{colour},{size}, {seq:3} la séquence remplie de zéros et le texte constant. Les champs facultatifs vides tels que Marque sont simplement exclus du SKU généré – jamais de tiret doublé. Les lettres O et I n'apparaissent jamais dans les valeurs générées, de sorte qu'une étiquette imprimée n'est jamais confondue avec les chiffres 0 et 1. 16 caractères constituent un guide de numérisation pour les étiquettes à code-barres denses, et non une limite stricte : les SKU plus longs génèrent, enregistrent et vendent toujours. Les combinaisons longues sont automatiquement raccourcies et la recherche de vente trouve toujours les articles par nom et code-barres dans les deux cas.",
+  "lang_sku_blank_brand_example": "Marque laissée vide :{sku}- les champs vides sont simplement omis, jamais de tiret doublé.",
+  "lang_branch_item_types": "Types d'articles dans cette branche",
+  "lang_item_type_delete_help": "Un type ne peut être supprimé que lorsqu'aucun élément ne l'utilise. Le nombre à côté de chaque type indique le nombre d'éléments qui y font référence - à zéro, le type peut être supprimé en toute sécurité et sa suppression ne touche jamais aucun élément.",
+  "lang_item_type_col_type": "Type d'article",
+  "lang_item_type_col_code": "Code",
+  "lang_item_type_col_items": "Objets l'utilisant",
+  "lang_item_types_load_failed": "Impossible de charger les types d'éléments. Veuillez réessayer.",
+  "lang_item_type_usage_count": "articles {count}",
+  "lang_item_type_in_use_hint": "En cours d'utilisation - déplacez ou supprimez d'abord ses éléments.",
+  "lang_no_item_types_yet": "Aucun type d'élément pour l'instant - amorcez le catalogue ci-dessus ou l'admission les crée.",
+  "lang_item_type_delete_confirm": "Supprimer le type d'élément «{name}» ? Aucun objet ne l'utilise. Cela ne touche aucun élément et vous pouvez réamorcer le type plus tard.",
+  "lang_item_type_delete_failed": "Impossible de supprimer le type d'élément.",
+  "lang_item_type_deleted": "Type d'élément supprimé."
 }

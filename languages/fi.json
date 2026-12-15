@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Alaluokka",
   "lang_setup_categories_note": "Valitse jokainen varastossa oleva liiketoiminta. Laajenna yksi nähdäksesi tuotetyypit, joihin se alkaa. Valitse yritykselle yksi tuotekoodimalli; lisää poikkeus vain, kun rivi todella tarvitsee sellaisen.",
   "lang_sku_scheme_default_note": "Liiketoiminnan oletusasetus on voimassa aina, kun aktiivista ohitusta ei ole. Tallentaminen vahvistaa mallin; käyttökelvoton hylätään.",
-  "lang_sku_schemes_help": "Yksi yrityksen oletusmalli koskee jokaista tuotetyyppiä. Lisää ohitus vain alaluokalle tai nimiketyypille, joka todella tarvitsee erilaisen kuvion. Segmentit:{type}alkiotyyppinen koodi,{brand},{colour},{size}, {seq:3} nollatäytteinen sekvenssi ja vakioteksti. Kirjaimet O ja I eivät koskaan näy luoduissa arvoissa, joten tulostettua tunnistetta ei koskaan sekoita numeroihin 0 ja 1. Pidä tulos enintään 16 merkin pituisena.",
   "lang_bulk_not_negative": "ei voi olla negatiivinen",
   "lang_intake_supplier_blocking": "Valitse toimittaja tälle erälle ennen sitoutumista - ostotilausta ei voi tallentaa ilman sitä.",
   "lang_po_receive_margin": "Margin % on cost - suggests selling prices",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Viivakoodeja ei voitu luoda. Yritä uudelleen.",
   "lang_sl_generate_barcodes_hint": "Tuotteisiin kirjoitetaan sisäiset viivakoodit, joten jokainen tuloste ja skannaus löytää ne.",
   "lang_sl_generate_barcodes_partial": "Joitakin viivakoodeja ei voitu luoda",
-  "lang_sl_missing_barcode_selected_count": "{count} valituissa tuotteissa ei ole viivakoodia - tarrat tulostuvat ilman sitä."
+  "lang_sl_missing_barcode_selected_count": "{count} valituissa tuotteissa ei ole viivakoodia - tarrat tulostuvat ilman sitä.",
+  "lang_sku_schemes_help": "Yksi yrityksen oletusmalli koskee jokaista tuotetyyppiä. Lisää ohitus vain alaluokalle tai nimiketyypille, joka todella tarvitsee erilaisen kuvion. Segmentit:{type}alkiotyyppinen koodi,{brand},{colour},{size}, {seq:3} nollatäytteinen sekvenssi ja vakioteksti. Tyhjät valinnaiset kentät, kuten Brand, jätetään yksinkertaisesti pois luodusta SKU:sta – ei koskaan kaksinkertaista viivaa. Kirjaimet O ja I eivät koskaan näy luoduissa arvoissa, joten tulostettua tunnistetta ei koskaan sekoita numeroihin 0 ja 1. 16 merkkiä on opastus tiheiden viivakooditarrojen etsimiseen, ei kova raja: pidemmät SKU:t luovat, tallentavat ja myyvät edelleen. Pitkät yhdistelmät lyhennetään automaattisesti, ja alennushaku löytää tuotteet aina nimen ja viivakoodin perusteella molempiin suuntiin.",
+  "lang_sku_blank_brand_example": "Merkki jätetty tyhjäksi:{sku}- tyhjät kentät jätetään pois, ei koskaan kaksinkertaista viivaa.",
+  "lang_branch_item_types": "Tuotetyypit tässä haarassa",
+  "lang_item_type_delete_help": "Tyyppi voidaan poistaa vain, kun mikään kohte ei käytä sitä. Kunkin tyypin vieressä oleva luku osoittaa, kuinka monta kohdetta siihen viittaa - nollassa tyyppi on turvallista poistaa, eikä sen poistaminen koskaan koske mihinkään esineeseen.",
+  "lang_item_type_col_type": "Kohteen tyyppi",
+  "lang_item_type_col_code": "Koodi",
+  "lang_item_type_col_items": "Sitä käyttävät esineet",
+  "lang_item_types_load_failed": "Kohdetyyppejä ei voitu ladata. Yritä uudelleen.",
+  "lang_item_type_usage_count": "{count} kohteita",
+  "lang_item_type_in_use_hint": "Käytössä – siirrä tai poista sen kohteet ensin.",
+  "lang_no_item_types_yet": "Ei vielä tuotetyyppejä – siemen yllä oleva luettelo tai saanti luo ne.",
+  "lang_item_type_delete_confirm": "Poistetaanko tuotetyyppi \"{name}\"? Yksikään esine ei käytä sitä. Tämä ei koske mihinkään kohteeseen, ja voit siementää tyypin uudelleen myöhemmin.",
+  "lang_item_type_delete_failed": "Kohdetyyppiä ei voitu poistaa.",
+  "lang_item_type_deleted": "Kohteen tyyppi poistettu."
 }

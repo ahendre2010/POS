@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Podkategoria",
   "lang_setup_categories_note": "Wybierz każdą linię biznesową, którą oferujesz. Rozwiń jeden, aby zobaczyć typy przedmiotów, które inicjuje. Wybierz jeden wzór kodu pozycji dla firmy; dodaj wyjątek tylko wtedy, gdy linia naprawdę go potrzebuje.",
   "lang_sku_scheme_default_note": "Domyślne ustawienia biznesowe mają zastosowanie wszędzie tam, gdzie nie istnieje aktywne zastąpienie. Zapisanie zatwierdza szablon; niezdatny do użytku zostaje odrzucony.",
-  "lang_sku_schemes_help": "Do każdego typu przedmiotu ma zastosowanie jeden domyślny wzorzec biznesowy. Dodaj zastąpienie tylko dla podkategorii lub typu elementu, który naprawdę potrzebuje innego wzorca. Segmenty: kod typu elementu {type}, {brand}, {colour}, {size}, {seq:3} sekwencja uzupełniona zerami i tekst stały. Litery O i I nigdy nie pojawiają się w generowanych wartościach, dlatego wydrukowany znacznik nigdy nie jest mylony z cyframi 0 i 1. Wynik powinien mieć maksymalnie 16 znaków.",
   "lang_bulk_not_negative": "nie może być negatywne",
   "lang_intake_supplier_blocking": "Przed zatwierdzeniem wybierz dostawcę dla tej partii – bez niego nie można zapisać zamówienia zakupu.",
   "lang_po_receive_margin": "Marża % od kosztu - sugeruje ceny sprzedaży",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Nie można wygenerować kodów kreskowych. Spróbuj ponownie.",
   "lang_sl_generate_barcodes_hint": "Wewnętrzne kody kreskowe są zapisywane na produktach, więc każdy następny wydruk i skanowanie je odnajdzie.",
   "lang_sl_generate_barcodes_partial": "Nie udało się wygenerować niektórych kodów kreskowych",
-  "lang_sl_missing_barcode_selected_count": "{count} wybrane produkty nie mają kodu kreskowego - etykiety zostaną wydrukowane bez niego."
+  "lang_sl_missing_barcode_selected_count": "{count} wybrane produkty nie mają kodu kreskowego - etykiety zostaną wydrukowane bez niego.",
+  "lang_sku_schemes_help": "Do każdego typu przedmiotu ma zastosowanie jeden domyślny wzorzec biznesowy. Dodaj zastąpienie tylko dla podkategorii lub typu elementu, który naprawdę potrzebuje innego wzorca. Segmenty: kod typu elementu {type}, {brand}, {colour}, {size}, {seq:3} sekwencja uzupełniona zerami i tekst stały. Puste pola opcjonalne, takie jak Marka, są po prostu pomijane w wygenerowanym SKU — nigdy nie jest to podwójny myślnik. Litery O i I nigdy nie pojawiają się w generowanych wartościach, więc drukowanego znacznika nigdy nie należy mylić z cyframi 0 i 1. 16 znaków to wytyczne skanowania w przypadku gęstych etykiet z kodami kreskowymi, a nie sztywny limit: dłuższe jednostki SKU nadal generują, zapisują i sprzedają. Długie kombinacje są automatycznie skracane, a wyszukiwarka wyprzedaży zawsze znajduje przedmioty według nazwy i kodu kreskowego.",
+  "lang_sku_blank_brand_example": "Marka pozostawiona pusta:{sku}- puste pola są po prostu pomijane, nigdy podwójny myślnik.",
+  "lang_branch_item_types": "Typy przedmiotów w tej gałęzi",
+  "lang_item_type_delete_help": "Typ można usunąć tylko wtedy, gdy nie są używane żadne elementy. Liczba obok każdego typu pokazuje, ile elementów się do niego odwołuje — przy zerze typ można bezpiecznie usunąć, a usunięcie go nigdy nie dotyka żadnego elementu.",
+  "lang_item_type_col_type": "Typ przedmiotu",
+  "lang_item_type_col_code": "Kod",
+  "lang_item_type_col_items": "Przedmioty z niego korzystające",
+  "lang_item_types_load_failed": "Nie można wczytać typów elementów. Spróbuj ponownie.",
+  "lang_item_type_usage_count": "{count} przedmiotów",
+  "lang_item_type_in_use_hint": "W użyciu - najpierw przenieś lub usuń jego elementy.",
+  "lang_no_item_types_yet": "Nie ma jeszcze typów przedmiotów — załóż powyższy katalog lub utworzy je spożycie.",
+  "lang_item_type_delete_confirm": "Usunąć typ elementu „{name}”? Żadne przedmioty z niego nie korzystają. Nie wpływa to na żaden element i możesz ponownie zasiać typ później.",
+  "lang_item_type_delete_failed": "Nie można usunąć typu elementu.",
+  "lang_item_type_deleted": "Typ elementu został usunięty."
 }

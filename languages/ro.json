@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Subcategorie",
   "lang_setup_categories_note": "Alegeți fiecare linie de afaceri pe care o stocați. Extindeți unul pentru a vedea tipurile de articole pe care le insămânță. Alegeți un model de cod de articol pentru afacere; adăugați o excepție numai atunci când o linie are cu adevărat nevoie de una.",
   "lang_sku_scheme_default_note": "Valoarea prestabilită de afaceri se aplică oriunde nu există o modificare activă. Salvarea validează șablonul; unul inutilizabil este refuzat.",
-  "lang_sku_schemes_help": "Pentru fiecare tip de articol se aplică un model prestabilit de afaceri. Adăugați o modificare numai pentru o subcategorie sau un tip de articol care are nevoie cu adevărat de un model diferit. Segmente: codul de tip de articol {type},{brand},{colour},{size}, {seq:3} secvența cu zero și text constant. Literele O și I nu apar niciodată în valorile generate, așa că o etichetă tipărită nu este niciodată confundată cu cifrele 0 și 1. Păstrați rezultatul la 16 caractere sau mai puțin.",
   "lang_bulk_not_negative": "nu poate fi negativ",
   "lang_intake_supplier_blocking": "Alegeți un furnizor pentru acest lot înainte de a vă angaja - o comandă de achiziție nu poate fi salvată fără una.",
   "lang_po_receive_margin": "Marja % din cost - sugerează prețuri de vânzare",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Nu s-au putut genera codurile de bare. Vă rugăm să încercați din nou.",
   "lang_sl_generate_barcodes_hint": "Codurile de bare interne sunt scrise pe produse, astfel încât fiecare tipărire și scanare viitoare le găsesc.",
   "lang_sl_generate_barcodes_partial": "Unele coduri de bare nu au putut fi generate",
-  "lang_sl_missing_barcode_selected_count": "Produsele selectate{count}nu au cod de bare - etichetele ar fi tipărite fără unul."
+  "lang_sl_missing_barcode_selected_count": "Produsele selectate{count}nu au cod de bare - etichetele ar fi tipărite fără unul.",
+  "lang_sku_schemes_help": "Pentru fiecare tip de articol se aplică un model prestabilit de afaceri. Adăugați o modificare numai pentru o subcategorie sau un tip de articol care are nevoie cu adevărat de un model diferit. Segmente: codul de tip de articol {type},{brand},{colour},{size}, {seq:3} secvența cu zero și text constant. Câmpurile opționale goale, cum ar fi Brand, sunt pur și simplu lăsate în afara SKU-ului generat - niciodată o liniuță dublată. Literele O și I nu apar niciodată în valorile generate, așa că o etichetă tipărită nu este niciodată confundată cu cifrele 0 și 1. 16 caractere reprezintă un ghid de scanare pentru etichete dense de coduri de bare, nu o limită strictă: SKU-urile mai lungi încă generează, salvează și vând. Combinațiile lungi sunt scurtate automat, iar căutarea de reduceri găsește întotdeauna articole după nume și cod de bare, în orice caz.",
+  "lang_sku_blank_brand_example": "Brand lăsat necompletat:{sku}- câmpurile goale sunt pur și simplu lăsate afară, niciodată o liniuță dublată.",
+  "lang_branch_item_types": "Tipuri de articole din această ramură",
+  "lang_item_type_delete_help": "Un tip poate fi șters numai atunci când niciun element nu îl folosește. Numărarea de lângă fiecare tip arată câte articole îl fac referire - la zero tipul este sigur de eliminat, iar eliminarea nu atinge niciodată niciun element.",
+  "lang_item_type_col_type": "Tipul articolului",
+  "lang_item_type_col_code": "Cod",
+  "lang_item_type_col_items": "Articole care îl folosesc",
+  "lang_item_types_load_failed": "Nu s-au putut încărca tipurile de articole. Vă rugăm să încercați din nou.",
+  "lang_item_type_usage_count": "articole {count}",
+  "lang_item_type_in_use_hint": "În uz - mutați sau ștergeți mai întâi elementele sale.",
+  "lang_no_item_types_yet": "Încă nu există tipuri de articole - seminează catalogul de mai sus sau le creează aportul.",
+  "lang_item_type_delete_confirm": "Ștergeți tipul de element „{name}”? Niciun obiect nu îl folosește. Acest lucru nu atinge niciun element și puteți reînsmâna tipul mai târziu.",
+  "lang_item_type_delete_failed": "Nu s-a putut șterge tipul de element.",
+  "lang_item_type_deleted": "Tipul articolului a fost șters."
 }

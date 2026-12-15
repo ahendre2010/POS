@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Subcategory",
   "lang_setup_categories_note": "Piliin ang bawat linya ng negosyong ini-stock mo. I-expand ang isa para makita ang mga uri ng item na ibinubunga nito. Pumili ng isang pattern ng item code para sa negosyo; magdagdag lamang ng exception kapag ang isang linya ay talagang nangangailangan ng isa.",
   "lang_sku_scheme_default_note": "Nalalapat ang default ng negosyo saanman walang aktibong override. Ang pag-save ay nagpapatunay sa template; ang hindi magagamit ay tinatanggihan.",
-  "lang_sku_schemes_help": "Nalalapat ang isang default na pattern ng negosyo sa bawat uri ng item. Magdagdag lang ng override para sa isang subcategory o uri ng item na talagang nangangailangan ng ibang pattern. Mga Segment:{type}item-type code,{brand},{colour},{size}, {seq:3} ang zero-padded sequence, at pare-parehong text. Ang mga titik O at ako ay hindi kailanman lumalabas sa mga nabuong halaga, kaya ang isang naka-print na tag ay hindi kailanman nalilito sa mga digit na 0 at 1. Panatilihin ang resulta sa 16 na mga character o mas kaunti.",
   "lang_bulk_not_negative": "cannot be negative",
   "lang_intake_supplier_blocking": "Choose a supplier for this batch before committing - a purchase order cannot be saved without one.",
   "lang_po_receive_margin": "Margin % sa gastos - nagmumungkahi ng mga presyo ng pagbebenta",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Hindi mabuo ang mga barcode. Pakisubukang muli.",
   "lang_sl_generate_barcodes_hint": "Ang mga panloob na barcode ay nakasulat sa mga produkto upang ang bawat pag-print at pag-scan sa hinaharap ay mahahanap ang mga ito.",
   "lang_sl_generate_barcodes_partial": "Ang ilang mga barcode ay hindi mabuo",
-  "lang_sl_missing_barcode_selected_count": "{count} (mga) napiling produkto ay walang barcode - ang mga label ay magpi-print nang walang isa."
+  "lang_sl_missing_barcode_selected_count": "{count} (mga) napiling produkto ay walang barcode - ang mga label ay magpi-print nang walang isa.",
+  "lang_sku_schemes_help": "Nalalapat ang isang default na pattern ng negosyo sa bawat uri ng item. Magdagdag lang ng override para sa isang subcategory o uri ng item na talagang nangangailangan ng ibang pattern. Mga Segment:{type}item-type code,{brand},{colour},{size}, {seq:3} ang zero-padded sequence, at pare-parehong text. Ang mga blangkong opsyonal na field gaya ng Brand ay iniiwan lamang sa nabuong SKU - hindi kailanman nadoble ang gitling. Ang mga letrang O at ako ay hindi kailanman lumalabas sa mga nabuong halaga, kaya ang isang naka-print na tag ay hindi kailanman nalilito sa mga digit 0 at 1. Ang 16 na character ay nagsa-scan ng gabay para sa mga siksik na label ng barcode, hindi isang mahirap na limitasyon: ang mas mahahabang SKU ay gumagawa pa rin, nagse-save at nagbebenta. Ang mahahabang kumbinasyon ay awtomatikong pinaikli, at ang paghahanap sa pagbebenta ay laging nakakahanap ng mga item ayon sa pangalan at barcode sa alinmang paraan.",
+  "lang_sku_blank_brand_example": "Naiwang blangko ang brand:{sku}- ang mga blangkong field ay iniiwan lang, hindi kailanman nadoble ang gitling.",
+  "lang_branch_item_types": "Mga uri ng item sa sangay na ito",
+  "lang_item_type_delete_help": "Mabubura lang ang isang uri kapag walang item na gumagamit nito. Ang bilang sa tabi ng bawat uri ay nagpapakita kung gaano karaming mga item ang nagre-refer dito - sa zero ang uri ay ligtas na alisin, at ang pag-alis nito ay hindi kailanman makakaapekto sa anumang item.",
+  "lang_item_type_col_type": "Uri ng item",
+  "lang_item_type_col_code": "Code",
+  "lang_item_type_col_items": "Mga gamit nito",
+  "lang_item_types_load_failed": "Hindi ma-load ang mga uri ng item. Pakisubukang muli.",
+  "lang_item_type_usage_count": "{count} item",
+  "lang_item_type_in_use_hint": "Ginagamit - ilipat o tanggalin muna ang mga item nito.",
+  "lang_no_item_types_yet": "Wala pang mga uri ng item - i-seed ang catalog sa itaas o gagawa ang mga ito ng intake.",
+  "lang_item_type_delete_confirm": "Tanggalin ang uri ng item na \"{name}\"? Walang gamit na gamit. Hindi nito hinahawakan ang anumang item, at maaari mong i-seed muli ang uri sa ibang pagkakataon.",
+  "lang_item_type_delete_failed": "Hindi matanggal ang uri ng item.",
+  "lang_item_type_deleted": "Ang uri ng item ay tinanggal."
 }

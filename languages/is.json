@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Undirflokkur",
   "lang_setup_categories_note": "Veldu hvert fyrirtæki sem þú hefur á lager. Stækkaðu einn til að sjá vörutegundirnar sem það seed. Veldu eitt vörukóðamynstur fyrir fyrirtækið; bæta aðeins við undantekningu þegar lína raunverulega þarfnast þess.",
   "lang_sku_scheme_default_note": "Sjálfgefið fyrirtæki gildir þar sem engin virk hnekning er fyrir hendi. Að vista staðfestir sniðmátið; ónothæfu er hafnað.",
-  "lang_sku_schemes_help": "Eitt sjálfgefið viðskiptamynstur á við um hverja vörutegund. Bættu aðeins við hnekkingu fyrir undirflokk eða vörutegund sem þarf raunverulega annað mynstur. Hlutar:{type}vörutegundarkóði,{brand},{colour},{size}, {seq:3} núllbólstraða röðin og stöðugur texti. Bókstafir O og I birtast aldrei í mynduðum gildum, þannig að prentuðu merki er aldrei ruglað saman við tölustafi 0 og 1. Haltu niðurstöðunni í 16 stöfum eða færri.",
   "lang_bulk_not_negative": "getur ekki verið neikvætt",
   "lang_intake_supplier_blocking": "Veldu birgi fyrir þessa lotu áður en þú skuldbindur þig - ekki er hægt að vista innkaupapöntun án þess.",
   "lang_po_receive_margin": "Framlegð % af kostnaði - gefur til kynna söluverð",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Gat ekki búið til strikamerkin. Vinsamlegast reyndu aftur.",
   "lang_sl_generate_barcodes_hint": "Innri strikamerki eru skrifuð á vörurnar þannig að hver framtíðarprentun og skönnun finnur þær.",
   "lang_sl_generate_barcodes_partial": "Ekki var hægt að búa til sum strikamerki",
-  "lang_sl_missing_barcode_selected_count": "{count} valda vöru(r) hafa ekkert strikamerki - merkimiðar myndu prentast án þess."
+  "lang_sl_missing_barcode_selected_count": "{count} valda vöru(r) hafa ekkert strikamerki - merkimiðar myndu prentast án þess.",
+  "lang_sku_schemes_help": "Eitt sjálfgefið viðskiptamynstur á við um hverja vörutegund. Bættu aðeins við hnekkingu fyrir undirflokk eða vörutegund sem þarf raunverulega annað mynstur. Hlutar:{type}vörutegundarkóði,{brand},{colour},{size}, {seq:3} núllbólstraða röðin og stöðugur texti. Auðir valfrjálsir reitir eins og Vörumerki eru einfaldlega skildir útundan í útbúnu SKU - aldrei tvöfalt strik. Bókstafirnir O og ég birtast aldrei í mynduðum gildum, þannig að prentuðu merki er aldrei ruglað saman við tölustafina 0 og 1. 16 stafir eru skönnunarleiðbeiningar fyrir þétt strikamerki, ekki erfið mörk: lengri vörunúmer búa samt til, vista og selja. Langar samsetningar styttast sjálfkrafa og útsöluleit finnur alltaf hluti með nafni og strikamerki á hvorn veginn sem er.",
+  "lang_sku_blank_brand_example": "Vörumerki skilið eftir auð:{sku}- auðir reitir eru einfaldlega slepptir, aldrei tvöfalt strik.",
+  "lang_branch_item_types": "Vörutegundir í þessari grein",
+  "lang_item_type_delete_help": "Einungis er hægt að eyða tegund þegar engir hlutir nota hana. Talningin við hlið hverrar tegundar sýnir hversu margir hlutir vísa til hennar - við núll er óhætt að fjarlægja tegundina og að fjarlægja hana snertir aldrei neinn hlut.",
+  "lang_item_type_col_type": "Tegund vöru",
+  "lang_item_type_col_code": "Kóði",
+  "lang_item_type_col_items": "Hlutir sem nota það",
+  "lang_item_types_load_failed": "Ekki tókst að hlaða vörutegundunum. Vinsamlegast reyndu aftur.",
+  "lang_item_type_usage_count": "{count} atriði",
+  "lang_item_type_in_use_hint": "Í notkun - færa eða eyða hlutum þess fyrst.",
+  "lang_no_item_types_yet": "Engar vörutegundir ennþá - fræ vörulistann hér að ofan eða inntaka skapar þær.",
+  "lang_item_type_delete_confirm": "Eyða vörutegundinni \"{name}\"? Engir hlutir nota það. Þetta snertir ekki neinn hlut og þú getur séð tegundina aftur síðar.",
+  "lang_item_type_delete_failed": "Gat ekki eytt vörutegundinni.",
+  "lang_item_type_deleted": "Tegund vöru eytt."
 }

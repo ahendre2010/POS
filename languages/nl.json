@@ -5883,7 +5883,6 @@
   "lang_subcategory_title": "Subcategory",
   "lang_setup_categories_note": "Kies elke branche waarin u actief bent. Vouw er één uit om de itemtypen te zien die erin worden geplaatst. Kies één artikelcodepatroon voor het bedrijf; voeg alleen een uitzondering toe als een regel er echt een nodig heeft.",
   "lang_sku_scheme_default_note": "De zakelijke standaard geldt overal waar er geen actieve overschrijving bestaat. Door op te slaan wordt de sjabloon gevalideerd; een onbruikbaar exemplaar wordt geweigerd.",
-  "lang_sku_schemes_help": "Voor elk artikeltype geldt één zakelijk standaardpatroon. Voeg alleen een overschrijving toe voor een subcategorie of itemtype dat echt een ander patroon nodig heeft. Segmenten:{type}itemtypecode,{brand},{colour},{size}, {seq:3} de nul-opgevulde reeks en constante tekst. De letters O en I verschijnen nooit in gegenereerde waarden, dus een afgedrukte tag wordt nooit verward met de cijfers 0 en 1. Houd het resultaat op 16 tekens of minder.",
   "lang_bulk_not_negative": "kan niet negatief zijn",
   "lang_intake_supplier_blocking": "Kies een leverancier voor deze batch voordat u zich vastlegt - zonder een inkooporder kan deze niet worden opgeslagen.",
   "lang_po_receive_margin": "Marge% op kosten - suggereert verkoopprijzen",
@@ -5913,5 +5912,19 @@
   "lang_sl_generate_barcodes_failed": "Kon de streepjescodes niet genereren. Probeer het opnieuw.",
   "lang_sl_generate_barcodes_hint": "Er worden interne barcodes op de producten geschreven, zodat deze bij elke toekomstige afdruk en scan worden gevonden.",
   "lang_sl_generate_barcodes_partial": "Sommige streepjescodes konden niet worden gegenereerd",
-  "lang_sl_missing_barcode_selected_count": "{count} geselecteerde product(en) hebben geen barcode - labels zouden zonder barcode worden afgedrukt."
+  "lang_sl_missing_barcode_selected_count": "{count} geselecteerde product(en) hebben geen barcode - labels zouden zonder barcode worden afgedrukt.",
+  "lang_sku_schemes_help": "Voor elk artikeltype geldt één zakelijk standaardpatroon. Voeg alleen een overschrijving toe voor een subcategorie of itemtype dat echt een ander patroon nodig heeft. Segmenten:{type}itemtypecode,{brand},{colour},{size}, {seq:3} de nul-opgevulde reeks en constante tekst. Lege optionele velden zoals Merk worden eenvoudigweg weggelaten uit de gegenereerde SKU - nooit een dubbel streepje. De letters O en I verschijnen nooit in gegenereerde waarden, dus een afgedrukte tag wordt nooit verward met de cijfers 0 en 1. 16 tekens zijn scanrichtlijnen voor labels met een hoge barcode, geen harde limiet: langere SKU's genereren, bewaren en verkopen nog steeds. Lange combinaties worden automatisch ingekort en bij het zoeken naar aanbiedingen worden artikelen altijd op naam en streepjescode gevonden.",
+  "lang_sku_blank_brand_example": "Merk leeg gelaten:{sku}- lege velden worden gewoon weggelaten, nooit een dubbel streepje.",
+  "lang_branch_item_types": "Artikeltypen in deze branche",
+  "lang_item_type_delete_help": "Een type kan alleen worden verwijderd als er geen items er gebruik van maken. De telling naast elk type laat zien hoeveel items ernaar verwijzen. Bij nul kan het type veilig worden verwijderd, en het verwijderen ervan raakt nooit een item.",
+  "lang_item_type_col_type": "Artikeltype",
+  "lang_item_type_col_code": "Code",
+  "lang_item_type_col_items": "Artikelen die er gebruik van maken",
+  "lang_item_types_load_failed": "Kan de itemtypen niet laden. Probeer het opnieuw.",
+  "lang_item_type_usage_count": "{count}-artikelen",
+  "lang_item_type_in_use_hint": "In gebruik: verplaats of verwijder eerst de items.",
+  "lang_no_item_types_yet": "Nog geen itemtypen - bekijk de catalogus hierboven of maak ze door intake.",
+  "lang_item_type_delete_confirm": "Het itemtype \"{name}\" verwijderen? Er zijn geen items die er gebruik van maken. Dit raakt geen enkel item en je kunt het type later opnieuw seeden.",
+  "lang_item_type_delete_failed": "Kan het itemtype niet verwijderen.",
+  "lang_item_type_deleted": "Artikeltype verwijderd."
 }

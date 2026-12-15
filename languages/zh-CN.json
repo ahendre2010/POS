@@ -5793,7 +5793,6 @@
   "lang_subcategory_title": "子类别",
   "lang_setup_categories_note": "选择您库存的每一项业务。展开一项即可查看其播种的项目类型。为业务选择一项码型；仅当一行确实需要例外时才添加例外。",
   "lang_sku_scheme_default_note": "只要不存在活动覆盖，就会应用业务默认值。保存使模板生效；无法使用的会被拒绝。",
-  "lang_sku_schemes_help": "一种业务默认模式适用于每种项目类型。仅针对真正需要不同模式的子类别或项目类型添加覆盖。段：{type}项目类型代码、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常量文本。字母 O 和 I 永远不会出现在生成的值中，因此打印的标签永远不会与数字 0 和 1 混淆。将结果保持在 16 个字符或更少。",
   "lang_bulk_not_negative": "不能为负数",
   "lang_intake_supplier_blocking": "在提交之前选择该批次的供应商 - 如果没有供应商，则无法保存采购订单。",
   "lang_po_receive_margin": "成本利润率 % - 建议售价",
@@ -5823,5 +5822,19 @@
   "lang_sl_generate_barcodes_failed": "无法生成条形码。请再试一次。",
   "lang_sl_generate_barcodes_hint": "内部条形码被写入产品上，以便以后的每次打印和扫描都能找到它们。",
   "lang_sl_generate_barcodes_partial": "部分条码无法生成",
-  "lang_sl_missing_barcode_selected_count": "{count} 所选产品没有条形码 - 标签将在没有条形码的情况下打印。"
+  "lang_sl_missing_barcode_selected_count": "{count} 所选产品没有条形码 - 标签将在没有条形码的情况下打印。",
+  "lang_sku_schemes_help": "一种业务默认模式适用于每种项目类型。仅针对真正需要不同模式的子类别或项目类型添加覆盖。段：{type}项目类型代码、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常量文本。空白可选字段（例如品牌）会简单地从生成的 SKU 中删除 - 绝不是双破折号。字母 O 和 I 永远不会出现在生成的值中，因此打印的标签永远不会与数字 0 和 1 混淆。16 个字符是密集条形码标签的扫描指导，而不是硬性限制：更长的 SKU 仍然会生成、保存和销售。长组合会自动缩短，并且销售搜索始终按名称和条形码查找商品。",
+  "lang_sku_blank_brand_example": "品牌留空：{sku} - 空白字段被简单地省略，而不是双破折号。",
+  "lang_branch_item_types": "该分支中的项目类型",
+  "lang_item_type_delete_help": "仅当没有项目使用某个类型时才能删除该类型。每种类型旁边的计数显示有多少项引用它 - 如果类型为零，则可以安全删除，并且删除它不会触及任何项。",
+  "lang_item_type_col_type": "物品类型",
+  "lang_item_type_col_code": "代码",
+  "lang_item_type_col_items": "使用它的物品",
+  "lang_item_types_load_failed": "无法加载项目类型。请再试一次。",
+  "lang_item_type_usage_count": "{count} 项目",
+  "lang_item_type_in_use_hint": "使用中 - 首先移动或删除其项目。",
+  "lang_no_item_types_yet": "还没有项目类型 - 播种上面的目录或摄入创建它们。",
+  "lang_item_type_delete_confirm": "删除项目类型“{name}”？没有物品使用它。这不会触及任何项目，您可以稍后再次播种该类型。",
+  "lang_item_type_delete_failed": "无法删除项目类型。",
+  "lang_item_type_deleted": "项目类型已删除。"
 }

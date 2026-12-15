@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Alkategória",
   "lang_setup_categories_note": "Válasszon minden üzletágat, amelyet raktáron tart. Bontsa ki az egyiket, hogy megtekinthesse, milyen típusú elemeket kap. Válasszon egy cikkkódmintát a vállalkozás számára; csak akkor adjon hozzá kivételt, ha egy sornak valóban szüksége van rá.",
   "lang_sku_scheme_default_note": "Az üzleti alapértelmezés mindenhol érvényes, ahol nincs aktív felülbírálás. A mentés érvényesíti a sablont; egy használhatatlant visszautasítanak.",
-  "lang_sku_schemes_help": "Egy üzleti alapértelmezett minta vonatkozik minden cikktípusra. Felülbírálást csak olyan alkategóriához vagy elemtípushoz adjon meg, amelynek valóban más mintára van szüksége. Szegmensek:{type}elemtípus kódja,{brand},{colour},{size}, {seq:3} a nullával kitöltött sorozat és állandó szöveg. Az O és I betű soha nem jelenik meg a generált értékekben, így a nyomtatott címkét soha nem lehet összetéveszteni a 0 és 1 számjegyekkel. Az eredmény legfeljebb 16 karakter lehet.",
   "lang_bulk_not_negative": "nem lehet negatív",
   "lang_intake_supplier_blocking": "Az elköteleződés előtt válasszon szállítót ehhez a köteghez – egy beszerzési rendelést nem lehet elmenteni anélkül.",
   "lang_po_receive_margin": "A költségek fedezete % – eladási árakat javasol",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Nem sikerült létrehozni a vonalkódokat. Kérjük, próbálja újra.",
   "lang_sl_generate_barcodes_hint": "A belső vonalkódok rá vannak írva a termékekre, így minden későbbi nyomtatás és beolvasás megtalálja őket.",
   "lang_sl_generate_barcodes_partial": "Egyes vonalkódokat nem sikerült létrehozni",
-  "lang_sl_missing_barcode_selected_count": "A{count}kiválasztott terméke(i)nek nincs vonalkódja – a címkék kinyomtatásra kerülnének anélkül."
+  "lang_sl_missing_barcode_selected_count": "A{count}kiválasztott terméke(i)nek nincs vonalkódja – a címkék kinyomtatásra kerülnének anélkül.",
+  "lang_sku_schemes_help": "Egy üzleti alapértelmezett minta vonatkozik minden cikktípusra. Felülbírálást csak olyan alkategóriához vagy elemtípushoz adjon meg, amelynek valóban más mintára van szüksége. Szegmensek:{type}elemtípus kódja,{brand},{colour},{size}, {seq:3} a nullával kitöltött sorozat és állandó szöveg. Az üres opcionális mezők, például a Brand egyszerűen kimaradnak a generált cikkszámból – soha nem dupla kötőjel. Az O és I betű soha nem jelenik meg a generált értékekben, így a nyomtatott címkét soha nem lehet összetéveszteni a 0 és 1 számjegyekkel. A 16 karakter a sűrű vonalkódcímkék szkennelésére szolgál, nem pedig szigorú határ: a hosszabb SKU-k továbbra is generálnak, mentenek és értékesítenek. A hosszú kombinációk automatikusan lerövidülnek, és az akciós keresés mindig név és vonalkód alapján találja meg a tételeket.",
+  "lang_sku_blank_brand_example": "Üresen hagyott márka:{sku}– az üres mezők egyszerűen kimaradnak, soha nem dupla kötőjel.",
+  "lang_branch_item_types": "Tételtípusok ebben az ágban",
+  "lang_item_type_delete_help": "Egy típus csak akkor törölhető, ha egyetlen elem sem használja. Az egyes típusok melletti szám megmutatja, hogy hány elem hivatkozik rá - nullánál a típus biztonságosan eltávolítható, és az eltávolítása soha nem érinti az elemeket.",
+  "lang_item_type_col_type": "Elem típusa",
+  "lang_item_type_col_code": "Kód",
+  "lang_item_type_col_items": "Azt használó elemek",
+  "lang_item_types_load_failed": "Nem sikerült betölteni az elemtípusokat. Kérjük, próbálja újra.",
+  "lang_item_type_usage_count": "{count} tételek",
+  "lang_item_type_in_use_hint": "Használatban – először mozgassa vagy törölje az elemeket.",
+  "lang_no_item_types_yet": "Még nincsenek cikktípusok – a fenti katalógus vetőmagja vagy az intake hozza létre őket.",
+  "lang_item_type_delete_confirm": "Törli a \"{name}\" elemtípust? Egyetlen elem sem használja. Ez nem érint egyetlen elemet sem, és később újra elhelyezheti a típust.",
+  "lang_item_type_delete_failed": "Nem sikerült törölni az elem típusát.",
+  "lang_item_type_deleted": "Elemtípus törölve."
 }

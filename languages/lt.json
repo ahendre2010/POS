@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Subkategorija",
   "lang_setup_categories_note": "Pasirinkite kiekvieną savo verslo sritį. Išskleiskite vieną, kad pamatytumėte, kokių tipų elementų jis pradedamas. Pasirinkite vieną prekės kodo šabloną verslui; pridėkite išimtį tik tada, kai eilutėje jos tikrai reikia.",
   "lang_sku_scheme_default_note": "Numatytoji verslo nuostata taikoma visur, kur nėra aktyvaus nepaisymo. Išsaugojimas patvirtina šabloną; atsisakoma naudoti netinkamo.",
-  "lang_sku_schemes_help": "Kiekvienam elementų tipui taikomas vienas numatytasis verslo modelis. Pridėkite nepaisymą tik subkategorijai arba elemento tipui, kuriam tikrai reikia kitokio šablono. Segmentai:{type}elemento tipo kodas,{brand},{colour},{size}, {seq:3} seka, užpildyta nuliu, ir pastovus tekstas. Raidės O ir I niekada nerodomos sugeneruotose reikšmėse, todėl atspausdinta žyma niekada nepainiojama su skaitmenimis 0 ir 1. Rezultatas turi būti 16 ar mažiau simbolių.",
   "lang_bulk_not_negative": "negali būti neigiamas",
   "lang_intake_supplier_blocking": "Prieš įsipareigodami pasirinkite šios partijos tiekėją – pirkimo užsakymas negali būti išsaugotas be jo.",
   "lang_po_receive_margin": "Marža % nuo savikainos – siūlo pardavimo kainas",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Nepavyko sugeneruoti brūkšninių kodų. Bandykite dar kartą.",
   "lang_sl_generate_barcodes_hint": "Ant gaminių užrašomi vidiniai brūkšniniai kodai, todėl kiekvienas spausdinimas ir nuskaitymas juos randa.",
   "lang_sl_generate_barcodes_partial": "Kai kurių brūkšninių kodų nepavyko sugeneruoti",
-  "lang_sl_missing_barcode_selected_count": "{count} pasirinktas produktas (-iai) neturi brūkšninio kodo – etiketės būtų spausdinamos be jo."
+  "lang_sl_missing_barcode_selected_count": "{count} pasirinktas produktas (-iai) neturi brūkšninio kodo – etiketės būtų spausdinamos be jo.",
+  "lang_sku_schemes_help": "Kiekvienam elementų tipui taikomas vienas numatytasis verslo modelis. Pridėkite nepaisymą tik subkategorijai arba elemento tipui, kuriam tikrai reikia kitokio šablono. Segmentai:{type}elemento tipo kodas,{brand},{colour},{size}, {seq:3} seka, užpildyta nuliu, ir pastovus tekstas. Tušti pasirenkami laukai, pvz., Prekės ženklas, tiesiog neįtraukiami į sugeneruotą SKU – niekada nėra dvigubo brūkšnio. Raidės O ir I niekada nerodomos sugeneruotose vertėse, todėl spausdinta žyma niekada nepainiojama su skaitmenimis 0 ir 1. 16 simbolių yra tankių brūkšninio kodo etikečių nuskaitymo nurodymas, o ne griežta riba: ilgesni SKU vis tiek generuojami, išsaugomi ir parduodami. Ilgi deriniai sutrumpinami automatiškai, o išpardavimo paieška visada randa prekes pagal pavadinimą ir brūkšninį kodą.",
+  "lang_sku_blank_brand_example": "Prekės ženklas paliktas tuščias:{sku}– tušti laukai tiesiog paliekami, niekada nėra dvigubo brūkšnio.",
+  "lang_branch_item_types": "Elementų tipai šioje šakoje",
+  "lang_item_type_delete_help": "Tipą galima ištrinti tik tada, kai jokie elementai jo nenaudoja. Šalia kiekvieno tipo esantis skaičius rodo, kiek elementų jį nurodo – esant nuliui, tipą saugu pašalinti, o pašalinus jis neliečia jokio elemento.",
+  "lang_item_type_col_type": "Prekės tipas",
+  "lang_item_type_col_code": "Kodas",
+  "lang_item_type_col_items": "Jį naudojantys daiktai",
+  "lang_item_types_load_failed": "Nepavyko įkelti elementų tipų. Bandykite dar kartą.",
+  "lang_item_type_usage_count": "{count} elementai",
+  "lang_item_type_in_use_hint": "Naudojamas – pirmiausia perkelkite arba ištrinkite jo elementus.",
+  "lang_no_item_types_yet": "Dar nėra prekių tipų – jas sukuria aukščiau esantis katalogas arba įsiurbimas.",
+  "lang_item_type_delete_confirm": "Ištrinti elemento tipą „{name}“? Jokie daiktai jo nenaudoja. Tai neliečia jokio elemento ir vėliau galėsite iš naujo nustatyti tipą.",
+  "lang_item_type_delete_failed": "Nepavyko ištrinti elemento tipo.",
+  "lang_item_type_deleted": "Elemento tipas ištrintas."
 }

@@ -5871,7 +5871,6 @@
   "lang_subcategory_title": "Unterkategorie",
   "lang_setup_categories_note": "Wählen Sie jeden Geschäftsbereich aus, den Sie führen. Erweitern Sie eines, um die darin enthaltenen Elementtypen anzuzeigen. Wählen Sie ein Artikelcodemuster für das Unternehmen. Fügen Sie eine Ausnahme nur dann hinzu, wenn eine Zeile wirklich eine Ausnahme benötigt.",
   "lang_sku_scheme_default_note": "Der Geschäftsstandard gilt überall dort, wo keine aktive Überschreibung vorhanden ist. Beim Speichern wird die Vorlage validiert; ein unbrauchbares Exemplar wird abgelehnt.",
-  "lang_sku_schemes_help": "Für jeden Artikeltyp gilt ein Geschäftsstandardmuster. Fügen Sie eine Überschreibung nur für eine Unterkategorie oder einen Artikeltyp hinzu, der wirklich ein anderes Muster benötigt. Segmente: {type}-Artikeltypcode,{brand},{colour},{size}, {seq:3} die mit Nullen aufgefüllte Sequenz und konstanter Text. Die Buchstaben O und I erscheinen nie in generierten Werten, sodass ein gedrucktes Tag niemals mit den Ziffern 0 und 1 verwechselt wird. Behalten Sie das Ergebnis bei 16 Zeichen oder weniger.",
   "lang_bulk_not_negative": "kann nicht negativ sein",
   "lang_intake_supplier_blocking": "Wählen Sie vor der Festlegung einen Lieferanten für diese Charge aus – ohne diesen kann eine Bestellung nicht gespeichert werden.",
   "lang_po_receive_margin": "Marge % auf die Kosten – schlägt Verkaufspreise vor",
@@ -5901,5 +5900,19 @@
   "lang_sl_generate_barcodes_failed": "Die Barcodes konnten nicht generiert werden. Bitte versuchen Sie es erneut.",
   "lang_sl_generate_barcodes_hint": "Interne Barcodes werden auf die Produkte geschrieben, sodass sie bei jedem zukünftigen Ausdruck und Scan gefunden werden.",
   "lang_sl_generate_barcodes_partial": "Einige Barcodes konnten nicht generiert werden",
-  "lang_sl_missing_barcode_selected_count": "{count} ausgewählte Produkte haben keinen Barcode – Etiketten würden ohne diesen gedruckt."
+  "lang_sl_missing_barcode_selected_count": "{count} ausgewählte Produkte haben keinen Barcode – Etiketten würden ohne diesen gedruckt.",
+  "lang_sku_schemes_help": "Für jeden Artikeltyp gilt ein Geschäftsstandardmuster. Fügen Sie eine Überschreibung nur für eine Unterkategorie oder einen Artikeltyp hinzu, der wirklich ein anderes Muster benötigt. Segmente: {type}-Artikeltypcode,{brand},{colour},{size}, {seq:3} die mit Nullen aufgefüllte Sequenz und konstanter Text. Leere optionale Felder wie „Marke“ werden in der generierten SKU einfach weggelassen – niemals ein doppelter Bindestrich. Die Buchstaben „O“ und „I“ erscheinen nie in generierten Werten, sodass ein gedrucktes Etikett nie mit den Ziffern 0 und 1 verwechselt wird. 16 Zeichen dienen als Scan-Richtwert für dichte Barcode-Etiketten und sind keine feste Grenze: Längere SKUs werden weiterhin generiert, gespeichert und verkauft. Lange Kombinationen werden automatisch gekürzt und die Sale-Suche findet Artikel immer nach Name und Barcode.",
+  "lang_sku_blank_brand_example": "Marke leer gelassen:{sku}– leere Felder werden einfach weggelassen, niemals ein doppelter Bindestrich.",
+  "lang_branch_item_types": "Artikeltypen in diesem Zweig",
+  "lang_item_type_delete_help": "Ein Typ kann nur gelöscht werden, wenn er von keinem Element verwendet wird. Die Anzahl neben jedem Typ zeigt an, wie viele Elemente darauf verweisen. Bei Null kann der Typ sicher entfernt werden, und durch das Entfernen wird kein Element berührt.",
+  "lang_item_type_col_type": "Artikeltyp",
+  "lang_item_type_col_code": "Code",
+  "lang_item_type_col_items": "Artikel, die es verwenden",
+  "lang_item_types_load_failed": "Die Artikeltypen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+  "lang_item_type_usage_count": "{count}-Artikel",
+  "lang_item_type_in_use_hint": "Wird verwendet – verschieben oder löschen Sie zuerst die Elemente.",
+  "lang_no_item_types_yet": "Noch keine Artikeltypen – setzen Sie den Katalog oben ein oder die Aufnahme erstellt sie.",
+  "lang_item_type_delete_confirm": "Artikeltyp „{name}“ löschen? Es wird von keinem Artikel verwendet. Dadurch wird kein Element berührt und Sie können den Typ später erneut festlegen.",
+  "lang_item_type_delete_failed": "Der Artikeltyp konnte nicht gelöscht werden.",
+  "lang_item_type_deleted": "Artikeltyp gelöscht."
 }

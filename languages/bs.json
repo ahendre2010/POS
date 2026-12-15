@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Podkategorija",
   "lang_setup_categories_note": "Odaberite svaku liniju poslovanja koju imate. Proširite jednu da vidite vrste stavki koje se zasnivaju. Odaberite jedan obrazac koda stavke za posao; dodajte izuzetak samo kada ga linija zaista treba.",
   "lang_sku_scheme_default_note": "Poslovno zadano se primjenjuje gdje god ne postoji aktivno nadjačavanje. Čuvanje potvrđuje predložak; neupotrebljiva je odbijena.",
-  "lang_sku_schemes_help": "Jedan poslovni zadani obrazac primjenjuje se na svaku vrstu stavke. Dodajte zamjenu samo za potkategoriju ili tip stavke kojoj je zaista potreban drugačiji obrazac. Segmenti:{type}kod tipa stavke, {brand}, {colour}, {size}, {seq:3} sekvenca ispunjena nulom i konstantni tekst. Slova O i I nikada se ne pojavljuju u generiranim vrijednostima, tako da se štampana oznaka nikada ne miješa sa ciframa 0 i 1. Zadržite rezultat na 16 znakova ili manje.",
   "lang_bulk_not_negative": "ne može biti negativan",
   "lang_intake_supplier_blocking": "Odaberite dobavljača za ovu seriju prije preuzimanja - narudžbenica se ne može sačuvati bez njega.",
   "lang_po_receive_margin": "Marža % na trošak - sugerira prodajne cijene",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Nije moguće generirati bar kodove. Molimo pokušajte ponovo.",
   "lang_sl_generate_barcodes_hint": "Interni bar kodovi su upisani na proizvode tako da ih svaki budući ispis i skeniranje pronađe.",
   "lang_sl_generate_barcodes_partial": "Neki bar kodovi se nisu mogli generirati",
-  "lang_sl_missing_barcode_selected_count": "{count} odabrani proizvod(i) nemaju bar kod - naljepnice bi se štampale bez njega."
+  "lang_sl_missing_barcode_selected_count": "{count} odabrani proizvod(i) nemaju bar kod - naljepnice bi se štampale bez njega.",
+  "lang_sku_schemes_help": "Jedan poslovni zadani obrazac primjenjuje se na svaku vrstu stavke. Dodajte zamjenu samo za potkategoriju ili tip stavke kojoj je zaista potreban drugačiji obrazac. Segmenti:{type}kod tipa stavke, {brand}, {colour}, {size}, {seq:3} sekvenca ispunjena nulom i konstantni tekst. Prazna neobavezna polja, kao što je Brand, jednostavno se izostavljaju iz generiranog SKU-a - nikad udvostručena crtica. Slova O i I nikada se ne pojavljuju u generiranim vrijednostima, tako da se štampana oznaka nikada ne miješa sa ciframa 0 i 1. 16 znakova je smjernica za skeniranje gustih barkod etiketa, a ne tvrdo ograničenje: duži SKU-ovi i dalje generiraju, čuvaju i prodaju. Duge kombinacije se automatski skraćuju, a pretraga prodaje uvijek pronalazi artikle po nazivu i bar kodu u bilo kojem smjeru.",
+  "lang_sku_blank_brand_example": "Marka ostavljena prazna:{sku}- prazna polja se jednostavno izostavljaju, nikada dupla crtica.",
+  "lang_branch_item_types": "Vrste stavki u ovoj grani",
+  "lang_item_type_delete_help": "Tip se može izbrisati samo kada ga nijedna stavka ne koristi. Broj pored svake vrste pokazuje koliko stavki se odnosi na nju - na nuli tip je siguran za uklanjanje, a uklanjanje nikada ne dotiče nijednu stavku.",
+  "lang_item_type_col_type": "Vrsta stavke",
+  "lang_item_type_col_code": "Kod",
+  "lang_item_type_col_items": "Stavke koje ga koriste",
+  "lang_item_types_load_failed": "Nije moguće učitati tipove stavki. Molimo pokušajte ponovo.",
+  "lang_item_type_usage_count": "{count} stavke",
+  "lang_item_type_in_use_hint": "U upotrebi - prvo premjestite ili izbrišite njegove stavke.",
+  "lang_no_item_types_yet": "Još nema tipova artikala - započnite gornji katalog ili ih kreira unos.",
+  "lang_item_type_delete_confirm": "Izbrisati tip stavke \"{name}\"? Nijedan predmet ga ne koristi. Ovo ne dotiče nijednu stavku, a tip možete ponovo postaviti kasnije.",
+  "lang_item_type_delete_failed": "Nije moguće izbrisati vrstu stavke.",
+  "lang_item_type_deleted": "Vrsta stavke je izbrisana."
 }

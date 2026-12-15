@@ -128,7 +128,7 @@ test('seeding creates only the business default automatically', async () => {
   assert.equal(schemes[0].item_type, null);
   assert.equal(schemes[0].subcategory_id, null);
   assert.equal(String(schemes[0]._id), String(skuSchemes.stableSchemeId({ license, branch_id: branch })));
-  assert.equal(schemes[0].template, '{type}-{seq:4}');
+  assert.equal(schemes[0].template, skuSchemes.defaultTemplate(), 'the seeded default is the catalog scheme, not a hardcoded fallback');
 });
 
 test('seeding never overwrites an edited business default', async () => {
@@ -165,7 +165,10 @@ test('the business default applies to a type with no explicit scheme', async () 
     itemType: String(typeId),
     attributes: { colour: 'Navy', size: '40' },
   });
-  assert.equal(result.sku, 'SHT-0001', 'default template still uses the selected type code');
+  /* The catalog default is {type}-{brand}-{colour}-{size}-{seq:3}: with a
+     blank brand the segment collapses cleanly (SKU-011) and the type code
+     still comes from the type being generated for. */
+  assert.equal(result.sku, 'SHT-NV-40-001', 'default template still uses the selected type code');
 });
 
 test('a subcategory override beats the business default', async () => {
@@ -214,7 +217,7 @@ test('unknown item types fall back to the branch default scheme', async () => {
     itemType: String(new ObjectId()),
     attributes: {},
   });
-  assert.equal(result.sku, '0001', `empty type fragment leaves no dangling separator, got ${result.sku}`);
+  assert.equal(result.sku, '001', `empty type fragment leaves no dangling separator, got ${result.sku}`);
 });
 
 test('concurrent generation never hands out the same sequence twice', async () => {
@@ -273,9 +276,12 @@ test('a collision in a sibling branch does not block generation', async () => {
 test('a long rendered SKU earns a warning but is still returned', async () => {
   await db.collection('sku_schemes'); // ensure seeded state is clean
   const schemes = await skuSchemes.seedSchemes(db, context);
+  /* Compression (SKU-012) shrinks realistic inputs inside the budget, so a
+     warning now needs an input even full compression cannot fit: the wide
+     sequence alone keeps the compressed render over 16 characters. */
   await db
     .collection('sku_schemes')
-    .updateOne({ _id: schemes.find((s) => String(s.item_type) === String(typeId))._id }, { $set: { template: '{type}-{brand}-{colour}-{size}-{seq:4}' } });
+    .updateOne({ _id: schemes.find((s) => String(s.item_type) === String(typeId))._id }, { $set: { template: '{type}-{brand}-{colour}-{size}-{seq:8}' } });
   const result = await skuSchemes.generateSku(db, context, {
     itemType: String(typeId),
     attributes: { brand: 'Arrow', colour: 'Black', size: 'XXXXL' },
@@ -382,7 +388,7 @@ test('the create route adds a subcategory override which generation then uses', 
   });
   assert.equal(generated.sku, 'SHT-ACME-01');
   await assert.rejects(
-    skuSchemes.create(fakeReq({ body: { subcategory_id: 'readymade-store', template: '{type}-{seq:4}' } })),
+    skuSchemes.create(fakeReq({ body: { subcategory_id: 'readymade-store', template: skuSchemes.defaultTemplate() } })),
     /already the business default/,
     'an override identical to the default recreates the noise this model removes'
   );
@@ -410,7 +416,7 @@ test('the update route requires branch write permission and validates', async ()
     /seq/
   );
   await assert.rejects(
-    skuSchemes.update(fakeReq({ params: { id: String(scheme._id) }, body: { template: '{type}-{seq:4}' } })),
+    skuSchemes.update(fakeReq({ params: { id: String(scheme._id) }, body: { template: skuSchemes.defaultTemplate() } })),
     /already the business default/,
     'editing an override into a copy of the default is refused too'
   );
@@ -473,4 +479,91 @@ test('the list route presents the lane value, not the frozen embedded one', asyn
   const result = await skuSchemes.list(fakeReq());
   const typed = result.schemes.find((s) => s.item_type === String(typeId));
   assert.equal(typed.next_seq, 2, 'next allocation preview comes from the lane');
+});
+
+/* ----------------------------------------------------- round 7: SKU-011 / SKU-012 */
+
+test('SKU-011: blank optional attributes collapse with no doubled or trailing dashes', async () => {
+  const template = '{type}-{brand}-{colour}-{size}-{seq:3}';
+  /* The spec's own examples: blank brand, and every optional attribute blank. */
+  assert.equal(
+    skuSchemes.render(template, { typeCode: 'BRA', attributes: { brand: '', colour: 'White', size: '32-C' }, seq: 1 }),
+    'BRA-WH-32C-001'
+  );
+  assert.equal(
+    skuSchemes.render(template, { typeCode: 'BRA', attributes: { brand: '', colour: '', size: '' }, seq: 1 }),
+    'BRA-001'
+  );
+  assert.equal(
+    skuSchemes.render(template, { typeCode: 'BRA', attributes: {}, seq: 1 }),
+    'BRA-001'
+  );
+  for (const attributes of [{ brand: '', colour: 'White', size: '32-C' }, {}, { colour: 'Navy' }]) {
+    const sku = skuSchemes.render(template, { typeCode: 'BRA', attributes, seq: 1 });
+    assert.ok(!sku.includes('--'), `no doubled dash in ${sku}`);
+    assert.ok(!sku.startsWith('-') && !sku.endsWith('-'), `no edge dash in ${sku}`);
+  }
+  /* End to end through generation: a blank brand does not block or corrupt
+     the allocated SKU. */
+  await db.collection('sku_schemes').deleteMany({});
+  const generated = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { brand: '', colour: 'Navy', size: '40' },
+  });
+  assert.ok(!generated.sku.includes('--'), generated.sku);
+  assert.ok(/^SHT/.test(generated.sku), generated.sku);
+});
+
+test('SKU-012: realistic garment inputs compress inside the 16-character guidance', () => {
+  const template = '{type}-{brand}-{colour}-{size}-{seq:3}';
+  /* Uncompressed when it fits: legacy rendering is unchanged for common inputs. */
+  assert.equal(
+    skuSchemes.render(template, { typeCode: 'SHT', attributes: { brand: 'Nike', colour: 'Navy', size: 'M' }, seq: 7 }),
+    'SHT-NKE-NV-M-007'
+  );
+  /* The round-7 benchmark input: brand Amanté, colour White, size 32-C. */
+  const compressed = skuSchemes.render(template, {
+    typeCode: 'BRA',
+    attributes: { brand: 'Amanté', colour: 'White', size: '32-C' },
+    seq: 1,
+  });
+  assert.ok(compressed.length <= 16, `${compressed} fits the guidance`);
+  assert.ok(compressed.startsWith('BRA'), 'type segment is never compressed away');
+  assert.ok(compressed.endsWith('001'), 'sequence is never compressed away');
+  assert.ok(!compressed.includes('--'), 'no doubled separators');
+  /* Compression is deterministic: the same input always mints the same shape. */
+  assert.equal(
+    compressed,
+    skuSchemes.render(template, { typeCode: 'BRA', attributes: { brand: 'Amanté', colour: 'White', size: '32-C' }, seq: 1 })
+  );
+  /* Vowel compression keeps a brand recognisable: consonants survive. */
+  assert.ok(compressed.includes('AMN'), `${compressed} keeps the consonant brand fragment`);
+});
+
+test('SKU-012: compression never applies when the natural render already fits', () => {
+  const template = '{type}-{brand}-{colour}-{size}-{seq:3}';
+  /* Exactly 16 uncompressed: no compression, dashes preserved. */
+  const sku = skuSchemes.render(template, { typeCode: 'BRA', attributes: { brand: 'Amanté', size: '32-C' }, seq: 1 });
+  assert.equal(sku, 'BRA-AMAN-32C-001');
+  assert.equal(sku.length, 16);
+  /* O/I ambiguity stripping is untouched by compression. */
+  assert.equal(skuSchemes.fragment('Ivory', 4), 'VRY');
+  assert.equal(
+    skuSchemes.render(template, { typeCode: 'TOP', attributes: { brand: 'Puma', colour: 'Olive', size: '40' }, seq: 9 }),
+    'TP-PM-LV-40-009'
+  );
+});
+
+test('SKU-012: sale search matches item name and barcode by default, so compressed SKUs stay findable', () => {
+  /* The findability contract behind compression: operators type brand or
+     item text at sale time. The default sales search fields cover the item
+     NAME (which intake builds from type + brand + attributes) and BARCODE
+     scans always work - neither depends on how compressed the SKU is. */
+  const searchFields = require('../src/helpers/sales-search-fields');
+  assert.ok(searchFields.DEFAULT_SEARCH.includes('name'), 'item name is always searched');
+  assert.ok(searchFields.DEFAULT_SEARCH.includes('barcode'), 'barcode is always searched');
+  const conditions = searchFields.conditions(null, 'amanté', /amanté/i);
+  const columns = conditions.map((clause) => Object.keys(clause)[0]);
+  assert.ok(columns.includes('name'), 'a typed brand fragment matches the item name');
+  assert.ok(columns.includes('barcode_id') || columns.includes('barcodes'), 'typed/scanned barcodes match');
 });

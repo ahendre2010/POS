@@ -5793,7 +5793,6 @@
   "lang_subcategory_title": "子類別",
   "lang_setup_categories_note": "選擇您庫存的每一項業務。展開一項即可查看其播種的項目類型。為業務選擇一項碼型；僅當一行確實需要例外時才添加例外。",
   "lang_sku_scheme_default_note": "只要不存在活動覆蓋，就會套用業務預設值。儲存使範本生效；無法使用的會被拒絕。",
-  "lang_sku_schemes_help": "一種業務預設模式適用於每種項目類型。僅針對真正需要不同模式的子類別或項目類型新增覆蓋。段：{type}項目類型代碼、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常數文字。字母 O 和 I 永遠不會出現在產生的值中，因此列印的標籤永遠不會與數字 0 和 1 混淆。將結果保持在 16 個字元或更少。",
   "lang_bulk_not_negative": "不能為負數",
   "lang_intake_supplier_blocking": "在提交之前選擇該批次的供應商 - 如果沒有供應商，則無法儲存採購訂單。",
   "lang_po_receive_margin": "成本利潤率 % - 建議售價",
@@ -5823,5 +5822,19 @@
   "lang_sl_generate_barcodes_failed": "无法生成条形码。請再試一次。",
   "lang_sl_generate_barcodes_hint": "Internal barcodes are written onto the products so every future print and scan finds them.",
   "lang_sl_generate_barcodes_partial": "Some barcodes could not be generated",
-  "lang_sl_missing_barcode_selected_count": "{count} 所選產品沒有條碼 - 標籤將在沒有條碼的情況下列印。"
+  "lang_sl_missing_barcode_selected_count": "{count} 所選產品沒有條碼 - 標籤將在沒有條碼的情況下列印。",
+  "lang_sku_schemes_help": "一種業務預設模式適用於每種項目類型。僅針對真正需要不同模式的子類別或項目類型新增覆蓋。段：{type}項目類型代碼、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常數文字。空白可選欄位（例如品牌）會簡單地從生成的 SKU 中刪除 - 絕不是雙破折號。字母 O 和 I 永遠不會出現在產生的值中，因此列印的標籤永遠不會與數字 0 和 1 混淆。 16 個字元是密集條碼標籤的掃描指導，而不是硬性限制：更長的 SKU 仍然會產生、保存和銷售。長組合會自動縮短，並且銷售搜尋始終按名稱和條碼查找商品。",
+  "lang_sku_blank_brand_example": "品牌留空：{sku} - 空白欄位被簡單地省略，而不是雙破折號。",
+  "lang_branch_item_types": "該分支中的項目類型",
+  "lang_item_type_delete_help": "僅當沒有項目使用某個類型時才能刪除該類型。每種類型旁邊的計數顯示有多少項引用它 - 如果類型為零，則可以安全刪除，並且刪除它不會觸及任何項目。",
+  "lang_item_type_col_type": "物品類型",
+  "lang_item_type_col_code": "程式碼",
+  "lang_item_type_col_items": "使用它的物品",
+  "lang_item_types_load_failed": "無法載入項目類型。請再試一次。",
+  "lang_item_type_usage_count": "{count} 項目",
+  "lang_item_type_in_use_hint": "使用中 - 首先移動或刪除其項目。",
+  "lang_no_item_types_yet": "還沒有項目類型 - 播種上面的目錄或攝入創建它們。",
+  "lang_item_type_delete_confirm": "刪除項目類型“{name}”？沒有物品使用它。這不會觸及任何項目，您可以稍後再次播種該類型。",
+  "lang_item_type_delete_failed": "無法刪除項目類型。",
+  "lang_item_type_deleted": "項目類型已刪除。"
 }

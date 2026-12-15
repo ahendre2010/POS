@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Alamkategooria",
   "lang_setup_categories_note": "Valige iga oma laos olevad ärivaldkonnad. Laiendage seda, et näha, millist tüüpi üksuse tüüpe see alustab. Valige ettevõtte jaoks üks kaubakoodi muster; lisage erand ainult siis, kui rida seda tõesti vajab.",
   "lang_sku_scheme_default_note": "Ettevõtte vaikeseade rakendub alati, kui aktiivset alistamist pole. Salvestamine kinnitab malli; kasutuskõlbmatust keeldutakse.",
-  "lang_sku_schemes_help": "Üks ettevõtte vaikemuster kehtib iga kaubatüübi kohta. Lisage alistamine ainult alamkategooriale või üksusetüübile, mis vajab tõesti teistsugust mustrit. Segmendid:{type}üksuse tüüpi kood,{brand},{colour},{size}, {seq:3} nullpolsterdatud jada ja püsitekst. Loodud väärtustes ei esine kunagi tähti O ja I, seega ei aeta prinditud silti kunagi segi numbritega 0 ja 1. Jätke tulemuseks 16 või vähem tähemärki.",
   "lang_bulk_not_negative": "ei saa olla negatiivne",
   "lang_intake_supplier_blocking": "Valige selle partii tarnija enne sidumist – ostutellimust ei saa ilma selleta salvestada.",
   "lang_po_receive_margin": "Marginaali % kulult – soovitab müügihindu",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Vöötkoode ei saanud luua. Palun proovi uuesti.",
   "lang_sl_generate_barcodes_hint": "Toodetele kirjutatakse sisemised vöötkoodid, nii et iga tulevane väljatrükk ja skaneerimine leiab need üles.",
   "lang_sl_generate_barcodes_partial": "Mõnda vöötkoodi ei saanud luua",
-  "lang_sl_missing_barcode_selected_count": "{count} valitud toote(te)l puudub vöötkood – sildid prinditakse ilma selleta."
+  "lang_sl_missing_barcode_selected_count": "{count} valitud toote(te)l puudub vöötkood – sildid prinditakse ilma selleta.",
+  "lang_sku_schemes_help": "Üks ettevõtte vaikemuster kehtib iga kaubatüübi kohta. Lisage alistamine ainult alamkategooriale või üksusetüübile, mis vajab tõesti teistsugust mustrit. Segmendid:{type}üksuse tüüpi kood,{brand},{colour},{size}, {seq:3} nullpolsterdatud jada ja püsitekst. Tühjad valikulised väljad, nagu Brand, jäetakse loodud SKU-st lihtsalt välja – mitte kunagi topeltkriips. Loodud väärtustes ei esine kunagi tähti O ja I, seega ei aeta prinditud silti kunagi segi numbritega 0 ja 1. 16 tähemärki on tihedate vöötkoodisiltide otsimise juhised, mitte range piirang: pikemad SKU-d genereerivad, salvestavad ja müüvad ikkagi. Pikad kombinatsioonid lühendatakse automaatselt ja müügiotsing leiab alati kaubad nime ja vöötkoodi järgi mõlemal juhul.",
+  "lang_sku_blank_brand_example": "Bränd jäetakse tühjaks:{sku}– tühjad väljad jäetakse lihtsalt välja, mitte kunagi topeltkriips.",
+  "lang_branch_item_types": "Selle haru üksuste tüübid",
+  "lang_item_type_delete_help": "Tüübi saab kustutada ainult siis, kui ükski üksus seda ei kasuta. Iga tüübi kõrval olev arv näitab, kui palju üksusi sellele viitab – nulli korral on tüübi eemaldamine ohutu ja selle eemaldamine ei puuduta kunagi ühtegi eset.",
+  "lang_item_type_col_type": "Kauba tüüp",
+  "lang_item_type_col_code": "Kood",
+  "lang_item_type_col_items": "Seda kasutavad esemed",
+  "lang_item_types_load_failed": "Üksuse tüüpe ei saanud laadida. Palun proovi uuesti.",
+  "lang_item_type_usage_count": "{count} üksused",
+  "lang_item_type_in_use_hint": "Kasutusel – esmalt teisaldage või kustutage selle üksused.",
+  "lang_no_item_types_yet": "Kaubatüüpe veel pole – need loob ülaltoodud kataloog või sissevõtt.",
+  "lang_item_type_delete_confirm": "Kas kustutada üksuse tüüp \"{name}\"? Ükski ese seda ei kasuta. See ei puuduta ühtegi üksust ja saate tüübi hiljem uuesti külvata.",
+  "lang_item_type_delete_failed": "Üksuse tüüpi ei saanud kustutada.",
+  "lang_item_type_deleted": "Üksuse tüüp kustutatud."
 }

@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Subcategory",
   "lang_setup_categories_note": "Agħżel kull linja ta' negozju li taħżen. Tespandi waħda biex tara t-tipi ta 'oġġetti li żrieragħ. Agħżel mudell wieħed tal-kodiċi tal-oġġett għan-negozju; żid eċċezzjoni biss meta linja ġenwinament teħtieġ waħda.",
   "lang_sku_scheme_default_note": "L-inadempjenza tan-negozju tapplika kull fejn ma teżisti l-ebda override attiv. L-iffrankar jivvalida l-mudell; waħda li ma tistax tintuża tiġi rrifjutata.",
-  "lang_sku_schemes_help": "Mudell wieħed default tan-negozju japplika għal kull tip ta' oġġett. Żid override biss għal sottokategorija jew tip ta' oġġett li ġenwinament jeħtieġ mudell differenti. Segmenti: kodiċi tat-tip ta 'oġġett {type},{brand},{colour},{size}, {seq:3} is-sekwenza żero-ikkuttunata, u test kostanti. L-ittri O u jien qatt ma jidhru f'valuri ġġenerati, għalhekk tikketta stampata qatt ma tiġi konfuża ma' ċifri 0 u 1. Żomm ir-riżultat f'16-il karattru jew inqas.",
   "lang_bulk_not_negative": "ma jistax ikun negattiv",
   "lang_intake_supplier_blocking": "Agħżel fornitur għal dan il-lott qabel ma tikkommetti - ordni ta 'xiri ma tistax tiġi salvata mingħajr waħda.",
   "lang_po_receive_margin": "Marġni % fuq l-ispiża - jissuġġerixxi prezzijiet tal-bejgħ",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Ma setgħetx tiġġenera l-barcodes. Jekk jogħġbok erġa' pprova.",
   "lang_sl_generate_barcodes_hint": "Barcodes interni huma miktuba fuq il-prodotti sabiex kull stampar u skan futur issibhom.",
   "lang_sl_generate_barcodes_partial": "Xi barcodes ma setgħux jiġu ġġenerati",
-  "lang_sl_missing_barcode_selected_count": "{count} prodott(i) magħżul(a) m'għandhom l-ebda barcode - it-tikketti jistampaw mingħajr wieħed."
+  "lang_sl_missing_barcode_selected_count": "{count} prodott(i) magħżul(a) m'għandhom l-ebda barcode - it-tikketti jistampaw mingħajr wieħed.",
+  "lang_sku_schemes_help": "Mudell wieħed default tan-negozju japplika għal kull tip ta' oġġett. Żid override biss għal sottokategorija jew tip ta' oġġett li ġenwinament jeħtieġ mudell differenti. Segmenti: kodiċi tat-tip ta 'oġġett {type},{brand},{colour},{size}, {seq:3} is-sekwenza żero-ikkuttunata, u test kostanti. Kaxxi fakultattivi vojta bħal Brand huma sempliċement imħalla barra mill-SKU ġġenerat - qatt sing doppju. L-ittri O u jien qatt ma jidhru f'valuri ġġenerati, għalhekk tikketta stampata qatt ma tiġi konfuża ma 'ċifri 0 u 1. 16-il karattru huwa gwida tal-iskannjar għal tikketti tal-barcode densi, mhux limitu iebes: SKUs itwal għadhom jiġġeneraw, isalvaw u jbiegħu. Il-kombinazzjonijiet twal jitqassru awtomatikament, u t-tfittxija għall-bejgħ dejjem issib oġġetti bl-isem u l-barcode jew il-mod.",
+  "lang_sku_blank_brand_example": "Marka titħalla vojta:{sku}- oqsma vojta huma sempliċement imħalla barra, qatt sing doppju.",
+  "lang_branch_item_types": "Tipi ta' oġġetti f'din il-fergħa",
+  "lang_item_type_delete_help": "Tip jista' jitħassar biss meta l-ebda oġġett ma jużah. L-għadd ħdejn kull tip juri kemm oġġetti jirreferu għalih - f'żero it-tip huwa sikur biex jitneħħa, u t-tneħħija qatt ma tmiss l-ebda oġġett.",
+  "lang_item_type_col_type": "Tip ta' oġġett",
+  "lang_item_type_col_code": "Kodiċi",
+  "lang_item_type_col_items": "Oġġetti li jużawha",
+  "lang_item_types_load_failed": "Ma setgħetx tagħbija t-tipi ta' oġġetti. Jekk jogħġbok erġa' pprova.",
+  "lang_item_type_usage_count": "oġġetti {count}",
+  "lang_item_type_in_use_hint": "Fl-użu - ċċaqlaq jew ħassar l-oġġetti tiegħu l-ewwel.",
+  "lang_no_item_types_yet": "L-ebda tip ta 'oġġett għadu - żerriegħa l-katalgu ta' hawn fuq jew id-dħul joħloqhom.",
+  "lang_item_type_delete_confirm": "Ħassar it-tip ta' oġġett \"{name}\"? L-ebda oġġett ma jużah. Dan ma tmiss l-ebda oġġett, u tista 'tpoġġi t-tip mill-ġdid aktar tard.",
+  "lang_item_type_delete_failed": "Ma setax iħassar it-tip ta' oġġett.",
+  "lang_item_type_deleted": "Tip ta' oġġett imħassra."
 }

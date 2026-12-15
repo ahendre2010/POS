@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Apakškategorija",
   "lang_setup_categories_note": "Izvēlieties katru no jūsu rīcībā esošajiem uzņēmējdarbības virzieniem. Izvērsiet vienu, lai redzētu, kādus vienumu veidus tas sāk. Izvēlieties vienu uzņēmuma preces koda modeli; pievienojiet izņēmumu tikai tad, ja līnijai tas patiešām ir nepieciešams.",
   "lang_sku_scheme_default_note": "Uzņēmējdarbības noklusējuma iestatījumi tiek piemēroti visur, kur nepastāv aktīva ignorēšana. Saglabāšana apstiprina veidni; nederīgs tiek atteikts.",
-  "lang_sku_schemes_help": "Viens uzņēmuma noklusējuma modelis attiecas uz katru preču veidu. Pievienojiet ignorēšanu tikai apakškategorijai vai vienuma veidam, kam patiešām nepieciešams cits modelis. Segmenti:{type}vienuma tipa kods,{brand},{colour},{size}, {seq:3} nulles polsterētā secība un nemainīgs teksts. Burti O un I nekad neparādās ģenerētajās vērtībās, tāpēc drukātā atzīme nekad netiek sajaukta ar cipariem 0 un 1. Saglabājiet rezultātu 16 vai mazāk rakstzīmēs.",
   "lang_bulk_not_negative": "nevar būt negatīvs",
   "lang_intake_supplier_blocking": "Izvēlieties piegādātāju šai partijai pirms apņemšanās — pirkuma pasūtījumu nevar saglabāt bez tā.",
   "lang_po_receive_margin": "Marža % no pašizmaksas – iesaka pārdošanas cenas",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Nevarēja ģenerēt svītrkodus. Lūdzu, mēģiniet vēlreiz.",
   "lang_sl_generate_barcodes_hint": "Uz izstrādājumiem tiek ierakstīti iekšējie svītrkodi, lai katra turpmākā izdruka un skenēšana tos atrastu.",
   "lang_sl_generate_barcodes_partial": "Dažus svītrkodus nevarēja ģenerēt",
-  "lang_sl_missing_barcode_selected_count": "{count} atlasītajam(-iem) produktam(-iem) nav svītrkoda — uzlīmes tiktu drukātas bez tā."
+  "lang_sl_missing_barcode_selected_count": "{count} atlasītajam(-iem) produktam(-iem) nav svītrkoda — uzlīmes tiktu drukātas bez tā.",
+  "lang_sku_schemes_help": "Viens uzņēmuma noklusējuma modelis attiecas uz katru preču veidu. Pievienojiet ignorēšanu tikai apakškategorijai vai vienuma veidam, kam patiešām nepieciešams cits modelis. Segmenti:{type}vienuma tipa kods,{brand},{colour},{size}, {seq:3} nulles polsterētā secība un nemainīgs teksts. Tukši izvēles lauki, piemēram, Zīmols, vienkārši tiek atstāti ārpus ģenerētā SKU — nekad nav dubultā domuzīme. Burti O un I nekad neparādās ģenerētajās vērtībās, tāpēc drukātā atzīme nekad netiek sajaukta ar cipariem 0 un 1. 16 rakstzīmes ir blīvu svītrkoda uzlīmju skenēšanas norādījumi, nevis stingrs ierobežojums: garāki SKU joprojām ģenerē, saglabā un pārdod. Garās kombinācijas tiek automātiski saīsinātas, un izpārdošanas meklēšana vienmēr atrod preces pēc nosaukuma un svītrkoda.",
+  "lang_sku_blank_brand_example": "Zīmols atstāts tukšs: {sku} — tukšie lauki tiek vienkārši izlaisti, nekad nav dubultā domuzīme.",
+  "lang_branch_item_types": "Vienumu veidi šajā filiālē",
+  "lang_item_type_delete_help": "Veidu var izdzēst tikai tad, ja neviens vienums to neizmanto. Skaits blakus katram veidam parāda, cik vienumu uz to atsaucas — pie nulles veidu var droši noņemt, un tā noņemšana nekad nepieskaras nevienam vienumam.",
+  "lang_item_type_col_type": "Preces veids",
+  "lang_item_type_col_code": "Kods",
+  "lang_item_type_col_items": "Vienumi, kas to izmanto",
+  "lang_item_types_load_failed": "Nevarēja ielādēt vienumu veidus. Lūdzu, mēģiniet vēlreiz.",
+  "lang_item_type_usage_count": "{count} preces",
+  "lang_item_type_in_use_hint": "Lietots — vispirms pārvietojiet vai izdzēsiet tās vienumus.",
+  "lang_no_item_types_yet": "Pagaidām nav preču veidu — tos izveido augšējais katalogs vai ieplūde.",
+  "lang_item_type_delete_confirm": "Vai dzēst vienuma veidu \"{name}\"? Neviens priekšmets to neizmanto. Tas neskar nevienu vienumu, un vēlāk varēsiet atkārtoti iestatīt veidu.",
+  "lang_item_type_delete_failed": "Nevarēja izdzēst vienuma veidu.",
+  "lang_item_type_deleted": "Vienuma veids dzēsts."
 }

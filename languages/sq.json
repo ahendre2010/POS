@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Nënkategoria",
   "lang_setup_categories_note": "Zgjidh çdo linjë biznesi që disponon. Zgjero një për të parë llojet e artikujve që ai vendos. Zgjidhni një model kodi artikulli për biznesin; shtoni një përjashtim vetëm kur një linjë ka vërtet nevojë për një të tillë.",
   "lang_sku_scheme_default_note": "Parazgjedhja e biznesit zbatohet kudo ku nuk ekziston asnjë anulim aktiv. Ruajtja vërteton shabllonin; një i papërdorshëm refuzohet.",
-  "lang_sku_schemes_help": "Një model i paracaktuar i biznesit zbatohet për çdo lloj artikulli. Shto një zëvendësim vetëm për një nënkategori ose lloj artikulli që vërtet ka nevojë për një model tjetër. Segmentet: kodi i llojit të artikullit {type},{brand},{colour},{size}, {seq:3} sekuenca e mbushur me zero dhe teksti konstant. Shkronjat O dhe I nuk shfaqen kurrë në vlera të gjeneruara, kështu që një etiketë e printuar nuk ngatërrohet kurrë me shifrat 0 dhe 1. Mbajeni rezultatin me 16 karaktere ose më pak.",
   "lang_bulk_not_negative": "nuk mund të jetë negative",
   "lang_intake_supplier_blocking": "Zgjidhni një furnizues për këtë grumbull përpara se të kryeni - një porosi blerjeje nuk mund të ruhet pa një të tillë.",
   "lang_po_receive_margin": "Marzhi % në kosto - sugjeron çmimet e shitjes",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Barkodet nuk mund të krijoheshin. Ju lutemi provoni përsëri.",
   "lang_sl_generate_barcodes_hint": "Barkodet e brendshme shkruhen në produkte, kështu që çdo printim dhe skanim i ardhshëm i gjen ato.",
   "lang_sl_generate_barcodes_partial": "Disa barkode nuk mund të krijoheshin",
-  "lang_sl_missing_barcode_selected_count": "{count} produktet e zgjedhura nuk kanë barkod - etiketat do të printoheshin pa një të tillë."
+  "lang_sl_missing_barcode_selected_count": "{count} produktet e zgjedhura nuk kanë barkod - etiketat do të printoheshin pa një të tillë.",
+  "lang_sku_schemes_help": "Një model i paracaktuar i biznesit zbatohet për çdo lloj artikulli. Shto një zëvendësim vetëm për një nënkategori ose lloj artikulli që vërtet ka nevojë për një model tjetër. Segmentet: kodi i llojit të artikullit {type},{brand},{colour},{size}, {seq:3} sekuenca e mbushur me zero dhe teksti konstant. Fushat e zbrazëta opsionale si Marka thjesht lihen jashtë SKU-së së krijuar - asnjëherë një vizë e dyfishuar. Shkronjat O dhe I nuk shfaqen kurrë në vlera të gjeneruara, kështu që një etiketë e printuar nuk ngatërrohet kurrë me shifrat 0 dhe 1. 16 karaktere janë udhëzime për skanimin e etiketave të dendura të barkodit, jo një kufi i vështirë: SKU-të më të gjata ende gjenerojnë, ruajnë dhe shesin. Kombinimet e gjata shkurtohen automatikisht dhe kërkimi në shitje gjen gjithmonë artikujt sipas emrit dhe kodit të barkut në çdo mënyrë.",
+  "lang_sku_blank_brand_example": "Marka e lënë bosh:{sku}- fushat bosh thjesht lihen jashtë, asnjëherë një vizë e dyfishuar.",
+  "lang_branch_item_types": "Llojet e artikujve në këtë degë",
+  "lang_item_type_delete_help": "Një lloj mund të fshihet vetëm kur asnjë artikull nuk e përdor atë. Numërimi pranë secilit lloj tregon se sa artikuj i referohen atij - në zero lloji është i sigurt për t'u hequr dhe heqja e tij nuk prek kurrë asnjë artikull.",
+  "lang_item_type_col_type": "Lloji i artikullit",
+  "lang_item_type_col_code": "Kodi",
+  "lang_item_type_col_items": "Artikujt që e përdorin atë",
+  "lang_item_types_load_failed": "Llojet e artikujve nuk mund të ngarkoheshin. Ju lutemi provoni përsëri.",
+  "lang_item_type_usage_count": "artikuj {count}",
+  "lang_item_type_in_use_hint": "Në përdorim - zhvendosni ose fshini së pari artikujt e tij.",
+  "lang_no_item_types_yet": "Nuk ka ende lloje artikujsh - vendosni katalogun e mësipërm ose futja i krijon ato.",
+  "lang_item_type_delete_confirm": "Të fshihet lloji i artikullit \"{name}\"? Asnjë artikull nuk e përdor atë. Kjo nuk prek asnjë artikull dhe ju mund ta shihni përsëri llojin më vonë.",
+  "lang_item_type_delete_failed": "Lloji i artikullit nuk mund të fshihej.",
+  "lang_item_type_deleted": "Lloji i artikullit u fshi."
 }

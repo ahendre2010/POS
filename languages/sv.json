@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Underkategori",
   "lang_setup_categories_note": "Välj varje bransch du har i lager. Expandera en för att se objekttyperna som den frön. Välj ett artikelkodmönster för verksamheten; lägg till ett undantag endast när en linje verkligen behöver ett.",
   "lang_sku_scheme_default_note": "Affärsstandarden gäller där det inte finns någon aktiv åsidosättning. Att spara validerar mallen; en oanvändbar nekas.",
-  "lang_sku_schemes_help": "Ett affärsstandardmönster gäller för varje artikeltyp. Lägg till en åsidosättning endast för en underkategori eller objekttyp som verkligen behöver ett annat mönster. Segment:{type}objekttypskod,{brand},{colour},{size}, {seq:3} den nollstoppade sekvensen och konstant text. Bokstäverna O och I visas aldrig i genererade värden, så en utskriven tagg förväxlas aldrig med siffrorna 0 och 1. Behåll resultatet på 16 tecken eller färre.",
   "lang_bulk_not_negative": "kan inte vara negativ",
   "lang_intake_supplier_blocking": "Välj en leverantör för denna batch innan du binder dig - en inköpsorder kan inte sparas utan en.",
   "lang_po_receive_margin": "Marginal % på kostnad - föreslår försäljningspriser",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Det gick inte att generera streckkoderna. Försök igen.",
   "lang_sl_generate_barcodes_hint": "Interna streckkoder skrivs på produkterna så att varje framtida utskrift och skanning hittar dem.",
   "lang_sl_generate_barcodes_partial": "Vissa streckkoder kunde inte genereras",
-  "lang_sl_missing_barcode_selected_count": "{count} valda produkt(er) har ingen streckkod - etiketter skulle skrivas ut utan en."
+  "lang_sl_missing_barcode_selected_count": "{count} valda produkt(er) har ingen streckkod - etiketter skulle skrivas ut utan en.",
+  "lang_sku_schemes_help": "Ett affärsstandardmönster gäller för varje artikeltyp. Lägg till en åsidosättning endast för en underkategori eller objekttyp som verkligen behöver ett annat mönster. Segment:{type}objekttypskod,{brand},{colour},{size}, {seq:3} den nollstoppade sekvensen och konstant text. Tomma valfria fält som Brand lämnas helt enkelt utanför den genererade SKU:n - aldrig ett dubbelt streck. Bokstäverna O och I visas aldrig i genererade värden, så en utskriven tagg förväxlas aldrig med siffrorna 0 och 1. 16 tecken är skanningsvägledning för täta streckkodsetiketter, inte en hård gräns: längre SKU:er genererar, sparar och säljer fortfarande. Långa kombinationer förkortas automatiskt, och reasökning hittar alltid artiklar med namn och streckkod oavsett.",
+  "lang_sku_blank_brand_example": "Varumärke lämnas tomma:{sku}- tomma fält utelämnas helt enkelt, aldrig ett dubbelt streck.",
+  "lang_branch_item_types": "Artiklar i denna gren",
+  "lang_item_type_delete_help": "En typ kan bara tas bort när inga objekt använder den. Antalet bredvid varje typ visar hur många objekt som refererar till den - vid noll är typen säker att ta bort, och att ta bort den berör aldrig något objekt.",
+  "lang_item_type_col_type": "Artikeltyp",
+  "lang_item_type_col_code": "Koda",
+  "lang_item_type_col_items": "Föremål som använder den",
+  "lang_item_types_load_failed": "Det gick inte att läsa in objekttyperna. Försök igen.",
+  "lang_item_type_usage_count": "{count} objekt",
+  "lang_item_type_in_use_hint": "Används - flytta eller ta bort dess objekt först.",
+  "lang_no_item_types_yet": "Inga objekttyper ännu - se katalogen ovan eller intag skapar dem.",
+  "lang_item_type_delete_confirm": "Ta bort objekttypen \"{name}\"? Inga föremål använder det. Detta rör inte något objekt, och du kan se typen igen senare.",
+  "lang_item_type_delete_failed": "Det gick inte att ta bort objekttypen.",
+  "lang_item_type_deleted": "Objekttyp raderad."
 }

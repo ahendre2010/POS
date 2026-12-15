@@ -5793,7 +5793,6 @@
   "lang_subcategory_title": "하위 카테고리",
   "lang_setup_categories_note": "보유하고 있는 모든 사업 분야를 선택하세요. 하나를 확장하여 해당 항목 유형을 확인하세요. 사업체에 대한 하나의 품목 코드 패턴을 선택하십시오. 행에 정말로 필요한 경우에만 예외를 추가하십시오.",
   "lang_sku_scheme_default_note": "활성 재정의가 없는 경우에는 비즈니스 기본값이 적용됩니다. 저장하면 템플릿이 검증됩니다. 사용할 수 없는 것은 거부됩니다.",
-  "lang_sku_schemes_help": "하나의 비즈니스 기본 패턴이 모든 항목 유형에 적용됩니다. 실제로 다른 패턴이 필요한 하위 카테고리 또는 항목 유형에 대해서만 재정의를 추가하세요. 세그먼트:{type}항목 유형 코드,{brand},{colour},{size}, {seq:3} 0으로 채워진 시퀀스 및 상수 텍스트. 문자 O와 I는 생성된 값에 나타나지 않으므로 인쇄된 태그는 숫자 0과 1과 혼동되지 않습니다. 결과를 16자 이하로 유지하십시오.",
   "lang_bulk_not_negative": "음수가 될 수 없다",
   "lang_intake_supplier_blocking": "커밋하기 전에 이 배치에 대한 공급자를 선택하십시오. 공급자가 없으면 구매 주문을 저장할 수 없습니다.",
   "lang_po_receive_margin": "비용 마진 % - 판매 가격 제안",
@@ -5823,5 +5822,19 @@
   "lang_sl_generate_barcodes_failed": "바코드를 생성할 수 없습니다. 다시 시도해 주세요.",
   "lang_sl_generate_barcodes_hint": "내부 바코드는 제품에 기록되어 향후 인쇄 및 스캔할 때마다 해당 바코드를 찾을 수 있습니다.",
   "lang_sl_generate_barcodes_partial": "일부 바코드를 생성할 수 없습니다.",
-  "lang_sl_missing_barcode_selected_count": "{count} 선택한 제품에는 바코드가 없습니다. 바코드가 없으면 라벨이 인쇄됩니다."
+  "lang_sl_missing_barcode_selected_count": "{count} 선택한 제품에는 바코드가 없습니다. 바코드가 없으면 라벨이 인쇄됩니다.",
+  "lang_sku_schemes_help": "하나의 비즈니스 기본 패턴이 모든 항목 유형에 적용됩니다. 실제로 다른 패턴이 필요한 하위 카테고리 또는 항목 유형에 대해서만 재정의를 추가하세요. 세그먼트:{type}항목 유형 코드,{brand},{colour},{size}, {seq:3} 0으로 채워진 시퀀스 및 상수 텍스트. 브랜드와 같은 빈 선택 필드는 생성된 SKU에서 제외되며 이중 대시가 표시되지 않습니다. 문자 O와 I는 생성된 값에 나타나지 않으므로 인쇄된 태그는 숫자 0과 1과 혼동되지 않습니다. 16자는 엄격한 제한이 아닌 조밀한 바코드 라벨에 대한 스캔 지침입니다. 더 긴 SKU는 여전히 생성, 저장 및 판매됩니다. 긴 조합은 자동으로 단축되며 판매 검색에서는 항상 이름과 바코드를 기준으로 항목을 찾습니다.",
+  "lang_sku_blank_brand_example": "브랜드 왼쪽 공백:{sku}- 공백 필드는 단순히 생략되며 이중 대시는 사용되지 않습니다.",
+  "lang_branch_item_types": "이 지점의 품목 유형",
+  "lang_item_type_delete_help": "유형을 사용하는 항목이 없는 경우에만 유형을 삭제할 수 있습니다. 각 유형 옆의 개수는 해당 유형을 참조하는 항목 수를 보여줍니다. 0이면 유형을 제거해도 안전하며 제거해도 항목에 영향을 주지 않습니다.",
+  "lang_item_type_col_type": "품목 유형",
+  "lang_item_type_col_code": "암호",
+  "lang_item_type_col_items": "사용하는 아이템",
+  "lang_item_types_load_failed": "항목 유형을 로드할 수 없습니다. 다시 시도해 주세요.",
+  "lang_item_type_usage_count": "{count} 항목",
+  "lang_item_type_in_use_hint": "사용 중 - 해당 항목을 먼저 이동하거나 삭제하세요.",
+  "lang_no_item_types_yet": "아직 항목 유형이 없습니다. 위의 카탈로그를 시드하거나 섭취하여 항목을 생성합니다.",
+  "lang_item_type_delete_confirm": "항목 유형 \"{name}\"을 삭제하시겠습니까? 사용하는 아이템이 없습니다. 이는 어떤 항목에도 영향을 주지 않으며 나중에 유형을 다시 시드할 수 있습니다.",
+  "lang_item_type_delete_failed": "항목 유형을 삭제할 수 없습니다.",
+  "lang_item_type_deleted": "항목 유형이 삭제되었습니다."
 }

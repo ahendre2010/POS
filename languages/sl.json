@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Podkategorija",
   "lang_setup_categories_note": "Izberite vsako poslovno linijo, ki jo imate. Razširite enega, da si ogledate vrste elementov, ki jih seme. Izberite en vzorec kode artikla za podjetje; dodajte izjemo le, če jo vrstica resnično potrebuje.",
   "lang_sku_scheme_default_note": "Poslovna privzeta vrednost velja povsod, kjer ni aktivne preglasitve. Shranjevanje potrdi predlogo; neuporabnega zavrnejo.",
-  "lang_sku_schemes_help": "En poslovni privzeti vzorec velja za vsako vrsto artikla. Dodajte preglasitev samo za podkategorijo ali vrsto predmeta, ki resnično potrebuje drugačen vzorec. Segmenti: koda vrste postavke {type}, {brand}, {colour}, {size}, {seq:3} zaporedje z ničlami ​​in konstantno besedilo. Črki O in I se nikoli ne pojavita v ustvarjenih vrednostih, zato se natisnjena oznaka nikoli ne zamenja s števkama 0 in 1. Rezultat naj bo dolg 16 znakov ali manj.",
   "lang_bulk_not_negative": "ne more biti negativna",
   "lang_intake_supplier_blocking": "Izberite dobavitelja za to serijo, preden se zavežete – naročila ni mogoče shraniti brez njega.",
   "lang_po_receive_margin": "Marža % na stroške - predlaga prodajne cene",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Ni bilo mogoče ustvariti črtnih kod. prosim poskusite ponovno",
   "lang_sl_generate_barcodes_hint": "Notranje črtne kode so zapisane na izdelkih, tako da jih najde vsak prihodnji tisk in skeniranje.",
   "lang_sl_generate_barcodes_partial": "Nekaterih črtnih kod ni bilo mogoče ustvariti",
-  "lang_sl_missing_barcode_selected_count": "{count} selected product(s) have no barcode - labels would print without one."
+  "lang_sl_missing_barcode_selected_count": "{count} selected product(s) have no barcode - labels would print without one.",
+  "lang_sku_schemes_help": "En poslovni privzeti vzorec velja za vsako vrsto artikla. Dodajte preglasitev samo za podkategorijo ali vrsto predmeta, ki resnično potrebuje drugačen vzorec. Segmenti: koda vrste postavke {type}, {brand}, {colour}, {size}, {seq:3} zaporedje z ničlami ​​in konstantno besedilo. Prazna izbirna polja, kot je Blagovna znamka, preprosto izpustimo iz ustvarjene SKU – nikoli podvojenega pomišljaja. Črki O in I se nikoli ne pojavita v ustvarjenih vrednostih, zato natisnjene oznake nikoli ne zamenjamo s števkama 0 in 1. 16 znakov je navodilo za skeniranje za goste nalepk s črtno kodo in ne stroga omejitev: daljše SKU-je še vedno ustvarjajo, shranjujejo in prodajajo. Dolge kombinacije se samodejno skrajšajo, iskanje po prodaji pa tako ali tako vedno najde artikle po imenu in črtni kodi.",
+  "lang_sku_blank_brand_example": "Blagovna znamka ostane prazna:{sku}- prazna polja so preprosto izpuščena, nikoli podvojeni pomišljaj.",
+  "lang_branch_item_types": "Vrste artiklov v tej veji",
+  "lang_item_type_delete_help": "Vrsto je mogoče izbrisati le, če je ne uporablja noben element. Število poleg vsake vrste kaže, koliko elementov se nanjo nanaša - pri nič je vrsto varno odstraniti, odstranitev pa se nikoli ne dotakne nobenega predmeta.",
+  "lang_item_type_col_type": "Vrsta predmeta",
+  "lang_item_type_col_code": "Koda",
+  "lang_item_type_col_items": "Predmeti, ki ga uporabljajo",
+  "lang_item_types_load_failed": "Ni bilo mogoče naložiti vrst elementov. prosim poskusite ponovno",
+  "lang_item_type_usage_count": "{count} predmetov",
+  "lang_item_type_in_use_hint": "V uporabi – najprej premaknite ali izbrišite njegove elemente.",
+  "lang_no_item_types_yet": "Ni še nobenih vrst elementov – vnesite zgornji katalog ali jih ustvari intake.",
+  "lang_item_type_delete_confirm": "Želite izbrisati vrsto predmeta \"{name}\"? Noben predmet ga ne uporablja. To se ne dotakne nobenega elementa in vrsto lahko pozneje znova vnesete.",
+  "lang_item_type_delete_failed": "Vrste predmeta ni bilo mogoče izbrisati.",
+  "lang_item_type_deleted": "Vrsta artikla izbrisana."
 }

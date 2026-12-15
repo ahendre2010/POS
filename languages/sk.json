@@ -5790,7 +5790,6 @@
   "lang_subcategory_title": "Podkategória",
   "lang_setup_categories_note": "Vyberte si každý druh podnikania, ktorý máte na sklade. Rozbalením jedného zobrazíte typy položiek, ktoré nasadzuje. Vyberte jeden vzor kódu položky pre firmu; pridať výnimku iba vtedy, keď ju riadok skutočne potrebuje.",
   "lang_sku_scheme_default_note": "Obchodné predvolené nastavenie platí vždy, keď neexistuje žiadne aktívne prepísanie. Uložením sa šablóna overí; nepoužiteľný je odmietnutý.",
-  "lang_sku_schemes_help": "Jeden obchodný predvolený vzor platí pre každý typ položky. Prepísanie pridajte len pre podkategóriu alebo typ položky, ktorý skutočne potrebuje iný vzor. Segmenty:{type}kód typu položky, {brand}, {colour}, {size}, {seq:3} sekvencia s nulami a konštantný text. Písmená O a I sa nikdy nezobrazujú vo vygenerovaných hodnotách, takže vytlačený štítok sa nikdy nezamieňa s číslicami 0 a 1. Výsledok ponechajte na 16 alebo menej znakov.",
   "lang_bulk_not_negative": "nemôže byť negatívny",
   "lang_intake_supplier_blocking": "Pred potvrdením vyberte dodávateľa pre túto dávku - bez neho nie je možné objednávku uložiť.",
   "lang_po_receive_margin": "Marža % z nákladov – navrhuje predajné ceny",
@@ -5820,5 +5819,19 @@
   "lang_sl_generate_barcodes_failed": "Čiarové kódy sa nepodarilo vygenerovať. Skúste to znova.",
   "lang_sl_generate_barcodes_hint": "Vnútorné čiarové kódy sú napísané na produkty, takže každý budúci výtlačok a sken ich nájde.",
   "lang_sl_generate_barcodes_partial": "Niektoré čiarové kódy sa nepodarilo vygenerovať",
-  "lang_sl_missing_barcode_selected_count": "{count} vybrané produkty nemajú čiarový kód – štítky by sa bez neho tlačili."
+  "lang_sl_missing_barcode_selected_count": "{count} vybrané produkty nemajú čiarový kód – štítky by sa bez neho tlačili.",
+  "lang_sku_schemes_help": "Jeden obchodný predvolený vzor platí pre každý typ položky. Prepísanie pridajte len pre podkategóriu alebo typ položky, ktorý skutočne potrebuje iný vzor. Segmenty:{type}kód typu položky, {brand}, {colour}, {size}, {seq:3} sekvencia s nulami a konštantný text. Prázdne voliteľné polia, ako napríklad Značka, sú z vygenerovaného SKU jednoducho vynechané – nikdy nie dvojitá pomlčka. Písmená O a I sa nikdy nezobrazujú vo vygenerovaných hodnotách, takže vytlačený štítok sa nikdy nezamieňa s číslicami 0 a 1. 16 znakov je návod na skenovanie pre husté štítky s čiarovým kódom, nie je to pevný limit: dlhšie SKU stále generujú, ukladajú a predávajú. Dlhé kombinácie sa automaticky skracujú a vyhľadávanie predaja vždy nájde položky podľa názvu a čiarového kódu v oboch smeroch.",
+  "lang_sku_blank_brand_example": "Značka ponechaná prázdna:{sku}- prázdne polia sú jednoducho vynechané, nikdy nie dvojitá pomlčka.",
+  "lang_branch_item_types": "Typy položiek v tejto vetve",
+  "lang_item_type_delete_help": "Typ je možné odstrániť iba vtedy, keď ho nepoužívajú žiadne položky. Počet vedľa každého typu ukazuje, koľko položiek naň odkazuje – pri nule je možné typ bezpečne odstrániť a jeho odstránenie sa nikdy nedotkne žiadnej položky.",
+  "lang_item_type_col_type": "Typ položky",
+  "lang_item_type_col_code": "kód",
+  "lang_item_type_col_items": "Položky, ktoré ho používajú",
+  "lang_item_types_load_failed": "Nepodarilo sa načítať typy položiek. Skúste to znova.",
+  "lang_item_type_usage_count": "{count} položky",
+  "lang_item_type_in_use_hint": "Používa sa - najprv presuňte alebo odstráňte jeho položky.",
+  "lang_no_item_types_yet": "Zatiaľ nie sú žiadne typy položiek - zadajte vyššie uvedený katalóg alebo ich vytvorí príjem.",
+  "lang_item_type_delete_confirm": "Odstrániť typ položky \"{name}\"? Nevyužívajú ho žiadne položky. Toto sa nedotkne žiadnej položky a typ môžete znova zadať neskôr.",
+  "lang_item_type_delete_failed": "Nepodarilo sa odstrániť typ položky.",
+  "lang_item_type_deleted": "Typ položky bol odstránený."
 }

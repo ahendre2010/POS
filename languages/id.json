@@ -5871,7 +5871,6 @@
   "lang_subcategory_title": "Subkategori",
   "lang_setup_categories_note": "Pilih setiap lini bisnis yang Anda miliki. Perluas satu untuk melihat item mengetikkannya benih. Pilih satu pola kode item untuk bisnis; tambahkan pengecualian hanya ketika suatu baris benar-benar membutuhkannya.",
   "lang_sku_scheme_default_note": "Default bisnis berlaku jika tidak ada penggantian aktif. Menyimpan memvalidasi templat; yang tidak dapat digunakan ditolak.",
-  "lang_sku_schemes_help": "Satu pola default bisnis berlaku untuk setiap jenis item. Tambahkan penggantian hanya untuk subkategori atau jenis item yang benar-benar memerlukan pola berbeda. Segmen: kode tipe item {type},{brand},{colour},{size}, {seq:3} urutan dengan bantalan nol, dan teks konstan. Huruf O dan I tidak pernah muncul dalam nilai yang dihasilkan, sehingga tag yang dicetak tidak pernah tertukar dengan angka 0 dan 1. Jaga agar hasilnya tetap 16 karakter atau kurang.",
   "lang_bulk_not_negative": "tidak boleh negatif",
   "lang_intake_supplier_blocking": "Pilih pemasok untuk batch ini sebelum melakukan - pesanan pembelian tidak dapat disimpan tanpa pemasok.",
   "lang_po_receive_margin": "Margin% biaya - menyarankan harga jual",
@@ -5901,5 +5900,19 @@
   "lang_sl_generate_barcodes_failed": "Tidak dapat membuat kode batang. Silakan coba lagi.",
   "lang_sl_generate_barcodes_hint": "Kode batang internal ditulis pada produk sehingga setiap pencetakan dan pemindaian di masa mendatang dapat menemukannya.",
   "lang_sl_generate_barcodes_partial": "Beberapa kode batang tidak dapat dibuat",
-  "lang_sl_missing_barcode_selected_count": "{count} produk yang dipilih tidak memiliki kode batang - label akan tercetak tanpa kode batang."
+  "lang_sl_missing_barcode_selected_count": "{count} produk yang dipilih tidak memiliki kode batang - label akan tercetak tanpa kode batang.",
+  "lang_sku_schemes_help": "Satu pola default bisnis berlaku untuk setiap jenis item. Tambahkan penggantian hanya untuk subkategori atau jenis item yang benar-benar memerlukan pola berbeda. Segmen: kode jenis item {type},{brand},{colour},{size}, {seq:3} urutan dengan bantalan nol, dan teks konstan. Bidang opsional kosong seperti Merek tidak disertakan dalam SKU yang dihasilkan - tidak pernah diberi tanda hubung ganda. Huruf O dan I tidak pernah muncul dalam nilai yang dihasilkan, sehingga tag yang dicetak tidak pernah tertukar dengan angka 0 dan 1. 16 karakter merupakan panduan pemindaian untuk label kode batang yang padat, bukan batasan yang tegas: SKU yang lebih panjang masih menghasilkan, menyimpan, dan menjual. Kombinasi panjang dipersingkat secara otomatis, dan pencarian penjualan selalu menemukan item berdasarkan nama dan kode batang.",
+  "lang_sku_blank_brand_example": "Merek dibiarkan kosong:{sku}- bidang kosong dibiarkan begitu saja, tidak pernah diberi tanda hubung dua kali lipat.",
+  "lang_branch_item_types": "Jenis item di cabang ini",
+  "lang_item_type_delete_help": "Suatu jenis hanya dapat dihapus jika tidak ada item yang menggunakannya. Hitungan di samping setiap jenis menunjukkan berapa banyak item yang mereferensikannya - jika nol, jenis tersebut aman untuk dihapus, dan menghapusnya tidak akan pernah menyentuh item apa pun.",
+  "lang_item_type_col_type": "Jenis barang",
+  "lang_item_type_col_code": "Kode",
+  "lang_item_type_col_items": "Barang yang menggunakannya",
+  "lang_item_types_load_failed": "Tidak dapat memuat jenis item. Silakan coba lagi.",
+  "lang_item_type_usage_count": "item {count}",
+  "lang_item_type_in_use_hint": "Sedang digunakan - pindahkan atau hapus itemnya terlebih dahulu.",
+  "lang_no_item_types_yet": "Belum ada jenis item - masukkan katalog di atas atau masukan yang membuatnya.",
+  "lang_item_type_delete_confirm": "Hapus jenis item \"{name}\"? Tidak ada item yang menggunakannya. Ini tidak menyentuh item apa pun, dan Anda dapat menyemai jenisnya lagi nanti.",
+  "lang_item_type_delete_failed": "Tidak dapat menghapus jenis item.",
+  "lang_item_type_deleted": "Jenis item dihapus."
 }

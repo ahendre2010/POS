@@ -72,7 +72,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 ## 3. SKU schemes and template generation
 
 - **Architecture grade: C** - template rendering and installation-local sequence persistence are separate focused modules, but the scheme service still orchestrates seeding, tenant reads, generation, permission checks and route handlers; lazy singleton catalog access and hidden database state make isolated testing harder.
-- **Purpose:** one branch/business-default SKU template such as `{type}-{brand}-{colour}-{size}-{seq:3}` with explicit item-type or subcategory overrides, installation-local sequence lanes, collision burn-and-retry, and explicit operator consent before a generated SKU fills a blank field.
+- **Purpose:** one branch/business-default SKU template such as `{type}-{brand}-{colour}-{size}-{seq:3}` with explicit item-type or subcategory overrides, installation-local sequence lanes, collision burn-and-retry, blank-attribute segment collapse with a settings preview, adaptive generation-time compression toward the 16-character scanning guidance (never rewriting generated SKUs), and explicit operator consent before a generated SKU fills a blank field.
 - **Files owned:**
   - specification: [specs/sku-schemes.md](specs/sku-schemes.md) (`SKU-###`)
   - `api/src/services/sku-schemes.js`
@@ -95,7 +95,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Permissions and routes:** `GET /api/items/skuSchemes` requires item read; `POST /api/items/skuSchemes`, `PUT /api/items/skuSchemes/:id`, and `DELETE /api/items/skuSchemes/:id` require branch write; `POST /api/items/generate-sku`, `POST /api/items/generate-barcodes`, and `POST /api/items/repair-legacy-skus` require item write. The isolated router is deliberately mounted before the legacy parameterised `/items/:id` route.
 - **External dependencies:** MongoDB only. No external package or service.
 - **Upstream files touched:** routes index/migration index, item settings UI, intake UIs, sync collection manifest and translation catalogs.
-- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/generation-chain.test.js`, `tests/setup-item-types-attributes.test.js`, `tests/catalog-seeding-settings.test.js`, `tests/purchase-intake-sku.test.js`.
+- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs` (including the round-7 blank-collapse, compression and sale-search-field tests), `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/generation-chain.test.js`, `tests/setup-item-types-attributes.test.js`, `tests/catalog-seeding-settings.test.js`, `tests/purchase-intake-sku.test.js`.
 - **Known limitations / maintenance notes:**
   - Migration 005 creates best-effort unique indexes and collapses legacy duplicates; inspect production/index build failures before assuming the backstop exists.
   - Concurrent seeding can still hit duplicate-key errors because insert conflicts are not converted to re-reads.
@@ -120,10 +120,10 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `item_types` (`branch`): type records with variant fields, HSN and GST rule metadata.
   - `sku_schemes` (`branch`) are written separately by the wizard/settings scheme service as one business default plus explicit overrides; catalog seeding never copies templates onto item types.
 - **Settings introduced:** Inventory Settings -> Business types/catalog seeding tree. No independent feature switch; applying a selected subcategory is the operator action.
-- **Permissions and routes:** authenticated `GET /api/setup/catalog` and `/item-types`; `POST /api/setup/seed-catalog` requires branch write. The unauthenticated install copy is only the static menu (`GET /api/install/catalog`).
+- **Permissions and routes:** authenticated `GET /api/setup/catalog` and `/item-types` (the latter now carrying per-type `usage_count`); `POST /api/setup/seed-catalog` requires branch write; `DELETE /api/setup/item-types/:id` (`BC-008`) requires branch write, soft-deletes only zero-usage types inside the write lock and refuses in-use rows with HTTP 409 naming the count. The unauthenticated install copy is only the static menu (`GET /api/install/catalog`).
 - **External dependencies:** static committed JSON and MongoDB. The taxonomy itself has no live external dependency.
 - **Upstream files touched:** setup controller/routes are new; item settings UI, settings page, install wizard and translations consume it.
-- **Test coverage pointers:** `api/tests/business-catalog.integration.cjs`, `tests/catalog-seeding-settings.test.js`, `tests/setup-item-types-attributes.test.js`.
+- **Test coverage pointers:** `api/tests/business-catalog.integration.cjs`, `tests/catalog-seeding-settings.test.js`, `tests/setup-item-types-attributes.test.js`, `tests/item-type-delete.test.js`.
 - **Known limitations / maintenance notes:**
   - Seeding is additive and case-insensitive by name; renamed operator records are deliberately respected.
   - Seeding is not transactional, though `GET /api/setup/catalog` now checks branch-wide type presence and reports `newTypesAvailable`/`newTypeCount` so partial or version-expanded seeds remain selectable for additive completion.

@@ -5793,7 +5793,6 @@
   "lang_subcategory_title": "Alt kategori",
   "lang_setup_categories_note": "Stokladığınız her iş kolunu seçin. Eklendiği öğe türlerini görmek için birini genişletin. İşletme için bir ürün kodu modeli seçin; yalnızca bir satırın gerçekten bir istisnaya ihtiyacı olduğunda bir istisna ekleyin.",
   "lang_sku_scheme_default_note": "İş varsayılanı, etkin bir geçersiz kılmanın bulunmadığı durumlarda geçerlidir. Kaydetme şablonu doğrular; Kullanılamaz olan reddedilir.",
-  "lang_sku_schemes_help": "Her öğe türü için bir iş varsayılan modeli geçerlidir. Yalnızca gerçekten farklı bir kalıba ihtiyaç duyan bir alt kategori veya öğe türü için geçersiz kılma ekleyin. Segmentler:{type}öğe türü kodu,{brand},{colour},{size}, {seq:3} sıfır dolgulu dizi ve sabit metin. O ve I harfleri oluşturulan değerlerde hiçbir zaman görünmez, bu nedenle yazdırılan etiket hiçbir zaman 0 ve 1 rakamlarıyla karıştırılmaz. Sonucu 16 karakter veya daha az tutun.",
   "lang_bulk_not_negative": "negatif olamaz",
   "lang_intake_supplier_blocking": "Taahhüt etmeden önce bu parti için bir tedarikçi seçin; bir satınalma siparişi, bu olmadan kaydedilemez.",
   "lang_po_receive_margin": "Maliyet marjı yüzdesi - satış fiyatları önerir",
@@ -5823,5 +5822,19 @@
   "lang_sl_generate_barcodes_failed": "Barkodlar oluşturulamadı. Lütfen tekrar deneyin.",
   "lang_sl_generate_barcodes_hint": "Dahili barkodlar ürünlerin üzerine yazılır, böylece gelecekteki her baskı ve taramada bu barkodlar bulunur.",
   "lang_sl_generate_barcodes_partial": "Bazı barkodlar oluşturulamadı",
-  "lang_sl_missing_barcode_selected_count": "{count} seçilen ürün(ler)in barkodu yok; etiketler barkod olmadan yazdırılır."
+  "lang_sl_missing_barcode_selected_count": "{count} seçilen ürün(ler)in barkodu yok; etiketler barkod olmadan yazdırılır.",
+  "lang_sku_schemes_help": "Her öğe türü için bir iş varsayılan modeli geçerlidir. Yalnızca gerçekten farklı bir kalıba ihtiyaç duyan bir alt kategori veya öğe türü için geçersiz kılma ekleyin. Segmentler:{type}öğe türü kodu,{brand},{colour},{size}, {seq:3} sıfır dolgulu dizi ve sabit metin. Marka gibi isteğe bağlı boş alanlar, oluşturulan SKU'nun dışında bırakılır; asla çift çizgi yoktur. O ve I harfleri oluşturulan değerlerde hiçbir zaman görünmez, dolayısıyla yazdırılan bir etiket hiçbir zaman 0 ve 1 rakamlarıyla karıştırılmaz. 16 karakter, sıkı bir sınır değil, yoğun barkod etiketleri için tarama kılavuzudur: daha uzun SKU'lar yine de oluşturulur, kaydedilir ve satılır. Uzun kombinasyonlar otomatik olarak kısaltılır ve indirimli arama her iki durumda da ürünleri her zaman ada ve barkoda göre bulur.",
+  "lang_sku_blank_brand_example": "Marka boş bırakıldı:{sku}- boş alanlar basitçe atlanır, asla çift çizgi yoktur.",
+  "lang_branch_item_types": "Bu daldaki öğe türleri",
+  "lang_item_type_delete_help": "Bir tür yalnızca hiçbir öğe onu kullanmadığında silinebilir. Her türün yanındaki sayım, ona kaç öğenin referans verdiğini gösterir; sıfırda türün kaldırılması güvenlidir ve kaldırılması hiçbir öğeye dokunmaz.",
+  "lang_item_type_col_type": "Öğe türü",
+  "lang_item_type_col_code": "Kod",
+  "lang_item_type_col_items": "Bunu kullanan öğeler",
+  "lang_item_types_load_failed": "Öğe türleri yüklenemedi. Lütfen tekrar deneyin.",
+  "lang_item_type_usage_count": "{count} öğeleri",
+  "lang_item_type_in_use_hint": "Kullanımda - önce öğelerini taşıyın veya silin.",
+  "lang_no_item_types_yet": "Henüz öğe türü yok - yukarıdaki kataloğun tohumunu alın veya bunları oluşturun.",
+  "lang_item_type_delete_confirm": "\"{name}\" öğe türü silinsin mi? Hiçbir öğe bunu kullanmıyor. Bu, herhangi bir öğeye dokunmaz ve türü daha sonra tekrar tohumlayabilirsiniz.",
+  "lang_item_type_delete_failed": "Öğe türü silinemedi.",
+  "lang_item_type_deleted": "Öğe türü silindi."
 }

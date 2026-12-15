@@ -5871,7 +5871,6 @@
   "lang_subcategory_title": "Kitengo kidogo",
   "lang_setup_categories_note": "Chagua kila biashara unayohifadhi. Panua moja ili kuona kipengee kinatia mbegu. Chagua muundo wa msimbo wa bidhaa kwa biashara; ongeza ubaguzi tu wakati mstari unahitaji moja kwa kweli.",
   "lang_sku_scheme_default_note": "Chaguomsingi la biashara hutumika popote pale ambapo hakuna ubatilishaji unaoendelea. Kuhifadhi kunathibitisha kiolezo; isiyotumika inakataliwa.",
-  "lang_sku_schemes_help": "Mchoro mmoja chaguomsingi wa biashara hutumika kwa kila aina ya bidhaa. Ongeza ubatilishaji wa kitengo kidogo au aina ya kipengee ambacho kinahitaji mchoro tofauti kikweli. Sehemu: msimbo wa aina ya kipengee {type},{brand},{colour},{size}, {seq:3} mfuatano wa vipengee sifuri, na maandishi yasiyobadilika. Herufi O na mimi hazionekani kamwe katika thamani zinazozalishwa, kwa hivyo lebo iliyochapishwa haichanganyikiwi na tarakimu 0 na 1. Weka matokeo katika herufi 16 au chache zaidi.",
   "lang_bulk_not_negative": "haiwezi kuwa hasi",
   "lang_intake_supplier_blocking": "Chagua mtoa huduma wa kundi hili kabla ya kujitoa - agizo la ununuzi haliwezi kuhifadhiwa bila moja.",
   "lang_po_receive_margin": "Kiwango cha asilimia kwa gharama - inapendekeza bei za kuuza",
@@ -5901,5 +5900,19 @@
   "lang_sl_generate_barcodes_failed": "Haikuweza kuzalisha misimbopau. Tafadhali jaribu tena.",
   "lang_sl_generate_barcodes_hint": "Misimbo pau ya ndani huandikwa kwenye bidhaa ili kila uchapishaji na uchanganuzi wa siku zijazo uzipate.",
   "lang_sl_generate_barcodes_partial": "Baadhi ya misimbopau haikuweza kuzalishwa",
-  "lang_sl_missing_barcode_selected_count": "Bidhaa{count}zilizochaguliwa hazina msimbo pau - lebo zinaweza kuchapishwa bila moja."
+  "lang_sl_missing_barcode_selected_count": "Bidhaa{count}zilizochaguliwa hazina msimbo pau - lebo zinaweza kuchapishwa bila moja.",
+  "lang_sku_schemes_help": "Mchoro mmoja chaguomsingi wa biashara hutumika kwa kila aina ya bidhaa. Ongeza ubatilishaji wa kitengo kidogo au aina ya kipengee ambacho kinahitaji mchoro tofauti kikweli. Sehemu: msimbo wa aina ya kipengee {type},{brand},{colour},{size}, {seq:3} mfuatano wa vipengee sifuri, na maandishi yasiyobadilika. Sehemu tupu za hiari kama vile Chapa zimeachwa nje ya SKU iliyotengenezwa - kamwe sio deshi iliyoongezwa mara mbili. Herufi O na mimi hazionekani katika thamani zinazozalishwa, kwa hivyo lebo iliyochapishwa haichanganyikiwi na tarakimu 0 na 1. Herufi 16 ni mwongozo wa kuchanganua kwa lebo mnene za msimbo pau, sio kikomo kigumu: SKU ndefu bado zinazalisha, kuhifadhi na kuuza. Michanganyiko mirefu hufupishwa kiotomatiki, na utafutaji wa mauzo hupata bidhaa kila mara kwa majina na msimbopau kwa njia yoyote ile.",
+  "lang_sku_blank_brand_example": "Chapa iliyoachwa wazi:{sku}- sehemu tupu zimeachwa nje, kamwe hazirudishwi mara mbili.",
+  "lang_branch_item_types": "Aina za vitu katika tawi hili",
+  "lang_item_type_delete_help": "Aina inaweza kufutwa tu wakati hakuna vipengee vinavyoitumia. Hesabu kando ya kila aina inaonyesha ni vipengee vingapi vinavyorejelea - kwa sifuri aina ni salama kuondolewa, na kuiondoa hakugusi kitu chochote.",
+  "lang_item_type_col_type": "Aina ya kipengee",
+  "lang_item_type_col_code": "Kanuni",
+  "lang_item_type_col_items": "Vipengee vinavyotumia",
+  "lang_item_types_load_failed": "Haikuweza kupakia aina za vipengee. Tafadhali jaribu tena.",
+  "lang_item_type_usage_count": "vitu {count}",
+  "lang_item_type_in_use_hint": "Inatumika - sogeza au ufute vipengee vyake kwanza.",
+  "lang_no_item_types_yet": "Bado hakuna aina za vipengee - weka katalogi hapo juu au ulaji huunda.",
+  "lang_item_type_delete_confirm": "Ungependa kufuta aina ya kipengee \"{name}\"? Hakuna vitu vinavyotumia. Hii haigusi kipengee chochote, na unaweza kuweka aina tena baadaye.",
+  "lang_item_type_delete_failed": "Haikuweza kufuta aina ya kipengee.",
+  "lang_item_type_deleted": "Aina ya kipengee imefutwa."
 }

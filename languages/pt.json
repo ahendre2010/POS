@@ -5871,7 +5871,6 @@
   "lang_subcategory_title": "Subcategoria",
   "lang_setup_categories_note": "Escolha cada linha de negócios que você possui. Expanda um para ver os tipos de itens que ele semeia. Escolha um padrão de código de item para o negócio; adicione uma exceção somente quando uma linha realmente precisar de uma.",
   "lang_sku_scheme_default_note": "O padrão comercial se aplica sempre que não existir nenhuma substituição ativa. Salvar valida o modelo; um inutilizável é recusado.",
-  "lang_sku_schemes_help": "Um padrão comercial padrão se aplica a cada tipo de item. Adicione uma substituição apenas para uma subcategoria ou tipo de item que realmente precise de um padrão diferente. Segmentos: código do tipo de item {type},{brand},{colour},{size}, {seq:3} a sequência preenchida com zeros e texto constante. As letras O e I nunca aparecem nos valores gerados, portanto, uma tag impressa nunca é confundida com os dígitos 0 e 1. Mantenha o resultado com 16 caracteres ou menos.",
   "lang_bulk_not_negative": "não pode ser negativo",
   "lang_intake_supplier_blocking": "Escolha um fornecedor para este lote antes de confirmar - um pedido de compra não pode ser salvo sem ele.",
   "lang_po_receive_margin": "% de margem sobre o custo - sugere preços de venda",
@@ -5901,5 +5900,19 @@
   "lang_sl_generate_barcodes_failed": "Não foi possível gerar os códigos de barras. Por favor, tente novamente.",
   "lang_sl_generate_barcodes_hint": "Códigos de barras internos são gravados nos produtos para que cada impressão e digitalização futura os encontre.",
   "lang_sl_generate_barcodes_partial": "Alguns códigos de barras não puderam ser gerados",
-  "lang_sl_missing_barcode_selected_count": "{count} os produtos selecionados não possuem código de barras - as etiquetas seriam impressas sem ele."
+  "lang_sl_missing_barcode_selected_count": "{count} os produtos selecionados não possuem código de barras - as etiquetas seriam impressas sem ele.",
+  "lang_sku_schemes_help": "Um padrão comercial padrão se aplica a cada tipo de item. Adicione uma substituição apenas para uma subcategoria ou tipo de item que realmente precise de um padrão diferente. Segmentos: código do tipo de item {type},{brand},{colour},{size}, {seq:3} a sequência preenchida com zeros e texto constante. Campos opcionais em branco, como Marca, são simplesmente deixados de fora do SKU gerado – nunca um traço duplo. As letras O e I nunca aparecem nos valores gerados, portanto, uma etiqueta impressa nunca é confundida com os dígitos 0 e 1. 16 caracteres são uma orientação de leitura para etiquetas de código de barras densas, não um limite rígido: SKUs mais longos ainda geram, salvam e vendem. Combinações longas são encurtadas automaticamente e a pesquisa de vendas sempre encontra itens por nome e código de barras de qualquer maneira.",
+  "lang_sku_blank_brand_example": "Marca deixada em branco:{sku}- os campos em branco são simplesmente deixados de fora, nunca um traço duplo.",
+  "lang_branch_item_types": "Tipos de itens neste branch",
+  "lang_item_type_delete_help": "Um tipo só pode ser excluído quando nenhum item o utiliza. A contagem ao lado de cada tipo mostra quantos itens fazem referência a ele - em zero, o tipo pode ser removido com segurança e a remoção nunca afeta nenhum item.",
+  "lang_item_type_col_type": "Tipo de item",
+  "lang_item_type_col_code": "Código",
+  "lang_item_type_col_items": "Itens que usam",
+  "lang_item_types_load_failed": "Não foi possível carregar os tipos de itens. Por favor, tente novamente.",
+  "lang_item_type_usage_count": "itens {count}",
+  "lang_item_type_in_use_hint": "Em uso - mova ou exclua seus itens primeiro.",
+  "lang_no_item_types_yet": "Nenhum tipo de item ainda - crie o catálogo acima ou o Ingestão os cria.",
+  "lang_item_type_delete_confirm": "Excluir o tipo de item \"{name}\"? Nenhum item o utiliza. Isso não afeta nenhum item e você pode propagar o tipo novamente mais tarde.",
+  "lang_item_type_delete_failed": "Não foi possível excluir o tipo de item.",
+  "lang_item_type_deleted": "Tipo de item excluído."
 }

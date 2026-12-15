@@ -5793,7 +5793,6 @@
   "lang_subcategory_title": "Tiểu thể loại",
   "lang_setup_categories_note": "Chọn mọi ngành nghề kinh doanh mà bạn có. Mở rộng một cái để xem loại vật phẩm mà nó tạo ra. Chọn một mẫu mã mặt hàng cho doanh nghiệp; chỉ thêm một ngoại lệ khi một dòng thực sự cần một ngoại lệ.",
   "lang_sku_scheme_default_note": "Giá trị mặc định của doanh nghiệp sẽ áp dụng ở bất kỳ nơi nào không có ghi đè hoạt động nào tồn tại. Việc lưu xác thực mẫu; một cái không sử dụng được sẽ bị từ chối.",
-  "lang_sku_schemes_help": "Một mẫu mặc định của doanh nghiệp áp dụng cho mọi loại mặt hàng. Chỉ thêm ghi đè cho danh mục phụ hoặc loại mục thực sự cần mẫu khác. Các phân đoạn: mã loại mục {type},{brand},{colour},{size}, {seq:3} chuỗi không đệm và văn bản không đổi. Chữ cái O và I không bao giờ xuất hiện trong các giá trị được tạo nên thẻ được in không bao giờ bị nhầm lẫn với các chữ số 0 và 1. Giữ kết quả ở 16 ký tự trở xuống.",
   "lang_bulk_not_negative": "không thể âm",
   "lang_intake_supplier_blocking": "Chọn nhà cung cấp cho lô này trước khi cam kết - đơn đặt hàng không thể được lưu nếu không có nhà cung cấp.",
   "lang_po_receive_margin": "Tỷ lệ % trên chi phí - gợi ý giá bán",
@@ -5823,5 +5822,19 @@
   "lang_sl_generate_barcodes_failed": "Không thể tạo mã vạch. Vui lòng thử lại.",
   "lang_sl_generate_barcodes_hint": "Mã vạch bên trong được ghi lên sản phẩm để mỗi lần in và quét sau này đều tìm thấy chúng.",
   "lang_sl_generate_barcodes_partial": "Không thể tạo một số mã vạch",
-  "lang_sl_missing_barcode_selected_count": "(Các) sản phẩm được chọn{count}không có mã vạch - nhãn sẽ in mà không có mã vạch."
+  "lang_sl_missing_barcode_selected_count": "(Các) sản phẩm được chọn{count}không có mã vạch - nhãn sẽ in mà không có mã vạch.",
+  "lang_sku_schemes_help": "Một mẫu mặc định của doanh nghiệp áp dụng cho mọi loại mặt hàng. Chỉ thêm ghi đè cho danh mục phụ hoặc loại mục thực sự cần mẫu khác. Các phân đoạn: mã loại mục {type},{brand},{colour},{size}, {seq:3} chuỗi không đệm và văn bản không đổi. Các trường tùy chọn trống như Thương hiệu chỉ bị loại khỏi SKU được tạo - không bao giờ có dấu gạch ngang kép. Chữ O và I không bao giờ xuất hiện trong các giá trị được tạo, do đó thẻ được in không bao giờ bị nhầm lẫn với các chữ số 0 và 1. 16 ký tự là hướng dẫn quét cho nhãn mã vạch dày đặc, không phải giới hạn cứng: SKU dài hơn vẫn tạo, lưu và bán. Các kết hợp dài được rút ngắn tự động và tìm kiếm bán hàng luôn tìm thấy các mặt hàng theo tên và mã vạch.",
+  "lang_sku_blank_brand_example": "Thương hiệu để trống:{sku}- các trường trống chỉ bị bỏ trống, không bao giờ có dấu gạch ngang gấp đôi.",
+  "lang_branch_item_types": "Các loại vật phẩm trong nhánh này",
+  "lang_item_type_delete_help": "Một loại chỉ có thể bị xóa khi không có mục nào sử dụng nó. Số đếm bên cạnh mỗi loại cho biết có bao nhiêu mục tham chiếu đến nó - ở mức 0, loại này có thể xóa một cách an toàn và việc xóa nó sẽ không bao giờ chạm vào bất kỳ mục nào.",
+  "lang_item_type_col_type": "Loại mặt hàng",
+  "lang_item_type_col_code": "Mã số",
+  "lang_item_type_col_items": "Các mặt hàng sử dụng nó",
+  "lang_item_types_load_failed": "Không thể tải các loại mục. Vui lòng thử lại.",
+  "lang_item_type_usage_count": "vật phẩm {count}",
+  "lang_item_type_in_use_hint": "Đang sử dụng - di chuyển hoặc xóa các mục của nó trước.",
+  "lang_no_item_types_yet": "Chưa có loại vật phẩm nào - chọn danh mục ở trên hoặc lượng tiêu thụ tạo ra chúng.",
+  "lang_item_type_delete_confirm": "Xóa loại mục \"{name}\"? Không có mục nào sử dụng nó. Điều này không chạm vào bất kỳ mục nào và bạn có thể chọn lại loại đó sau.",
+  "lang_item_type_delete_failed": "Không thể xóa loại mục.",
+  "lang_item_type_deleted": "Loại mục đã bị xóa."
 }
