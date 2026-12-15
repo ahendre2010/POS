@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "تنظیمات شعبه در دسترس نیست قبل از بازگرداندن سهام، تازه کنید.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "محصولات آزمایشی و فروش مرتبط از جمله فروش مختلط حذف شده است. شما می توانید با محصولات خود شروع کنید.",
   "Enter a valid non-negative purchase rate.": "نرخ خرید غیر منفی معتبر را وارد کنید.",
-  "Purchase not found in this branch.": "خرید در این شعبه یافت نشد."
+  "Purchase not found in this branch.": "خرید در این شعبه یافت نشد.",
+  "Branch unavailable": "شعبه در دسترس نیست",
+  "Choose a valid number format.": "یک قالب عددی معتبر انتخاب کنید.",
+  "Company role administration required.": "مدیریت نقش شرکت الزامی است.",
+  "Company settings access required.": "دسترسی به تنظیمات شرکت مورد نیاز است.",
+  "Employee unavailable.": "کارمند در دسترس نیست",
+  "Invalid customer tax number": "شماره مالیات مشتری نامعتبر است",
+  "No matching catalog subcategories in the selection": "هیچ زیرمجموعه کاتالوگ منطبقی در انتخاب وجود ندارد",
+  "The item type was not found in this branch.": "نوع مورد در این شاخه یافت نشد.",
+  "The signed-in owner must remain active.": "مالک وارد شده باید فعال بماند.",
+  "This account is disabled.": "این حساب غیرفعال است.",
+  "This account or branch assignment requires the company owner.": "این حساب یا واگذاری شعبه به مالک شرکت نیاز دارد.",
+  "Your role cannot change goods receipts.": "نقش شما نمی تواند رسید کالا را تغییر دهد."
 }

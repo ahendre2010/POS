@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Nastavení větve není k dispozici. Obnovte před vrácením zásob.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo produkty a související prodeje byly odstraněny, včetně smíšeného prodeje. Můžete začít s vlastními produkty.",
   "Enter a valid non-negative purchase rate.": "Zadejte platnou nezápornou nákupní sazbu.",
-  "Purchase not found in this branch.": "Nákup nebyl nalezen v této pobočce."
+  "Purchase not found in this branch.": "Nákup nebyl nalezen v této pobočce.",
+  "Branch unavailable": "Pobočka nedostupná",
+  "Choose a valid number format.": "Vyberte platný formát čísla.",
+  "Company role administration required.": "Vyžaduje se správa firemních rolí.",
+  "Company settings access required.": "Je vyžadován přístup k nastavení společnosti.",
+  "Employee unavailable.": "Zaměstnanec nedostupný.",
+  "Invalid customer tax number": "Neplatné daňové číslo zákazníka",
+  "No matching catalog subcategories in the selection": "Ve výběru nejsou žádné odpovídající podkategorie katalogu",
+  "The item type was not found in this branch.": "Typ položky nebyl v této větvi nalezen.",
+  "The signed-in owner must remain active.": "Přihlášený vlastník musí zůstat aktivní.",
+  "This account is disabled.": "Tento účet je deaktivován.",
+  "This account or branch assignment requires the company owner.": "Toto přiřazení účtu nebo pobočky vyžaduje vlastníka společnosti.",
+  "Your role cannot change goods receipts.": "Vaše role nemůže měnit příjemky zboží."
 }

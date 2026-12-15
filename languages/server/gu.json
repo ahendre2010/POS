@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "શાખા સેટિંગ્સ ઉપલબ્ધ નથી. સ્ટોક પરત કરતા પહેલા તાજું કરો.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ડેમો પ્રોડક્ટ્સ અને સંબંધિત વેચાણને દૂર કરવામાં આવ્યા છે, જેમાં મિશ્ર વેચાણનો સમાવેશ થાય છે. તમે તમારા પોતાના ઉત્પાદનોથી પ્રારંભ કરી શકો છો.",
   "Enter a valid non-negative purchase rate.": "માન્ય બિન-નકારાત્મક ખરીદી દર દાખલ કરો.",
-  "Purchase not found in this branch.": "આ શાખામાં ખરીદી મળી નથી."
+  "Purchase not found in this branch.": "આ શાખામાં ખરીદી મળી નથી.",
+  "Branch unavailable": "શાખા અનુપલબ્ધ",
+  "Choose a valid number format.": "માન્ય નંબર ફોર્મેટ પસંદ કરો.",
+  "Company role administration required.": "કંપની ભૂમિકા વહીવટ જરૂરી.",
+  "Company settings access required.": "કંપની સેટિંગ્સ ઍક્સેસ જરૂરી છે.",
+  "Employee unavailable.": "કર્મચારી અનુપલબ્ધ.",
+  "Invalid customer tax number": "અમાન્ય ગ્રાહક ટેક્સ નંબર",
+  "No matching catalog subcategories in the selection": "પસંદગીમાં કોઈ મેળ ખાતી સૂચિ ઉપકેટેગરીઝ નથી",
+  "The item type was not found in this branch.": "આ બ્રાન્ચમાં વસ્તુનો પ્રકાર મળ્યો નથી.",
+  "The signed-in owner must remain active.": "સાઇન-ઇન થયેલ માલિકે સક્રિય રહેવું આવશ્યક છે.",
+  "This account is disabled.": "આ એકાઉન્ટ અક્ષમ છે.",
+  "This account or branch assignment requires the company owner.": "આ એકાઉન્ટ અથવા શાખા સોંપણી માટે કંપનીના માલિકની જરૂર છે.",
+  "Your role cannot change goods receipts.": "તમારી ભૂમિકા માલની રસીદો બદલી શકતી નથી."
 }

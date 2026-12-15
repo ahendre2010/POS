@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Podešavanja ogranka nisu dostupna. Osvežite pre vraćanja zaliha.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo proizvodi i srodna prodaja su uklonjeni, uključujući mešovitu prodaju. Možete početi sa sopstvenim proizvodima.",
   "Enter a valid non-negative purchase rate.": "Unesite važeću ne-negativnu stopu kupovine.",
-  "Purchase not found in this branch.": "Kupovina nije pronađena u ovoj filijali."
+  "Purchase not found in this branch.": "Kupovina nije pronađena u ovoj filijali.",
+  "Branch unavailable": "Филијала није доступна",
+  "Choose a valid number format.": "Изаберите важећи формат броја.",
+  "Company role administration required.": "Потребна администрација улоге компаније.",
+  "Company settings access required.": "Потребан је приступ подешавањима компаније.",
+  "Employee unavailable.": "Запослени недоступан.",
+  "Invalid customer tax number": "Неважећи порески број корисника",
+  "No matching catalog subcategories in the selection": "Нема одговарајућих каталошких поткатегорија у избору",
+  "The item type was not found in this branch.": "Тип ставке није пронађен у овој грани.",
+  "The signed-in owner must remain active.": "Власник који је пријављен мора остати активан.",
+  "This account is disabled.": "Овај налог је онемогућен.",
+  "This account or branch assignment requires the company owner.": "Овај налог или додела филијале захтева власника компаније.",
+  "Your role cannot change goods receipts.": "Ваша улога не може да промени рачуне робе."
 }

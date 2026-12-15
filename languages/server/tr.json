@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Şube ayarları kullanılamıyor. Stok iade etmeden önce yenileyin.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo ürünleri ve ilgili satışlar, karışık satışlar da dahil olmak üzere kaldırıldı. Kendi ürünlerinizle başlayabilirsiniz.",
   "Enter a valid non-negative purchase rate.": "Negatif olmayan geçerli bir satın alma oranı girin.",
-  "Purchase not found in this branch.": "Satın alma bu şubede bulunamadı."
+  "Purchase not found in this branch.": "Satın alma bu şubede bulunamadı.",
+  "Branch unavailable": "Şube kullanılamıyor",
+  "Choose a valid number format.": "Geçerli bir sayı biçimi seçin.",
+  "Company role administration required.": "Şirket rolü yönetimi gereklidir.",
+  "Company settings access required.": "Şirket ayarlarına erişim gerekli.",
+  "Employee unavailable.": "Çalışan mevcut değil.",
+  "Invalid customer tax number": "Geçersiz müşteri vergi numarası",
+  "No matching catalog subcategories in the selection": "Seçimde eşleşen katalog alt kategorisi yok",
+  "The item type was not found in this branch.": "Bu dalda öğe türü bulunamadı.",
+  "The signed-in owner must remain active.": "Oturum açan sahibin etkin kalması gerekir.",
+  "This account is disabled.": "Bu hesap devre dışı bırakıldı.",
+  "This account or branch assignment requires the company owner.": "Bu hesap veya şube ataması şirket sahibini gerektirir.",
+  "Your role cannot change goods receipts.": "Rolünüz mal girişlerini değiştiremez."
 }

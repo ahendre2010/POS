@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Настройки филиала недоступны. Обновите товар перед возвратом товара.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо-продукты и сопутствующие продажи удалены, в том числе смешанные продажи. Вы можете начать со своих собственных продуктов.",
   "Enter a valid non-negative purchase rate.": "Введите действующую неотрицательную ставку покупки.",
-  "Purchase not found in this branch.": "Покупка в этом филиале не найдена."
+  "Purchase not found in this branch.": "Покупка в этом филиале не найдена.",
+  "Branch unavailable": "Филиал недоступен",
+  "Choose a valid number format.": "Выберите допустимый числовой формат.",
+  "Company role administration required.": "Требуется администрирование ролей компании.",
+  "Company settings access required.": "Требуется доступ к настройкам компании.",
+  "Employee unavailable.": "Сотрудник недоступен.",
+  "Invalid customer tax number": "Неверный налоговый номер клиента",
+  "No matching catalog subcategories in the selection": "В выборе нет подходящих подкатегорий каталога.",
+  "The item type was not found in this branch.": "Тип элемента не найден в этой ветке.",
+  "The signed-in owner must remain active.": "Выполнивший вход владелец должен оставаться активным.",
+  "This account is disabled.": "Эта учетная запись отключена.",
+  "This account or branch assignment requires the company owner.": "Для этого назначения учетной записи или филиала требуется владелец компании.",
+  "Your role cannot change goods receipts.": "Ваша роль не может изменять поступления товаров."
 }

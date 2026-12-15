@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Greninnstillinger er utilgjengelige. Oppdater før du returnerer lager.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demoprodukter og relatert salg er fjernet, inkludert blandet salg. Du kan starte med dine egne produkter.",
   "Enter a valid non-negative purchase rate.": "Angi en gyldig ikke-negativ kjøpssats.",
-  "Purchase not found in this branch.": "Kjøpet ble ikke funnet i denne grenen."
+  "Purchase not found in this branch.": "Kjøpet ble ikke funnet i denne grenen.",
+  "Branch unavailable": "Filialen er utilgjengelig",
+  "Choose a valid number format.": "Velg et gyldig tallformat.",
+  "Company role administration required.": "Bedriftsrolleadministrasjon kreves.",
+  "Company settings access required.": "Tilgang til bedriftsinnstillinger kreves.",
+  "Employee unavailable.": "Ansatt utilgjengelig.",
+  "Invalid customer tax number": "Ugyldig kundeavgiftsnummer",
+  "No matching catalog subcategories in the selection": "Ingen samsvarende katalogunderkategorier i utvalget",
+  "The item type was not found in this branch.": "Varetypen ble ikke funnet i denne grenen.",
+  "The signed-in owner must remain active.": "Den påloggede eieren må forbli aktiv.",
+  "This account is disabled.": "Denne kontoen er deaktivert.",
+  "This account or branch assignment requires the company owner.": "Denne kontoen eller filialoppdraget krever bedriftseieren.",
+  "Your role cannot change goods receipts.": "Din rolle kan ikke endre varemottak."
 }

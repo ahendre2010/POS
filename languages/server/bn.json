@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "শাখা সেটিংস উপলব্ধ স্টক ফেরত দেওয়ার আগে রিফ্রেশ করুন",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "মিশ্র বিক্রয় সহ ডেমো পণ্য এবং সম্পর্কিত বিক্রয় সরানো হয়েছে। আপনি নিজের পণ্য দিয়ে শুরু করতে পারেন।",
   "Enter a valid non-negative purchase rate.": "একটি বৈধ অ-নেতিবাচক ক্রয় হার লিখুন।",
-  "Purchase not found in this branch.": "এই শাখায় ক্রয় পাওয়া যায় নি।"
+  "Purchase not found in this branch.": "এই শাখায় ক্রয় পাওয়া যায় নি।",
+  "Branch unavailable": "শাখা অনুপলব্ধ",
+  "Choose a valid number format.": "একটি বৈধ নম্বর বিন্যাস চয়ন করুন.",
+  "Company role administration required.": "কোম্পানি ভূমিকা প্রশাসন প্রয়োজন.",
+  "Company settings access required.": "কোম্পানি সেটিংস অ্যাক্সেস প্রয়োজন.",
+  "Employee unavailable.": "কর্মচারী অনুপলব্ধ.",
+  "Invalid customer tax number": "অবৈধ গ্রাহক ট্যাক্স নম্বর",
+  "No matching catalog subcategories in the selection": "নির্বাচনে কোনো মিলিত ক্যাটালগ উপশ্রেণী নেই",
+  "The item type was not found in this branch.": "এই শাখায় আইটেমের ধরন পাওয়া যায়নি।",
+  "The signed-in owner must remain active.": "সাইন-ইন করা মালিককে অবশ্যই সক্রিয় থাকতে হবে।",
+  "This account is disabled.": "এই অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে.",
+  "This account or branch assignment requires the company owner.": "এই অ্যাকাউন্ট বা শাখা নিয়োগের জন্য কোম্পানির মালিকের প্রয়োজন।",
+  "Your role cannot change goods receipts.": "আপনার ভূমিকা পণ্য রসিদ পরিবর্তন করতে পারে না."
 }

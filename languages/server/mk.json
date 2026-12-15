@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Прилагодувањата на гранката недостапни. Освежете пред да ги вратите залихите.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо производите и поврзаната продажба се отстранети, вклучувајќи мешана продажба. Можете да започнете со вашите сопствени производи.",
   "Enter a valid non-negative purchase rate.": "Внесете валидна ненегативна стапка на купување.",
-  "Purchase not found in this branch.": "Купувањето не е пронајдено во оваа гранка."
+  "Purchase not found in this branch.": "Купувањето не е пронајдено во оваа гранка.",
+  "Branch unavailable": "Филијалата е недостапна",
+  "Choose a valid number format.": "Изберете валиден формат на броеви.",
+  "Company role administration required.": "Потребна е администрација на улогата на компанијата.",
+  "Company settings access required.": "Потребен е пристап до поставките на компанијата.",
+  "Employee unavailable.": "Вработен е недостапен.",
+  "Invalid customer tax number": "Неважечки даночен број на клиент",
+  "No matching catalog subcategories in the selection": "Нема соодветни подкатегории на каталог во изборот",
+  "The item type was not found in this branch.": "Типот на ставката не беше пронајден во оваа гранка.",
+  "The signed-in owner must remain active.": "Најавениот сопственик мора да остане активен.",
+  "This account is disabled.": "Оваа сметка е оневозможена.",
+  "This account or branch assignment requires the company owner.": "Оваа сметка или задача на филијала бара сопственикот на компанијата.",
+  "Your role cannot change goods receipts.": "Вашата улога не може да ги промени сметките за стоки."
 }
