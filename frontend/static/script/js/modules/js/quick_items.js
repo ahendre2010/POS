@@ -633,12 +633,14 @@
         }
         PosnicPro.bulkitems._refreshBarcodeMirror = refreshBarcodeMirror;
         $(document).on('change', '#bulk_gen_barcode', function () {
+            $(this).data('genManual', true);
             $('#bulk_rows tr').each(function () { refreshBarcodeMirror($(this)); });
         });
         /* Consent often arrives after the first rows are typed: ticking the
            box resolves every eligible row immediately. Unticking withdraws
            only SKUs the engine generated and the operator never edited. */
         $(document).on('change', '#bulk_gen_sku', function () {
+            $(this).data('genManual', true);
             if ($(this).is(':checked')) {
                 $('#bulk_rows tr').each(function () { bulkScheduleGenerate($(this)); });
                 return;
@@ -1272,9 +1274,11 @@
 
             // A definite answer - all written, or validation rejected before
             // any write - means the next grid is a new batch, not a retry.
-            // Generation consent is per batch, so the boxes reset with it.
+            // Generation consent is per batch, so the boxes reset with it -
+            // to the policy default, ticked again for the fresh batch.
             PosnicPro.bulkitems.batchId = null;
-            $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', false);
+            $('#bulk_gen_barcode,#bulk_gen_sku').removeData('genManual');
+            PosnicPro.bulkitems.applyGenerationSetting();
 
             if (!rejected) {
                 var msg = existing
@@ -1385,11 +1389,12 @@
         },
 
         /*
-         * Identifier generation is a shop setting plus a fresh decision each
-         * time. With the setting off there are no boxes and the flags are
-         * always false; with it on, a box still starts unticked, because the
-         * person who scanned fifty manufacturer barcodes did not ask for fifty
-         * invented ones. Only blanks are ever filled.
+         * Identifier generation is a shop setting plus a visible opt-out each
+         * batch. With the setting off there are no boxes and the flags are
+         * always false; with it on, the boxes start ticked - the policy is
+         * the consent, the box is the opt-out, and only blanks are ever
+         * filled. A manual untick is respected for the batch and never
+         * silently re-ticked.
          */
         applyGenerationSetting: function () {
             var s = identifierSettings();
@@ -1399,7 +1404,10 @@
             $('#bulk_gen_sku_wrap').toggle(on && !!s.generate_sku);
             if (!on) {
                 $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', false);
+                return;
             }
+            if (s.generate_barcode && !$('#bulk_gen_barcode').data('genManual')) $('#bulk_gen_barcode').prop('checked', true);
+            if (s.generate_sku && !$('#bulk_gen_sku').data('genManual')) $('#bulk_gen_sku').prop('checked', true);
         },
 
         generationChoice: function () {
@@ -1431,7 +1439,8 @@
             // Whatever the cleared rows were part of no longer exists; a fresh
             // grid is a fresh batch, and generation consent does not carry over.
             PosnicPro.bulkitems.batchId = null;
-            $('#bulk_gen_barcode,#bulk_gen_sku').prop('checked', false);
+            $('#bulk_gen_barcode,#bulk_gen_sku').removeData('genManual');
+            PosnicPro.bulkitems.applyGenerationSetting();
             PosnicPro.bulkitems.status('info', 'Unsaved rows cleared. Items already saved are untouched.');
         }
     };

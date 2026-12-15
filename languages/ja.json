@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "生成されたバーコード - 製品は印刷用に含まれます。",
   "lang_sl_generate_barcodes_failed": "バーコードを生成できませんでした。もう一度試してください。",
   "lang_sl_generate_barcodes_hint": "内部バーコードは製品に書き込まれているため、今後の印刷やスキャンでそのバーコードが検出されます。",
-  "lang_sl_generate_barcodes_partial": "一部のバーコードを生成できませんでした"
+  "lang_sl_generate_barcodes_partial": "一部のバーコードを生成できませんでした",
+  "lang_sl_missing_barcode_selected_count": "{count} 選択した製品にはバーコードがありません - ラベルはバーコードなしで印刷されます。"
 }

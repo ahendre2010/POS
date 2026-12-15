@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "بارکدهای تولید شده - محصولات برای چاپ گنجانده شده است.",
   "lang_sl_generate_barcodes_failed": "بارکدها تولید نشد. لطفا دوباره امتحان کنید.",
   "lang_sl_generate_barcodes_hint": "بارکدهای داخلی روی محصولات نوشته می‌شوند، بنابراین هر چاپ و اسکن آینده آنها را پیدا می‌کند.",
-  "lang_sl_generate_barcodes_partial": "برخی از بارکدها تولید نشدند"
+  "lang_sl_generate_barcodes_partial": "برخی از بارکدها تولید نشدند",
+  "lang_sl_missing_barcode_selected_count": "{count} محصول(های) انتخاب شده فاقد بارکد هستند - برچسب ها بدون بارکد چاپ می شوند."
 }

@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Ustvarjene črtne kode – izdelki so vključeni za tisk.",
   "lang_sl_generate_barcodes_failed": "Ni bilo mogoče ustvariti črtnih kod. prosim poskusite ponovno",
   "lang_sl_generate_barcodes_hint": "Notranje črtne kode so zapisane na izdelkih, tako da jih najde vsak prihodnji tisk in skeniranje.",
-  "lang_sl_generate_barcodes_partial": "Nekaterih črtnih kod ni bilo mogoče ustvariti"
+  "lang_sl_generate_barcodes_partial": "Nekaterih črtnih kod ni bilo mogoče ustvariti",
+  "lang_sl_missing_barcode_selected_count": "{count} selected product(s) have no barcode - labels would print without one."
 }

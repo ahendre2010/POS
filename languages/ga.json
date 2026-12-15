@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Barrachóid a ghintear - cuirtear na táirgí san áireamh le priontáil.",
   "lang_sl_generate_barcodes_failed": "Níorbh fhéidir na barrachóid a ghiniúint. Bain triail eile as.",
   "lang_sl_generate_barcodes_hint": "Scríobhtar barrachóid inmheánacha ar na táirgí ionas go bhfaighidh gach prionta agus scanadh amach anseo iad.",
-  "lang_sl_generate_barcodes_partial": "Níorbh fhéidir roinnt barrachóid a ghiniúint"
+  "lang_sl_generate_barcodes_partial": "Níorbh fhéidir roinnt barrachóid a ghiniúint",
+  "lang_sl_missing_barcode_selected_count": "Níl aon bharrachóid ag an táirge/na táirgí roghnaithe{count}- phriontódh lipéid gan ceann amháin."
 }

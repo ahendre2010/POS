@@ -5900,5 +5900,6 @@
   "lang_sl_generate_barcodes_done": "สร้างบาร์โค้ด - สินค้ารวมอยู่ในการพิมพ์",
   "lang_sl_generate_barcodes_failed": "ไม่สามารถสร้างบาร์โค้ดได้ โปรดลองอีกครั้ง",
   "lang_sl_generate_barcodes_hint": "บาร์โค้ดภายในจะถูกเขียนลงบนผลิตภัณฑ์ ดังนั้นการพิมพ์และการสแกนทุกครั้งในอนาคตจึงสามารถค้นหาได้",
-  "lang_sl_generate_barcodes_partial": "ไม่สามารถสร้างบาร์โค้ดบางอันได้"
+  "lang_sl_generate_barcodes_partial": "ไม่สามารถสร้างบาร์โค้ดบางอันได้",
+  "lang_sl_missing_barcode_selected_count": "ผลิตภัณฑ์ที่เลือก{count}ไม่มีบาร์โค้ด - ฉลากจะพิมพ์ได้โดยไม่ต้องใช้บาร์โค้ด"
 }

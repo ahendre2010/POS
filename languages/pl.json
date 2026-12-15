@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Wygenerowane kody kreskowe – produkty trafiają do druku.",
   "lang_sl_generate_barcodes_failed": "Nie można wygenerować kodów kreskowych. Spróbuj ponownie.",
   "lang_sl_generate_barcodes_hint": "Wewnętrzne kody kreskowe są zapisywane na produktach, więc każdy następny wydruk i skanowanie je odnajdzie.",
-  "lang_sl_generate_barcodes_partial": "Nie udało się wygenerować niektórych kodów kreskowych"
+  "lang_sl_generate_barcodes_partial": "Nie udało się wygenerować niektórych kodów kreskowych",
+  "lang_sl_missing_barcode_selected_count": "{count} wybrane produkty nie mają kodu kreskowego - etykiety zostaną wydrukowane bez niego."
 }

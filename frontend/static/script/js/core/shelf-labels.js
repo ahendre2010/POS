@@ -476,10 +476,21 @@
             row.append(checked, name, $('<div class="sl-product-price">').text(money), copies); body.append(row);
         });
         if (!current.length) body.append($('<div class="sl-empty">').text(state.loading ? t('lang_sl_loading_products', 'Loading products…') : t('lang_sl_no_matches', 'No matching products.')));
-        var missing = state.injected ? state.entries.filter(function (e) { return e.excluded; }) : [];
+        /* Barcodeless rows surface wherever they bite: an injected selection
+           excludes them outright, while a hand-picked row stays selectable
+           (a text-only label is a legitimate print) but must not silently
+           produce a barcodeless label - the selected ones are named here
+           with the same in-place generation escape. */
+        var missing = state.entries.filter(function (e) {
+            if (!e.excluded) return false;
+            return state.injected || e.selected;
+        });
         var missingHost = $('#sl-excluded').empty().prop('hidden', !missing.length);
         if (missing.length) {
-            missingHost.append($('<strong>').text(t('lang_sl_missing_barcode_excluded_count', '{count} product(s) excluded because no barcode is available.').replace('{count}', missing.length)));
+            missingHost.append($('<strong>').text((state.injected
+                ? t('lang_sl_missing_barcode_excluded_count', '{count} product(s) excluded because no barcode is available.')
+                : t('lang_sl_missing_barcode_selected_count', '{count} selected product(s) have no barcode - labels would print without one.')
+            ).replace('{count}', missing.length)));
             var list = $('<ul>');
             missing.forEach(function (e) { list.append($('<li>').text(e.item.name)); });
             missingHost.append(list);

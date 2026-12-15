@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Strekkoder generert - produktene er inkludert for utskrift.",
   "lang_sl_generate_barcodes_failed": "Kunne ikke generere strekkodene. Vennligst prøv igjen.",
   "lang_sl_generate_barcodes_hint": "Interne strekkoder er skrevet på produktene slik at hver fremtidig utskrift og skanning finner dem.",
-  "lang_sl_generate_barcodes_partial": "Noen strekkoder kunne ikke genereres"
+  "lang_sl_generate_barcodes_partial": "Noen strekkoder kunne ikke genereres",
+  "lang_sl_missing_barcode_selected_count": "{count} valgte produkt(er) har ingen strekkode - etiketter vil skrives ut uten en."
 }

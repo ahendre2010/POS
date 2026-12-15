@@ -5912,5 +5912,6 @@
   "lang_sl_generate_barcodes_done": "Barcodes gegenereerd - de producten zijn inbegrepen voor afdrukken.",
   "lang_sl_generate_barcodes_failed": "Kon de streepjescodes niet genereren. Probeer het opnieuw.",
   "lang_sl_generate_barcodes_hint": "Er worden interne barcodes op de producten geschreven, zodat deze bij elke toekomstige afdruk en scan worden gevonden.",
-  "lang_sl_generate_barcodes_partial": "Sommige streepjescodes konden niet worden gegenereerd"
+  "lang_sl_generate_barcodes_partial": "Sommige streepjescodes konden niet worden gegenereerd",
+  "lang_sl_missing_barcode_selected_count": "{count} geselecteerde product(en) hebben geen barcode - labels zouden zonder barcode worden afgedrukt."
 }

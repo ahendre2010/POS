@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "ਬਾਰਕੋਡ ਤਿਆਰ ਕੀਤੇ ਗਏ - ਉਤਪਾਦ ਪ੍ਰਿੰਟਿੰਗ ਲਈ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਹਨ।",
   "lang_sl_generate_barcodes_failed": "ਬਾਰਕੋਡ ਤਿਆਰ ਨਹੀਂ ਕੀਤੇ ਜਾ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "lang_sl_generate_barcodes_hint": "ਅੰਦਰੂਨੀ ਬਾਰਕੋਡ ਉਤਪਾਦਾਂ 'ਤੇ ਲਿਖੇ ਜਾਂਦੇ ਹਨ ਤਾਂ ਜੋ ਭਵਿੱਖ ਵਿੱਚ ਹਰ ਪ੍ਰਿੰਟ ਅਤੇ ਸਕੈਨ ਉਹਨਾਂ ਨੂੰ ਲੱਭ ਸਕੇ।",
-  "lang_sl_generate_barcodes_partial": "ਕੁਝ ਬਾਰਕੋਡ ਬਣਾਏ ਨਹੀਂ ਜਾ ਸਕੇ"
+  "lang_sl_generate_barcodes_partial": "ਕੁਝ ਬਾਰਕੋਡ ਬਣਾਏ ਨਹੀਂ ਜਾ ਸਕੇ",
+  "lang_sl_missing_barcode_selected_count": "{count} ਚੁਣੇ ਗਏ ਉਤਪਾਦ(ਵਾਂ) ਦਾ ਕੋਈ ਬਾਰਕੋਡ ਨਹੀਂ ਹੈ - ਲੇਬਲ ਬਿਨਾਂ ਇੱਕ ਦੇ ਪ੍ਰਿੰਟ ਹੋਣਗੇ।"
 }

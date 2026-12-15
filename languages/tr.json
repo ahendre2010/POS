@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "Barkodlar oluşturuldu - ürünler yazdırmaya dahil edildi.",
   "lang_sl_generate_barcodes_failed": "Barkodlar oluşturulamadı. Lütfen tekrar deneyin.",
   "lang_sl_generate_barcodes_hint": "Dahili barkodlar ürünlerin üzerine yazılır, böylece gelecekteki her baskı ve taramada bu barkodlar bulunur.",
-  "lang_sl_generate_barcodes_partial": "Bazı barkodlar oluşturulamadı"
+  "lang_sl_generate_barcodes_partial": "Bazı barkodlar oluşturulamadı",
+  "lang_sl_missing_barcode_selected_count": "{count} seçilen ürün(ler)in barkodu yok; etiketler barkod olmadan yazdırılır."
 }

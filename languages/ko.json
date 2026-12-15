@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "바코드 생성 - 제품이 인쇄용으로 포함됩니다.",
   "lang_sl_generate_barcodes_failed": "바코드를 생성할 수 없습니다. 다시 시도해 주세요.",
   "lang_sl_generate_barcodes_hint": "내부 바코드는 제품에 기록되어 향후 인쇄 및 스캔할 때마다 해당 바코드를 찾을 수 있습니다.",
-  "lang_sl_generate_barcodes_partial": "일부 바코드를 생성할 수 없습니다."
+  "lang_sl_generate_barcodes_partial": "일부 바코드를 생성할 수 없습니다.",
+  "lang_sl_missing_barcode_selected_count": "{count} 선택한 제품에는 바코드가 없습니다. 바코드가 없으면 라벨이 인쇄됩니다."
 }

@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "נוצרו ברקודים - המוצרים כלולים להדפסה.",
   "lang_sl_generate_barcodes_failed": "לא ניתן להפיק את הברקודים. אנא נסה שוב.",
   "lang_sl_generate_barcodes_hint": "ברקודים פנימיים נכתבים על המוצרים כך שכל הדפסה וסריקה עתידית מוצאת אותם.",
-  "lang_sl_generate_barcodes_partial": "לא ניתן היה ליצור כמה ברקודים"
+  "lang_sl_generate_barcodes_partial": "לא ניתן היה ליצור כמה ברקודים",
+  "lang_sl_missing_barcode_selected_count": "למוצרים הנבחרים של{count}אין ברקוד - תוויות יודפסו ללא אחד."
 }

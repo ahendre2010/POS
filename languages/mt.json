@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Barcodes iġġenerati - il-prodotti huma inklużi għall-istampar.",
   "lang_sl_generate_barcodes_failed": "Ma setgħetx tiġġenera l-barcodes. Jekk jogħġbok erġa' pprova.",
   "lang_sl_generate_barcodes_hint": "Barcodes interni huma miktuba fuq il-prodotti sabiex kull stampar u skan futur issibhom.",
-  "lang_sl_generate_barcodes_partial": "Xi barcodes ma setgħux jiġu ġġenerati"
+  "lang_sl_generate_barcodes_partial": "Xi barcodes ma setgħux jiġu ġġenerati",
+  "lang_sl_missing_barcode_selected_count": "{count} prodott(i) magħżul(a) m'għandhom l-ebda barcode - it-tikketti jistampaw mingħajr wieħed."
 }

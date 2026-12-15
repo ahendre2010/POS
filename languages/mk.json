@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Генерирани баркодови - производите се вклучени за печатење.",
   "lang_sl_generate_barcodes_failed": "Не може да се генерираат бар-кодовите. Ве молиме обидете се повторно.",
   "lang_sl_generate_barcodes_hint": "Внатрешните баркодови се напишани на производите, така што секое идно печатење и скенирање ги наоѓа.",
-  "lang_sl_generate_barcodes_partial": "Некои бар-кодови не може да се генерираат"
+  "lang_sl_generate_barcodes_partial": "Некои бар-кодови не може да се генерираат",
+  "lang_sl_missing_barcode_selected_count": "{count} избраните производи немаат баркод - етикетите би печателе без еден."
 }

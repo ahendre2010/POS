@@ -5900,5 +5900,6 @@
   "lang_sl_generate_barcodes_done": "Codes-barres générés - les produits sont inclus pour l'impression.",
   "lang_sl_generate_barcodes_failed": "Impossible de générer les codes-barres. Veuillez réessayer.",
   "lang_sl_generate_barcodes_hint": "Les codes-barres internes sont inscrits sur les produits afin que chaque impression et numérisation ultérieure les trouve.",
-  "lang_sl_generate_barcodes_partial": "Certains codes-barres n'ont pas pu être générés"
+  "lang_sl_generate_barcodes_partial": "Certains codes-barres n'ont pas pu être générés",
+  "lang_sl_missing_barcode_selected_count": "Les produits sélectionnés{count}n'ont pas de code-barres - les étiquettes s'imprimeraient sans code-barres."
 }

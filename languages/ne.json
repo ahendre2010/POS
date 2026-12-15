@@ -5872,5 +5872,6 @@
   "lang_sl_generate_barcodes_done": "बारकोडहरू उत्पन्न गरियो - उत्पादनहरू मुद्रणका लागि समावेश छन्।",
   "lang_sl_generate_barcodes_failed": "बारकोडहरू उत्पन्न गर्न सकेन। कृपया पुन: प्रयास गर्नुहोस्।",
   "lang_sl_generate_barcodes_hint": "आन्तरिक बारकोडहरू उत्पादनहरूमा लेखिएका हुन्छन् त्यसैले प्रत्येक भविष्यको प्रिन्ट र स्क्यानले तिनीहरूलाई फेला पार्छ।",
-  "lang_sl_generate_barcodes_partial": "केही बारकोडहरू उत्पन्न गर्न सकिएन"
+  "lang_sl_generate_barcodes_partial": "केही बारकोडहरू उत्पन्न गर्न सकिएन",
+  "lang_sl_missing_barcode_selected_count": "{count} चयन गरिएका उत्पादन(हरू) सँग कुनै बारकोड छैन - लेबलहरू बिना नै छापिनेछन्।"
 }

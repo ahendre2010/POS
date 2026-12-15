@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Viivakoodit luotu - tuotteet sisältyvät tulostukseen.",
   "lang_sl_generate_barcodes_failed": "Viivakoodeja ei voitu luoda. Yritä uudelleen.",
   "lang_sl_generate_barcodes_hint": "Tuotteisiin kirjoitetaan sisäiset viivakoodit, joten jokainen tuloste ja skannaus löytää ne.",
-  "lang_sl_generate_barcodes_partial": "Joitakin viivakoodeja ei voitu luoda"
+  "lang_sl_generate_barcodes_partial": "Joitakin viivakoodeja ei voitu luoda",
+  "lang_sl_missing_barcode_selected_count": "{count} valituissa tuotteissa ei ole viivakoodia - tarrat tulostuvat ilman sitä."
 }

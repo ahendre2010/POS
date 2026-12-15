@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Згенеровані штрих-коди - продукти включені для друку.",
   "lang_sl_generate_barcodes_failed": "Не вдалося створити штрих-коди. Спробуйте ще раз.",
   "lang_sl_generate_barcodes_hint": "Внутрішні штрих-коди написані на продуктах, щоб кожен майбутній друк і сканування їх знаходили.",
-  "lang_sl_generate_barcodes_partial": "Деякі штрих-коди не вдалося створити"
+  "lang_sl_generate_barcodes_partial": "Деякі штрих-коди не вдалося створити",
+  "lang_sl_missing_barcode_selected_count": "{count} Вибрані продукти не мають штрих-коду – етикетки друкуватимуться без нього."
 }

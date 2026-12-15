@@ -5900,5 +5900,6 @@
   "lang_sl_generate_barcodes_done": "Barcode dihasilkan - produk disertakan untuk dicetak.",
   "lang_sl_generate_barcodes_failed": "Tidak dapat membuat kode batang. Silakan coba lagi.",
   "lang_sl_generate_barcodes_hint": "Kode batang internal ditulis pada produk sehingga setiap pencetakan dan pemindaian di masa mendatang dapat menemukannya.",
-  "lang_sl_generate_barcodes_partial": "Beberapa kode batang tidak dapat dibuat"
+  "lang_sl_generate_barcodes_partial": "Beberapa kode batang tidak dapat dibuat",
+  "lang_sl_missing_barcode_selected_count": "{count} produk yang dipilih tidak memiliki kode batang - label akan tercetak tanpa kode batang."
 }

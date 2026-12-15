@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Strikamerki búin til - vörurnar eru innifaldar til prentunar.",
   "lang_sl_generate_barcodes_failed": "Gat ekki búið til strikamerkin. Vinsamlegast reyndu aftur.",
   "lang_sl_generate_barcodes_hint": "Innri strikamerki eru skrifuð á vörurnar þannig að hver framtíðarprentun og skönnun finnur þær.",
-  "lang_sl_generate_barcodes_partial": "Ekki var hægt að búa til sum strikamerki"
+  "lang_sl_generate_barcodes_partial": "Ekki var hægt að búa til sum strikamerki",
+  "lang_sl_missing_barcode_selected_count": "{count} valda vöru(r) hafa ekkert strikamerki - merkimiðar myndu prentast án þess."
 }

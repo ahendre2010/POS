@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Barkodet e gjeneruara - produktet janë të përfshira për printim.",
   "lang_sl_generate_barcodes_failed": "Barkodet nuk mund të krijoheshin. Ju lutemi provoni përsëri.",
   "lang_sl_generate_barcodes_hint": "Barkodet e brendshme shkruhen në produkte, kështu që çdo printim dhe skanim i ardhshëm i gjen ato.",
-  "lang_sl_generate_barcodes_partial": "Disa barkode nuk mund të krijoheshin"
+  "lang_sl_generate_barcodes_partial": "Disa barkode nuk mund të krijoheshin",
+  "lang_sl_missing_barcode_selected_count": "{count} produktet e zgjedhura nuk kanë barkod - etiketat do të printoheshin pa një të tillë."
 }

@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "Barcodes generated - the products are included for printing.",
   "lang_sl_generate_barcodes_failed": "无法生成条形码。請再試一次。",
   "lang_sl_generate_barcodes_hint": "Internal barcodes are written onto the products so every future print and scan finds them.",
-  "lang_sl_generate_barcodes_partial": "Some barcodes could not be generated"
+  "lang_sl_generate_barcodes_partial": "Some barcodes could not be generated",
+  "lang_sl_missing_barcode_selected_count": "{count} 所選產品沒有條碼 - 標籤將在沒有條碼的情況下列印。"
 }

@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Codurile de bare generate - produsele sunt incluse pentru imprimare.",
   "lang_sl_generate_barcodes_failed": "Nu s-au putut genera codurile de bare. Vă rugăm să încercați din nou.",
   "lang_sl_generate_barcodes_hint": "Codurile de bare interne sunt scrise pe produse, astfel încât fiecare tipărire și scanare viitoare le găsesc.",
-  "lang_sl_generate_barcodes_partial": "Unele coduri de bare nu au putut fi generate"
+  "lang_sl_generate_barcodes_partial": "Unele coduri de bare nu au putut fi generate",
+  "lang_sl_missing_barcode_selected_count": "Produsele selectate{count}nu au cod de bare - etichetele ar fi tipărite fără unul."
 }

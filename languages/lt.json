@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Sugeneruoti brūkšniniai kodai – gaminiai pridedami spausdinimui.",
   "lang_sl_generate_barcodes_failed": "Nepavyko sugeneruoti brūkšninių kodų. Bandykite dar kartą.",
   "lang_sl_generate_barcodes_hint": "Ant gaminių užrašomi vidiniai brūkšniniai kodai, todėl kiekvienas spausdinimas ir nuskaitymas juos randa.",
-  "lang_sl_generate_barcodes_partial": "Kai kurių brūkšninių kodų nepavyko sugeneruoti"
+  "lang_sl_generate_barcodes_partial": "Kai kurių brūkšninių kodų nepavyko sugeneruoti",
+  "lang_sl_missing_barcode_selected_count": "{count} pasirinktas produktas (-iai) neturi brūkšninio kodo – etiketės būtų spausdinamos be jo."
 }

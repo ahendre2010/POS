@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Generirani crtični kodovi - proizvodi su uključeni za ispis.",
   "lang_sl_generate_barcodes_failed": "Nije moguće generirati crtične kodove. Molimo pokušajte ponovo.",
   "lang_sl_generate_barcodes_hint": "Interni crtični kodovi ispisani su na proizvodima kako bi ih svaki budući ispis i skeniranje pronašao.",
-  "lang_sl_generate_barcodes_partial": "Neki crtični kodovi nisu se mogli generirati"
+  "lang_sl_generate_barcodes_partial": "Neki crtični kodovi nisu se mogli generirati",
+  "lang_sl_missing_barcode_selected_count": "{count} odabrani proizvod(i) nemaju crtični kod - naljepnice bi se ispisivale bez njega."
 }

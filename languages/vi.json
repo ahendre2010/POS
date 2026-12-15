@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "Mã vạch được tạo - các sản phẩm được bao gồm để in.",
   "lang_sl_generate_barcodes_failed": "Không thể tạo mã vạch. Vui lòng thử lại.",
   "lang_sl_generate_barcodes_hint": "Mã vạch bên trong được ghi lên sản phẩm để mỗi lần in và quét sau này đều tìm thấy chúng.",
-  "lang_sl_generate_barcodes_partial": "Không thể tạo một số mã vạch"
+  "lang_sl_generate_barcodes_partial": "Không thể tạo một số mã vạch",
+  "lang_sl_missing_barcode_selected_count": "(Các) sản phẩm được chọn{count}không có mã vạch - nhãn sẽ in mà không có mã vạch."
 }

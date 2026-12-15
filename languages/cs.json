@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Vygenerované čárové kódy - produkty jsou zahrnuty k tisku.",
   "lang_sl_generate_barcodes_failed": "Nelze vygenerovat čárové kódy. Zkuste to prosím znovu.",
   "lang_sl_generate_barcodes_hint": "Vnitřní čárové kódy jsou zapsány na produkty, takže každý budoucí tisk a skenování je najde.",
-  "lang_sl_generate_barcodes_partial": "Některé čárové kódy se nepodařilo vygenerovat"
+  "lang_sl_generate_barcodes_partial": "Některé čárové kódy se nepodařilo vygenerovat",
+  "lang_sl_missing_barcode_selected_count": "{count} vybrané produkty nemají žádný čárový kód - štítky by se bez něj vytiskly."
 }

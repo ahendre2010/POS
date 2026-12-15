@@ -5900,5 +5900,6 @@
   "lang_sl_generate_barcodes_done": "Generierte Barcodes – die Produkte werden zum Ausdrucken mitgeliefert.",
   "lang_sl_generate_barcodes_failed": "Die Barcodes konnten nicht generiert werden. Bitte versuchen Sie es erneut.",
   "lang_sl_generate_barcodes_hint": "Interne Barcodes werden auf die Produkte geschrieben, sodass sie bei jedem zukünftigen Ausdruck und Scan gefunden werden.",
-  "lang_sl_generate_barcodes_partial": "Einige Barcodes konnten nicht generiert werden"
+  "lang_sl_generate_barcodes_partial": "Einige Barcodes konnten nicht generiert werden",
+  "lang_sl_missing_barcode_selected_count": "{count} ausgewählte Produkte haben keinen Barcode – Etiketten würden ohne diesen gedruckt."
 }

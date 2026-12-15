@@ -5811,5 +5811,6 @@
   "lang_sl_generate_barcodes_done": "Генерисани бар кодови - производи су укључени за штампање.",
   "lang_sl_generate_barcodes_failed": "Није могуће генерисати бар кодове. Покушајте поново.",
   "lang_sl_generate_barcodes_hint": "Интерни бар кодови су уписани на производе тако да их свако будуће штампање и скенирање пронађе.",
-  "lang_sl_generate_barcodes_partial": "Неки бар кодови нису могли да се генеришу"
+  "lang_sl_generate_barcodes_partial": "Неки бар кодови нису могли да се генеришу",
+  "lang_sl_missing_barcode_selected_count": "з0з одабрани производи немају бар код - етикете би се штампале без њега."
 }

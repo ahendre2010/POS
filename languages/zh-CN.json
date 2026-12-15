@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "生成条形码 - 产品包含在内以供打印。",
   "lang_sl_generate_barcodes_failed": "无法生成条形码。请再试一次。",
   "lang_sl_generate_barcodes_hint": "内部条形码被写入产品上，以便以后的每次打印和扫描都能找到它们。",
-  "lang_sl_generate_barcodes_partial": "部分条码无法生成"
+  "lang_sl_generate_barcodes_partial": "部分条码无法生成",
+  "lang_sl_missing_barcode_selected_count": "{count} 所选产品没有条形码 - 标签将在没有条形码的情况下打印。"
 }

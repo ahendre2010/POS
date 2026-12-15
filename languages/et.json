@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Loodud vöötkoodid – tooted on trükkimiseks kaasas.",
   "lang_sl_generate_barcodes_failed": "Vöötkoode ei saanud luua. Palun proovi uuesti.",
   "lang_sl_generate_barcodes_hint": "Toodetele kirjutatakse sisemised vöötkoodid, nii et iga tulevane väljatrükk ja skaneerimine leiab need üles.",
-  "lang_sl_generate_barcodes_partial": "Mõnda vöötkoodi ei saanud luua"
+  "lang_sl_generate_barcodes_partial": "Mõnda vöötkoodi ei saanud luua",
+  "lang_sl_missing_barcode_selected_count": "{count} valitud toote(te)l puudub vöötkood – sildid prinditakse ilma selleta."
 }

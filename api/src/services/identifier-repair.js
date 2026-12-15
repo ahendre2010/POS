@@ -119,6 +119,32 @@ async function generateMissingBarcodes(db, context, rawIds) {
  * missing in the same pass - an item being relabeled is an item being
  * prepared for labels anyway.
  */
+/*
+ * Legacy rows carry no structured item type - but their names almost
+ * always start with it, because the operator typed "Bra White 32-C" off a
+ * physical piece. Prefix-matching against the branch's seeded item types
+ * recovers exactly that leading token: longest match wins, a word
+ * boundary must follow so "Brassiere" never matches "Bra", and anything
+ * unmatched simply renders without a type fragment as before. This is
+ * inference shown in the review, never silent restructuring: colour and
+ * size stay untouchable because their tokens are not reliably separable.
+ */
+function inferTypeFromName(name, typeRows) {
+  const text = String(name || '').trim().toLowerCase();
+  if (!text) return null;
+  let best = null;
+  for (const type of typeRows || []) {
+    const typeName = String((type && type.name) || '').trim().toLowerCase();
+    if (!typeName) continue;
+    const boundary = text.charAt(typeName.length);
+    if ((text === typeName || (text.startsWith(typeName) && /[\s\-/]/.test(boundary))) &&
+        (!best || typeName.length > String(best.name).trim().length)) {
+      best = type;
+    }
+  }
+  return best;
+}
+
 async function relabelLegacySkus(db, context, { confirm } = {}) {
   const license = objectId(context.licenseId || context.license);
   const branch = objectId(context.branchId);
@@ -135,13 +161,29 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
     )
     .limit(MAX_ITEMS + 1)
     .toArray();
-  const eligible = candidates.filter((item) => isLegacyIntegerSku(item.itemid));
+  const typeRows = await db.collection('item_types').find({ license, branch_id: branch }).toArray();
+  const infer = (item) => inferTypeFromName(item.name, typeRows);
+  /* Zero-padded pure numerics ("004") are normally the tell of a sequence
+     render already repaired, and re-running must never churn them. One
+     exception: a first pass ran before type inference existed and minted a
+     digits-only SKU on an item whose name plainly carries its type - that
+     render carries no information the operator can read, and the inferred
+     render differs in kind ("BRA-007"), so exactly those qualify again. */
+  const eligible = candidates.filter((item) => {
+    if (isLegacyIntegerSku(item.itemid)) return true;
+    return /^0[0-9]{2,}$/.test(String(item.itemid || '').trim()) && !!infer(item);
+  });
   if (!confirm) {
     return {
       confirmed: false,
       eligible: eligible.length,
       truncated: eligible.length > MAX_ITEMS,
-      preview: eligible.slice(0, 25).map((item) => ({ item_id: String(item._id), name: item.name || '', sku: item.itemid })),
+      preview: eligible.slice(0, 25).map((item) => ({
+        item_id: String(item._id),
+        name: item.name || '',
+        sku: item.itemid,
+        inferred_type: (infer(item) || {}).name || '',
+      })),
     };
   }
   const skuSchemes = require('./sku-schemes');
@@ -150,12 +192,14 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
     for (const item of eligible.slice(0, MAX_ITEMS)) {
       const update = { updated_date: new Date() };
       try {
-        /* No item type survives on legacy rows, so the business default
-           scheme renders. Brand does survive on intake-created rows and
-           feeds the {brand} fragment; without either, the sequence alone
-           carries the value, still unique and still honest. */
+        /* The type inference above recovers what the operator always knew
+           from the item's own name; brand survives on intake-created rows
+           and feeds the {brand} fragment. Whatever cannot be recovered
+           simply does not render - the padded sequence still guarantees
+           the uniqueness the fallback integer never honestly had. */
+        const inferred = infer(item);
         const rendered = await skuSchemes.generateSku(db, context, {
-          itemType: '',
+          itemType: inferred ? String(inferred._id) : '',
           attributes: { brand: item.brand || '' },
         });
         update.itemid = rendered.sku;

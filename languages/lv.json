@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Ģenerēti svītrkodi – produkti ir iekļauti drukāšanai.",
   "lang_sl_generate_barcodes_failed": "Nevarēja ģenerēt svītrkodus. Lūdzu, mēģiniet vēlreiz.",
   "lang_sl_generate_barcodes_hint": "Uz izstrādājumiem tiek ierakstīti iekšējie svītrkodi, lai katra turpmākā izdruka un skenēšana tos atrastu.",
-  "lang_sl_generate_barcodes_partial": "Dažus svītrkodus nevarēja ģenerēt"
+  "lang_sl_generate_barcodes_partial": "Dažus svītrkodus nevarēja ģenerēt",
+  "lang_sl_missing_barcode_selected_count": "{count} atlasītajam(-iem) produktam(-iem) nav svītrkoda — uzlīmes tiktu drukātas bez tā."
 }

@@ -5900,5 +5900,6 @@
   "lang_sl_generate_barcodes_done": "Misimbo ya pau inayozalishwa - bidhaa zimejumuishwa kwa uchapishaji.",
   "lang_sl_generate_barcodes_failed": "Haikuweza kuzalisha misimbopau. Tafadhali jaribu tena.",
   "lang_sl_generate_barcodes_hint": "Misimbo pau ya ndani huandikwa kwenye bidhaa ili kila uchapishaji na uchanganuzi wa siku zijazo uzipate.",
-  "lang_sl_generate_barcodes_partial": "Baadhi ya misimbopau haikuweza kuzalishwa"
+  "lang_sl_generate_barcodes_partial": "Baadhi ya misimbopau haikuweza kuzalishwa",
+  "lang_sl_missing_barcode_selected_count": "Bidhaa{count}zilizochaguliwa hazina msimbo pau - lebo zinaweza kuchapishwa bila moja."
 }

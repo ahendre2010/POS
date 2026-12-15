@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "বারকোড তৈরি করা হয়েছে - পণ্যগুলি মুদ্রণের জন্য অন্তর্ভুক্ত করা হয়েছে।",
   "lang_sl_generate_barcodes_failed": "বারকোড তৈরি করা যায়নি। আবার চেষ্টা করুন.",
   "lang_sl_generate_barcodes_hint": "অভ্যন্তরীণ বারকোডগুলি পণ্যগুলিতে লেখা হয় যাতে প্রতিটি ভবিষ্যতের মুদ্রণ এবং স্ক্যান সেগুলি খুঁজে পায়।",
-  "lang_sl_generate_barcodes_partial": "কিছু বারকোড তৈরি করা যায়নি"
+  "lang_sl_generate_barcodes_partial": "কিছু বারকোড তৈরি করা যায়নি",
+  "lang_sl_missing_barcode_selected_count": "{count} নির্বাচিত পণ্য(গুলি) এর কোনো বারকোড নেই - লেবেলগুলি একটি ছাড়াই মুদ্রণ করবে৷"
 }

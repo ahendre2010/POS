@@ -5900,5 +5900,6 @@
   "lang_sl_generate_barcodes_done": "Codici a barre generati: i prodotti sono inclusi per la stampa.",
   "lang_sl_generate_barcodes_failed": "Impossibile generare i codici a barre. Per favore riprova.",
   "lang_sl_generate_barcodes_hint": "I codici a barre interni vengono scritti sui prodotti in modo che ogni stampa e scansione futura li trovi.",
-  "lang_sl_generate_barcodes_partial": "Impossibile generare alcuni codici a barre"
+  "lang_sl_generate_barcodes_partial": "Impossibile generare alcuni codici a barre",
+  "lang_sl_missing_barcode_selected_count": "I prodotti selezionati{count}non hanno codici a barre: le etichette verrebbero stampate senza uno."
 }

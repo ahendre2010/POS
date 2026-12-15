@@ -5822,5 +5822,6 @@
   "lang_sl_generate_barcodes_done": "व्युत्पन्न केलेले बारकोड - उत्पादनांचा समावेश छपाईसाठी केला जातो.",
   "lang_sl_generate_barcodes_failed": "बारकोड व्युत्पन्न करू शकलो नाही. कृपया पुन्हा प्रयत्न करा.",
   "lang_sl_generate_barcodes_hint": "अंतर्गत बारकोड उत्पादनांवर लिहिलेले असतात त्यामुळे भविष्यातील प्रत्येक प्रिंट आणि स्कॅन ते शोधतात.",
-  "lang_sl_generate_barcodes_partial": "काही बारकोड व्युत्पन्न केले जाऊ शकले नाहीत"
+  "lang_sl_generate_barcodes_partial": "काही बारकोड व्युत्पन्न केले जाऊ शकले नाहीत",
+  "lang_sl_missing_barcode_selected_count": "{count} निवडलेल्या उत्पादनांना बारकोड नाही - लेबले त्याशिवाय छापतील."
 }

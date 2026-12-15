@@ -5819,5 +5819,6 @@
   "lang_sl_generate_barcodes_done": "Mga barcode na nabuo - ang mga produkto ay kasama para sa pag-print.",
   "lang_sl_generate_barcodes_failed": "Hindi mabuo ang mga barcode. Pakisubukang muli.",
   "lang_sl_generate_barcodes_hint": "Ang mga panloob na barcode ay nakasulat sa mga produkto upang ang bawat pag-print at pag-scan sa hinaharap ay mahahanap ang mga ito.",
-  "lang_sl_generate_barcodes_partial": "Ang ilang mga barcode ay hindi mabuo"
+  "lang_sl_generate_barcodes_partial": "Ang ilang mga barcode ay hindi mabuo",
+  "lang_sl_missing_barcode_selected_count": "{count} (mga) napiling produkto ay walang barcode - ang mga label ay magpi-print nang walang isa."
 }
