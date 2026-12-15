@@ -202,9 +202,14 @@ class InstallWizardService {
     }
     /* 2b. SKU ownership is business-level: write the one default the wizard
           shows, plus only the explicit subcategory exceptions the operator
-          added. Enabling SKU generation is part of the same consent flow -
+          added. Enabling generation is part of the same consent flow -
           without it the schemes exist but intake never offers the per-batch
-          SKU generation choice. Barcode generation is not implied. */
+          generation choice. Barcode generation is enabled with it: a shop
+          that chose scheme-owned internal identifiers expects the whole
+          chain - SKU AND barcode - to be printable, and an item reaching the
+          label designer without a barcode is exactly the dead-end this
+          consent exists to prevent. The settings page can still switch either
+          half off deliberately. */
     try {
       const chosen = new Set((body.businessCategories || []).map((id) => String(id)));
       const overrideInput =
@@ -227,6 +232,7 @@ class InstallWizardService {
       );
       identifiers.enabled = true;
       identifiers.generate_sku = true;
+      identifiers.generate_barcode = true;
       await this.repository.updateBranch(branch._id, licenseId, {
         inventory_internal_identifiers: identifiers,
       });

@@ -86,9 +86,10 @@ PosnicPro.purchaseIntake = (function () {
         state.review = null;
         state.decisions = {};
         state.committed = null;
-        /* Generation consent is per batch, never inherited: a new batch
-           starts with the boxes unticked even when the setting is on. */
-        $('#po_intake_gen_barcode,#po_intake_gen_sku').prop('checked', false);
+        /* Generation consent resets per batch: a new batch clears the
+           operator's manual unticks, so the boxes fall back to the
+           policy default - ticked whenever the setting is on. */
+        $('#po_intake_gen_barcode,#po_intake_gen_sku').removeData('genManual').prop('checked', false);
         $('#po_intake_commit_btn').prop('disabled', true);
         $('#po_intake_review').empty();
         $('#po_intake_done').hide().empty();
@@ -96,20 +97,29 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     /*
-     * Identifier generation is a shop setting plus a fresh decision each
-     * batch. The authoritative answer comes from the API (the branch
-     * document), never from a cache another page may or may not have
-     * written; with the setting off there are no boxes and the flags are
-     * always false, and even with it on a box starts unticked. Only blank
-     * codes are ever filled - a scanned manufacturer barcode is never
-     * handed back as a generated one.
+     * Identifier generation is a shop setting plus a per-batch opt-out. The
+     * authoritative answer comes from the API (the branch document), never
+     * from a cache another page may or may not have written; with the
+     * setting off there are no boxes and the flags are always false. With
+     * it on the boxes start TICKED - the policy is the consent, and a shop
+     * running scheme-owned identifiers expects every blank code filled
+     * rather than a silent integer fallback - until the operator unticks
+     * one for this batch, a manual touch the refresh cycle then respects.
+     * Only blank codes are ever filled - a scanned manufacturer barcode is
+     * never handed back as a generated one.
      */
     function applyGenerationSetting(setting) {
         var on = !!(setting && setting.enabled);
         $('#po_intake_generate_box').toggle(on);
         $('#po_intake_gen_barcode_wrap').toggle(on && !!setting.generate_barcode);
         $('#po_intake_gen_sku_wrap').toggle(on && !!setting.generate_sku);
-        if (!on) $('#po_intake_gen_barcode,#po_intake_gen_sku').prop('checked', false);
+        if (!on) {
+            $('#po_intake_gen_barcode,#po_intake_gen_sku').prop('checked', false);
+        } else {
+            $('#po_intake_gen_barcode,#po_intake_gen_sku').each(function () {
+                if (!$(this).data('genManual')) $(this).prop('checked', true);
+            });
+        }
     }
 
     function refreshGeneration() {
@@ -1160,6 +1170,7 @@ PosnicPro.purchaseIntake = (function () {
        withdraws only SKUs this module generated and the operator never edited;
        a typed or hand-corrected SKU is the operator's own and is never cleared. */
     $(document).on('change', '#po_intake_gen_sku', function () {
+        $(this).data('genManual', true);
         invalidateReview();
         if ($(this).is(':checked')) {
             $('#po_intake_rows tr').each(function () { scheduleGenerate($(this)); });
@@ -1168,6 +1179,7 @@ PosnicPro.purchaseIntake = (function () {
         $('#po_intake_rows input[data-col="sku"][data-generated="1"]').val('').removeAttr('data-generated');
     });
     $(document).on('change', '#po_intake_gen_barcode', function () {
+        $(this).data('genManual', true);
         invalidateReview();
     });
 

@@ -46,4 +46,9 @@ module.exports = [
     description: 'Collapse redundant item-type SKU schemes into the business default or subcategory overrides',
     up: require('./sku-scheme-business-default'),
   },
+  {
+    id: '007-identifier-generation-repair',
+    description: 'Enable identifier generation where schemes exist and remove invalid scheme templates',
+    up: require('./identifier-generation-repair'),
+  },
 ];

@@ -318,6 +318,47 @@ async function createBatch(rows, context = {}, options = {}) {
       // therefore generated in separate calls; one row can need both without
       // the second value overwriting the first in that map.
       const generated = { sku: { values: {}, errors: {} }, barcode: { values: {}, errors: {} } };
+
+      /* SKUs are scheme-rendered first, never bare random numerics: the
+         branch's configured template ({type}-{brand}-{colour}-{size}-{seq:3}
+         or the operator's own) is what a printed tag and a shelf talk in.
+         The write lock this batch already holds is re-entrant, so the
+         per-row allocation inside generateSku composes safely; its own
+         burn-and-retry uniqueness check covers collisions with the rows
+         written earlier in this same batch because each SKU is checked
+         against the collection AND the batch duplicate pass below rejects
+         repeats before anything writes. Only when no scheme can render at
+         all does the row fall back to the stateless numeric range. */
+      const skuRows = generationRequests.sku;
+      generationRequests.sku = [];
+      if (skuRows.length) {
+        const skuSchemes = require('./sku-schemes');
+        for (const request of skuRows) {
+          const row = normalized.find((candidate) => candidate.rowKey === request.rowKey);
+          try {
+            const rendered = await skuSchemes.generateSku(db, context, {
+              itemType: row && row.input ? row.input.item_type : '',
+              attributes: row && row.input ? row.input.attributes : {},
+            });
+            generated.sku.values[request.rowKey] = {
+              kind: 'sku',
+              value: rendered.sku,
+              symbology: null,
+              generated: true,
+              scope: 'branch',
+              scheme: rendered.scheme_id,
+            };
+            for (const warning of rendered.warnings || []) {
+              if (row && !row.warnings.includes(warning)) row.warnings.push(warning);
+            }
+          } catch (schemeError) {
+            /* No usable scheme (never seeded, or every template invalid):
+               the numeric fallback still beats the legacy integer itemid. */
+            generationRequests.sku.push(request);
+          }
+        }
+      }
+
       for (const kind of ['sku', 'barcode']) {
         if (!generationRequests[kind].length) continue;
         /* generateValues accepts at most 100 requests per call while a batch

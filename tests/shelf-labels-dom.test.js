@@ -25,6 +25,20 @@ function setup(failBulk = false, noBarcode = false, delayedBulk = false, pages =
         i18n: { t: (_key, fallback) => fallback },
         local: { get: key => ({ branchname: 'Test Shop', currencySign: '£' })[key] },
         listFilter: { legacyFilters: () => ({ category: 'test' }) }, items: {},
+        post: (params, ok) => {
+            requests.push(params);
+            /* The in-place barcode generation the exclusion notice offers:
+               real enough to prove the row becomes an ordinary label. */
+            if (params.url === 'items/generate-barcodes') {
+                const body = JSON.parse(params.data);
+                return queueMicrotask(() => ok({
+                    type: 'success',
+                    data: { results: body.item_ids.map((id, i) => ({ item_id: id, barcode: '20000000000' + i, status: 'generated' })) }
+                }));
+            }
+            return queueMicrotask(() => ok({ type: 'success', data: {} }));
+        },
+        alert: () => {},
         get: (params, ok, fail) => {
             requests.push(params);
             const answer = () => {
@@ -603,11 +617,46 @@ test('supplied entries without barcodes are visibly listed and excluded rather t
     assert.equal($('#sl-page-all').prop('disabled'), true);
     assert.equal($('#sl-excluded').prop('hidden'), false);
     assert.match($('#sl-excluded').text(), /No barcode flour/);
-    assert.match($('#sl-excluded').text(), /generate or add a barcode/);
+    /* The dead end is gone: instead of an order to walk back to the
+       receiving review, the notice itself offers generation in place. */
+    assert.doesNotMatch($('#sl-excluded').text(), /Return to the receiving review/);
+    const generate = $('#sl-excluded .sl-generate-barcodes');
+    assert.equal(generate.length, 1, 'the generate-and-include button is right there');
+    assert.match(generate.text(), /Generate barcodes and include them/);
     assert.equal($('#sl-next-step').prop('disabled'), true);
     row[0].click();
     assert.equal(row.find('input[type=checkbox]').prop('checked'), false);
     assert.match($('#sl-selection-count').text(), /^0 products · 0 labels$/);
+    dom.window.close();
+});
+
+test('the exclusion notice generates barcodes in place and the rows join the printable selection', async () => {
+    const { dom, w, $, requests, next, getPrint } = setup();
+    const entries = [
+        { item: { _id: 'missing-a', name: 'No barcode flour', barcode_id: '', label_price: 1.5, label_currency_digits: 2 }, copies: 6 },
+        { item: { _id: 'has-one', name: 'Barcoded sugar', barcode_id: '7622202828256', label_price: 2, label_currency_digits: 2 }, copies: 1 }
+    ];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'ordered', source: { type: 'purchase-intake' } });
+    await tick();
+    assert.equal($('#sl-products .sl-product-row.sl-product-excluded').length, 1);
+    $('#sl-excluded .sl-generate-barcodes').trigger('click');
+    for (let i = 0; i < 10; i++) await tick();
+    const call = requests.find(request => request.url === 'items/generate-barcodes');
+    assert.ok(call, 'the generation API was called');
+    assert.deepEqual(JSON.parse(call.data).item_ids, ['missing-a'], 'exactly the excluded items, never the barcoded ones');
+    /* The row is no longer excluded: it is selected, enabled, and carries
+       the barcode the server wrote - the next print finds it. */
+    const row = $('#sl-products .sl-product-row').first();
+    assert.equal(row.hasClass('sl-product-excluded'), false);
+    assert.equal(row.find('input[type=checkbox]').prop('checked'), true);
+    assert.equal(row.find('input[type=checkbox]').prop('disabled'), false);
+    assert.match(row.text(), /200000000000/);
+    assert.equal($('#sl-excluded').prop('hidden'), true, 'the notice is gone once nothing is excluded');
+    assert.match($('#sl-selection-count').text(), /^2 products · 7 labels$/);
+    next(); next(); next();
+    await w.PosnicShelfLabels.print(false);
+    assert.match(getPrint().printable, /No barcode flour/);
+    assert.match(getPrint().printable, /Barcoded sugar/);
     dom.window.close();
 });
 

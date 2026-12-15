@@ -181,8 +181,18 @@
                 .val(scheme.template).prop('disabled', !canManage)).appendTo(tr);
             $('<td></td>').addClass('sku-scheme-next').text(scheme.next_seq).appendTo(tr);
             $('<td></td>').append($('<input type="checkbox" class="sku-scheme-active">').prop('checked', scheme.active !== false).prop('disabled', !canManage)).appendTo(tr);
-            $('<td></td>').append($('<button type="button" class="btn btn-sm btn-primary sku-scheme-save"></button>')
-                .text(PosnicPro.i18n.t('lang_save_title', 'Save')).prop('disabled', !canManage)).appendTo(tr);
+            $('<td></td>').append(
+                $('<button type="button" class="btn btn-sm btn-primary sku-scheme-save"></button>')
+                    .text(PosnicPro.i18n.t('lang_save_title', 'Save')).prop('disabled', !canManage),
+                document.createTextNode(' '),
+                /* Removal is the honest undo for an exception that turned out
+                   unnecessary: the business default simply governs the type
+                   again. The default itself never gets this button - the API
+                   refuses it too - because generation needs exactly one. */
+                $('<button type="button" class="btn btn-sm btn-outline-danger sku-scheme-remove"></button>')
+                    .text(PosnicPro.i18n.t('lang_remove_title', 'Remove')).prop('disabled', !canManage)
+                    .attr('title', PosnicPro.i18n.t('lang_sku_override_remove_hint', 'Remove this override - the business default applies instead.'))
+            ).appendTo(tr);
             host.append(tr);
         });
         if (!host.children().length) {
@@ -236,6 +246,31 @@
             template: tr.find('.sku-scheme-template').val(),
             active: tr.find('.sku-scheme-active').prop('checked')
         }, button);
+    });
+    $(document).on('click', '.sku-scheme-remove', function () {
+        var button = $(this).prop('disabled', true);
+        var tr = $(this).closest('tr');
+        var label = $.trim(tr.find('td').first().text() || '');
+        /* A destructive click on a branch policy row confirms in the
+           operator's own words what falls back afterwards. */
+        if (!window.confirm(PosnicPro.i18n.t('lang_sku_override_remove_confirm', 'Remove the SKU override for {target}? The business default template applies to it from then on - existing SKUs are not changed.').replace('{target}', label))) {
+            button.prop('disabled', false);
+            return;
+        }
+        PosnicPro.delete({ url: 'items/skuSchemes/' + tr.attr('data-scheme-id') }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success') {
+                PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_sku_override_remove_failed', 'Could not remove the SKU override.'));
+                return;
+            }
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_sku_override_removed', 'SKU override removed - the business default applies.'));
+            loadSkuSchemes();
+        }, function (xhr) {
+            button.prop('disabled', false);
+            var msg = '';
+            try { msg = (JSON.parse(xhr.responseText) || {}).message || ''; } catch (e) { /* no body */ }
+            PosnicPro.alert('error', msg || PosnicPro.i18n.t('lang_sku_override_remove_failed', 'Could not remove the SKU override.'));
+        });
     });
     $(document).on('click', '#sku_override_add', function () {
         var button = $(this).prop('disabled', true);
@@ -411,6 +446,49 @@
     $(document).on('change', '#internal_identifiers_enabled', function () {
         var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_save').prop('disabled');
         $('#internal_generate_barcode,#internal_generate_sku').prop('disabled', !canWrite || !enabled);
+    });
+    /* Legacy numeric-SKU relabeling: a two-step explicit repair. Review is
+       a dry run - the operator sees exactly how many items qualify and which
+       ones - and only the confirm click rewrites anything. */
+    function legacyRepairFailed() {
+        PosnicPro.alert('error', PosnicPro.i18n.t('lang_legacy_sku_repair_failed', 'Could not repair the legacy SKUs. Please try again.'));
+    }
+    $(document).on('click', '#legacy_sku_review', function () {
+        var button = $(this).prop('disabled', true);
+        var host = $('#legacy_sku_review_result').empty();
+        PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success' || !response.data) { legacyRepairFailed(); return; }
+            var data = response.data;
+            if (!data.eligible) {
+                host.append($('<p class="text-muted"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_none', 'No legacy numeric SKUs found - every item already carries a scheme or operator code.')));
+                return;
+            }
+            host.append($('<p></p>').text(PosnicPro.i18n.t('lang_legacy_sku_count', '{count} item(s) carry a legacy numeric SKU.').replace('{count}', data.eligible)));
+            var preview = $('<ul class="small text-muted"></ul>').appendTo(host);
+            (data.preview || []).forEach(function (row) {
+                preview.append($('<li></li>').text(row.name + ' - ' + PosnicPro.i18n.t('lang_sku_title', 'SKU') + ' ' + row.sku));
+            });
+            var confirmButton = $('<button type="button" class="btn btn-danger" id="legacy_sku_confirm"></button>')
+                .text(PosnicPro.i18n.t('lang_legacy_sku_confirm', 'Relabel them now - this cannot be undone'));
+            host.append(confirmButton);
+        }, function () { button.prop('disabled', false); legacyRepairFailed(); });
+    });
+    $(document).on('click', '#legacy_sku_confirm', function () {
+        var button = $(this).prop('disabled', true);
+        var host = $('#legacy_sku_review_result');
+        PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({ confirm: true }) }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success' || !response.data) { legacyRepairFailed(); return; }
+            var done = (response.data.results || []).filter(function (r) { return r.status === 'relabeled'; });
+            var failedRows = (response.data.results || []).filter(function (r) { return r.status === 'failed'; });
+            host.empty();
+            host.append($('<p class="text-success"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_done', '{count} item(s) relabeled with scheme SKUs.').replace('{count}', done.length)));
+            if (failedRows.length) {
+                host.append($('<p class="text-danger"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_some_failed', '{count} item(s) could not be relabeled.').replace('{count}', failedRows.length)));
+            }
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_legacy_sku_done', '{count} item(s) relabeled with scheme SKUs.').replace('{count}', done.length));
+        }, function () { button.prop('disabled', false); legacyRepairFailed(); });
     });
     $(document).on('click', '#internal_identifiers_save', function () {
         var button = $(this).prop('disabled', true);

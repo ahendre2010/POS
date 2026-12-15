@@ -482,7 +482,18 @@
             missingHost.append($('<strong>').text(t('lang_sl_missing_barcode_excluded_count', '{count} product(s) excluded because no barcode is available.').replace('{count}', missing.length)));
             var list = $('<ul>');
             missing.forEach(function (e) { list.append($('<li>').text(e.item.name)); });
-            missingHost.append(list, $('<span>').text(t('lang_sl_return_to_generate_barcode', 'Return to the receiving review to generate or add a barcode before printing labels for these products.')));
+            missingHost.append(list);
+            /* No dead end: the barcode these rows lack can be generated right
+               here, in place, for exactly the excluded items. The server
+               writes real branch-unique internal barcodes onto the items -
+               this is not a print-only invention - and the rows become
+               ordinary selectable labels in the same sitting. Items the
+               generation cannot cover stay excluded with the reason shown. */
+            var generateButton = $('<button type="button" class="btn btn-sm btn-primary sl-generate-barcodes">')
+                .text(t('lang_sl_generate_barcodes', 'Generate barcodes and include them'))
+                .prop('disabled', !!state.generatingBarcodes);
+            generateButton.on('click', function () { generateMissingBarcodes(missing); });
+            missingHost.append(generateButton, $('<span>').text(' ' + t('lang_sl_generate_barcodes_hint', 'Internal barcodes are written onto the products so every future print and scan finds them.')));
         }
         $('#sl-listed').text(state.productPage + ' / ' + state.totalPages + ' · ' + state.total + ' ' + t('lang_sl_products_count', 'products'));
         $('#sl-product-prev').prop('disabled', state.loading || state.productPage <= 1); $('#sl-product-next').prop('disabled', state.loading || state.productPage >= state.totalPages);
@@ -492,6 +503,47 @@
     function request(params) {
         return new Promise(function (resolve, reject) {
             root.PosnicPro.get(params, function (r) { if (r && r.type === 'success') resolve(r.data); else reject(Error(r?.message || t('lang_sl_load_failed', 'Could not load product prices.'))); }, function () { reject(Error(t('lang_sl_load_failed', 'Could not load product prices.'))); });
+        });
+    }
+    function generateMissingBarcodes(excluded) {
+        if (state.generatingBarcodes) return;
+        var ids = excluded.map(function (e) { return String(e.item._id || ''); }).filter(Boolean);
+        if (!ids.length) return;
+        state.generatingBarcodes = true;
+        renderRows();
+        root.PosnicPro.post({ url: 'items/generate-barcodes', data: JSON.stringify({ item_ids: ids }) }, function (r) {
+            state.generatingBarcodes = false;
+            if (!r || r.type !== 'success' || !r.data || !Array.isArray(r.data.results)) {
+                root.PosnicPro.alert('error', t('lang_sl_generate_barcodes_failed', 'Could not generate the barcodes. Please try again.'));
+                renderRows();
+                return;
+            }
+            var failures = [];
+            r.data.results.forEach(function (result) {
+                var entry = state.byId.get(String(result.item_id)) || excluded.filter(function (e) { return String(e.item._id) === String(result.item_id); })[0];
+                if (!entry) return;
+                var barcode = String(result.barcode || '').trim();
+                if (!barcode) { failures.push(entry.item.name + (result.message ? ': ' + result.message : '')); return; }
+                /* The written barcode becomes the item's own in this session:
+                   the row is no longer excluded and joins the selection it
+                   was always meant to print with. */
+                entry.item.barcode_id = barcode;
+                entry.excluded = false;
+                entry.selected = true;
+            });
+            if (failures.length) {
+                root.PosnicPro.alert('warning', t('lang_sl_generate_barcodes_partial', 'Some barcodes could not be generated') + ' - ' + failures.join('; '));
+            } else {
+                root.PosnicPro.alert('success', t('lang_sl_generate_barcodes_done', 'Barcodes generated - the products are included for printing.'));
+            }
+            state.page = 0;
+            renderRows();
+        }, function (xhr) {
+            state.generatingBarcodes = false;
+            var msg = '';
+            try { msg = (JSON.parse(xhr.responseText) || {}).message || ''; } catch (_) { /* no body */ }
+            root.PosnicPro.alert('error', msg || t('lang_sl_generate_barcodes_failed', 'Could not generate the barcodes. Please try again.'));
+            renderRows();
         });
     }
     function remember(items, selected) {

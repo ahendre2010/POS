@@ -75,7 +75,7 @@
       "name": "Multicolour"
     }
   ],
-  "defaultSkuScheme": "{type}-{seq:4}",
+  "defaultSkuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}",
   "apparelSkuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}",
   "schemaNotes": {
     "brand": "Brand is a universal free-text item attribute, not a separate multibrand-store data model. Every garment, apparel and footwear SKU scheme carries {brand}; a single-brand shop simply enters the same brand on every item, while a multibrand shop enters the brand of each line. Brand stays free text rather than a controlled variant master because shops cannot know every supplier brand in advance."
