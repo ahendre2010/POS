@@ -48,7 +48,20 @@ function boot() {
       return ok({ type: 'success', data: [] });
     },
     request: (params, ok) => {
-      sent.push(JSON.parse(params.data));
+      const body = JSON.parse(params.data);
+      sent.push(body);
+      /* The intake batch endpoint is answered the way the contract describes:
+         every row created, keyed back by its row_key. Tests that need a
+         rejection or a missing endpoint replace PosnicPro.request after boot. */
+      if (String(params.url).includes('intake-batches')) {
+        return ok({
+          batch_id: body.batch_id,
+          status: 'created',
+          rows: body.rows.map((r) => ({
+            row_key: r.row_key, status: 'created', item_id: 'id-' + r.row_key, errors: [], warnings: [],
+          })),
+        });
+      }
       ok({ type: 'success', data: { id: 'id' + sent.length } });
     },
   };
@@ -126,9 +139,9 @@ test('a block pasted from a spreadsheet lands in the right cells', () => {
   PosnicPro.bulkitems.showDataTablePage();
 
   paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
-    'Rice 5kg\t480\t410\t20\t8901234567890\tGrocery\n'
-    + 'Salt 1kg\t22\t18\t50\t\tGrocery\n'
-    + 'Oil 1L\t145\t120\t15\t\tGrocery');
+    'Rice 5kg\t480\t410\t8901234567890\tGrocery\n'
+    + 'Salt 1kg\t22\t18\t\tGrocery\n'
+    + 'Oil 1L\t145\t120\t\tGrocery');
 
   const row = (n, col) => $('#bulk_rows tr').eq(n).find('[data-col="' + col + '"]').val();
   assert.strictEqual(row(0, 'name'), 'Rice 5kg');
@@ -169,7 +182,7 @@ test('a paste wider than the visible grid opens the rest of it', () => {
   assert.strictEqual(PosnicPro.bulkitems.extraShown, false);
 
   paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
-    'Rice 5kg\t480\t410\t20\t8901234567890\tGrocery');
+    'Rice 5kg\t480\t410\t8901234567890\tGrocery');
 
   assert.strictEqual(PosnicPro.bulkitems.extraShown, true, 'hidden columns should have opened');
   const $barcode = $('#bulk_rows tr').eq(0).find('[data-col="barcode"]');
@@ -200,40 +213,57 @@ test('a paste longer than the grid grows it to fit', () => {
   assert.strictEqual($('#bulk_rows tr').eq(39).find('[data-col="name"]').val(), 'Item 39');
 });
 
-test('saving the grid posts every named row once', () => {
+test('saving the grid posts one reviewed batch, not one request per row', () => {
   const { $, dom, PosnicPro, sent } = boot();
   PosnicPro.bulkitems.showDataTablePage();
   paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
-    'Rice 5kg\t480\t410\t20\t8901234567890\tGrocery\nSalt 1kg\t22\t18\t50\t\tGrocery');
+    'Rice 5kg\t480\t410\t8901234567890\tGrocery\nSalt 1kg\t22\t18\t\tGrocery');
 
   PosnicPro.bulkitems.saveAll();
-  assert.strictEqual(sent.length, 2);
+  // Both rows travel in a single intake batch: the server checks every row
+  // before it writes the first one, so a bad row can never leave half a list
+  // behind.
+  assert.strictEqual(sent.length, 1);
+  const batch = sent[0];
+  assert.strictEqual(batch.rows.length, 2);
+  const rice = batch.rows.find((r) => r.name === 'Rice 5kg');
+  assert.strictEqual(rice.cost_price, 410);
+  // References travel as the exact names typed; resolving them to real
+  // records is the server's half of the contract.
+  assert.strictEqual(rice.category, 'Grocery');
+  assert.strictEqual(rice.barcode, '8901234567890');
 
-  const rice = sent.find((s) => s.name === 'Rice 5kg');
-  assert.strictEqual(rice.company_price, 410);
-  // A typed category has to become a real one: the server keeps category_name
-  // as given but only sets category_id when it is a valid id, so posting a
-  // bare name would file the item under a category nothing else knows about.
-  assert.strictEqual(rice.category_id, CATEGORY_ID);
-  assert.strictEqual(rice.category_name, 'Grocery');
-
-  // Pressing Save all twice must not enter the shop's stock twice.
+  // Pressing Save all twice must not enter the shop's catalogue twice.
   PosnicPro.bulkitems.saveAll();
-  assert.strictEqual(sent.length, 2, 'a second press posted rows again');
+  assert.strictEqual(sent.length, 1, 'a second press posted rows again');
   assert.strictEqual(
     $('#bulk_rows tr').eq(0).find('[data-col="name"]').prop('readonly'), true,
     'saved rows should be locked');
 });
 
-test('a category the shop does not have is reported, not saved as a label', () => {
+test('on an older server without the batch endpoint, a bad category is still reported row by row', () => {
+  // Mixed-version tills happen during a rollout. The fallback is the page's
+  // old row-at-a-time write, and it keeps the old honesty: an unknown
+  // category is named on its row instead of saved as a label nothing owns.
   const { $, PosnicPro, sent } = boot();
   PosnicPro.bulkitems.showDataTablePage();
+  const batchPosts = [];
+  const realRequest = PosnicPro.request;
+  PosnicPro.request = (params, ok, fail) => {
+    if (String(params.url).includes('intake-batches')) {
+      batchPosts.push(params);
+      return fail({ status: 404, responseText: '{"message":"not found"}' });
+    }
+    return realRequest(params, ok, fail);
+  };
+
   $('#bulk_rows tr').eq(0).find('[data-col="name"]').val('Mystery');
   $('#bulk_rows tr').eq(0).find('[data-col="category"]').val('Nonesuch');
 
   PosnicPro.bulkitems.saveAll();
 
-  assert.strictEqual(sent.length, 0);
+  assert.strictEqual(batchPosts.length, 1, 'the batch endpoint is tried first');
+  assert.strictEqual(sent.length, 0, 'nothing is written for the bad row');
   assert.match($('#bulk_rows tr').eq(0).find('.bulk-status').text(), /no category/);
 });
 
@@ -251,4 +281,35 @@ test('clearing the grid leaves saved rows alone', () => {
   assert.strictEqual($('#bulk_rows tr').eq(0).find('[data-col="name"]').val(), 'Saved one',
     'a saved row must not be blanked - that would suggest it was undone');
   assert.strictEqual($('#bulk_rows tr').last().find('[data-col="name"]').val(), '');
+});
+
+
+test('purchase quick-create asks cost and selling but never writes opening stock', () => {
+  const { $, dom, PosnicPro, sent } = boot();
+  $.fn.modal = function () { return this; };
+  let created = null;
+  PosnicPro.quickitems.popup('Bra 32 Black', (id, fields) => { created = { id, fields }; }, { context: 'purchase' });
+  assert.equal($('#quick_item_cost_wrap').css('display') !== 'none', true, 'purchase cost is asked inline');
+  assert.equal($('#quick_item_qty').css('display'), 'none', 'a purchase order is not opening stock');
+  assert.equal($('#quick_item_name').val(), 'Bra 32 Black');
+  $('#quick_item_cost').val('200');
+  const enter = $.Event('keydown'); enter.key = 'Enter';
+  $('#quick_item_cost').trigger(enter);
+  assert.equal(dom.window.document.activeElement, $('#quick_item_price')[0],
+    'Enter in purchase cost advances to selling instead of saving a priceless item');
+  $('#quick_item_price').val('280');
+  PosnicPro.quickitems._popupSave();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].name, 'Bra 32 Black');
+  assert.equal(sent[0].company_price, 200);
+  assert.equal(sent[0].selling_price, 280);
+  assert.equal(sent[0].available_quantity, 0,
+    'quantity belongs on the purchase line and stock still enters only through receiving');
+  assert.equal(created.fields.company_price, 200);
+
+  PosnicPro.quickitems.popup('Till item', () => {});
+  assert.equal($('#quick_item_cost_wrap').css('display'), 'none',
+    'the shared popup must not keep purchase cost open for sale quick-create');
+  assert.equal($('#quick_item_qty').css('display') !== 'none', true,
+    'sale quick-create keeps its opening-stock question');
 });
