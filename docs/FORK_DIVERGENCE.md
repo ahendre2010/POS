@@ -103,6 +103,14 @@ One label designer is reused for purchase/receiving selections instead of a besp
 - `tests/shelf-labels-dom.test.js` — Add DOM regression coverage for supplied entries, quantity basis display and visible missing-barcode exclusion.
 - `tests/shelf-labels.test.js` — Add unit coverage for quantity-basis validation and supplied-entry normalization.
 
+## Sale-completion receipt truthfulness
+
+Round-7 receipt corrections; the customer receipt tells the truth about payment, never leaks the unset-header sentinel, and always carries the sale's line items. Specification: `docs/specs/receipt-print.md` (`RCP-###`).
+- `frontend/static/script/js/core/tender-receipt.js` — Render the completion-screen preview from the completed sale instead of the reset cart, and never print the `default` header/footer sentinel.
+- `frontend/static/script/js/core/receipt-designer.js` — Print a truthful payment status (server status first, tendered/pending figures as fallback) and never print any payment status before the sale exists.
+- `frontend/static/script/js/modules/js/sales_view.js` — Derive the payment status from tendered/pending figures when the server sends none, canonicalize the legacy misspelled stored status to the language-pack spelling, and show the A4 payment-status row on completed sales.
+- `frontend/modules/sales_write.html` — Rename the completion preview card away from internal-report phrasing (`SALE SUMMARY`).
+
 ## Build wiring and synchronization metadata
 
 Small upstream files whose edits wire the feature modules into the existing application or declare sync behavior.

@@ -24,6 +24,7 @@ Each feature spec owns a short uppercase prefix followed by a three-digit zero-p
 | `BA-###`  | [specs/bulk-item-add.md](specs/bulk-item-add.md)         | Bulk item add grid and internal identifier policy              |
 | `RP-###`  | [specs/receiving-pricing.md](specs/receiving-pricing.md) | Receiving pricing overlay, margin helper, and receiving guards |
 | `HSN-###` | [specs/hsn-gst.md](specs/hsn-gst.md)                     | HSN/SAC directory and curated GST rate suggestions             |
+| `RCP-###` | [specs/receipt-print.md](specs/receipt-print.md)         | Receipt payment status, headings, and print output truthfulness      |
 
 When a requirement spans two user surfaces (for example, a shared behavior in both Purchase Intake and Bulk Item Add), mint an ID in each affected spec and cross-reference them so each spec remains self-contained for review and QA.
 

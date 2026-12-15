@@ -5060,7 +5060,7 @@
   "lang_sl_loading_products": "Cargando&hellip;",
   "lang_sl_missing_barcode_excluded": "Producto(s) excluido(s) porque no hay ningún código de barras disponible.",
   "lang_sl_missing_barcode_excluded_count": "{count} producto(s) excluido(s) porque no hay ningún código de barras disponible.",
-  "lang_sl_missing_barcode_selected_count": "{count} producto(s) seleccionado(s) no tienen código de barras - las etiquetas se imprimirían sin él.",
+  "lang_sl_missing_barcode_selected_count": "{count} Los productos seleccionados no tienen código de barras; las etiquetas se imprimirían sin él.",
   "lang_sl_move_additional_details_down": "Mover detalles adicionales hacia abajo",
   "lang_sl_move_additional_details_up": "Mover detalles adicionales hacia arriba",
   "lang_sl_move_barcode_qr_code_down": "Mover código de barras/código QR hacia abajo",

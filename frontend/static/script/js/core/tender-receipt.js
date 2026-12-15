@@ -34,7 +34,10 @@
         var sale = PosnicPro.sales;
         var saved = sale.paymentOnlyMode && sale.EditRecentSaleParams;
         if (saved) {
-            return $.extend({}, branch, saved, { items_return: saved.items_return || [] });
+            // Payment is being collected on this sale right now. Its number may
+            // exist already, but the preview must not wear the payment lines of
+            // a sale still being tendered - that is what completion renders.
+            return $.extend({}, branch, saved, { items_return: saved.items_return || [], sales_id: '' });
         }
         var items = [];
         var interstate = $('#sales_new_customer_state').val() &&
@@ -102,7 +105,9 @@
 
     function documentFor(branch, data, layout) {
         if (branch.receipt_designs && PosnicPro.receiptDesigner) {
-            return PosnicPro.receiptDesigner.render($.extend({}, branch, data), layout, true);
+            // A saved sale is final: render it as the receipt it is, payment
+            // lines and all. The live cart is a preview of a bill not yet paid.
+            return PosnicPro.receiptDesigner.render($.extend({}, branch, data), layout, !data.sales_id);
         }
         var a4 = layout === 'a4';
         var template = a4 ? (branch.regular_body_print || branch.print_a4html)
@@ -121,14 +126,23 @@
         Object.keys(fields).forEach(function (key) { root.find('.' + key).text(fields[key] || ''); });
         // Settings stores the editor's text as encoded HTML. Decode it exactly
         // as Settings does, preserving the shop's line breaks.
-        root.find('.header-content').text($('<div>').html(branch.header_print || '').text());
-        root.find('.footer-content').text($('<div>').html(branch.footer_print || 'Thank you for shopping...!').text());
-        PosnicPro.sales.view.renderSaleDocument(data, 'sale', true, root, layout);
+        // 'default' is the database sentinel for an UNSET custom header, not
+        // text anybody chose - it must never reach a customer-facing receipt.
+        var headerPrint = branch.header_print === 'default' ? '' : (branch.header_print || '');
+        var footerPrint = branch.footer_print === 'default' ? '' : branch.footer_print;
+        root.find('.header-content').text($('<div>').html(headerPrint).text());
+        root.find('.footer-content').text($('<div>').html(footerPrint || 'Thank you for shopping...!').text());
+        // A completed sale renders with its payment lines; the live cart is
+        // still being tendered, so its payment rows stay hidden as before.
+        var completed = !!data.sales_id;
+        PosnicPro.sales.view.renderSaleDocument(data, 'sale', !completed, root, layout);
         if (!data.sales_id) { root.find('.print_view_id, .invoice-policy, .barcodeValue').hide(); }
-        // Payment is still being collected. Do not invent a paid status or a
-        // receipt number, and do not leave empty payment rows in the template.
-        root.find('.print-invoice-payment-mode, .print-payment-status, .print-payment-balance, .print-payment-pending')
-            .each(function () { $(this).closest(a4 ? 'tr' : '.row').hide(); });
+        if (!completed) {
+            // Payment is still being collected. Do not invent a paid status or a
+            // receipt number, and do not leave empty payment rows in the template.
+            root.find('.print-invoice-payment-mode, .print-payment-status, .print-payment-balance, .print-payment-pending')
+                .each(function () { $(this).closest(a4 ? 'tr' : '.row').hide(); });
+        }
         var controls = branch.print_controls && branch.print_controls.a4;
         if (controls) {
             ['lineitem_hsn', 'lineitem_price', 'lineitem_qty', 'lineitem_disc', 'lineitem_tax',
@@ -275,6 +289,21 @@
                     .text(PosnicPro.i18n.t('lang_preview_unavailable_retry', 'Preview unavailable. Retry')).on('click', PosnicPro.tenderReceipt.show));
                 $('#tender_amount_list').show();
             }
+            /*
+             * WHOSE RECEIPT IS THIS.
+             *
+             * While payment is being collected the preview reads the live
+             * cart. Once the sale completes, #newsalespage (the done panel)
+             * is what is on screen and the cart has already been reset for
+             * the next customer - reading it produced the empty receipt this
+             * guard exists against: no line items, Total Qty 0, Sub Total 0,
+             * and a correct Grand Total only because that figure is read
+             * back off the payment panel. The completed sale is the receipt
+             * the customer is about to be handed, so fetch and render THAT,
+             * with its payment lines visible.
+             */
+            var doneSaleId = $('#newsalespage').is(':visible')
+                ? String($('.printSalesReceipt').data('sale-id') || '') : '';
             PosnicPro.get({ url: 'branches/getOneStore', data: 'id=' + encodeURIComponent(PosnicPro.local.get('branch_id_set')) }, function (response) {
                 if (current !== revision) { return; }
                 if (!response || response.type !== 'success' || !response.data) { failed(); return; }
@@ -282,28 +311,38 @@
                 var layout = branch.print_type === 'a4' ? 'a4' : (['58', '80', '112'].indexOf(branch.print_width) !== -1 ? branch.print_width : '80');
                 if (branch.receipt_designs) layout = branch.receipt_designs.defaultFormat;
                 var printer = window.electronAPI && window.electronAPI.printer;
-                if (!branch.receipt_designs && layout !== 'a4' && printer && printer.previewReceipt && PosnicPro.receiptData) {
-                    try {
-                        var html = documentFor(branch, cartData(branch), layout);
-                        printer.previewReceipt(rawData(html), {
-                            paperWidth: layout,
-                            symbolGlyphs: PosnicPro.local.get('receipt_symbol_glyphs') !== 'false'
-                        }).then(function (doc) {
-                            if (current === revision) { mountRaw(box, doc, layout); }
-                        }).catch(failed);
-                    } catch (error) { failed(); }
+                function renderWith(data) {
+                    if (!branch.receipt_designs && layout !== 'a4' && printer && printer.previewReceipt && PosnicPro.receiptData) {
+                        try {
+                            var html = documentFor(branch, data, layout);
+                            printer.previewReceipt(rawData(html), {
+                                paperWidth: layout,
+                                symbolGlyphs: PosnicPro.local.get('receipt_symbol_glyphs') !== 'false'
+                            }).then(function (doc) {
+                                if (current === revision) { mountRaw(box, doc, layout); }
+                            }).catch(failed);
+                        } catch (error) { failed(); }
+                        return;
+                    }
+                    (branch.receipt_designs ? $.Deferred().resolve('').promise() : styles(layout)).then(function (css) {
+                        if (current !== revision) { return; }
+                        try {
+                            mount(box, documentFor(branch, data, layout), css, layout);
+                        } catch (error) {
+                            console.warn('[receipt preview]', error.message);
+                            failed();
+                        }
+                    }, failed);
+                }
+                if (doneSaleId) {
+                    PosnicPro.get('sales/' + encodeURIComponent(doneSaleId), function (saleResponse) {
+                        if (current !== revision) { return; }
+                        if (!saleResponse || saleResponse.type !== 'success' || !saleResponse.data) { failed(); return; }
+                        renderWith($.extend({}, branch, saleResponse.data));
+                    }, failed);
                     return;
                 }
-                (branch.receipt_designs ? $.Deferred().resolve('').promise() : styles(layout)).then(function (css) {
-                    if (current !== revision) { return; }
-                    try {
-                        var data = cartData(branch);
-                        mount(box, documentFor(branch, data, layout), css, layout);
-                    } catch (error) {
-                        console.warn('[receipt preview]', error.message);
-                        failed();
-                    }
-                }, failed);
+                renderWith(cartData(branch));
             }, failed);
         }
     };
