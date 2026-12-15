@@ -11,8 +11,9 @@ The concrete branch topology on GitHub:
 | Branch | Role | Lifespan |
 |---|---|---|
 | `issue/<n>-<slug>` | One GitHub issue's worth of work, spec-first, user-confirmed | Days; deleted after merge |
-| `feature/posnic-customization` | The fork's default working branch — all customization PRs target it, QA runs on it, releases are tagged from it | Long-lived, protected, never force-pushed |
-| `master`, `develop` | Track upstream posnic-pos only — never carry fork customization commits | Synced with upstream; `develop` additionally receives milestone promotions |
+| `feature/posnic-customization` | The fork's default branch — starts from the latest upstream posnic release, receives changes ONLY through reviewed pull requests, releases tagged from it | Permanent, protected, never force-pushed |
+| `fork/retail-integration` | Transitional accumulation branch holding all pre-pipeline work; ported piecemeal into posnic-customization via PRs | Lives only until fully ported, then deleted |
+| `master`, `develop` | Track upstream posnic-pos only — never carry fork customization commits | Synced with upstream |
 
 Normal flow:
 

@@ -94,5 +94,6 @@ GitHub issue → spec update → USER CONFIRMS SPEC → implement → manual ver
 Branch roles under this pipeline:
 
 - `master` and `develop` track upstream posnic-pos only — they never carry fork customization commits.
-- `feature/posnic-customization` is the fork's default working branch: all customization PRs target it, and releases are tagged from it.
-- Issue branches are short-lived and deleted after merge.
+- `feature/posnic-customization` starts from the latest upstream posnic release and contains ONLY changes that arrive through pull requests — never direct commits. It is the fork's default branch and the release line.
+- `fork/retail-integration` is the transitional accumulation branch holding all pre-pipeline work. It lives only until every change in it has been ported into `feature/posnic-customization` through reviewed PRs; then it is deleted. New work is never based on it once its porting is complete.
+- Issue branches are short-lived, based on `feature/posnic-customization` (or on `fork/retail-integration` only while a dependency is still unported), and deleted after merge.
