@@ -12,20 +12,10 @@ const businessCatalog = require('../services/business-catalog');
 const BaseController = require('./base.controller');
 const matrix = new BaseController();
 
-/*
- * SKU-scheme resolution seam. The full scheme engine (explicit overrides,
- * effective template resolution, sequence lanes) arrives with the later
- * sku-schemes port. Until it lands, every type presents the catalog default
- * template virtually as the business default - read-only, exactly like the
- * full endpoint's fallback path. See docs/specs/business-catalog.md open
- * questions.
- */
-let skuSchemesService = null;
-try {
-  skuSchemesService = require('../services/sku-schemes');
-} catch (error) {
-  skuSchemesService = null;
-}
+/* SKU-scheme resolution seam: item types present the effective template
+   using the scheme engine's real precedence, with the catalog default only
+   as a virtual read-only fallback before first generation materializes it. */
+const skuSchemesService = require('../services/sku-schemes');
 
 function contextOf(req) {
   const user = req.user || {};
@@ -230,38 +220,24 @@ async function itemTypes(req, res) {
      embedded per-type catalog hint is deliberately not consulted here -
      migration 006 either promoted a genuinely different one into an explicit
      override or discarded it as a duplicate of the default. */
-  let effective;
-  if (skuSchemesService) {
-    const schemes = await db
-      .collection('sku_schemes')
-      .find(wall, { projection: { item_type: 1, subcategory_id: 1, template: 1, active: 1 } })
-      .limit(1000)
-      .toArray();
-    /* A read endpoint must not lazily write configuration. Before the wizard
-       or migration has materialized the default row, present the catalog
-       fallback virtually; the first actual generation still owns creating the
-       persistent scheme under its write lock. */
-    if (!schemes.some((scheme) => !scheme.item_type && !scheme.subcategory_id)) {
-      schemes.push({
-        item_type: null,
-        subcategory_id: null,
-        template: skuSchemesService.defaultTemplate(),
-        active: true,
-      });
-    }
-    effective = skuSchemesService.effectiveTemplates(rows, schemes);
-  } else {
-    /* Catalog-only seam: no scheme engine on this installation yet, so every
-       type presents the catalog default template virtually as the business
-       default. Nothing is written. */
-    const fallback = businessCatalog.catalog().defaultSkuScheme || '';
-    effective = new Map(
-      rows.map((row) => [
-        String(row._id),
-        { item_type: null, subcategory_id: null, template: fallback, active: true },
-      ])
-    );
+  const schemes = await db
+    .collection('sku_schemes')
+    .find(wall, { projection: { item_type: 1, subcategory_id: 1, template: 1, active: 1 } })
+    .limit(1000)
+    .toArray();
+  /* A read endpoint must not lazily write configuration. Before migration or
+     first generation has materialized the default row, present the catalog
+     fallback virtually; generation still owns creating the persistent scheme
+     under its write lock. */
+  if (!schemes.some((scheme) => !scheme.item_type && !scheme.subcategory_id)) {
+    schemes.push({
+      item_type: null,
+      subcategory_id: null,
+      template: skuSchemesService.defaultTemplate(),
+      active: true,
+    });
   }
+  const effective = skuSchemesService.effectiveTemplates(rows, schemes);
   const fieldsInScheme = (template) => {
     const fields = [];
     for (const match of String(template || '').matchAll(/\{([a-z]+)(?::\d+)?\}/g)) {

@@ -419,3 +419,122 @@ test('admin re-import preserves existing centre access and advances sync timesta
   expect(saved.image).toBe('keep.png');
   expect(saved.selling_price).toBe(9);
 });
+
+test('consented creation generates a scheme SKU and internal barcode without overwriting typed identifiers', async () => {
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    {
+      $set: {
+        inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: true },
+      },
+    }
+  );
+  await db.collection('item_types').insertOne({
+    _id: new ObjectId(),
+    license: ctx.licenseId,
+    branch_id: ctx.branchId,
+    name: 'Bra',
+    code: 'BRA',
+    subcategory_id: 'inner-wear',
+    subcategory_label: 'Inner Wear',
+  });
+  const skuSchemes = require('../../src/services/sku-schemes');
+  await skuSchemes.configureBusinessSchemes(db, ctx, {
+    defaultTemplate: '{type}-{brand}-{colour}-{size}-{seq:3}',
+    overrides: {},
+  });
+
+  const created = await repo.upsertItem(
+    input({
+      name: 'Bra White 32-C',
+      sku_id: '',
+      barcode_id: '',
+      brand: '',
+      attributes: { colour: 'White', size: '32C' },
+    }),
+    '',
+    ctx
+  );
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toBe('BRA-WH-32C-001');
+  expect(created.data.barcode_id).toMatch(/^2\d{7}$/);
+  expect(created.data.identifier_provenance).toEqual({ sku: 'generated-internal', barcode: 'generated-internal' });
+
+  const typed = await repo.upsertItem(
+    input({ name: 'Bra Black 34-C', sku_id: 'SHOP-OWN', barcode_id: '8900001', brand: 'Amanté' }),
+    '',
+    ctx
+  );
+  expect(typed.status).toBe(true);
+  expect(typed.data.itemid).toBe('SHOP-OWN');
+  expect(typed.data.barcode_id).toBe('8900001');
+  expect(typed.data.identifier_provenance).toEqual({ sku: 'operator', barcode: 'operator' });
+
+  const namedType = await repo.upsertItem(
+    input({
+      name: 'Unlabelled piece',
+      item_type: 'Bra',
+      sku_id: '',
+      barcode_id: '',
+      brand: '',
+      attributes: { colour: 'White', size: '32C' },
+    }),
+    '',
+    ctx
+  );
+  expect(namedType.status).toBe(true);
+  expect(namedType.data.itemid).toBe('BRA-WH-32C-002', 'a type name resolves to the same scheme as a type id');
+});
+
+test('long identifier fragments compress adaptively on item creation while blank brand collapses', async () => {
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    {
+      $set: {
+        inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: false },
+      },
+    }
+  );
+  await db.collection('item_types').insertOne({
+    _id: new ObjectId(),
+    license: ctx.licenseId,
+    branch_id: ctx.branchId,
+    name: 'Bra',
+    code: 'BRA',
+  });
+  const skuSchemes = require('../../src/services/sku-schemes');
+  await skuSchemes.configureBusinessSchemes(db, ctx, {
+    defaultTemplate: '{type}-{brand}-{colour}-{size}-{seq:3}',
+    overrides: {},
+  });
+  const compressed = await repo.upsertItem(
+    input({
+      name: 'Bra Amanté White 32-C',
+      sku_id: '',
+      barcode_id: '',
+      brand: 'Amanté',
+      attributes: { colour: 'White', size: '32C' },
+    }),
+    '',
+    ctx
+  );
+  expect(compressed.status).toBe(true);
+  expect(compressed.data.itemid).toBe('BRAAMNWH32C001');
+
+  const unbranded = await repo.upsertItem(
+    input({ name: 'Bra White 34-C', sku_id: '', barcode_id: '', brand: '', attributes: {} }),
+    '',
+    ctx
+  );
+  expect(unbranded.status).toBe(true);
+  expect(unbranded.data.itemid).toBe('BRA-002');
+  expect(unbranded.data.itemid).not.toContain('--');
+});
+
+test('identifier generation remains opt-in when the branch has not consented', async () => {
+  const created = await repo.upsertItem(input({ name: 'Bra White 32-C', sku_id: '', barcode_id: '' }), '', ctx);
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toMatch(/^\d+$/);
+  expect(created.data.barcode_id).toBe('');
+  expect(created.data.identifier_provenance).toBeUndefined();
+});

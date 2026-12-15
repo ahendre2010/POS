@@ -5,9 +5,9 @@ const vm=require('node:vm');
 const {JSDOM}=require('jsdom');
 const prefs=require('../api/src/helpers/sales-search-fields');
 
-test('legacy typed search keeps name, SKU, both barcode fields and numeric quick codes',()=>{
+test('legacy typed search keeps item name and brand, SKU, both barcode fields and numeric quick codes',()=>{
  const regex=/12/i;
- assert.deepEqual(prefs.conditions(undefined,'12',regex),[{name:regex},{'translations.name':regex},{itemid:regex},{item_code:regex},{barcode_id:regex},{barcodes:regex},{short_code:regex},{plu_code:'12'}]);
+ assert.deepEqual(prefs.conditions(undefined,'12',regex),[{name:regex},{'translations.name':regex},{brand:regex},{itemid:regex},{item_code:regex},{barcode_id:regex},{barcodes:regex},{short_code:regex},{plu_code:'12'}]);
 });
 test('selected supplier and category are the only typed match fields',()=>{
  const regex=/stock/i;
