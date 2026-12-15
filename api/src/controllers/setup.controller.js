@@ -58,19 +58,23 @@ async function catalogMenu(req, res) {
          tree needs to tell 'fully seeded, nothing to do' apart from 'seeded,
          but there is something new to pick up', because only the second is
          worth an operator's click. */
-      const namesBySub = {};
-      for (const row of rows || []) {
-        const key = String(row.subcategory_id);
-        if (!namesBySub[key]) namesBySub[key] = new Set();
-        namesBySub[key].add(String(row.name || '').trim().toLowerCase());
-      }
+      /* Seeding deduplicates types by name across the whole branch - a Kurta
+         is one row no matter how many catalog subcategories list it - so a
+         type that already exists anywhere counts as present here. Grouping
+         by the subcategory that happened to seed it first reported phantom
+         "new types" for every cross-listed duplicate, and no amount of
+         reseeding could ever clear the badge. */
+      const allTypeRows = await req.db
+        .collection('item_types')
+        .find({ ...wall, del_status: { $nin: [1, '1', true] } }, { projection: { name: 1 } })
+        .toArray();
+      const branchNames = new Set((allTypeRows || []).map((r) => String(r.name || '').trim().toLowerCase()));
       for (const vertical of menu.verticals) {
         for (const sub of vertical.subcategories) {
           sub.seeded = seededSet.has(sub.id);
           if (sub.seeded) {
-            const existing = namesBySub[sub.id] || new Set();
             const missing = (sub.itemTypes || []).filter(
-              (t) => !existing.has(String(t.name || '').trim().toLowerCase())
+              (t) => !branchNames.has(String(t.name || '').trim().toLowerCase())
             );
             sub.newTypeCount = missing.length;
             sub.newTypesAvailable = missing.length > 0;
