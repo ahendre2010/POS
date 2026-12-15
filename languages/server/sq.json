@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Zotëruesi i identifikuar duhet të mbetet aktiv.",
   "This account is disabled.": "Kjo llogari është çaktivizuar.",
   "This account or branch assignment requires the company owner.": "Kjo llogari ose detyrë dege kërkon pronarin e kompanisë.",
-  "Your role cannot change goods receipts.": "Roli juaj nuk mund të ndryshojë faturat e mallrave."
+  "Your role cannot change goods receipts.": "Roli juaj nuk mund të ndryshojë faturat e mallrave.",
+  "That item was not found in this branch.": "Ky artikull nuk u gjet në këtë degë."
 }

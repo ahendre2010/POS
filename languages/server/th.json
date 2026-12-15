@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "เจ้าของที่ลงชื่อเข้าใช้จะต้องคงสถานะใช้งานอยู่",
   "This account is disabled.": "บัญชีนี้ถูกปิดใช้งาน",
   "This account or branch assignment requires the company owner.": "การมอบหมายบัญชีหรือสาขานี้จำเป็นต้องมีเจ้าของบริษัท",
-  "Your role cannot change goods receipts.": "บทบาทของคุณไม่สามารถเปลี่ยนการรับสินค้าได้"
+  "Your role cannot change goods receipts.": "บทบาทของคุณไม่สามารถเปลี่ยนการรับสินค้าได้",
+  "That item was not found in this branch.": "ไม่พบรายการนั้นในสาขานี้"
 }

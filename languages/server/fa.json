@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "مالک وارد شده باید فعال بماند.",
   "This account is disabled.": "این حساب غیرفعال است.",
   "This account or branch assignment requires the company owner.": "این حساب یا واگذاری شعبه به مالک شرکت نیاز دارد.",
-  "Your role cannot change goods receipts.": "نقش شما نمی تواند رسید کالا را تغییر دهد."
+  "Your role cannot change goods receipts.": "نقش شما نمی تواند رسید کالا را تغییر دهد.",
+  "That item was not found in this branch.": "آن مورد در این شعبه یافت نشد."
 }

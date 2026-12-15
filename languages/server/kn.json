@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "ಸೈನ್ ಇನ್ ಮಾಡಿದ ಮಾಲೀಕರು ಸಕ್ರಿಯವಾಗಿರಬೇಕು.",
   "This account is disabled.": "ಈ ಖಾತೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
   "This account or branch assignment requires the company owner.": "ಈ ಖಾತೆ ಅಥವಾ ಶಾಖೆಯ ನಿಯೋಜನೆಗೆ ಕಂಪನಿಯ ಮಾಲೀಕರ ಅಗತ್ಯವಿದೆ.",
-  "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+  "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "That item was not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಆ ಐಟಂ ಕಂಡುಬಂದಿಲ್ಲ."
 }

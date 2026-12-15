@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Sisselogitud omanik peab jääma aktiivseks.",
   "This account is disabled.": "See konto on keelatud.",
   "This account or branch assignment requires the company owner.": "See konto või filiaali määramine nõuab ettevõtte omanikku.",
-  "Your role cannot change goods receipts.": "Teie roll ei saa muuta kaubakviitungeid."
+  "Your role cannot change goods receipts.": "Teie roll ei saa muuta kaubakviitungeid.",
+  "That item was not found in this branch.": "Seda üksust sellest harust ei leitud."
 }

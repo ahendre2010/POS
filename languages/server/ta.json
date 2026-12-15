@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "உள்நுழைந்த உரிமையாளர் செயலில் இருக்க வேண்டும்.",
   "This account is disabled.": "இந்தக் கணக்கு முடக்கப்பட்டுள்ளது.",
   "This account or branch assignment requires the company owner.": "இந்தக் கணக்கு அல்லது கிளை ஒதுக்கீட்டிற்கு நிறுவனத்தின் உரிமையாளர் தேவை.",
-  "Your role cannot change goods receipts.": "உங்கள் பங்கு பொருட்கள் ரசீதுகளை மாற்ற முடியாது."
+  "Your role cannot change goods receipts.": "உங்கள் பங்கு பொருட்கள் ரசீதுகளை மாற்ற முடியாது.",
+  "That item was not found in this branch.": "இந்தக் கிளையில் அந்தப் பொருள் கிடைக்கவில்லை."
 }

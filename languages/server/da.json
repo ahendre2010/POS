@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Den loggede ejer skal forblive aktiv.",
   "This account is disabled.": "Denne konto er deaktiveret.",
   "This account or branch assignment requires the company owner.": "Denne konto eller filialtildeling kræver virksomhedsejeren.",
-  "Your role cannot change goods receipts.": "Din rolle kan ikke ændre varemodtagelser."
+  "Your role cannot change goods receipts.": "Din rolle kan ikke ændre varemodtagelser.",
+  "That item was not found in this branch.": "Denne vare blev ikke fundet i denne filial."
 }

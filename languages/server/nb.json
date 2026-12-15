@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Den påloggede eieren må forbli aktiv.",
   "This account is disabled.": "Denne kontoen er deaktivert.",
   "This account or branch assignment requires the company owner.": "Denne kontoen eller filialoppdraget krever bedriftseieren.",
-  "Your role cannot change goods receipts.": "Din rolle kan ikke endre varemottak."
+  "Your role cannot change goods receipts.": "Din rolle kan ikke endre varemottak.",
+  "That item was not found in this branch.": "Den gjenstanden ble ikke funnet i denne grenen."
 }

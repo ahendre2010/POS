@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "පුරනය වී ඇති හිමිකරු ක්‍රියාකාරීව සිටිය යුතුය.",
   "This account is disabled.": "මෙම ගිණුම අබල කර ඇත.",
   "This account or branch assignment requires the company owner.": "මෙම ගිණුම හෝ ශාඛා පැවරුම සඳහා සමාගමේ හිමිකරු අවශ්‍ය වේ.",
-  "Your role cannot change goods receipts.": "ඔබේ කාර්යභාරය භාණ්ඩ ලැබීම් වෙනස් කළ නොහැක."
+  "Your role cannot change goods receipts.": "ඔබේ කාර්යභාරය භාණ්ඩ ලැබීම් වෙනස් කළ නොහැක.",
+  "That item was not found in this branch.": "එම භාණ්ඩය මෙම ශාඛාවේ සොයාගත නොහැකි විය."
 }

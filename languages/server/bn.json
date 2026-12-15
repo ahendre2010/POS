@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "সাইন-ইন করা মালিককে অবশ্যই সক্রিয় থাকতে হবে।",
   "This account is disabled.": "এই অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে.",
   "This account or branch assignment requires the company owner.": "এই অ্যাকাউন্ট বা শাখা নিয়োগের জন্য কোম্পানির মালিকের প্রয়োজন।",
-  "Your role cannot change goods receipts.": "আপনার ভূমিকা পণ্য রসিদ পরিবর্তন করতে পারে না."
+  "Your role cannot change goods receipts.": "আপনার ভূমিকা পণ্য রসিদ পরিবর্তন করতে পারে না.",
+  "That item was not found in this branch.": "সেই জিনিসটি এই শাখায় পাওয়া যায়নি।"
 }

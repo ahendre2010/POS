@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Is-sid li ffirma għandu jibqa' attiv.",
   "This account is disabled.": "Dan il-kont huwa diżattivat.",
   "This account or branch assignment requires the company owner.": "Dan il-kont jew assenjazzjoni tal-fergħa jeħtieġ lis-sid tal-kumpanija.",
-  "Your role cannot change goods receipts.": "Ir-rwol tiegħek ma jistax ibiddel l-irċevuti tal-merkanzija."
+  "Your role cannot change goods receipts.": "Ir-rwol tiegħek ma jistax ibiddel l-irċevuti tal-merkanzija.",
+  "That item was not found in this branch.": "Dak l-oġġett ma nstabx f'din il-fergħa."
 }

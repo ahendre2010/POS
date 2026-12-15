@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "يجب أن يظل المالك الذي سجل الدخول نشطًا.",
   "This account is disabled.": "هذا الحساب معطل.",
   "This account or branch assignment requires the company owner.": "يتطلب هذا الحساب أو تعيين الفرع صاحب الشركة.",
-  "Your role cannot change goods receipts.": "لا يمكن لدورك تغيير إيصالات البضائع."
+  "Your role cannot change goods receipts.": "لا يمكن لدورك تغيير إيصالات البضائع.",
+  "That item was not found in this branch.": "لم يتم العثور على هذا العنصر في هذا الفرع."
 }

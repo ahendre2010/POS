@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Proprietarul conectat trebuie să rămână activ.",
   "This account is disabled.": "Acest cont este dezactivat.",
   "This account or branch assignment requires the company owner.": "Acest cont sau alocarea sucursalei necesită proprietarul companiei.",
-  "Your role cannot change goods receipts.": "Rolul dumneavoastră nu poate schimba intrarea mărfurilor."
+  "Your role cannot change goods receipts.": "Rolul dumneavoastră nu poate schimba intrarea mărfurilor.",
+  "That item was not found in this branch.": "Acest articol nu a fost găsit în această ramură."
 }

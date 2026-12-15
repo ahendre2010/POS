@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "로그인한 소유자는 활성 상태를 유지해야 합니다.",
   "This account is disabled.": "이 계정은 비활성화되었습니다.",
   "This account or branch assignment requires the company owner.": "이 계정 또는 지점 할당에는 회사 소유자가 필요합니다.",
-  "Your role cannot change goods receipts.": "귀하의 역할은 입고를 변경할 수 없습니다."
+  "Your role cannot change goods receipts.": "귀하의 역할은 입고를 변경할 수 없습니다.",
+  "That item was not found in this branch.": "이 지점에서 해당 항목을 찾을 수 없습니다."
 }

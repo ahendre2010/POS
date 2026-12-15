@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Выполнивший вход владелец должен оставаться активным.",
   "This account is disabled.": "Эта учетная запись отключена.",
   "This account or branch assignment requires the company owner.": "Для этого назначения учетной записи или филиала требуется владелец компании.",
-  "Your role cannot change goods receipts.": "Ваша роль не может изменять поступления товаров."
+  "Your role cannot change goods receipts.": "Ваша роль не может изменять поступления товаров.",
+  "That item was not found in this branch.": "Этот товар не был найден в этой ветке."
 }

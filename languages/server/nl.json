@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "De aangemelde eigenaar moet actief blijven.",
   "This account is disabled.": "Dit account is uitgeschakeld.",
   "This account or branch assignment requires the company owner.": "Voor deze account- of filiaaltoewijzing is de bedrijfseigenaar vereist.",
-  "Your role cannot change goods receipts.": "Uw rol kan geen goederenontvangsten wijzigen."
+  "Your role cannot change goods receipts.": "Uw rol kan geen goederenontvangsten wijzigen.",
+  "That item was not found in this branch.": "Dat item is niet gevonden in dit filiaal."
 }

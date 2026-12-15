@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Prihlásený vlastník musí zostať aktívny.",
   "This account is disabled.": "Tento účet je zakázaný.",
   "This account or branch assignment requires the company owner.": "Toto pridelenie účtu alebo pobočky vyžaduje vlastníka spoločnosti.",
-  "Your role cannot change goods receipts.": "Vaša rola nemôže meniť príjemky tovaru."
+  "Your role cannot change goods receipts.": "Vaša rola nemôže meniť príjemky tovaru.",
+  "That item was not found in this branch.": "Táto položka sa v tejto pobočke nenašla."
 }

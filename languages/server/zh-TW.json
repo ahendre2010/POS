@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "登入的擁有者必須保持活動狀態。",
   "This account is disabled.": "該帳戶已被停用。",
   "This account or branch assignment requires the company owner.": "此帳戶或分公司分配需要公司所有者。",
-  "Your role cannot change goods receipts.": "您的角色無法更改收貨。"
+  "Your role cannot change goods receipts.": "您的角色無法更改收貨。",
+  "That item was not found in this branch.": "在此分支中未找到該項目。"
 }

@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Der angemeldete Eigentümer muss aktiv bleiben.",
   "This account is disabled.": "Dieses Konto ist deaktiviert.",
   "This account or branch assignment requires the company owner.": "Diese Konto- oder Filialzuordnung erfordert den Firmeninhaber.",
-  "Your role cannot change goods receipts.": "Ihre Rolle kann keine Wareneingänge ändern."
+  "Your role cannot change goods receipts.": "Ihre Rolle kann keine Wareneingänge ändern.",
+  "That item was not found in this branch.": "Der Artikel wurde in dieser Filiale nicht gefunden."
 }

@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Pemilik yang log masuk mesti kekal aktif.",
   "This account is disabled.": "Akaun ini dilumpuhkan.",
   "This account or branch assignment requires the company owner.": "Tugasan akaun atau cawangan ini memerlukan pemilik syarikat.",
-  "Your role cannot change goods receipts.": "Peranan anda tidak boleh mengubah resit barangan."
+  "Your role cannot change goods receipts.": "Peranan anda tidak boleh mengubah resit barangan.",
+  "That item was not found in this branch.": "Item itu tidak ditemui di cawangan ini."
 }

@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Den inloggade ägaren måste förbli aktiv.",
   "This account is disabled.": "Detta konto är inaktiverat.",
   "This account or branch assignment requires the company owner.": "Detta konto eller filialtilldelning kräver företagsägaren.",
-  "Your role cannot change goods receipts.": "Din roll kan inte ändra varukvitton."
+  "Your role cannot change goods receipts.": "Din roll kan inte ändra varukvitton.",
+  "That item was not found in this branch.": "Den artikeln hittades inte i den här grenen."
 }

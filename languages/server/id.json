@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "Pemilik yang masuk harus tetap aktif.",
   "This account is disabled.": "Akun ini dinonaktifkan.",
   "This account or branch assignment requires the company owner.": "Penugasan rekening atau cabang ini memerlukan pemilik perusahaan.",
-  "Your role cannot change goods receipts.": "Peran Anda tidak dapat mengubah penerimaan barang."
+  "Your role cannot change goods receipts.": "Peran Anda tidak dapat mengubah penerimaan barang.",
+  "That item was not found in this branch.": "Item itu tidak ditemukan di cabang ini."
 }

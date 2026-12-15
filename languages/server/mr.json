@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "साइन इन केलेल्या मालकाने सक्रिय राहणे आवश्यक आहे.",
   "This account is disabled.": "हे खाते अक्षम केले आहे.",
   "This account or branch assignment requires the company owner.": "हे खाते किंवा शाखा असाइनमेंट कंपनी मालक आवश्यक आहे.",
-  "Your role cannot change goods receipts.": "तुमची भूमिका मालाच्या पावत्या बदलू शकत नाही."
+  "Your role cannot change goods receipts.": "तुमची भूमिका मालाच्या पावत्या बदलू शकत नाही.",
+  "That item was not found in this branch.": "ती वस्तू या शाखेत आढळली नाही."
 }

@@ -1002,5 +1002,6 @@
   "The signed-in owner must remain active.": "سائن ان کردہ مالک کو فعال رہنا چاہیے۔",
   "This account is disabled.": "یہ اکاؤنٹ غیر فعال ہے۔",
   "This account or branch assignment requires the company owner.": "یہ اکاؤنٹ یا برانچ اسائنمنٹ کمپنی کے مالک کی ضرورت ہے۔",
-  "Your role cannot change goods receipts.": "آپ کا کردار سامان کی رسیدوں کو تبدیل نہیں کر سکتا۔"
+  "Your role cannot change goods receipts.": "آپ کا کردار سامان کی رسیدوں کو تبدیل نہیں کر سکتا۔",
+  "That item was not found in this branch.": "وہ چیز اس برانچ میں نہیں ملی۔"
 }
