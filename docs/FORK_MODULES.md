@@ -298,3 +298,21 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - The legacy templates and the receipt designer are parallel renderers; a payment-status fix must always be applied in both. `renderSaleDocument` in `sales_view.js` mutates its template clone, so completion rendering depends on a fresh template copy per render.
   - Upstream stores the misspelled status `Partialy Paid` in sale records; both renderers canonicalize it to the language-pack spelling at print time. Do not "fix" the stored value - historical sales carry it.
   - The live-cart (pre-payment) preview intentionally shows no payment rows; only a completed sale (one with a `sales_id`) may print a payment status.
+
+## 12. Sale business-date invariant
+
+- **Architecture grade: B** - one small parsing helper owns the timezone boundary, while the upstream sale orchestrator remains large but only receives a surgical call-site change.
+- **Purpose:** store every sale business date as the intended branch-local sale moment exactly once, independent of server and browser timezone.
+- **Files owned:**
+  - `api/src/helpers/sale-business-date.js`
+  - fork parts of `api/src/services/sale.service.js`
+  - specification: [specs/sale-business-date.md](specs/sale-business-date.md) (`SBD-###`)
+- **Data written and sync classification:** existing `sales` (`branch`) document fields only: `date`, `created_date`, `updated_date`, `settled_at` and `order_date`. No new collection, field or sync lane.
+- **Settings introduced:** none; the existing branch `time_zone` is authoritative.
+- **Permissions and routes:** no new route. Existing sale create/update/return permissions and restaurant settlement semantics are unchanged.
+- **External dependencies:** existing `moment-timezone` package.
+- **Upstream files touched:** sale service and its unit test file.
+- **Test coverage pointers:** `api/tests/unit/helpers/sale-business-date.test.js`, targeted cases in `api/tests/unit/services/sale.service.test.js`, return-date assertion in `api/tests/business-return.integration.cjs`.
+- **Known limitations / maintenance notes:**
+  - Historical misdated rows are operator-assisted repair only; do not add a migration that infers direction solely from the branch offset.
+  - Sale-history filtering/report boundary redesign is outside this write-path fix.
