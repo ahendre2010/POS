@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "বারকোড তৈরি করা যায়নি। আবার চেষ্টা করুন.",
   "lang_sl_generate_barcodes_hint": "অভ্যন্তরীণ বারকোডগুলি পণ্যগুলিতে লেখা হয় যাতে প্রতিটি ভবিষ্যতের মুদ্রণ এবং স্ক্যান সেগুলি খুঁজে পায়।",
   "lang_sl_generate_barcodes_partial": "কিছু বারকোড তৈরি করা যায়নি",
-  "lang_sl_missing_barcode_selected_count": "{count} নির্বাচিত পণ্য(গুলি) এর কোনো বারকোড নেই - লেবেলগুলি একটি ছাড়াই মুদ্রণ করবে৷"
+  "lang_sl_missing_barcode_selected_count": "{count} নির্বাচিত পণ্য(গুলি) এর কোনো বারকোড নেই - লেবেলগুলি একটি ছাড়াই মুদ্রণ করবে৷",
+  "lang_intake_add_colour": "রঙ",
+  "lang_intake_expand_colours": "রঙের সারি যোগ করুন",
+  "lang_intake_mc_colour_required": "রঙ সারি{row}একটি রঙ প্রয়োজন.",
+  "lang_intake_mc_duplicate_colour": "রঙ \"{colour}\" দুবার প্রবেশ করানো হয়েছে৷",
+  "lang_intake_mc_invalid_number": "{field} অবশ্যই শূন্য বা তার বেশি সংখ্যা হতে হবে।",
+  "lang_intake_mc_no_lines": "অন্তত একটি রং এবং পরিমাণ লিখুন.",
+  "lang_intake_mc_qty_positive": "রঙের সারি {row}-এর জন্য শূন্যের উপরে একটি পরিমাণ প্রয়োজন।",
+  "lang_intake_mc_qty_unrealistic": "রঙ সারি{row}একটি অবাস্তব পরিমাণ আছে.",
+  "lang_intake_mc_required": "{field} প্রয়োজন।",
+  "lang_intake_mc_rows_added": "{count} রঙের সারি যোগ করা হয়েছে। কমিট করার আগে নিচে তাদের পর্যালোচনা করুন.",
+  "lang_intake_mc_type_unknown": "প্রথমে একটি আইটেম টাইপ চয়ন করুন.",
+  "lang_intake_multicolour_entry": "মাল্টি-কালার এন্ট্রি",
+  "lang_intake_multicolour_hint": "ভাগ করা বিশদ একবার লিখুন, তারপর প্রতিটি রঙের জন্য একটি পরিমাণ। সারি সাধারণ পর্যালোচনার জন্য নীচে যোগ করা হয়.",
+  "lang_intake_multicolour_title": "একটি আইটেম, বিভিন্ন রং",
+  "lang_intake_multicolour_total": "মোট: {count}",
+  "lang_intake_shared_attributes": "ভাগ করা গুণাবলী"
 }

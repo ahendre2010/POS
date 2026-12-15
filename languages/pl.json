@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Nie można wygenerować kodów kreskowych. Spróbuj ponownie.",
   "lang_sl_generate_barcodes_hint": "Wewnętrzne kody kreskowe są zapisywane na produktach, więc każdy następny wydruk i skanowanie je odnajdzie.",
   "lang_sl_generate_barcodes_partial": "Nie udało się wygenerować niektórych kodów kreskowych",
-  "lang_sl_missing_barcode_selected_count": "{count} wybrane produkty nie mają kodu kreskowego - etykiety zostaną wydrukowane bez niego."
+  "lang_sl_missing_barcode_selected_count": "{count} wybrane produkty nie mają kodu kreskowego - etykiety zostaną wydrukowane bez niego.",
+  "lang_intake_add_colour": "Kolor",
+  "lang_intake_expand_colours": "Dodaj rzędy kolorów",
+  "lang_intake_mc_colour_required": "Wiersz kolorów{row}wymaga koloru.",
+  "lang_intake_mc_duplicate_colour": "Kolor \"{colour}\" jest wprowadzany dwukrotnie.",
+  "lang_intake_mc_invalid_number": "{field} musi być liczbą równą zero lub większą.",
+  "lang_intake_mc_no_lines": "Podaj przynajmniej jeden kolor i ilość.",
+  "lang_intake_mc_qty_positive": "Wiersz koloru{row}wymaga ilości powyżej zera.",
+  "lang_intake_mc_qty_unrealistic": "Wiersz kolorów{row}ma nierealistyczną ilość.",
+  "lang_intake_mc_required": "wymagane jest {field}.",
+  "lang_intake_mc_rows_added": "Dodano wiersze kolorów {count}. Przejrzyj je poniżej przed zatwierdzeniem.",
+  "lang_intake_mc_type_unknown": "Najpierw wybierz typ elementu.",
+  "lang_intake_multicolour_entry": "Wpis wielokolorowy",
+  "lang_intake_multicolour_hint": "Wprowadź jednokrotnie udostępnione dane, a następnie ilość dla każdego koloru. Wiersze dodano poniżej w celu normalnego przeglądu.",
+  "lang_intake_multicolour_title": "Jeden przedmiot, kilka kolorów",
+  "lang_intake_multicolour_total": "Razem: {count}",
+  "lang_intake_shared_attributes": "Wspólne atrybuty"
 }

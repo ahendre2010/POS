@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "바코드를 생성할 수 없습니다. 다시 시도해 주세요.",
   "lang_sl_generate_barcodes_hint": "내부 바코드는 제품에 기록되어 향후 인쇄 및 스캔할 때마다 해당 바코드를 찾을 수 있습니다.",
   "lang_sl_generate_barcodes_partial": "일부 바코드를 생성할 수 없습니다.",
-  "lang_sl_missing_barcode_selected_count": "{count} 선택한 제품에는 바코드가 없습니다. 바코드가 없으면 라벨이 인쇄됩니다."
+  "lang_sl_missing_barcode_selected_count": "{count} 선택한 제품에는 바코드가 없습니다. 바코드가 없으면 라벨이 인쇄됩니다.",
+  "lang_intake_add_colour": "색상",
+  "lang_intake_expand_colours": "색상 행 추가",
+  "lang_intake_mc_colour_required": "색상 행 {row}에는 색상이 필요합니다.",
+  "lang_intake_mc_duplicate_colour": "색상 \"{colour}\"가 두 번 입력되었습니다.",
+  "lang_intake_mc_invalid_number": "{field}는 0 이상의 숫자여야 합니다.",
+  "lang_intake_mc_no_lines": "색상과 수량을 하나 이상 입력하세요.",
+  "lang_intake_mc_qty_positive": "색상 행 {row}에는 0보다 큰 수량이 필요합니다.",
+  "lang_intake_mc_qty_unrealistic": "색상 행 {row}의 수량이 비현실적입니다.",
+  "lang_intake_mc_required": "{field}가 필요합니다.",
+  "lang_intake_mc_rows_added": "{count} 색상 행이 추가되었습니다. 커밋하기 전에 아래 내용을 검토하세요.",
+  "lang_intake_mc_type_unknown": "먼저 항목 유형을 선택하세요.",
+  "lang_intake_multicolour_entry": "다중 색상 항목",
+  "lang_intake_multicolour_hint": "공유 세부정보를 한 번 입력한 다음 각 색상의 수량을 입력하세요. 일반적인 검토를 위해 아래에 행이 추가됩니다.",
+  "lang_intake_multicolour_title": "하나의 아이템, 다양한 색상",
+  "lang_intake_multicolour_total": "합계: {count}",
+  "lang_intake_shared_attributes": "공유 속성"
 }

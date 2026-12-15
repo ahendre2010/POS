@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Ni bilo mogoče ustvariti črtnih kod. prosim poskusite ponovno",
   "lang_sl_generate_barcodes_hint": "Notranje črtne kode so zapisane na izdelkih, tako da jih najde vsak prihodnji tisk in skeniranje.",
   "lang_sl_generate_barcodes_partial": "Nekaterih črtnih kod ni bilo mogoče ustvariti",
-  "lang_sl_missing_barcode_selected_count": "{count} selected product(s) have no barcode - labels would print without one."
+  "lang_sl_missing_barcode_selected_count": "{count} selected product(s) have no barcode - labels would print without one.",
+  "lang_intake_add_colour": "barva",
+  "lang_intake_expand_colours": "Dodajte barvne vrstice",
+  "lang_intake_mc_colour_required": "Barvna vrstica{row}potrebuje barvo.",
+  "lang_intake_mc_duplicate_colour": "Barva \"{colour}\" se vnese dvakrat.",
+  "lang_intake_mc_invalid_number": "{field} mora biti število nič ali več.",
+  "lang_intake_mc_no_lines": "Vnesite vsaj eno barvo in količino.",
+  "lang_intake_mc_qty_positive": "Barvna vrstica{row}potrebuje količino nad nič.",
+  "lang_intake_mc_qty_unrealistic": "Barvna vrstica{row}ima nerealno količino.",
+  "lang_intake_mc_required": "{field} je potreben.",
+  "lang_intake_mc_rows_added": "dodane barvne vrstice {count}. Preglejte jih spodaj, preden se zavežete.",
+  "lang_intake_mc_type_unknown": "Najprej izberite vrsto predmeta.",
+  "lang_intake_multicolour_entry": "Večbarvni vnos",
+  "lang_intake_multicolour_hint": "Enkrat vnesite podrobnosti v skupni rabi, nato pa količino za vsako barvo. Spodaj so dodane vrstice za običajni pregled.",
+  "lang_intake_multicolour_title": "En artikel, več barv",
+  "lang_intake_multicolour_total": "Skupaj: {count}",
+  "lang_intake_shared_attributes": "Skupni atributi"
 }

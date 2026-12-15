@@ -5901,5 +5901,21 @@
   "lang_sl_generate_barcodes_failed": "Haikuweza kuzalisha misimbopau. Tafadhali jaribu tena.",
   "lang_sl_generate_barcodes_hint": "Misimbo pau ya ndani huandikwa kwenye bidhaa ili kila uchapishaji na uchanganuzi wa siku zijazo uzipate.",
   "lang_sl_generate_barcodes_partial": "Baadhi ya misimbopau haikuweza kuzalishwa",
-  "lang_sl_missing_barcode_selected_count": "Bidhaa{count}zilizochaguliwa hazina msimbo pau - lebo zinaweza kuchapishwa bila moja."
+  "lang_sl_missing_barcode_selected_count": "Bidhaa{count}zilizochaguliwa hazina msimbo pau - lebo zinaweza kuchapishwa bila moja.",
+  "lang_intake_add_colour": "Rangi",
+  "lang_intake_expand_colours": "Ongeza safu za rangi",
+  "lang_intake_mc_colour_required": "Safu mlalo{row}inahitaji rangi.",
+  "lang_intake_mc_duplicate_colour": "Rangi \"{colour}\" imeingizwa mara mbili.",
+  "lang_intake_mc_invalid_number": "{field} lazima iwe nambari ya sufuri au zaidi.",
+  "lang_intake_mc_no_lines": "Ingiza angalau rangi moja na wingi.",
+  "lang_intake_mc_qty_positive": "Safu mlalo ya{row}inahitaji wingi zaidi ya sufuri.",
+  "lang_intake_mc_qty_unrealistic": "Safu mlalo{row}ina idadi isiyo halisi.",
+  "lang_intake_mc_required": "{field} inahitajika.",
+  "lang_intake_mc_rows_added": "safu mlalo za rangi{count}zimeongezwa. Zipitie hapa chini kabla ya kujitoa.",
+  "lang_intake_mc_type_unknown": "Chagua aina ya kipengee kwanza.",
+  "lang_intake_multicolour_entry": "Kuingia kwa rangi nyingi",
+  "lang_intake_multicolour_hint": "Ingiza maelezo yaliyoshirikiwa mara moja, kisha kiasi kwa kila rangi. Safu zimeongezwa hapa chini kwa ukaguzi wa kawaida.",
+  "lang_intake_multicolour_title": "Kipengee kimoja, rangi kadhaa",
+  "lang_intake_multicolour_total": "Jumla: {count}",
+  "lang_intake_shared_attributes": "Sifa zinazoshirikiwa"
 }

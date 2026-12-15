@@ -46,7 +46,7 @@ function boot(options = {}) {
         if (options.generateError) return ok({ type: 'error', message: 'no-scheme', data: null });
         return ok({
           type: 'success',
-          data: { sku: options.generatedSku || 'SHT-NV-40-001', warnings: options.generateWarnings || [] },
+          data: { sku: options.generateSku ? options.generateSku(body) : (options.generatedSku || 'SHT-NV-40-001'), warnings: options.generateWarnings || [] },
         });
       }
       return ok({ type: 'success', data: {} });
@@ -55,10 +55,15 @@ function boot(options = {}) {
       gets.push(params.url);
       if (params.url === 'setup/item-types') return ok({ type: 'success', data: TYPES });
       if (params.url === 'variants') {
-        return ok({ type: 'success', data: { list: [
+        return ok({ type: 'success', data: { list: options.variants || [
           { name: 'Colour', fields: [{ name: 'Black' }, { name: 'Navy' }] },
           { name: 'Brand', fields: [{ name: 'Jockey' }, { name: 'Amante' }] },
+          { name: 'Size', fields: [{ name: '32-C' }, { name: '34-B' }] },
         ] } });
+      }
+      if (params.url === 'items') {
+        const list = options.items || [];
+        return ok({ type: 'success', data: { list, total: list.length, total_pages: 1, current_page: 1 } });
       }
       return ok({ type: 'success', data: {} });
     },
@@ -427,4 +432,143 @@ test('consent boxes stay off and hidden when the identifier policy is off', () =
     assert.equal($('#po_intake_gen_barcode').is(':checked'), false);
     assert.equal($('#po_intake_generate_box').css('display'), 'none', 'the boxes do not even show');
   } finally { dom.window.close(); }
+});
+
+
+test('PI-014: brand and size datalists combine masters and branch item values, deduplicated, while free text stays valid', () => {
+  const { dom, $ } = boot({
+    items: [
+      { brand: 'Nike', attributes: { size: '32-C' } },
+      { brand: 'nike', attributes: { size: '32-c' } },
+      { brand: 'Adidas', variant_axis: 'size', variant_value: '34-D' },
+    ],
+  });
+  try {
+    openPanel({ $, dom });
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    const brandInput = row.find('.po-intake-attr[data-attr="brand"]');
+    assert.equal(brandInput.prop('tagName'), 'INPUT', 'brand remains free-text input, never a forced select');
+    const brandValues = row.find('datalist#' + brandInput.attr('list') + ' option').map((i, el) => $(el).attr('value')).get();
+    assert.ok(brandValues.includes('Jockey'), 'brand variant master is included');
+    assert.ok(brandValues.includes('Nike'), 'existing item brand is included');
+    assert.ok(brandValues.includes('Adidas'), 'other existing item brand is included');
+    assert.equal(brandValues.filter((v) => v.toLowerCase() === 'nike').length, 1, 'item brands deduplicate case-insensitively');
+
+    row.find('select[data-col="item_type"]').val('type-shirt').trigger('change');
+    const sizeInput = row.find('.po-intake-attr[data-attr="size"]');
+    const sizeValues = row.find('datalist#' + sizeInput.attr('list') + ' option').map((i, el) => $(el).attr('value')).get();
+    assert.ok(sizeValues.includes('38'), 'item-type seeded size is included');
+    assert.ok(sizeValues.includes('32-C'), 'Size variant master value is included');
+    assert.ok(sizeValues.includes('34-D'), 'variant-family size used on an item is included');
+    assert.equal(sizeValues.filter((v) => v.toLowerCase() === '32-c').length, 1, 'sizes deduplicate case-insensitively');
+
+    sizeInput.val('31-custom').trigger('input');
+    assert.equal(sizeInput.val(), '31-custom', 'a new size not in suggestions remains accepted');
+  } finally { dom.window.close(); }
+});
+
+test('PI-014: a brand completed in one row is offered on a later row in the same intake session', () => {
+  const { dom, $ } = boot({ items: [] });
+  try {
+    openPanel({ $, dom });
+    const first = firstRow($);
+    first.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    first.find('.po-intake-attr[data-attr="brand"]').val('Session Brand').trigger('change');
+
+    const second = $('#po_intake_rows tr').eq(1);
+    second.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    const input = second.find('.po-intake-attr[data-attr="brand"]');
+    const values = second.find('datalist#' + input.attr('list') + ' option').map((i, el) => $(el).attr('value')).get();
+    assert.ok(values.includes('Session Brand'));
+  } finally { dom.window.close(); }
+});
+
+test('PI-016: multi-colour entry expands per-colour quantities into ordinary rows with shared details and distinct generated SKUs', async () => {
+  let sequence = 0;
+  const { dom, $, PosnicPro, posts } = boot({
+    generateSku: (body) => {
+      sequence += 1;
+      return 'SHT-' + (body.attributes.colour || '').toUpperCase().replace(/[OI]/g, '').slice(0, 4) + '-40-' + String(sequence).padStart(4, '0');
+    },
+  });
+  try {
+    openPanel({ $, dom });
+    PosnicPro.purchaseIntake.applyGenerationSetting({ enabled: true, generate_barcode: false, generate_sku: true });
+    $('#po_intake_gen_sku').prop('checked', true);
+    PosnicPro.purchaseIntake.toggleMultiColour(true);
+    assert.notEqual($('#po_intake_multicolour')[0].style.display, 'none', 'compact inline multi-colour drawer opens');
+
+    $('#po_mc_type').val('type-shirt').trigger('change');
+    assert.equal($('#po_mc_attrs .po-mc-attr[data-attr="colour"]').length, 0, 'colour is per line, not a shared base attribute');
+    $('#po_mc_attrs .po-mc-attr[data-attr="size"]').val('40');
+    $('#po_mc_cost').val('100');
+    $('#po_mc_selling').val('150');
+    $('#po_mc_mrp').val('180');
+    $('#po_mc_category').val('Clothing');
+    $('#po_mc_unit').val('piece');
+    $('#po_mc_tax').val('GST 5%');
+    const lines = $('#po_mc_rows tr');
+    lines.eq(0).find('[data-mc="colour"]').val('Black');
+    lines.eq(0).find('[data-mc="quantity"]').val('4').trigger('input');
+    lines.eq(1).find('[data-mc="colour"]').val('White');
+    lines.eq(1).find('[data-mc="quantity"]').val('3').trigger('input');
+    lines.eq(2).find('[data-mc="colour"]').val('Navy');
+    lines.eq(2).find('[data-mc="quantity"]').val('3').trigger('input');
+    assert.match($('#po_mc_total').text(), /Total: 10/);
+
+    PosnicPro.purchaseIntake.expandMultiColour();
+    assert.equal($('#po_mc_error').text(), '');
+    const rows = PosnicPro.purchaseIntake.collectRows();
+    assert.equal(rows.length, 3, 'one normal reviewable intake row per colour');
+    assert.deepEqual(rows.map((r) => [r.attributes.colour, r.quantity]), [['Black', 4], ['White', 3], ['Navy', 3]]);
+    assert.equal(new Set(rows.map((r) => r.row_key)).size, 3, 'each expanded row has its own stable row key');
+    rows.forEach((row) => {
+      assert.equal(row.cost_price, 100);
+      assert.equal(row.selling_price, 150);
+      assert.equal(row.mrp_price, 180);
+      assert.equal(row.category, 'Clothing');
+      assert.equal(row.unit, 'piece');
+      assert.equal(row.tax, 'GST 5%');
+      assert.equal(row.attributes.size, '40');
+      assert.ok(row.name.indexOf(row.attributes.colour) !== -1, 'suggested name says the colour');
+    });
+    assert.equal($('#po_intake_multicolour')[0].style.display, 'none', 'the drawer closes after expansion');
+
+    await wait(460);
+    const generateCalls = posts.filter((p) => p.url.indexOf('generate-sku') !== -1);
+    assert.equal(generateCalls.length, 3, 'each row asks for its own SKU suggestion when consent is on');
+    const skus = $('#po_intake_rows tr').slice(0, 3).map((i, tr) => $(tr).find('input[data-col="sku"]').val()).get();
+    assert.equal(new Set(skus).size, 3, 'expanded rows receive distinct SKU suggestions');
+  } finally { dom.window.close(); }
+});
+
+test('PI-016: blank colour, zero quantity, duplicate colour, and unrealistic quantity are rejected before expansion', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel({ $, dom });
+    PosnicPro.purchaseIntake.toggleMultiColour(true);
+    $('#po_mc_type').val('type-shirt').trigger('change');
+    $('#po_mc_selling').val('150');
+    const lines = $('#po_mc_rows tr');
+    lines.eq(0).find('[data-mc="quantity"]').val('2'); // blank colour
+    lines.eq(1).find('[data-mc="colour"]').val('Black');
+    lines.eq(1).find('[data-mc="quantity"]').val('0');
+    lines.eq(2).find('[data-mc="colour"]').val('Black');
+    lines.eq(2).find('[data-mc="quantity"]').val('10000001');
+    PosnicPro.purchaseIntake.expandMultiColour();
+    const error = $('#po_mc_error').text();
+    assert.match(error, /needs a colour/);
+    assert.match(error, /quantity above zero/);
+    assert.match(error, /unrealistic quantity/);
+    assert.equal(PosnicPro.purchaseIntake.collectRows().length, 0, 'no partial expansion reaches the intake grid');
+  } finally { dom.window.close(); }
+});
+
+test('PI-014/SKU regression: a blank brand drops the brand segment instead of leaving doubled separators', () => {
+  const { render } = require('../api/src/services/sku-template');
+  assert.equal(
+    render('{type}-{brand}-{size}-{seq:3}', { typeCode: 'SHT', attributes: { brand: '', size: '40' }, seq: 7 }),
+    'SHT-40-007'
+  );
 });

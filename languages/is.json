@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Gat ekki búið til strikamerkin. Vinsamlegast reyndu aftur.",
   "lang_sl_generate_barcodes_hint": "Innri strikamerki eru skrifuð á vörurnar þannig að hver framtíðarprentun og skönnun finnur þær.",
   "lang_sl_generate_barcodes_partial": "Ekki var hægt að búa til sum strikamerki",
-  "lang_sl_missing_barcode_selected_count": "{count} valda vöru(r) hafa ekkert strikamerki - merkimiðar myndu prentast án þess."
+  "lang_sl_missing_barcode_selected_count": "{count} valda vöru(r) hafa ekkert strikamerki - merkimiðar myndu prentast án þess.",
+  "lang_intake_add_colour": "Litur",
+  "lang_intake_expand_colours": "Bættu við litaröðum",
+  "lang_intake_mc_colour_required": "Litaröð{row}þarf lit.",
+  "lang_intake_mc_duplicate_colour": "Litur \"{colour}\" er sleginn inn tvisvar.",
+  "lang_intake_mc_invalid_number": "{field} verður að vera núll eða meira.",
+  "lang_intake_mc_no_lines": "Sláðu inn að minnsta kosti einn lit og magn.",
+  "lang_intake_mc_qty_positive": "Litaröð{row}þarf magn yfir núlli.",
+  "lang_intake_mc_qty_unrealistic": "Litaröð{row}hefur óraunhæft magn.",
+  "lang_intake_mc_required": "{field} er krafist.",
+  "lang_intake_mc_rows_added": "{count} litaröðum bætt við. Skoðaðu þær hér að neðan áður en þú skuldbindur þig.",
+  "lang_intake_mc_type_unknown": "Veldu fyrst vörutegund.",
+  "lang_intake_multicolour_entry": "Fjöllita færsla",
+  "lang_intake_multicolour_hint": "Sláðu inn sameiginlegu upplýsingarnar einu sinni og síðan magn fyrir hvern lit. Röðum er bætt við hér að neðan fyrir venjulega skoðun.",
+  "lang_intake_multicolour_title": "Einn hlutur, nokkrir litir",
+  "lang_intake_multicolour_total": "Samtals: {count}",
+  "lang_intake_shared_attributes": "Sameiginlegir eiginleikar"
 }

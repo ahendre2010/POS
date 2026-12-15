@@ -5901,5 +5901,21 @@
   "lang_sl_generate_barcodes_failed": "ബാർകോഡുകൾ സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
   "lang_sl_generate_barcodes_hint": "ഉൽപ്പന്നങ്ങളിൽ ആന്തരിക ബാർകോഡുകൾ എഴുതിയിരിക്കുന്നതിനാൽ ഭാവിയിലെ ഓരോ പ്രിൻ്റും സ്കാനും അവ കണ്ടെത്തും.",
   "lang_sl_generate_barcodes_partial": "ചില ബാർകോഡുകൾ സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല",
-  "lang_sl_missing_barcode_selected_count": "{count} തിരഞ്ഞെടുത്ത ഉൽപ്പന്നത്തിന്(ങ്ങൾക്ക്) ബാർകോഡ് ഇല്ല - ലേബലുകൾ ഒന്നുമില്ലാതെ പ്രിൻ്റ് ചെയ്യും."
+  "lang_sl_missing_barcode_selected_count": "{count} തിരഞ്ഞെടുത്ത ഉൽപ്പന്നത്തിന്(ങ്ങൾക്ക്) ബാർകോഡ് ഇല്ല - ലേബലുകൾ ഒന്നുമില്ലാതെ പ്രിൻ്റ് ചെയ്യും.",
+  "lang_intake_add_colour": "നിറം",
+  "lang_intake_expand_colours": "വർണ്ണ വരികൾ ചേർക്കുക",
+  "lang_intake_mc_colour_required": "വർണ്ണ നിര {row}-ന് ഒരു നിറം ആവശ്യമാണ്.",
+  "lang_intake_mc_duplicate_colour": "വർണ്ണം \"{colour}\" രണ്ടുതവണ നൽകി.",
+  "lang_intake_mc_invalid_number": "{field} പൂജ്യമോ അതിലധികമോ എണ്ണം ആയിരിക്കണം.",
+  "lang_intake_mc_no_lines": "കുറഞ്ഞത് ഒരു നിറവും അളവും നൽകുക.",
+  "lang_intake_mc_qty_positive": "വർണ്ണ നിര {row}-ന് പൂജ്യത്തിന് മുകളിലുള്ള അളവ് ആവശ്യമാണ്.",
+  "lang_intake_mc_qty_unrealistic": "വർണ്ണ നിര{row}ന് അയഥാർത്ഥമായ അളവുണ്ട്.",
+  "lang_intake_mc_required": "{field} ആവശ്യമാണ്.",
+  "lang_intake_mc_rows_added": "{count} വർണ്ണ വരികൾ ചേർത്തു. കമ്മിറ്റ് ചെയ്യുന്നതിന് മുമ്പ് അവ ചുവടെ അവലോകനം ചെയ്യുക.",
+  "lang_intake_mc_type_unknown": "ആദ്യം ഒരു ഇനം തരം തിരഞ്ഞെടുക്കുക.",
+  "lang_intake_multicolour_entry": "മൾട്ടി-കളർ എൻട്രി",
+  "lang_intake_multicolour_hint": "പങ്കിട്ട വിശദാംശങ്ങൾ ഒരിക്കൽ നൽകുക, തുടർന്ന് ഓരോ നിറത്തിനും ഒരു അളവ്. സാധാരണ അവലോകനത്തിനായി വരികൾ ചുവടെ ചേർത്തിരിക്കുന്നു.",
+  "lang_intake_multicolour_title": "ഒരു ഇനം, പല നിറങ്ങൾ",
+  "lang_intake_multicolour_total": "ആകെ: {count}",
+  "lang_intake_shared_attributes": "പങ്കിട്ട ആട്രിബ്യൂട്ടുകൾ"
 }

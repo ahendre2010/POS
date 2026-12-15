@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Viivakoodeja ei voitu luoda. Yritä uudelleen.",
   "lang_sl_generate_barcodes_hint": "Tuotteisiin kirjoitetaan sisäiset viivakoodit, joten jokainen tuloste ja skannaus löytää ne.",
   "lang_sl_generate_barcodes_partial": "Joitakin viivakoodeja ei voitu luoda",
-  "lang_sl_missing_barcode_selected_count": "{count} valituissa tuotteissa ei ole viivakoodia - tarrat tulostuvat ilman sitä."
+  "lang_sl_missing_barcode_selected_count": "{count} valituissa tuotteissa ei ole viivakoodia - tarrat tulostuvat ilman sitä.",
+  "lang_intake_add_colour": "Väri",
+  "lang_intake_expand_colours": "Lisää väririvejä",
+  "lang_intake_mc_colour_required": "Väririvi{row}tarvitsee värin.",
+  "lang_intake_mc_duplicate_colour": "Väri \"{colour}\" syötetään kahdesti.",
+  "lang_intake_mc_invalid_number": "{field} on oltava nolla tai enemmän.",
+  "lang_intake_mc_no_lines": "Anna vähintään yksi väri ja määrä.",
+  "lang_intake_mc_qty_positive": "Väririvin{row}määrä on suurempi kuin nolla.",
+  "lang_intake_mc_qty_unrealistic": "Väririvillä{row}on epärealistinen määrä.",
+  "lang_intake_mc_required": "{field} vaaditaan.",
+  "lang_intake_mc_rows_added": "{count} väririvit lisätty. Tarkista ne alla ennen sitoutumista.",
+  "lang_intake_mc_type_unknown": "Valitse ensin kohdetyyppi.",
+  "lang_intake_multicolour_entry": "Monivärinen merkintä",
+  "lang_intake_multicolour_hint": "Anna jaetut tiedot kerran ja sitten määrä jokaiselle värille. Rivit on lisätty alle normaalia tarkistusta varten.",
+  "lang_intake_multicolour_title": "Yksi tuote, useita värejä",
+  "lang_intake_multicolour_total": "Yhteensä: {count}",
+  "lang_intake_shared_attributes": "Jaetut attribuutit"
 }

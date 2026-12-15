@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "بارکوڈز تیار نہیں کر سکے۔ براہ کرم دوبارہ کوشش کریں۔",
   "lang_sl_generate_barcodes_hint": "اندرونی بارکوڈز پروڈکٹس پر لکھے جاتے ہیں تاکہ آئندہ ہر پرنٹ اور اسکین انہیں تلاش کر سکے۔",
   "lang_sl_generate_barcodes_partial": "کچھ بارکوڈز نہیں بنائے جا سکے۔",
-  "lang_sl_missing_barcode_selected_count": "{count} منتخب کردہ پروڈکٹ کا کوئی بارکوڈ نہیں ہے - لیبل بغیر کسی کے پرنٹ ہوں گے۔"
+  "lang_sl_missing_barcode_selected_count": "{count} منتخب کردہ پروڈکٹ کا کوئی بارکوڈ نہیں ہے - لیبل بغیر کسی کے پرنٹ ہوں گے۔",
+  "lang_intake_add_colour": "رنگ",
+  "lang_intake_expand_colours": "رنگین قطاریں شامل کریں۔",
+  "lang_intake_mc_colour_required": "رنگین قطار{row}کو ایک رنگ کی ضرورت ہے۔",
+  "lang_intake_mc_duplicate_colour": "رنگ \"{colour}\" دو بار درج کیا گیا ہے۔",
+  "lang_intake_mc_invalid_number": "{field} صفر یا اس سے زیادہ کا نمبر ہونا چاہیے۔",
+  "lang_intake_mc_no_lines": "کم از کم ایک رنگ اور مقدار درج کریں۔",
+  "lang_intake_mc_qty_positive": "رنگین قطار{row}کو صفر سے اوپر کی مقدار کی ضرورت ہے۔",
+  "lang_intake_mc_qty_unrealistic": "رنگین قطار{row}میں ایک غیر حقیقی مقدار ہے۔",
+  "lang_intake_mc_required": "{field} کی ضرورت ہے۔",
+  "lang_intake_mc_rows_added": "{count} رنگین قطاریں شامل کی گئیں۔ ارتکاب کرنے سے پہلے ذیل میں ان کا جائزہ لیں۔",
+  "lang_intake_mc_type_unknown": "پہلے آئٹم کی قسم منتخب کریں۔",
+  "lang_intake_multicolour_entry": "ملٹی کلر انٹری",
+  "lang_intake_multicolour_hint": "مشترکہ تفصیلات ایک بار درج کریں، پھر ہر رنگ کے لیے ایک مقدار۔ عام جائزے کے لیے نیچے قطاریں شامل کی گئی ہیں۔",
+  "lang_intake_multicolour_title": "ایک شے، کئی رنگ",
+  "lang_intake_multicolour_total": "کل: {count}",
+  "lang_intake_shared_attributes": "مشترکہ صفات"
 }

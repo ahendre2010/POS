@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "Tidak dapat menjana kod bar. Sila cuba lagi.",
   "lang_sl_generate_barcodes_hint": "Kod bar dalaman ditulis pada produk supaya setiap cetakan dan imbasan akan datang menemuinya.",
   "lang_sl_generate_barcodes_partial": "Beberapa kod bar tidak dapat dijana",
-  "lang_sl_missing_barcode_selected_count": "{count} produk terpilih tidak mempunyai kod bar - label akan dicetak tanpa satu."
+  "lang_sl_missing_barcode_selected_count": "{count} produk terpilih tidak mempunyai kod bar - label akan dicetak tanpa satu.",
+  "lang_intake_add_colour": "warna",
+  "lang_intake_expand_colours": "Tambah baris warna",
+  "lang_intake_mc_colour_required": "Baris warna{row}memerlukan warna.",
+  "lang_intake_mc_duplicate_colour": "Warna \"{colour}\" dimasukkan dua kali.",
+  "lang_intake_mc_invalid_number": "{field} mestilah nombor sifar atau lebih.",
+  "lang_intake_mc_no_lines": "Masukkan sekurang-kurangnya satu warna dan kuantiti.",
+  "lang_intake_mc_qty_positive": "Baris warna{row}memerlukan kuantiti melebihi sifar.",
+  "lang_intake_mc_qty_unrealistic": "Baris warna{row}mempunyai kuantiti yang tidak realistik.",
+  "lang_intake_mc_required": "{field} diperlukan.",
+  "lang_intake_mc_rows_added": "baris warna{count}ditambah. Semak mereka di bawah sebelum membuat komitmen.",
+  "lang_intake_mc_type_unknown": "Pilih jenis item dahulu.",
+  "lang_intake_multicolour_entry": "Entri pelbagai warna",
+  "lang_intake_multicolour_hint": "Masukkan butiran yang dikongsi sekali, kemudian kuantiti untuk setiap warna. Baris ditambah di bawah untuk semakan biasa.",
+  "lang_intake_multicolour_title": "Satu item, beberapa warna",
+  "lang_intake_multicolour_total": "Jumlah: {count}",
+  "lang_intake_shared_attributes": "Atribut yang dikongsi"
 }

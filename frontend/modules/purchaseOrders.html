@@ -100,10 +100,72 @@
                                 <small class="text-muted"><lang class="lang_intake_hint">Type each physical row as you count it. Enter moves to the next field or row. Pasting spreadsheet rows is still available. Nothing is written until you review and commit.</lang></small>
                                 <span class="ml-auto"></span>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" id="po_intake_mode_btn" onclick="PosnicPro.purchaseIntake.toggleMode();"><lang class="lang_intake_paste_mode">Paste spreadsheet rows</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="po_intake_mc_btn" onclick="PosnicPro.purchaseIntake.toggleMultiColour();"><lang class="lang_intake_multicolour_entry">Multi-colour entry</lang></button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.addRow();">+ <lang class="lang_intake_add_row">Row</lang></button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.clearRows();"><lang class="lang_intake_clear">Clear</lang></button>
                             </div>
                             <div id="po_intake_batch_warning" class="alert alert-warning py-2 px-3" style="display:none;" aria-live="polite"></div>
+                            <!-- PI-016: a deliberately small inline drawer rather than
+                                 an always-visible variant matrix. It only expands rows into
+                                 the ordinary intake grid; review and commit stay the only
+                                 write path. -->
+                            <div id="po_intake_multicolour" class="border rounded p-2 mb-2" style="display:none;background:#f8f9fc;">
+                                <div class="d-flex align-items-center flex-wrap mb-2" style="gap:8px;">
+                                    <strong><lang class="lang_intake_multicolour_title">One item, several colours</lang></strong>
+                                    <small class="text-muted"><lang class="lang_intake_multicolour_hint">Enter the shared details once, then a quantity for each colour. Rows are added below for the normal review.</lang></small>
+                                    <span class="ml-auto"></span>
+                                    <button type="button" class="btn btn-sm btn-link" onclick="PosnicPro.purchaseIntake.toggleMultiColour(false);"><lang class="lang_close_title">Close</lang></button>
+                                </div>
+                                <div class="form-row align-items-end">
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_type"><small><lang class="lang_intake_item_type">Item type</lang></small></label>
+                                        <select class="form-control form-control-sm" id="po_mc_type"></select>
+                                    </div>
+                                    <div class="form-group col-md-4 mb-2">
+                                        <label><small><lang class="lang_intake_shared_attributes">Shared attributes</lang></small></label>
+                                        <span id="po_mc_attrs"></span>
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_cost"><small><lang class="lang_intake_cost">Cost</lang></small></label>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm" id="po_mc_cost" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_selling"><small><lang class="lang_intake_selling">Selling</lang> <span class="text-danger">*</span></small></label>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm" id="po_mc_selling" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_mrp"><small><lang class="lang_intake_mrp">MRP</lang></small></label>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm" id="po_mc_mrp" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-row align-items-end">
+                                    <div class="form-group col-md-3 mb-2">
+                                        <label for="po_mc_category"><small><lang class="lang_category_title">Category</lang></small></label>
+                                        <input type="text" class="form-control form-control-sm" id="po_mc_category" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_unit"><small><lang class="lang_unit_title">Unit</lang></small></label>
+                                        <input type="text" class="form-control form-control-sm" id="po_mc_unit" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_tax"><small><lang class="lang_module_tax">Tax</lang></small></label>
+                                        <input type="text" class="form-control form-control-sm" id="po_mc_tax" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered mb-2" id="po_mc_table">
+                                        <thead><tr><th style="min-width:150px;"><lang class="lang_intake_attr_colour">Colour</lang></th><th style="width:110px;"><lang class="lang_intake_qty">Qty</lang></th><th style="width:34px;"></th></tr></thead>
+                                        <tbody id="po_mc_rows"></tbody>
+                                    </table>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap" style="gap:8px;">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.addMultiColourLine();">+ <lang class="lang_intake_add_colour">Colour</lang></button>
+                                    <span class="badge badge-light border" id="po_mc_total">0</span>
+                                    <small class="text-danger" id="po_mc_error" role="alert"></small>
+                                    <span class="ml-auto"></span>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="PosnicPro.purchaseIntake.expandMultiColour();"><lang class="lang_intake_expand_colours">Add colour rows</lang></button>
+                                </div>
+                            </div>
                             <div style="overflow-x:auto;">
                                 <table class="table table-sm table-bordered mb-2 po-intake-quick-mode" id="po_intake_grid">
                                     <thead>

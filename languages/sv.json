@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Det gick inte att generera streckkoderna. Försök igen.",
   "lang_sl_generate_barcodes_hint": "Interna streckkoder skrivs på produkterna så att varje framtida utskrift och skanning hittar dem.",
   "lang_sl_generate_barcodes_partial": "Vissa streckkoder kunde inte genereras",
-  "lang_sl_missing_barcode_selected_count": "{count} valda produkt(er) har ingen streckkod - etiketter skulle skrivas ut utan en."
+  "lang_sl_missing_barcode_selected_count": "{count} valda produkt(er) har ingen streckkod - etiketter skulle skrivas ut utan en.",
+  "lang_intake_add_colour": "Färg",
+  "lang_intake_expand_colours": "Lägg till färgrader",
+  "lang_intake_mc_colour_required": "Färgrad{row}behöver en färg.",
+  "lang_intake_mc_duplicate_colour": "Färg \"{colour}\" anges två gånger.",
+  "lang_intake_mc_invalid_number": "{field} måste vara ett tal av noll eller mer.",
+  "lang_intake_mc_no_lines": "Ange minst en färg och antal.",
+  "lang_intake_mc_qty_positive": "Färgrad{row}behöver en kvantitet över noll.",
+  "lang_intake_mc_qty_unrealistic": "Färgrad{row}har en orealistisk kvantitet.",
+  "lang_intake_mc_required": "{field} krävs.",
+  "lang_intake_mc_rows_added": "{count} färgrader har lagts till. Granska dem nedan innan du bestämmer dig.",
+  "lang_intake_mc_type_unknown": "Välj en artikeltyp först.",
+  "lang_intake_multicolour_entry": "Flerfärgad post",
+  "lang_intake_multicolour_hint": "Ange de delade uppgifterna en gång, sedan ett antal för varje färg. Rader läggs till nedan för normal granskning.",
+  "lang_intake_multicolour_title": "Ett föremål, flera färger",
+  "lang_intake_multicolour_total": "Totalt: {count}",
+  "lang_intake_shared_attributes": "Delade attribut"
 }

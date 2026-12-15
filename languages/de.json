@@ -5901,5 +5901,21 @@
   "lang_sl_generate_barcodes_failed": "Die Barcodes konnten nicht generiert werden. Bitte versuchen Sie es erneut.",
   "lang_sl_generate_barcodes_hint": "Interne Barcodes werden auf die Produkte geschrieben, sodass sie bei jedem zukünftigen Ausdruck und Scan gefunden werden.",
   "lang_sl_generate_barcodes_partial": "Einige Barcodes konnten nicht generiert werden",
-  "lang_sl_missing_barcode_selected_count": "{count} ausgewählte Produkte haben keinen Barcode – Etiketten würden ohne diesen gedruckt."
+  "lang_sl_missing_barcode_selected_count": "{count} ausgewählte Produkte haben keinen Barcode – Etiketten würden ohne diesen gedruckt.",
+  "lang_intake_add_colour": "Farbe",
+  "lang_intake_expand_colours": "Fügen Sie Farbzeilen hinzu",
+  "lang_intake_mc_colour_required": "Die Farbreihe{row}benötigt eine Farbe.",
+  "lang_intake_mc_duplicate_colour": "Die Farbe „{colour}“ wird zweimal eingegeben.",
+  "lang_intake_mc_invalid_number": "{field} muss eine Zahl von null oder mehr sein.",
+  "lang_intake_mc_no_lines": "Geben Sie mindestens eine Farbe und Menge ein.",
+  "lang_intake_mc_qty_positive": "Für die Farbreihe{row}ist eine Menge über Null erforderlich.",
+  "lang_intake_mc_qty_unrealistic": "Die Farbreihe{row}hat eine unrealistische Menge.",
+  "lang_intake_mc_required": "{field} ist erforderlich.",
+  "lang_intake_mc_rows_added": "{count}-Farbzeilen hinzugefügt. Sehen Sie sich diese unten an, bevor Sie sich verpflichten.",
+  "lang_intake_mc_type_unknown": "Wählen Sie zunächst einen Artikeltyp aus.",
+  "lang_intake_multicolour_entry": "Mehrfarbiger Eintrag",
+  "lang_intake_multicolour_hint": "Geben Sie die gemeinsamen Details einmal ein und dann eine Menge für jede Farbe. Für die normale Überprüfung werden unten Zeilen hinzugefügt.",
+  "lang_intake_multicolour_title": "Ein Artikel, mehrere Farben",
+  "lang_intake_multicolour_total": "Gesamt: {count}",
+  "lang_intake_shared_attributes": "Gemeinsame Attribute"
 }

@@ -5897,5 +5897,21 @@
   "lang_sl_generate_barcodes_failed": "No se pudieron generar los códigos de barras. Por favor inténtalo de nuevo.",
   "lang_sl_generate_barcodes_hint": "Los códigos de barras internos están escritos en los productos para que cada impresión y escaneo futuro los encuentre.",
   "lang_sl_generate_barcodes_partial": "No se pudieron generar algunos códigos de barras",
-  "lang_sl_missing_barcode_selected_count": "Los productos seleccionados no tienen código de barras; las etiquetas se imprimirían sin él."
+  "lang_sl_missing_barcode_selected_count": "{count} productos seleccionados no tienen código de barras; las etiquetas se imprimirían sin él.",
+  "lang_intake_add_colour": "Color",
+  "lang_intake_expand_colours": "Agregar filas de colores",
+  "lang_intake_mc_colour_required": "La fila de colores{row}necesita un color.",
+  "lang_intake_mc_duplicate_colour": "El color \"{colour}\" se ingresa dos veces.",
+  "lang_intake_mc_invalid_number": "{field} debe ser un número igual o superior a cero.",
+  "lang_intake_mc_no_lines": "Introduzca al menos un color y una cantidad.",
+  "lang_intake_mc_qty_positive": "La fila de color{row}necesita una cantidad superior a cero.",
+  "lang_intake_mc_qty_unrealistic": "La fila de colores{row}tiene una cantidad poco realista.",
+  "lang_intake_mc_required": "Se requiere {field}.",
+  "lang_intake_mc_rows_added": "Se agregaron filas de colores {count}. Revíselos a continuación antes de comprometerse.",
+  "lang_intake_mc_type_unknown": "Elija primero un tipo de elemento.",
+  "lang_intake_multicolour_entry": "Entrada multicolor",
+  "lang_intake_multicolour_hint": "Ingrese los detalles compartidos una vez, luego una cantidad para cada color. Las filas se agregan a continuación para la revisión normal.",
+  "lang_intake_multicolour_title": "Un artículo, varios colores.",
+  "lang_intake_multicolour_total": "Total: {count}",
+  "lang_intake_shared_attributes": "Atributos compartidos"
 }

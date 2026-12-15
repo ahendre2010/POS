@@ -5823,5 +5823,21 @@
   "lang_sl_generate_barcodes_failed": "バーコードを生成できませんでした。もう一度試してください。",
   "lang_sl_generate_barcodes_hint": "内部バーコードは製品に書き込まれているため、今後の印刷やスキャンでそのバーコードが検出されます。",
   "lang_sl_generate_barcodes_partial": "一部のバーコードを生成できませんでした",
-  "lang_sl_missing_barcode_selected_count": "{count} 選択した製品にはバーコードがありません - ラベルはバーコードなしで印刷されます。"
+  "lang_sl_missing_barcode_selected_count": "{count} 選択した製品にはバーコードがありません - ラベルはバーコードなしで印刷されます。",
+  "lang_intake_add_colour": "色",
+  "lang_intake_expand_colours": "色の行を追加する",
+  "lang_intake_mc_colour_required": "カラー行{row}には色が必要です。",
+  "lang_intake_mc_duplicate_colour": "カラー「{colour}」が2回入力されています。",
+  "lang_intake_mc_invalid_number": "{field} は 0 以上の数値でなければなりません。",
+  "lang_intake_mc_no_lines": "少なくとも 1 つの色と数量を入力してください。",
+  "lang_intake_mc_qty_positive": "カラー行{row}にはゼロより大きい数量が必要です。",
+  "lang_intake_mc_qty_unrealistic": "カラー行{row}には非現実的な量があります。",
+  "lang_intake_mc_required": "{field}は必須です。",
+  "lang_intake_mc_rows_added": "{count} カラー行が追加されました。コミットする前に、以下を確認してください。",
+  "lang_intake_mc_type_unknown": "最初にアイテムの種類を選択します。",
+  "lang_intake_multicolour_entry": "マルチカラーエントリー",
+  "lang_intake_multicolour_hint": "共有の詳細を一度入力してから、各色の数量を入力します。通常のレビュー用に以下に行が追加されます。",
+  "lang_intake_multicolour_title": "1 つのアイテム、複数の色",
+  "lang_intake_multicolour_total": "合計: {count}",
+  "lang_intake_shared_attributes": "共有属性"
 }

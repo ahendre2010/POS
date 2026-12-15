@@ -5820,5 +5820,21 @@
   "lang_sl_generate_barcodes_failed": "Nevarēja ģenerēt svītrkodus. Lūdzu, mēģiniet vēlreiz.",
   "lang_sl_generate_barcodes_hint": "Uz izstrādājumiem tiek ierakstīti iekšējie svītrkodi, lai katra turpmākā izdruka un skenēšana tos atrastu.",
   "lang_sl_generate_barcodes_partial": "Dažus svītrkodus nevarēja ģenerēt",
-  "lang_sl_missing_barcode_selected_count": "{count} atlasītajam(-iem) produktam(-iem) nav svītrkoda — uzlīmes tiktu drukātas bez tā."
+  "lang_sl_missing_barcode_selected_count": "{count} atlasītajam(-iem) produktam(-iem) nav svītrkoda — uzlīmes tiktu drukātas bez tā.",
+  "lang_intake_add_colour": "Krāsa",
+  "lang_intake_expand_colours": "Pievienojiet krāsu rindas",
+  "lang_intake_mc_colour_required": "Krāsu rindai{row}ir nepieciešama krāsa.",
+  "lang_intake_mc_duplicate_colour": "Krāsa \"{colour}\" tiek ievadīta divreiz.",
+  "lang_intake_mc_invalid_number": "{field} ir jābūt nullei vai lielākam skaitlim.",
+  "lang_intake_mc_no_lines": "Ievadiet vismaz vienu krāsu un daudzumu.",
+  "lang_intake_mc_qty_positive": "Krāsu rindai{row}ir nepieciešams daudzums, kas pārsniedz nulli.",
+  "lang_intake_mc_qty_unrealistic": "Krāsu rindai{row}ir nereāls daudzums.",
+  "lang_intake_mc_required": "{field} ir nepieciešams.",
+  "lang_intake_mc_rows_added": "{count} krāsu rindas ir pievienotas. Pirms apņemšanās pārskatiet tos tālāk.",
+  "lang_intake_mc_type_unknown": "Vispirms izvēlieties vienuma veidu.",
+  "lang_intake_multicolour_entry": "Daudzkrāsu ieraksts",
+  "lang_intake_multicolour_hint": "Vienreiz ievadiet kopīgoto informāciju un pēc tam katras krāsas daudzumu. Tālāk ir pievienotas rindas parastai pārskatīšanai.",
+  "lang_intake_multicolour_title": "Viena lieta, vairākas krāsas",
+  "lang_intake_multicolour_total": "Kopā: {count}",
+  "lang_intake_shared_attributes": "Koplietotie atribūti"
 }

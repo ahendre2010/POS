@@ -5913,5 +5913,21 @@
   "lang_sl_generate_barcodes_failed": "Kon de streepjescodes niet genereren. Probeer het opnieuw.",
   "lang_sl_generate_barcodes_hint": "Er worden interne barcodes op de producten geschreven, zodat deze bij elke toekomstige afdruk en scan worden gevonden.",
   "lang_sl_generate_barcodes_partial": "Sommige streepjescodes konden niet worden gegenereerd",
-  "lang_sl_missing_barcode_selected_count": "{count} geselecteerde product(en) hebben geen barcode - labels zouden zonder barcode worden afgedrukt."
+  "lang_sl_missing_barcode_selected_count": "{count} geselecteerde product(en) hebben geen barcode - labels zouden zonder barcode worden afgedrukt.",
+  "lang_intake_add_colour": "Kleur",
+  "lang_intake_expand_colours": "Voeg kleurrijen toe",
+  "lang_intake_mc_colour_required": "Kleurrij{row}heeft een kleur nodig.",
+  "lang_intake_mc_duplicate_colour": "Kleur \"{colour}\" wordt tweemaal ingevoerd.",
+  "lang_intake_mc_invalid_number": "{field} moet een getal van nul of meer zijn.",
+  "lang_intake_mc_no_lines": "Voer minimaal één kleur en aantal in.",
+  "lang_intake_mc_qty_positive": "Kleurrij{row}heeft een hoeveelheid boven nul nodig.",
+  "lang_intake_mc_qty_unrealistic": "Kleurenrij{row}heeft een onrealistische hoeveelheid.",
+  "lang_intake_mc_required": "{field} is vereist.",
+  "lang_intake_mc_rows_added": "{count} kleurrijen toegevoegd. Bekijk ze hieronder voordat u zich vastlegt.",
+  "lang_intake_mc_type_unknown": "Kies eerst een itemtype.",
+  "lang_intake_multicolour_entry": "Meerkleurige invoer",
+  "lang_intake_multicolour_hint": "Vul één keer de gedeelde gegevens in en vervolgens per kleur het aantal. Voor de normale beoordeling zijn hieronder rijen toegevoegd.",
+  "lang_intake_multicolour_title": "Eén artikel, meerdere kleuren",
+  "lang_intake_multicolour_total": "Totaal: {count}",
+  "lang_intake_shared_attributes": "Gedeelde attributen"
 }

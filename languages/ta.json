@@ -5905,5 +5905,21 @@
   "lang_sl_generate_barcodes_failed": "பார்கோடுகளை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "lang_sl_generate_barcodes_hint": "உள் பார்கோடுகள் தயாரிப்புகளில் எழுதப்படுகின்றன, எனவே ஒவ்வொரு எதிர்கால அச்சு மற்றும் ஸ்கேன் அவற்றைக் கண்டறியும்.",
   "lang_sl_generate_barcodes_partial": "சில பார்கோடுகளை உருவாக்க முடியவில்லை",
-  "lang_sl_missing_barcode_selected_count": "{count} தேர்ந்தெடுக்கப்பட்ட தயாரிப்பு(களுக்கு) பார்கோடு இல்லை - லேபிள்கள் ஒன்று இல்லாமல் அச்சிடப்படும்."
+  "lang_sl_missing_barcode_selected_count": "{count} தேர்ந்தெடுக்கப்பட்ட தயாரிப்பு(களுக்கு) பார்கோடு இல்லை - லேபிள்கள் ஒன்று இல்லாமல் அச்சிடப்படும்.",
+  "lang_intake_add_colour": "நிறம்",
+  "lang_intake_expand_colours": "வண்ண வரிசைகளைச் சேர்க்கவும்",
+  "lang_intake_mc_colour_required": "வண்ண வரிசை{row}க்கு வண்ணம் தேவை.",
+  "lang_intake_mc_duplicate_colour": "\"{colour}\" வண்ணம் இரண்டு முறை உள்ளிடப்பட்டுள்ளது.",
+  "lang_intake_mc_invalid_number": "{field} பூஜ்ஜியம் அல்லது அதற்கு மேற்பட்ட எண்ணாக இருக்க வேண்டும்.",
+  "lang_intake_mc_no_lines": "குறைந்தது ஒரு நிறம் மற்றும் அளவை உள்ளிடவும்.",
+  "lang_intake_mc_qty_positive": "வண்ண வரிசை{row}க்கு பூஜ்ஜியத்திற்கு மேல் அளவு தேவை.",
+  "lang_intake_mc_qty_unrealistic": "வண்ண வரிசை{row}ஒரு நம்பத்தகாத அளவு உள்ளது.",
+  "lang_intake_mc_required": "{field} தேவை.",
+  "lang_intake_mc_rows_added": "{count} வண்ண வரிசைகள் சேர்க்கப்பட்டது. அவற்றைச் செய்வதற்கு முன் கீழே மதிப்பாய்வு செய்யவும்.",
+  "lang_intake_mc_type_unknown": "முதலில் ஒரு பொருளின் வகையைத் தேர்ந்தெடுக்கவும்.",
+  "lang_intake_multicolour_entry": "பல வண்ண நுழைவு",
+  "lang_intake_multicolour_hint": "பகிரப்பட்ட விவரங்களை ஒரு முறை உள்ளிடவும், பின்னர் ஒவ்வொரு வண்ணத்திற்கும் ஒரு அளவை உள்ளிடவும். வழக்கமான மதிப்பாய்வுக்காக வரிசைகள் கீழே சேர்க்கப்பட்டுள்ளன.",
+  "lang_intake_multicolour_title": "ஒரு பொருள், பல வண்ணங்கள்",
+  "lang_intake_multicolour_total": "மொத்தம்: {count}",
+  "lang_intake_shared_attributes": "பகிரப்பட்ட பண்புக்கூறுகள்"
 }

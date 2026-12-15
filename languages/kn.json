@@ -5901,5 +5901,21 @@
   "lang_sl_generate_barcodes_failed": "ಬಾರ್‌ಕೋಡ್‌ಗಳನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "lang_sl_generate_barcodes_hint": "ಆಂತರಿಕ ಬಾರ್‌ಕೋಡ್‌ಗಳನ್ನು ಉತ್ಪನ್ನಗಳ ಮೇಲೆ ಬರೆಯಲಾಗುತ್ತದೆ ಆದ್ದರಿಂದ ಪ್ರತಿ ಭವಿಷ್ಯದ ಮುದ್ರಣ ಮತ್ತು ಸ್ಕ್ಯಾನ್ ಅವುಗಳನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತದೆ.",
   "lang_sl_generate_barcodes_partial": "ಕೆಲವು ಬಾರ್‌ಕೋಡ್‌ಗಳನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ",
-  "lang_sl_missing_barcode_selected_count": "{count} ಆಯ್ದ ಉತ್ಪನ್ನ(ಗಳು) ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಹೊಂದಿಲ್ಲ - ಲೇಬಲ್‌ಗಳು ಒಂದಿಲ್ಲದೇ ಮುದ್ರಿಸುತ್ತವೆ."
+  "lang_sl_missing_barcode_selected_count": "{count} ಆಯ್ದ ಉತ್ಪನ್ನ(ಗಳು) ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಹೊಂದಿಲ್ಲ - ಲೇಬಲ್‌ಗಳು ಒಂದಿಲ್ಲದೇ ಮುದ್ರಿಸುತ್ತವೆ.",
+  "lang_intake_add_colour": "ಬಣ್ಣ",
+  "lang_intake_expand_colours": "ಬಣ್ಣದ ಸಾಲುಗಳನ್ನು ಸೇರಿಸಿ",
+  "lang_intake_mc_colour_required": "ಬಣ್ಣದ ಸಾಲು{row}ಗೆ ಬಣ್ಣದ ಅಗತ್ಯವಿದೆ.",
+  "lang_intake_mc_duplicate_colour": "ಬಣ್ಣ \"{colour}\" ಅನ್ನು ಎರಡು ಬಾರಿ ನಮೂದಿಸಲಾಗಿದೆ.",
+  "lang_intake_mc_invalid_number": "{field} ಶೂನ್ಯ ಅಥವಾ ಹೆಚ್ಚಿನ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು.",
+  "lang_intake_mc_no_lines": "ಕನಿಷ್ಠ ಒಂದು ಬಣ್ಣ ಮತ್ತು ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ.",
+  "lang_intake_mc_qty_positive": "ಬಣ್ಣದ ಸಾಲು{row}ಗೆ ಶೂನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಪ್ರಮಾಣದ ಅಗತ್ಯವಿದೆ.",
+  "lang_intake_mc_qty_unrealistic": "ಬಣ್ಣದ ಸಾಲು{row}ಅವಾಸ್ತವಿಕ ಪ್ರಮಾಣವನ್ನು ಹೊಂದಿದೆ.",
+  "lang_intake_mc_required": "{field} ಅಗತ್ಯವಿದೆ.",
+  "lang_intake_mc_rows_added": "{count} ಬಣ್ಣದ ಸಾಲುಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ. ಒಪ್ಪಿಸುವ ಮೊದಲು ಅವುಗಳನ್ನು ಕೆಳಗೆ ಪರಿಶೀಲಿಸಿ.",
+  "lang_intake_mc_type_unknown": "ಮೊದಲು ಐಟಂ ಪ್ರಕಾರವನ್ನು ಆರಿಸಿ.",
+  "lang_intake_multicolour_entry": "ಬಹು-ಬಣ್ಣದ ಪ್ರವೇಶ",
+  "lang_intake_multicolour_hint": "ಹಂಚಿದ ವಿವರಗಳನ್ನು ಒಮ್ಮೆ ನಮೂದಿಸಿ, ನಂತರ ಪ್ರತಿ ಬಣ್ಣಕ್ಕೆ ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ. ಸಾಮಾನ್ಯ ವಿಮರ್ಶೆಗಾಗಿ ಸಾಲುಗಳನ್ನು ಕೆಳಗೆ ಸೇರಿಸಲಾಗಿದೆ.",
+  "lang_intake_multicolour_title": "ಒಂದು ಐಟಂ, ಹಲವಾರು ಬಣ್ಣಗಳು",
+  "lang_intake_multicolour_total": "ಒಟ್ಟು: {count}",
+  "lang_intake_shared_attributes": "ಹಂಚಿದ ಗುಣಲಕ್ಷಣಗಳು"
 }

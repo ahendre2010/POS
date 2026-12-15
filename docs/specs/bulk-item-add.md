@@ -34,8 +34,8 @@ This surface is **catalog onboarding only**: it creates items with `available_qu
 | `BA-007` | Transparent legacy row-at-a-time fallback for older servers                     | `verified`    | `tests/bulk-item-intake.test.js`, `tests/quick-items.test.js`                             |
 | `BA-008` | Inventory settings internal-identifier policy endpoints                         | `implemented` | `api/tests/item-intake-batches.integration.cjs` (permission inconsistency open; see §5.9) |
 | `BA-009` | Collision-checked random internal barcodes and SKUs                             | `verified`    | `api/tests/item-intake-batches.integration.cjs`, `tests/generation-chain.test.js`         |
-| `BA-010` | Brand and size typeahead/filtering suggestions from existing items and masters  | `open`        | TBD (open — round 7)                                                                      |
-| `BA-011` | Carry forward cost, selling, and MRP prices to the next row as editable prefill | `open`        | TBD (open — round 7)                                                                      |
+| `BA-010` | Brand and size typeahead/filtering suggestions from existing items and masters  | `verified`    | `tests/bulk-item-intake.test.js`; shared-engine browser verification in purchase intake    |
+| `BA-011` | Carry forward cost, selling, and MRP prices to the next row as editable prefill | `verified`    | `tests/bulk-item-intake.test.js`                                                          |
 
 ---
 
@@ -124,25 +124,25 @@ This surface is **catalog onboarding only**: it creates items with `available_qu
 
 ### `BA-010`: Brand and size typeahead/filtering suggestions from existing items and masters
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** In the bulk item add table, once a brand or size has been added on any existing item in the branch (or exists in the branch Size variant master), it must appear as a selectable, filterable typeahead suggestion in subsequent rows (for example, typing `32-C` filters matching sizes immediately), while keeping free-text entry allowed.
 - **Acceptance criteria:**
   - Brand suggestions include distinct non-blank brand values from active items in the current branch (deduplicated case-insensitively).
   - Size suggestions combine the branch Size variant master (and item-type seeded sizes) with distinct size values already used on existing branch items/attributes (deduplicated case-insensitively).
   - Typing a partial value (such as `32-C`) filters suggestions in real time and supports keyboard/click selection without blocking free-text entry of new values.
   - Powered by the shared `intake_type_engine.js` so behavior stays identical to `PI-014` in [purchase-intake.md](purchase-intake.md).
-- **Verification:** TBD (open — round 7)
+- **Verification:** `tests/bulk-item-intake.test.js`; shared-engine real-browser verification in purchase intake confirmed the same datalist source/keyboard/free-text behavior.
 
 ### `BA-011`: Carry forward cost, selling, and MRP prices to the next row as editable prefill
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** When adding or advancing to the next row in the bulk item add table, cost price (`company_price`), selling price, and MRP from the previous populated row carry forward as editable prefills so entering a colour-only variant requires zero price retyping.
 - **Acceptance criteria:**
   - Adding or Enter-advancing to a new blank row prefills `company_price`, `selling_price`, and `mrp_price` from the immediately preceding populated row.
   - Prefilled values remain editable; editing a price updates what carries forward to the next row.
   - Spreadsheet paste is never overwritten by carry-forward prefills, and rows containing only carried-forward prices (with blank name/identifiers) are not submitted as nameless items.
   - Aligned with `PI-015` in [purchase-intake.md](purchase-intake.md).
-- **Verification:** TBD (open — round 7)
+- **Verification:** `tests/bulk-item-intake.test.js` covers Enter/append carry-forward, editability/empty-row semantics, and paste suppression.
 
 ## 3. Non-goals
 
@@ -161,7 +161,7 @@ This surface is **catalog onboarding only**: it creates items with `available_qu
 
 ## 5. As-built reference
 
-_Everything below describes the currently implemented behavior on this branch. Open requirements (`BA-010`, `BA-011`) are not yet reflected here._
+_Everything below describes the currently implemented behavior on this branch, including round-7 `BA-010` and `BA-011`._
 
 ### 5.1 UX surfaces
 
@@ -171,6 +171,8 @@ There are two related surfaces in `quick_items.js`:
 2. **Legacy quick add** — older row-at-a-time fallback retained for compatibility with older APIs.
 
 The grid's fixed paste/visible column order is `name`, `selling_price`, `company_price`, `barcode`, `category`, `sku`, `unit`, `tax`, `mrp_price`, `supplier`. Name and selling price lead; the intake columns sit behind "More columns". There is deliberately no quantity column because this path creates catalog rows only. Item type selection and scheme attributes are powered by `intake_type_engine`.
+
+When a new blank row is created or Enter-advanced into below a populated row, only `company_price`, `selling_price`, and `mrp_price` carry forward as editable prefills. Type, attributes, references, SKU and barcode do not copy. Carried cells are marked so a row containing nothing else remains empty and is not submitted, manual typing claims the cell, and rows created specifically for spreadsheet paste do not receive carry-forward values.
 
 #### SKU/barcode consent and mirror behavior
 
@@ -204,6 +206,7 @@ It owns:
 - loading and caching `GET /api/setup/item-types`;
 - invalidating that cache after catalog reseed;
 - rendering type selects and free-text attribute inputs with datalists;
+- merging brand/size suggestions from variant masters, item-type seeded sizes, distinct active branch-item values, and values completed earlier in the same browser session (case-insensitive dedupe, free text still valid);
 - deciding which attributes the effective SKU template asks for;
 - suggesting display names from type/attributes where configured;
 - calling `items/generate-sku` for blank SKU fields;
@@ -325,7 +328,7 @@ Data written: only `items` (ordinary fields plus `intake_batch_id`/`intakeBatchI
 
 ### 5.8 Sync classification
 
-- `items`: existing branch lane.
+- `items`: existing branch lane. Round-7 suggestion loading reads this lane; it does not create a new synchronized collection or client-state lane.
 - `branches`: existing global lane carrying internal identifier settings.
 - `item_types`, `sku_schemes`: branch lanes used for metadata/generation.
 - No bulk-grid client state syncs; batch identity is stored on resulting items only.
@@ -338,10 +341,11 @@ Gateway and private sync-agent configuration is outside this checkout. POS-side 
 - The random 2/9 identifier spaces are 8 digits; very large catalogs should be monitored for collision density.
 - Numeric legacy `itemid` fallback can visually resemble a generated 9-prefix internal SKU; browser-generated SKU provenance currently records `operator`.
 - `PUT /api/items/internalIdentifierSettings` checks `setting.write`, which has no first-class `setting` module in the standard role matrix (delegated matrix-only administrators may be unable to save without an owner bypass).
+- Historical free-text size harvesting is limited by the existing item model: values are read when present as top-level size, size variant axis/value, or API-returned attributes, but intake-created arbitrary size attributes are not yet persisted and therefore cannot be harvested after reload.
 
 ### 5.10 Tests
 
-- `tests/bulk-item-intake.test.js` — shipped grid DOM, batch payloads, consent, mirror behavior, failure retention and fallback.
+- `tests/bulk-item-intake.test.js` — shipped grid DOM, batch payloads, consent, mirror behavior, failure retention, fallback, brand/size datalist merging, free-text acceptance, price carry-forward and paste suppression.
 - `tests/quick-items.test.js` — legacy quick-item behavior and compatibility.
 - `tests/intake-ux-integration.test.js` — round-6 bulk grid alignment.
 - `tests/generation-chain.test.js` — round-6 generation chain and consent defaults.
