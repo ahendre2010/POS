@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "あなたの役割は入庫を変更できません。",
   "That item was not found in this branch.": "そのアイテムはこのブランチでは見つかりませんでした。",
   "A row key can appear only once in one identifier generation call.": "行キーは、1 つの識別子生成呼び出しで 1 回だけ出現できます。",
-  "Each identifier request needs a row key and kind barcode or sku.": "各識別子リクエストには、行キーと種類のバーコードまたは SKU が必要です。"
+  "Each identifier request needs a row key and kind barcode or sku.": "各識別子リクエストには、行キーと種類のバーコードまたは SKU が必要です。",
+  "Another installation is already in progress on this server. ": "このサーバーでは別のインストールがすでに進行中です。 ",
+  "Setup credentials are only available on this machine before setup completes": "セットアップ資格情報は、セットアップが完了する前にこのマシンでのみ使用できます",
+  "Setup is already complete on this server. Sign in instead.": "このサーバーではセットアップがすでに完了しています。代わりにサインインしてください。",
+  "The SKU schemes could not be saved: ": "SKU スキームを保存できませんでした: ",
+  "The catalog could not be seeded: ": "カタログをシードできませんでした: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "ショップは作成されましたが、そのブランチを読み取ることができませんでした。セットアップが不完全です。",
+  "This setup was already completed.": "この設定はすでに完了しています。",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "ユーザー アカウントは存在しますが、ショップ ブランチがありません。セットアップを再開できません。 ",
+  "Your shop is ready.": "お店の準備は完了です。"
 }

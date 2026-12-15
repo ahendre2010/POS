@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Teie roll ei saa muuta kaubakviitungeid.",
   "That item was not found in this branch.": "Seda üksust sellest harust ei leitud.",
   "A row key can appear only once in one identifier generation call.": "Reaklahv võib ilmuda ainult üks kord ühes identifikaatori genereerimise kõnes.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Iga identifikaatori päring vajab reavõtit ja vöötkoodi või SKU-d."
+  "Each identifier request needs a row key and kind barcode or sku.": "Iga identifikaatori päring vajab reavõtit ja vöötkoodi või SKU-d.",
+  "Another installation is already in progress on this server. ": "Selles serveris on juba käimas teine ​​installimine. ",
+  "Setup credentials are only available on this machine before setup completes": "Seadistusmandaat on saadaval ainult sellel masinal enne seadistamise lõpetamist",
+  "Setup is already complete on this server. Sign in instead.": "Seadistamine on selles serveris juba lõpetatud. Selle asemel logige sisse.",
+  "The SKU schemes could not be saved: ": "SKU skeeme ei saanud salvestada: ",
+  "The catalog could not be seeded: ": "Kataloogi ei saanud külvata: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Pood loodi, kuid selle filiaali ei saanud tagasi lugeda; seadistamine on poolik.",
+  "This setup was already completed.": "See seadistus oli juba lõpetatud.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Kasutajakontod on olemas, kuid poe filiaal puudub; seadistamist ei saa jätkata. ",
+  "Your shop is ready.": "Teie pood on valmis."
 }

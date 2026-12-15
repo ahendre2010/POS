@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "আপনার ভূমিকা পণ্য রসিদ পরিবর্তন করতে পারে না.",
   "That item was not found in this branch.": "সেই জিনিসটি এই শাখায় পাওয়া যায়নি।",
   "A row key can appear only once in one identifier generation call.": "একটি শনাক্তকারী প্রজন্ম কলে একটি সারি কী শুধুমাত্র একবার উপস্থিত হতে পারে।",
-  "Each identifier request needs a row key and kind barcode or sku.": "প্রতিটি শনাক্তকারী অনুরোধের জন্য একটি সারি কী এবং ধরনের বারকোড বা sku প্রয়োজন৷"
+  "Each identifier request needs a row key and kind barcode or sku.": "প্রতিটি শনাক্তকারী অনুরোধের জন্য একটি সারি কী এবং ধরনের বারকোড বা sku প্রয়োজন৷",
+  "Another installation is already in progress on this server. ": "এই সার্ভারে ইতিমধ্যেই আরেকটি ইনস্টলেশন চলছে৷ ",
+  "Setup credentials are only available on this machine before setup completes": "সেটআপ শংসাপত্রগুলি সেটআপ সম্পূর্ণ হওয়ার আগে শুধুমাত্র এই মেশিনে উপলব্ধ",
+  "Setup is already complete on this server. Sign in instead.": "এই সার্ভারে সেটআপ ইতিমধ্যেই সম্পূর্ণ হয়েছে৷ পরিবর্তে সাইন ইন করুন.",
+  "The SKU schemes could not be saved: ": "SKU স্কিমগুলি সংরক্ষণ করা যায়নি: ",
+  "The catalog could not be seeded: ": "ক্যাটালগ বীজ করা যায়নি: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "দোকান তৈরি হয়েছে কিন্তু তার শাখা আর পড়া যায়নি; সেটআপ অসম্পূর্ণ।",
+  "This setup was already completed.": "এই সেটআপ ইতিমধ্যে সম্পন্ন হয়েছে.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "ব্যবহারকারীর অ্যাকাউন্ট বিদ্যমান কিন্তু দোকান শাখা অনুপস্থিত; সেটআপ পুনরায় শুরু করা যাবে না। ",
+  "Your shop is ready.": "আপনার দোকান প্রস্তুত."
 }

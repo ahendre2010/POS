@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Vaša uloga ne može promijeniti račune robe.",
   "That item was not found in this branch.": "Ta stavka nije pronađena u ovoj grani.",
   "A row key can appear only once in one identifier generation call.": "Ključ reda se može pojaviti samo jednom u jednom pozivu za generiranje identifikatora.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Za svaki zahtjev za identifikator potreban je ključ reda i vrsta bar koda ili sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Za svaki zahtjev za identifikator potreban je ključ reda i vrsta bar koda ili sku.",
+  "Another installation is already in progress on this server. ": "Druga instalacija je već u toku na ovom serveru. ",
+  "Setup credentials are only available on this machine before setup completes": "Akreditivi za postavljanje dostupni su samo na ovom uređaju prije nego što se podešavanje završi",
+  "Setup is already complete on this server. Sign in instead.": "Postavljanje je već završeno na ovom serveru. Prijavite se umjesto toga.",
+  "The SKU schemes could not be saved: ": "SKU šeme nisu mogle biti sačuvane: ",
+  "The catalog could not be seeded: ": "Katalog nije mogao biti zasejan: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Prodavnica je stvorena, ali se njena grana nije mogla pročitati; podešavanje nije dovršeno.",
+  "This setup was already completed.": "Ovo podešavanje je već završeno.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Korisnički nalozi postoje, ali filijala trgovine nedostaje; podešavanje se ne može nastaviti. ",
+  "Your shop is ready.": "Vaša radnja je spremna."
 }

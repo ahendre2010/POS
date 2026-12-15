@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "您的角色无法更改收货。",
   "That item was not found in this branch.": "在此分支中未找到该项目。",
   "A row key can appear only once in one identifier generation call.": "行键在一次标识符生成调用中只能出现一次。",
-  "Each identifier request needs a row key and kind barcode or sku.": "每个标识符请求都需要一个行键和种类条形码或 SKU。"
+  "Each identifier request needs a row key and kind barcode or sku.": "每个标识符请求都需要一个行键和种类条形码或 SKU。",
+  "Another installation is already in progress on this server. ": "此服务器上已正在进行另一个安装。 ",
+  "Setup credentials are only available on this machine before setup completes": "安装凭据仅在安装完成之前在此计算机上可用",
+  "Setup is already complete on this server. Sign in instead.": "该服务器上的设置已完成。请登录。",
+  "The SKU schemes could not be saved: ": "无法保存 SKU 方案： ",
+  "The catalog could not be seeded: ": "目录无法播种： ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "商店已创建，但其分支无法读回；设置不完整。",
+  "This setup was already completed.": "这个设置已经完成了。",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "用户账户存在但店铺分店缺失；安装程序无法恢复。 ",
+  "Your shop is ready.": "你的商店已经准备好了。"
 }

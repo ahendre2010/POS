@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "귀하의 역할은 입고를 변경할 수 없습니다.",
   "That item was not found in this branch.": "이 지점에서 해당 항목을 찾을 수 없습니다.",
   "A row key can appear only once in one identifier generation call.": "행 키는 하나의 식별자 생성 호출에서 한 번만 나타날 수 있습니다.",
-  "Each identifier request needs a row key and kind barcode or sku.": "각 식별자 요청에는 행 키와 종류 바코드 또는 SKU가 필요합니다."
+  "Each identifier request needs a row key and kind barcode or sku.": "각 식별자 요청에는 행 키와 종류 바코드 또는 SKU가 필요합니다.",
+  "Another installation is already in progress on this server. ": "이 서버에서 다른 설치가 이미 진행 중입니다. ",
+  "Setup credentials are only available on this machine before setup completes": "설치 자격 증명은 설치가 완료되기 전에 이 컴퓨터에서만 사용할 수 있습니다.",
+  "Setup is already complete on this server. Sign in instead.": "이 서버에서는 설정이 이미 완료되었습니다. 대신 로그인하세요.",
+  "The SKU schemes could not be saved: ": "SKU 구성표를 저장할 수 없습니다: ",
+  "The catalog could not be seeded: ": "카탈로그를 시드할 수 없습니다. ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "상점이 생성되었지만 해당 지점을 다시 읽을 수 없습니다. 설정이 완료되지 않았습니다.",
+  "This setup was already completed.": "이 설정은 이미 완료되었습니다.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "사용자 계정이 존재하지만 매장 지점이 누락되었습니다. 설치를 재개할 수 없습니다. ",
+  "Your shop is ready.": "귀하의 매장이 준비되었습니다."
 }

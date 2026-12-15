@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Din roll kan inte ändra varukvitton.",
   "That item was not found in this branch.": "Den artikeln hittades inte i den här grenen.",
   "A row key can appear only once in one identifier generation call.": "En radknapp kan endast visas en gång i ett anrop för generering av identifierare.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Varje identifieringsbegäran behöver en radnyckel och typ streckkod eller sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Varje identifieringsbegäran behöver en radnyckel och typ streckkod eller sku.",
+  "Another installation is already in progress on this server. ": "En annan installation pågår redan på den här servern. ",
+  "Setup credentials are only available on this machine before setup completes": "Inställningsuppgifter är endast tillgängliga på den här maskinen innan installationen är klar",
+  "Setup is already complete on this server. Sign in instead.": "Installationen är redan klar på den här servern. Logga in istället.",
+  "The SKU schemes could not be saved: ": "SKU-schemana kunde inte sparas: ",
+  "The catalog could not be seeded: ": "Katalogen kunde inte seedas: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Butiken skapades men dess filial gick inte att läsa tillbaka; installationen är ofullständig.",
+  "This setup was already completed.": "Denna inställning var redan klar.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Användarkonton finns men butiksfilialen saknas; installationen kan inte återupptas. ",
+  "Your shop is ready.": "Din butik är redo."
 }

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "ඔබේ කාර්යභාරය භාණ්ඩ ලැබීම් වෙනස් කළ නොහැක.",
   "That item was not found in this branch.": "එම භාණ්ඩය මෙම ශාඛාවේ සොයාගත නොහැකි විය.",
   "A row key can appear only once in one identifier generation call.": "පේළි යතුරක් දිස්විය හැක්කේ එක් හඳුනාගැනීමේ උත්පාදන ඇමතුමක එක් වරක් පමණි.",
-  "Each identifier request needs a row key and kind barcode or sku.": "සෑම හඳුනාගැනීමේ ඉල්ලීමකටම පේළි යතුරක් සහ කාරුණික තීරු කේතයක් හෝ sku අවශ්‍ය වේ."
+  "Each identifier request needs a row key and kind barcode or sku.": "සෑම හඳුනාගැනීමේ ඉල්ලීමකටම පේළි යතුරක් සහ කාරුණික තීරු කේතයක් හෝ sku අවශ්‍ය වේ.",
+  "Another installation is already in progress on this server. ": "මෙම සේවාදායකයේ තවත් ස්ථාපනයක් දැනටමත් සිදුවෙමින් පවතී. ",
+  "Setup credentials are only available on this machine before setup completes": "පිහිටුවීම සම්පූර්ණ වීමට පෙර මෙම යන්ත්‍රයේ පමණක් පිහිටුවීම් අක්තපත්‍ර ලබා ගත හැක",
+  "Setup is already complete on this server. Sign in instead.": "මෙම සේවාදායකයේ පිහිටුවීම දැනටමත් සම්පූර්ණයි. ඒ වෙනුවට පුරන්න.",
+  "The SKU schemes could not be saved: ": "SKU යෝජනා ක්‍රම සුරැකිය නොහැක: ",
+  "The catalog could not be seeded: ": "නාමාවලිය සීඩ් කළ නොහැක: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "සාප්පුව නිර්මාණය කරන ලද නමුත් එහි ශාඛාව නැවත කියවිය නොහැකි විය; පිහිටුවීම අසම්පූර්ණයි.",
+  "This setup was already completed.": "මෙම සැකසුම දැනටමත් සම්පූර්ණ කර ඇත.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "පරිශීලක ගිණුම් පවතින නමුත් සාප්පු ශාඛාව අතුරුදහන්; පිහිටුවීම නැවත ආරම්භ කළ නොහැක. ",
+  "Your shop is ready.": "ඔබේ සාප්පුව සූදානම්."
 }

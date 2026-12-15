@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "നിങ്ങളുടെ റോളിന് ചരക്ക് രസീതുകൾ മാറ്റാൻ കഴിയില്ല.",
   "That item was not found in this branch.": "ആ സാധനം ഈ ശാഖയിൽ കണ്ടില്ല.",
   "A row key can appear only once in one identifier generation call.": "ഒരു ഐഡൻ്റിഫയർ ജനറേഷൻ കോളിൽ ഒരിക്കൽ മാത്രമേ ഒരു വരി കീ ദൃശ്യമാകൂ.",
-  "Each identifier request needs a row key and kind barcode or sku.": "ഓരോ ഐഡൻ്റിഫയർ അഭ്യർത്ഥനയ്ക്കും ഒരു വരി കീയും തരത്തിലുള്ള ബാർകോഡും അല്ലെങ്കിൽ sku ആവശ്യമാണ്."
+  "Each identifier request needs a row key and kind barcode or sku.": "ഓരോ ഐഡൻ്റിഫയർ അഭ്യർത്ഥനയ്ക്കും ഒരു വരി കീയും തരത്തിലുള്ള ബാർകോഡും അല്ലെങ്കിൽ sku ആവശ്യമാണ്.",
+  "Another installation is already in progress on this server. ": "ഈ സെർവറിൽ മറ്റൊരു ഇൻസ്റ്റാളേഷൻ ഇതിനകം പുരോഗമിക്കുകയാണ്. ",
+  "Setup credentials are only available on this machine before setup completes": "സജ്ജീകരണം പൂർത്തിയാകുന്നതിന് മുമ്പ് ഈ മെഷീനിൽ മാത്രമേ സജ്ജീകരണ ക്രെഡൻഷ്യലുകൾ ലഭ്യമാകൂ",
+  "Setup is already complete on this server. Sign in instead.": "ഈ സെർവറിൽ സജ്ജീകരണം ഇതിനകം പൂർത്തിയായി. പകരം സൈൻ ഇൻ ചെയ്യുക.",
+  "The SKU schemes could not be saved: ": "SKU സ്കീമുകൾ സംരക്ഷിക്കാൻ കഴിഞ്ഞില്ല: ",
+  "The catalog could not be seeded: ": "കാറ്റലോഗ് സീഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "കട സൃഷ്ടിച്ചെങ്കിലും അതിൻ്റെ ശാഖ തിരികെ വായിക്കാൻ കഴിഞ്ഞില്ല; സജ്ജീകരണം അപൂർണ്ണമാണ്.",
+  "This setup was already completed.": "ഈ സജ്ജീകരണം ഇതിനകം പൂർത്തിയായി.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "ഉപയോക്തൃ അക്കൗണ്ടുകൾ നിലവിലുണ്ടെങ്കിലും ഷോപ്പ് ബ്രാഞ്ച് കാണാനില്ല; സജ്ജീകരണം പുനരാരംഭിക്കാനാവില്ല. ",
+  "Your shop is ready.": "നിങ്ങളുടെ കട തയ്യാറാണ്."
 }

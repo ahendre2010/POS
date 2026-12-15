@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "لا يمكن لدورك تغيير إيصالات البضائع.",
   "That item was not found in this branch.": "لم يتم العثور على هذا العنصر في هذا الفرع.",
   "A row key can appear only once in one identifier generation call.": "يمكن أن يظهر مفتاح الصف مرة واحدة فقط في مكالمة إنشاء معرف واحدة.",
-  "Each identifier request needs a row key and kind barcode or sku.": "يحتاج كل طلب معرف إلى مفتاح صف ونوع باركود أو SKU."
+  "Each identifier request needs a row key and kind barcode or sku.": "يحتاج كل طلب معرف إلى مفتاح صف ونوع باركود أو SKU.",
+  "Another installation is already in progress on this server. ": "هناك عملية تثبيت أخرى قيد التقدم بالفعل على هذا الخادم. ",
+  "Setup credentials are only available on this machine before setup completes": "تتوفر بيانات اعتماد الإعداد فقط على هذا الجهاز قبل اكتمال الإعداد",
+  "Setup is already complete on this server. Sign in instead.": "اكتمل الإعداد بالفعل على هذا الخادم. تسجيل الدخول بدلا من ذلك.",
+  "The SKU schemes could not be saved: ": "لا يمكن حفظ مخططات SKU: ",
+  "The catalog could not be seeded: ": "لا يمكن زرع الكتالوج: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "تم إنشاء المتجر ولكن لا يمكن قراءة فرعه مرة أخرى؛ الإعداد غير مكتمل.",
+  "This setup was already completed.": "تم الانتهاء من هذا الإعداد بالفعل.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "حسابات المستخدمين موجودة ولكن فرع المتجر مفقود؛ لا يمكن استئناف الإعداد. ",
+  "Your shop is ready.": "متجرك جاهز."
 }

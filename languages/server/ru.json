@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Ваша роль не может изменять поступления товаров.",
   "That item was not found in this branch.": "Этот товар не был найден в этой ветке.",
   "A row key can appear only once in one identifier generation call.": "Ключ строки может появиться только один раз в одном вызове генерации идентификатора.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Для каждого запроса идентификатора требуется ключ строки и штрих-код или артикул типа."
+  "Each identifier request needs a row key and kind barcode or sku.": "Для каждого запроса идентификатора требуется ключ строки и штрих-код или артикул типа.",
+  "Another installation is already in progress on this server. ": "На этом сервере уже выполняется другая установка. ",
+  "Setup credentials are only available on this machine before setup completes": "Учетные данные для установки доступны только на этом компьютере до завершения установки.",
+  "Setup is already complete on this server. Sign in instead.": "Настройка на этом сервере уже завершена. Вместо этого войдите в систему.",
+  "The SKU schemes could not be saved: ": "Схемы SKU не удалось сохранить: ",
+  "The catalog could not be seeded: ": "Не удалось заполнить каталог: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Магазин был создан, но его ветку невозможно прочитать; настройка неполная.",
+  "This setup was already completed.": "Эта настройка уже завершена.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Учетные записи пользователей существуют, но филиал магазина отсутствует; установка не может возобновиться. ",
+  "Your shop is ready.": "Ваш магазин готов."
 }

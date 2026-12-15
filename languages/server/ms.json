@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Peranan anda tidak boleh mengubah resit barangan.",
   "That item was not found in this branch.": "Item itu tidak ditemui di cawangan ini.",
   "A row key can appear only once in one identifier generation call.": "Kunci baris boleh muncul sekali sahaja dalam satu panggilan penjanaan pengecam.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengecam memerlukan kunci baris dan jenis kod bar atau sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengecam memerlukan kunci baris dan jenis kod bar atau sku.",
+  "Another installation is already in progress on this server. ": "Pemasangan lain sedang dijalankan pada pelayan ini. ",
+  "Setup credentials are only available on this machine before setup completes": "Bukti kelayakan persediaan hanya tersedia pada mesin ini sebelum persediaan selesai",
+  "Setup is already complete on this server. Sign in instead.": "Persediaan sudah selesai pada pelayan ini. Log masuk sebaliknya.",
+  "The SKU schemes could not be saved: ": "Skim SKU tidak dapat disimpan: ",
+  "The catalog could not be seeded: ": "Katalog tidak dapat disemai: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Kedai itu diwujudkan tetapi cawangannya tidak boleh dibaca semula; persediaan tidak lengkap.",
+  "This setup was already completed.": "Persediaan ini telah pun selesai.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Akaun pengguna wujud tetapi cawangan kedai tiada; persediaan tidak boleh disambung semula. ",
+  "Your shop is ready.": "Kedai anda sudah siap."
 }

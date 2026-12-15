@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Din rolle kan ikke ændre varemodtagelser.",
   "That item was not found in this branch.": "Denne vare blev ikke fundet i denne filial.",
   "A row key can appear only once in one identifier generation call.": "En rækketast kan kun optræde én gang i ét identifikatorgenereringsopkald.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Hver identifikationsanmodning skal have en rækketast og en type stregkode eller sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Hver identifikationsanmodning skal have en rækketast og en type stregkode eller sku.",
+  "Another installation is already in progress on this server. ": "En anden installation er allerede i gang på denne server. ",
+  "Setup credentials are only available on this machine before setup completes": "Opsætningslegitimationsoplysninger er kun tilgængelige på denne maskine, før opsætningen er fuldført",
+  "Setup is already complete on this server. Sign in instead.": "Opsætningen er allerede fuldført på denne server. Log ind i stedet.",
+  "The SKU schemes could not be saved: ": "SKU-skemaerne kunne ikke gemmes: ",
+  "The catalog could not be seeded: ": "Kataloget kunne ikke seedes: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Butikken blev oprettet, men dens filial kunne ikke læses tilbage; opsætningen er ufuldstændig.",
+  "This setup was already completed.": "Denne opsætning var allerede fuldført.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Brugerkonti findes, men butiksafdelingen mangler; opsætningen kan ikke genoptages. ",
+  "Your shop is ready.": "Din butik er klar."
 }

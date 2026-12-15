@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Vaše role nemůže měnit příjemky zboží.",
   "That item was not found in this branch.": "Tato položka nebyla v této pobočce nalezena.",
   "A row key can appear only once in one identifier generation call.": "Klíč řádku se může objevit pouze jednou v jednom volání generování identifikátoru.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Každý požadavek na identifikátor potřebuje klíč řádku a druh čárového kódu nebo sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Každý požadavek na identifikátor potřebuje klíč řádku a druh čárového kódu nebo sku.",
+  "Another installation is already in progress on this server. ": "Na tomto serveru již probíhá jiná instalace. ",
+  "Setup credentials are only available on this machine before setup completes": "Přihlašovací údaje pro instalaci jsou na tomto počítači k dispozici pouze před dokončením instalace",
+  "Setup is already complete on this server. Sign in instead.": "Nastavení je na tomto serveru již dokončeno. Místo toho se přihlaste.",
+  "The SKU schemes could not be saved: ": "Schémata SKU nelze uložit: ",
+  "The catalog could not be seeded: ": "Katalog nelze nasadit: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Obchod byl vytvořen, ale jeho pobočku nebylo možné číst zpět; nastavení je neúplné.",
+  "This setup was already completed.": "Toto nastavení již bylo dokončeno.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Uživatelské účty existují, ale chybí pobočka obchodu; nastavení nelze obnovit. ",
+  "Your shop is ready.": "Váš obchod je připraven."
 }

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "התפקיד שלך לא יכול לשנות את קבלות הסחורה.",
   "That item was not found in this branch.": "פריט זה לא נמצא בסניף זה.",
   "A row key can appear only once in one identifier generation call.": "מקש שורה יכול להופיע רק פעם אחת בקריאה אחת ליצירת מזהים.",
-  "Each identifier request needs a row key and kind barcode or sku.": "כל בקשת מזהה צריכה מפתח שורה וברקוד חביב או מק\"ט."
+  "Each identifier request needs a row key and kind barcode or sku.": "כל בקשת מזהה צריכה מפתח שורה וברקוד חביב או מק\"ט.",
+  "Another installation is already in progress on this server. ": "התקנה נוספת כבר מתבצעת בשרת זה. ",
+  "Setup credentials are only available on this machine before setup completes": "אישורי הגדרה זמינים רק במחשב זה לפני השלמת ההגדרה",
+  "Setup is already complete on this server. Sign in instead.": "ההגדרה כבר הושלמה בשרת זה. היכנס במקום זאת.",
+  "The SKU schemes could not be saved: ": "לא ניתן היה לשמור את סכימות ה-SKU: ",
+  "The catalog could not be seeded: ": "לא ניתן היה לראות את הקטלוג: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "החנות נוצרה אך את הסניף שלה לא ניתן היה לקרוא בחזרה; ההגדרה לא הושלמה.",
+  "This setup was already completed.": "הגדרה זו כבר הושלמה.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "קיימים חשבונות משתמש אך סניף החנות חסר; ההגדרה לא יכולה להתחדש. ",
+  "Your shop is ready.": "החנות שלך מוכנה."
 }

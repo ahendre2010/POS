@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "您的角色無法更改收貨。",
   "That item was not found in this branch.": "在此分支中未找到該項目。",
   "A row key can appear only once in one identifier generation call.": "行鍵在一次標識符產生呼叫中只能出現一次。",
-  "Each identifier request needs a row key and kind barcode or sku.": "每個識別符請求都需要一個行鍵和種類條碼或 SKU。"
+  "Each identifier request needs a row key and kind barcode or sku.": "每個識別符請求都需要一個行鍵和種類條碼或 SKU。",
+  "Another installation is already in progress on this server. ": "此伺服器上已正在進行另一個安裝。 ",
+  "Setup credentials are only available on this machine before setup completes": "安裝憑證僅在安裝完成之前在此電腦上可用",
+  "Setup is already complete on this server. Sign in instead.": "該伺服器上的設定已完成。請登入。",
+  "The SKU schemes could not be saved: ": "無法保存 SKU 方案： ",
+  "The catalog could not be seeded: ": "目錄無法播種： ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "商店已創建，但其分支無法讀回；設定不完整。",
+  "This setup was already completed.": "這個設定已經完成了。",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "用戶帳戶存在但店鋪分店缺失；安裝程式無法恢復。 ",
+  "Your shop is ready.": "你的商店已經準備好了。"
 }
