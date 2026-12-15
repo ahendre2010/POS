@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "നിങ്ങൾ വാക്കുകളുടെ മാറ്റങ്ങൾ സംരക്ഷിക്കുന്നതുവരെ നിങ്ങളുടെ സ്റ്റാൻഡേർഡ് ഭാഷ മാറ്റമില്ലാതെ തുടരുന്നു.",
   "lang_your_time_or_expertise": "നിങ്ങളുടെ സമയം അല്ലെങ്കിൽ വൈദഗ്ധ്യം",
   "lang_your_wording": "നിങ്ങളുടെ വാക്കുകൾ",
-  "lang_yourselecteddetails_title": "തിരഞ്ഞെടുത്ത വിവരങ്ങൾ ഇല്ലാതാക്കപ്പെടും"
+  "lang_yourselecteddetails_title": "തിരഞ്ഞെടുത്ത വിവരങ്ങൾ ഇല്ലാതാക്കപ്പെടും",
+  "lang_intake_committed_banner": "പൂർത്തിയായ ബാച്ച് - വായിക്കാൻ മാത്രം",
+  "lang_intake_committed_banner_detail": "ഈ വരികൾ അവരുടെ വാങ്ങൽ ഓർഡർ ഇതിനകം എഴുതി, എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല.",
+  "lang_intake_show_committed_rows": "പ്രതിബദ്ധതയുള്ള വരികൾ അവലോകനം ചെയ്യുക",
+  "lang_intake_hide_committed_rows": "പ്രതിബദ്ധതയുള്ള വരികൾ മറയ്ക്കുക"
 }

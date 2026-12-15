@@ -976,7 +976,7 @@ PosnicPro.sales.view = {
             done();
         }, function () { done(); /* print what we have rather than nothing */ });
     },
-    printSale: function (id, name, isKotHistoryPrint, layoutOverride) {
+    printSale: function (id, name, isKotHistoryPrint, layoutOverride, printOptions) {
         PosnicPro.sales.view._layoutOverride =
             (layoutOverride === 'a4' || layoutOverride === 'standard') ? layoutOverride : null;
         /* The PAPER has to follow the same choice. printView resolves the page
@@ -1008,7 +1008,7 @@ PosnicPro.sales.view = {
                 // The designer renders directly from sale data. Legacy templates
                 // and their barcode canvas may not exist on a fresh offline till.
                 if (name === 'sale' && PosnicPro.receiptDesigner && !/Return/.test(data.sale_process || '')) {
-                    PosnicPro.receiptDesigner.printSale(data, PosnicPro.sales.view._layoutOverride, !!isKotHistoryPrint);
+                    PosnicPro.receiptDesigner.printSale(data, PosnicPro.sales.view._layoutOverride, !!isKotHistoryPrint, printOptions);
                     PosnicPro._printTypeOverride = null;
                     PosnicPro.sales.view._layoutOverride = null;
                     return;

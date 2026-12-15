@@ -44,6 +44,7 @@ Core invariants:
 | `RCP-002` | Internal sentinel `default` never printed on customer receipts            | `verified`  | `tests/receipt-completion.test.js` sentinel test; browser-verified previews and prints |
 | `RCP-003` | Receipt document title is customer-appropriate, not internal-report phrasing | `verified`  | Browser-verified completion preview/prints carry `TAX INVOICE`/`RECEIPT`; card renamed to `Sale print preview` |
 | `RCP-004` | Completion-preview line items and totals agree with the sale              | `verified`  | `tests/receipt-completion.test.js` completion test; browser-verified full and partial completions |
+| `RCP-005` | Completion-screen print actions surface a printable receipt and never close the flow | `verified`    | `tests/receipt-print-actions.test.js`; browser-verified headed completion prints |
 
 ---
 
@@ -130,6 +131,43 @@ Core invariants:
   the root cause (rendering the emptied live cart instead of the completed
   sale) is covered by the live-cart test in the same file.
 
+### `RCP-005`: Completion-screen print actions surface a printable receipt and never close the flow
+
+- **Status:** `open`
+- **Requirement:** (Defect-driven, GitHub issue #23.) The **Print receipt**,
+  **Thermal** and **A4** actions on the sale-completion panel must always
+  produce a printable surface - the browser print dialog carrying the receipt
+  document in the browser, or the printer pipeline on desktop - and must never
+  silently no-op. Printing is one of several things the operator may still do
+  on the completion panel (reprint, SMS, WhatsApp, close), so invoking it must
+  not close the completion flow or navigate the till back to New Sale as a
+  side effect. The panel closes only through the operator's own close/new-sale
+  action or the uninterrupted auto-close countdown that the print click itself
+  already holds.
+- **Acceptance criteria:**
+  - Clicking **Print receipt** on the completion panel invokes the receipt
+    document render and the browser `print()` surface exactly once per click,
+    with the completed sale's content.
+  - Clicking **Thermal** or **A4** does the same in the chosen paper layout,
+    overriding nothing permanently.
+  - After any print action completes, fails, or is cancelled, the completion
+    panel is still open with the sale preview visible; the auto-close countdown
+    is not restarted by the print.
+  - No print invocation can deadlock later print actions: whatever happens in
+    the print surface (dialog cancelled, `afterprint` never fired, render
+    error), a subsequent click on any print action prints again.
+  - A failed print surfaces an operator-visible error rather than silence.
+- **Verification:** `node --test tests/receipt-print-actions.test.js` (the
+  missing-afterprint deadlock settles and later prints are not swallowed;
+  workspace-preserving prints never invoke `afterPrint` while ordinary prints
+  keep the upstream reset; the completion-panel wiring is pinned); headed-browser
+  evidence on port 3107 / `PosnicPro_r7_defects`: each of Print receipt, Thermal
+  and A4 opened the browser print dialog with the completed sale's document,
+  `afterPrint` was never invoked for the completion prints, and the completion
+  panel was still open well past the auto-close countdown.
+
+---
+
 ## 3. Non-goals
 
 - Redesigning the receipt template system or migrating shops between
@@ -171,3 +209,21 @@ Implemented in the round-7 receipt commit on `feature/round7-receipt-fixes`:
 
 Regression coverage: `tests/receipt-completion.test.js` (9 tests, all named
 with the requirement they verify).
+
+Round-7 defect repair (`RCP-005`, issue #23):
+
+- `frontend/static/script/js/core/receipt-designer.js` - the print document
+  settles whether or not `afterprint` ever fires inside the sandboxed print
+  frame. The print promise previously hung forever when `afterprint` never
+  came, and the active-sale guard then swallowed every later print click in
+  silence: the dead print button the QA round reported. Chromium's blocking
+  print dialog settles a beat after `print()` returns; non-blocking browsers
+  keep the `afterprint` path with a long deadlock-breaking fallback.
+- `frontend/static/script/js/modules/js/sales_view.js` - `printSale` accepts
+  print options and hands them to the designer print.
+- `frontend/static/script/js/modules/js/sales.js` - the completion panel's
+  Print receipt, Thermal and A4 actions pass `preserveWorkspace`: printing
+  never closes the completion flow, so the preview, reprint buttons and
+  send actions remain available until the operator closes the panel or the
+  uninterrupted countdown ends. Auto-print on completion keeps the upstream
+  reset behavior.

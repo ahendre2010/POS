@@ -5926,5 +5926,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Su idioma estándar permanecerá inalterado hasta que guarde los cambios de redacción.",
   "lang_your_time_or_expertise": "Tu tiempo o experiencia",
   "lang_your_wording": "¿Su redacción",
-  "lang_yourselecteddetails_title": "Los detalles seleccionados se eliminarán"
+  "lang_yourselecteddetails_title": "Los detalles seleccionados se eliminarán",
+  "lang_intake_committed_banner": "Lote completado: solo lectura",
+  "lang_intake_committed_banner_detail": "Estas filas ya escribieron su orden de compra y no se pueden editar.",
+  "lang_intake_show_committed_rows": "Revisar filas comprometidas",
+  "lang_intake_hide_committed_rows": "Ocultar filas comprometidas"
 }

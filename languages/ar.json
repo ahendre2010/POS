@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "تظل لغتك القياسية دون تغيير حتى تقوم بحفظ تغييرات الصياغة.",
   "lang_your_time_or_expertise": "وقتك أو خبرتك",
   "lang_your_wording": "الصياغة الخاصة بك",
-  "lang_yourselecteddetails_title": "سيتم حذف التفاصيل المحددة"
+  "lang_yourselecteddetails_title": "سيتم حذف التفاصيل المحددة",
+  "lang_intake_committed_banner": "الدفعة المكتملة - للقراءة فقط",
+  "lang_intake_committed_banner_detail": "كتبت هذه الصفوف بالفعل أمر الشراء الخاص بها ولا يمكن تحريرها.",
+  "lang_intake_show_committed_rows": "مراجعة الصفوف الملتزمة",
+  "lang_intake_hide_committed_rows": "إخفاء الصفوف المخصصة"
 }

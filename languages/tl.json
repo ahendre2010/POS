@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Ang iyong karaniwang wika ay mananatiling hindi magbago hanggang sa i-save mo ang mga pagbabago",
   "lang_your_time_or_expertise": "Ang iyong oras o kadalubhasaan",
   "lang_your_wording": "Ang iyong salita",
-  "lang_yourselecteddetails_title": "Tatanggalin ang mga napiling detalye"
+  "lang_yourselecteddetails_title": "Tatanggalin ang mga napiling detalye",
+  "lang_intake_committed_banner": "Nakumpletong batch - read-only",
+  "lang_intake_committed_banner_detail": "Naisulat na ng mga row na ito ang kanilang purchase order at hindi maaaring i-edit.",
+  "lang_intake_show_committed_rows": "Suriin ang mga nakatuong row",
+  "lang_intake_hide_committed_rows": "Itago ang mga nakatuong row"
 }

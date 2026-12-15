@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "మీరు పదం మార్పులను సేవ్ చేసే వరకు మీ ప్రామాణిక భాష మారకుండా ఉంటుంది.",
   "lang_your_time_or_expertise": "మీ సమయం లేదా నైపుణ్యం",
   "lang_your_wording": "మీ పదాలు",
-  "lang_yourselecteddetails_title": "ఎంచుకున్న వివరాలు తొలగించబడతాయి"
+  "lang_yourselecteddetails_title": "ఎంచుకున్న వివరాలు తొలగించబడతాయి",
+  "lang_intake_committed_banner": "పూర్తయిన బ్యాచ్ - చదవడానికి మాత్రమే",
+  "lang_intake_committed_banner_detail": "ఈ అడ్డు వరుసలు ఇప్పటికే వాటి కొనుగోలు ఆర్డర్‌ను వ్రాసాయి మరియు సవరించడం సాధ్యం కాదు.",
+  "lang_intake_show_committed_rows": "కట్టుబడి ఉన్న అడ్డు వరుసలను సమీక్షించండి",
+  "lang_intake_hide_committed_rows": "కట్టుబడి ఉన్న అడ్డు వరుసలను దాచండి"
 }

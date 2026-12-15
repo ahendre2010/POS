@@ -538,9 +538,36 @@
                 var win = frame[0].contentWindow;
                 Promise.resolve().then(function () { return PosnicPro.waitForPrintAssets(win.document); }).then(function () {
                     window.PosnicReceiptPage.fitDocument(win.document, { usePrinterPaper: true });
-                    win.onafterprint = function () { frame.remove(); resolve({ success: true, dialog: true }); };
+                    var settled = false;
+                    var settle = function () {
+                        if (settled) return;
+                        settled = true;
+                        frame.remove();
+                        resolve({ success: true, dialog: true });
+                    };
+                    win.onafterprint = settle;
+                    /* RCP-005: the print surface must never deadlock the sale.
+                       win.print() is modal in Chromium-family browsers - when
+                       it returns, the dialog has already closed - while in
+                       browsers where it is non-blocking the dialog closes into
+                       afterprint later. afterprint inside a sandboxed frame is
+                       not guaranteed everywhere, and when it never came the
+                       promise hung forever: the active-sale guard then
+                       swallowed every later print click in silence, which is
+                       exactly the dead print button the till reported. */
+                    var started = Date.now();
                     win.focus(); win.print();
                     if (!options.sample) PosnicPro.afterPrint();
+                    if (Date.now() - started > 400) {
+                        /* The dialog ran its course while print() blocked. A
+                           beat for a paired afterprint, then settle anyway. */
+                        setTimeout(settle, 400);
+                    } else {
+                        /* Non-blocking print: afterprint settles it normally;
+                           the long timer only breaks a missing-afterprint
+                           deadlock, well past any real print dialog. */
+                        setTimeout(settle, 30000);
+                    }
                 }).catch(function (error) { frame.remove(); reject(error); });
             });
             frame.attr('srcdoc', doc).appendTo('body');

@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Jūsu standarta valoda paliek nemainīga, līdz saglabājat formulējuma izmaiņas.",
   "lang_your_time_or_expertise": "Jūsu laiks vai zināšanas",
   "lang_your_wording": "Jūsu formulējums",
-  "lang_yourselecteddetails_title": "Atlasītā informācija tiks dzēsta"
+  "lang_yourselecteddetails_title": "Atlasītā informācija tiks dzēsta",
+  "lang_intake_committed_banner": "Pabeigta partija — tikai lasāma",
+  "lang_intake_committed_banner_detail": "Šajās rindās jau ir ierakstīts pirkuma pasūtījums, un tās nevar rediģēt.",
+  "lang_intake_show_committed_rows": "Pārskatiet noteiktās rindas",
+  "lang_intake_hide_committed_rows": "Paslēpt noteiktās rindas"
 }

@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "השפה הרגילה שלך נשארת ללא שינוי עד שתשמור את שינויי הניסוח.",
   "lang_your_time_or_expertise": "הזמן או המומחיות שלך",
   "lang_your_wording": "הניסוח שלך",
-  "lang_yourselecteddetails_title": "פרטים שנבחרו יימחקו"
+  "lang_yourselecteddetails_title": "פרטים שנבחרו יימחקו",
+  "lang_intake_committed_banner": "אצווה הושלמה - לקריאה בלבד",
+  "lang_intake_committed_banner_detail": "שורות אלה כבר כתבו את הזמנת הרכש שלהן ולא ניתן לערוך אותן.",
+  "lang_intake_show_committed_rows": "סקור שורות מחויבות",
+  "lang_intake_hide_committed_rows": "הסתר שורות מחויבות"
 }

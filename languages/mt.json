@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Il-lingwa standard tiegħek tibqa' l-istess sakemm tiffranka l-bidliet fil-kliem.",
   "lang_your_time_or_expertise": "Il-ħin jew l-għarfien espert tiegħek",
   "lang_your_wording": "Il-kliem tiegħek",
-  "lang_yourselecteddetails_title": "Dettalji magħżula jitħassru"
+  "lang_yourselecteddetails_title": "Dettalji magħżula jitħassru",
+  "lang_intake_committed_banner": "Lott komplut - jinqara biss",
+  "lang_intake_committed_banner_detail": "Dawn ir-ringieli diġà kitbu l-ordni tax-xiri tagħhom u ma jistgħux jiġu editjati.",
+  "lang_intake_show_committed_rows": "Irrevedi ringieli impenjati",
+  "lang_intake_hide_committed_rows": "Aħbi ringieli impenjati"
 }

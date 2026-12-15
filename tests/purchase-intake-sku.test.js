@@ -49,6 +49,33 @@ function boot(options = {}) {
           data: { sku: options.generateSku ? options.generateSku(body) : (options.generatedSku || 'SHT-NV-40-001'), warnings: options.generateWarnings || [] },
         });
       }
+      if (params.url.includes('intake/preview')) {
+        return ok({
+          type: 'success',
+          data: {
+            batch_id: body.batch_id,
+            review_token: 'token-sku-' + posts.length,
+            supplier: { status: 'existing', id: 'sup1', name: 'ABC Traders' },
+            rows: body.rows.map((row) => ({
+              row_key: row.row_key, status: 'create-item',
+              match: { strategy: null, item_id: null, item_name: '', ambiguous: false },
+              normalized: row, errors: [], warnings: [],
+            })),
+            counts: { create: body.rows.length, existing: 0, errors: 0, warnings: 0 },
+          },
+        });
+      }
+      if (params.url.includes('intake/commit')) {
+        return ok({
+          type: 'success',
+          data: {
+            ok: true, batch_id: body.batch_id,
+            purchase_order: { id: 'po-1', po_id: 'PO-000042' },
+            receiving: null, receive_now: false, receive_now_status: 'not-requested',
+            rows: body.rows.map((row, index) => ({ row_key: row.row_key, status: 'created', item_id: 'item-' + (index + 1), barcode_id: row.barcode })),
+          },
+        });
+      }
       return ok({ type: 'success', data: {} });
     },
     get: (params, ok) => {
@@ -468,19 +495,51 @@ test('PI-014: brand and size datalists combine masters and branch item values, d
   } finally { dom.window.close(); }
 });
 
-test('PI-014: a brand completed in one row is offered on a later row in the same intake session', () => {
+test('PI-017: a typed-but-uncommitted brand never enters the suggestions, fragments least of all', () => {
   const { dom, $ } = boot({ items: [] });
   try {
     openPanel({ $, dom });
     const first = firstRow($);
     first.find('select[data-col="item_type"]').val('type-bra').trigger('change');
-    first.find('.po-intake-attr[data-attr="brand"]').val('Session Brand').trigger('change');
+    /* The defect path exactly: a keystroke fragment is typed and the cell
+       blurs - Enter-navigation does this mid-typing - and the blur change
+       used to harvest the fragment into every later row's datalist. */
+    first.find('.po-intake-attr[data-attr="brand"]').val('P').trigger('change');
+    first.find('.po-intake-attr[data-attr="size"]') &&
+      first.find('input[data-col="name"]').val('x').trigger('change');
 
     const second = $('#po_intake_rows tr').eq(1);
     second.find('select[data-col="item_type"]').val('type-bra').trigger('change');
     const input = second.find('.po-intake-attr[data-attr="brand"]');
     const values = second.find('datalist#' + input.attr('list') + ' option').map((i, el) => $(el).attr('value')).get();
-    assert.ok(values.includes('Session Brand'));
+    assert.ok(!values.includes('P'), 'the keystroke fragment is never a suggestion');
+    /* Even a full typed value is transient until it commits: it must not
+       leak into other rows mid-batch either (PI-017 narrows PI-014). */
+    first.find('.po-intake-attr[data-attr="brand"]').val('Session Brand').trigger('change');
+    const third = $('#po_intake_rows tr').eq(2);
+    third.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    const thirdInput = third.find('.po-intake-attr[data-attr="brand"]');
+    const thirdValues = third.find('datalist#' + thirdInput.attr('list') + ' option').map((i, el) => $(el).attr('value')).get();
+    assert.ok(!thirdValues.includes('Session Brand'), 'uncommitted typed input is not harvested either');
+  } finally { dom.window.close(); }
+});
+
+test('PI-017: brand and size values of a committed batch join the session suggestions', () => {
+  const { dom, $ } = boot({ items: [] });
+  try {
+    openPanel({ $, dom });
+    const first = firstRow($);
+    first.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    first.find('.po-intake-attr[data-attr="brand"]').val('Committed Brand').trigger('input');
+    first.find('input[data-col="name"]').val('Bra Committed Brand 34C');
+    first.find('input[data-col="quantity"]').val('3');
+    first.find('input[data-col="cost_price"]').val('100');
+    const engine = dom.window.PosnicPro.intakeTypeEngine;
+    assert.ok(!engine.catalogSuggestions().brand.includes('Committed Brand'), 'still transient before commit');
+    dom.window.PosnicPro.purchaseIntake.review();
+    dom.window.PosnicPro.purchaseIntake.commit();
+    assert.ok(engine.catalogSuggestions().brand.includes('Committed Brand'),
+      'a committed row brand is a committed item value and may be suggested');
   } finally { dom.window.close(); }
 });
 

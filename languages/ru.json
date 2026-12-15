@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Ваш стандартный язык остается неизменным до тех пор, пока вы не сохраните изменения в формулировках.",
   "lang_your_time_or_expertise": "Ваше время или опыт",
   "lang_your_wording": "Ваша формулировка",
-  "lang_yourselecteddetails_title": "Выбранные данные будут удалены"
+  "lang_yourselecteddetails_title": "Выбранные данные будут удалены",
+  "lang_intake_committed_banner": "Завершенный пакет – только для чтения.",
+  "lang_intake_committed_banner_detail": "В этих строках уже записан заказ на поставку, и их нельзя редактировать.",
+  "lang_intake_show_committed_rows": "Просмотр зафиксированных строк",
+  "lang_intake_hide_committed_rows": "Скрыть зафиксированные строки"
 }

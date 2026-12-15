@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "İfade değişikliklerini kaydedene kadar standart diliniz değişmeden kalır.",
   "lang_your_time_or_expertise": "Zamanınız veya uzmanlığınız",
   "lang_your_wording": "İfadeleriniz",
-  "lang_yourselecteddetails_title": "Seçilen ayrıntılar silinecek"
+  "lang_yourselecteddetails_title": "Seçilen ayrıntılar silinecek",
+  "lang_intake_committed_banner": "Tamamlanan toplu iş - salt okunur",
+  "lang_intake_committed_banner_detail": "Bu satırlar zaten satın alma siparişlerini yazdı ve düzenlenemez.",
+  "lang_intake_show_committed_rows": "Taahhüt edilen satırları inceleyin",
+  "lang_intake_hide_committed_rows": "Taahhüt edilen satırları gizle"
 }

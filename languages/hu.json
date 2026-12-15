@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "A szokásos nyelv változatlan marad, amíg el nem menti a szövegmódosításokat.",
   "lang_your_time_or_expertise": "Az Ön ideje vagy szakértelme",
   "lang_your_wording": "Az Ön megfogalmazása",
-  "lang_yourselecteddetails_title": "A kiválasztott részletek törlődnek"
+  "lang_yourselecteddetails_title": "A kiválasztott részletek törlődnek",
+  "lang_intake_committed_banner": "Elkészült köteg – csak olvasható",
+  "lang_intake_committed_banner_detail": "Ezek a sorok már írták a beszerzési rendelést, és nem szerkeszthetők.",
+  "lang_intake_show_committed_rows": "Tekintse át a vállalt sorokat",
+  "lang_intake_hide_committed_rows": "Elrejtett sorok elrejtése"
 }

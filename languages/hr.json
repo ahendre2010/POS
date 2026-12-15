@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Vaš standardni jezik ostaje nepromijenjen dok ne spremite promjene teksta.",
   "lang_your_time_or_expertise": "Vaše vrijeme ili stručnost",
   "lang_your_wording": "Vaša formulacija",
-  "lang_yourselecteddetails_title": "Odabrani detalji bit će izbrisani"
+  "lang_yourselecteddetails_title": "Odabrani detalji bit će izbrisani",
+  "lang_intake_committed_banner": "Dovršena serija - samo za čitanje",
+  "lang_intake_committed_banner_detail": "Ovi reci već su napisali svoju narudžbenicu i ne mogu se uređivati.",
+  "lang_intake_show_committed_rows": "Pregledajte angažirane retke",
+  "lang_intake_hide_committed_rows": "Sakrij privržene retke"
 }

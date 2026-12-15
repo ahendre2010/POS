@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Gjuha juaj standarde mbetet e pandryshuar derisa të ruani ndryshimet e formulimit",
   "lang_your_time_or_expertise": "Koha ose ekspertiza juaj",
   "lang_your_wording": "Formulimi juaj",
-  "lang_yourselecteddetails_title": "Detajet e zgjedhura do të fshihen"
+  "lang_yourselecteddetails_title": "Detajet e zgjedhura do të fshihen",
+  "lang_intake_committed_banner": "Grup i përfunduar - vetëm për lexim",
+  "lang_intake_committed_banner_detail": "Këto rreshta kanë shkruar tashmë porosinë e tyre të blerjes dhe nuk mund të modifikohen.",
+  "lang_intake_show_committed_rows": "Rishikoni rreshtat e përkushtuar",
+  "lang_intake_hide_committed_rows": "Fshih rreshtat e përkushtuar"
 }

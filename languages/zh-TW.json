@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "您的標準語言保持不變，直到保存語言變更為止。",
   "lang_your_time_or_expertise": "您的時間或專業知識",
   "lang_your_wording": "你的文字",
-  "lang_yourselecteddetails_title": "選取的詳細資料將被刪除"
+  "lang_yourselecteddetails_title": "選取的詳細資料將被刪除",
+  "lang_intake_committed_banner": "已完成的批次 - 唯讀",
+  "lang_intake_committed_banner_detail": "這些行已寫入其採購訂單，無法編輯。",
+  "lang_intake_show_committed_rows": "查看提交的行",
+  "lang_intake_hide_committed_rows": "隱藏提交的行"
 }

@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "ඔබ වචන වෙනස් කිරීම් සුරැකෙන තුරු ඔබේ සම්මත භාෂාව නොවෙනස්ව පවතී.",
   "lang_your_time_or_expertise": "ඔබේ කාලය හෝ විශේෂඥතාව",
   "lang_your_wording": "ඔබේ වචන",
-  "lang_yourselecteddetails_title": "තෝරාගත් විස්තර මකා දැමෙනු ඇත"
+  "lang_yourselecteddetails_title": "තෝරාගත් විස්තර මකා දැමෙනු ඇත",
+  "lang_intake_committed_banner": "සම්පූර්ණ කළ කණ්ඩායම - කියවීමට පමණි",
+  "lang_intake_committed_banner_detail": "මෙම පේළි දැනටමත් ඔවුන්ගේ මිලදී ගැනීමේ ඇණවුම ලියා ඇති අතර සංස්කරණය කළ නොහැක.",
+  "lang_intake_show_committed_rows": "කැපවූ පේළි සමාලෝචනය කරන්න",
+  "lang_intake_hide_committed_rows": "කැපවූ පේළි සඟවන්න"
 }

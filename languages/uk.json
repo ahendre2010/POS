@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Ваша стандартна мова залишається незмінною, доки ви не збережете зміни у формулюванні.",
   "lang_your_time_or_expertise": "Ваш час або досвід",
   "lang_your_wording": "Ваша формулювання",
-  "lang_yourselecteddetails_title": "Вибрані деталі будуть видалені"
+  "lang_yourselecteddetails_title": "Вибрані деталі будуть видалені",
+  "lang_intake_committed_banner": "Завершена партія - тільки для читання",
+  "lang_intake_committed_banner_detail": "Ці рядки вже написали своє замовлення на купівлю, і їх не можна редагувати.",
+  "lang_intake_show_committed_rows": "Перегляньте закріплені рядки",
+  "lang_intake_hide_committed_rows": "Приховати закріплені рядки"
 }

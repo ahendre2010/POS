@@ -180,19 +180,6 @@ PosnicPro.intakeTypeEngine = (function () {
         values.forEach(function (value) { list.append($('<option></option>').attr('value', value)); });
     }
 
-    function rememberTypedValue(input) {
-        var field = input.attr('data-attr');
-        if (field !== 'brand' && field !== 'size') return;
-        if (!addCatalogValue(field, input.val())) return;
-        var listId = input.attr('list');
-        var list = listId && document.getElementById(listId);
-        if (list) {
-            var host = input.closest('span,div,td,tr');
-            var typeId = input.attr('data-type-id') || host.find('select[data-col="item_type"],select.bulk-type').first().val();
-            refreshDatalistOptions(input, list, typeId);
-        }
-    }
-
     function typeById(id) {
         return (state.itemTypes || []).filter(function (type) { return String(type._id) === String(id); })[0] || null;
     }
@@ -285,7 +272,13 @@ PosnicPro.intakeTypeEngine = (function () {
                 values.forEach(function (value) { datalist.append($('<option></option>').attr('value', value)); });
                 host.append(datalist);
             }
-            input.on('change.iteSuggestions', function () { rememberTypedValue($(this)); });
+            /* PI-017: suggestions are harvested ONLY from committed catalog
+               items and the variant masters. The blur change event used to
+               register whatever the cell held, and Enter-navigation blurs
+               cells mid-typing - so keystroke fragments ('e', 'P') leaked
+               into every later row's datalist. Committed rows are registered
+               by the committing surface (purchase intake commit) through
+               registerSuggestion, never transient input. */
             host.append(input);
         });
     }

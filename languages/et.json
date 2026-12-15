@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Teie tavakeel jääb muutumatuks, kuni salvestate sõnastuse muudatused.",
   "lang_your_time_or_expertise": "Teie aeg või teadmised",
   "lang_your_wording": "Teie sõnastus",
-  "lang_yourselecteddetails_title": "Valitud üksikasjad kustutatakse"
+  "lang_yourselecteddetails_title": "Valitud üksikasjad kustutatakse",
+  "lang_intake_committed_banner": "Lõpetatud partii – kirjutuskaitstud",
+  "lang_intake_committed_banner_detail": "Nendele ridadele on ostutellimus juba kirjutatud ja neid ei saa muuta.",
+  "lang_intake_show_committed_rows": "Vaadake üle võetud read",
+  "lang_intake_hide_committed_rows": "Peida pühendunud read"
 }

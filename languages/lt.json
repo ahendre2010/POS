@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Jūsų standartinė kalba išlieka nepakitusi tol, kol įrašysite formuluotės pakeitimus.",
   "lang_your_time_or_expertise": "Jūsų laikas ar kompetencija",
   "lang_your_wording": "Jūsų formuluotė",
-  "lang_yourselecteddetails_title": "Pasirinkta informacija bus ištrinta"
+  "lang_yourselecteddetails_title": "Pasirinkta informacija bus ištrinta",
+  "lang_intake_committed_banner": "Užbaigta partija – tik skaitoma",
+  "lang_intake_committed_banner_detail": "Šiose eilutėse jau buvo parašytas pirkimo užsakymas ir jų negalima redaguoti.",
+  "lang_intake_show_committed_rows": "Peržiūrėkite įsipareigojusias eilutes",
+  "lang_intake_hide_committed_rows": "Slėpti nustatytas eilutes"
 }

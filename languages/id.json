@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Bahasa standar Anda tetap tidak berubah sampai Anda menyimpan perubahan kata-kata.",
   "lang_your_time_or_expertise": "Waktu atau keahlian Anda",
   "lang_your_wording": "Kata-kata Anda",
-  "lang_yourselecteddetails_title": "Detail yang dipilih akan dihapus"
+  "lang_yourselecteddetails_title": "Detail yang dipilih akan dihapus",
+  "lang_intake_committed_banner": "Batch selesai - hanya baca",
+  "lang_intake_committed_banner_detail": "Baris ini sudah menulis pesanan pembeliannya dan tidak dapat diedit.",
+  "lang_intake_show_committed_rows": "Tinjau baris yang berkomitmen",
+  "lang_intake_hide_committed_rows": "Sembunyikan baris yang dikomit"
 }

@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Dit standardsprog forbliver uændret, indtil du gemmer ordændringer.",
   "lang_your_time_or_expertise": "Din tid eller ekspertise",
   "lang_your_wording": "Din formulering",
-  "lang_yourselecteddetails_title": "Udvalgte detaljer vil blive slettet"
+  "lang_yourselecteddetails_title": "Udvalgte detaljer vil blive slettet",
+  "lang_intake_committed_banner": "Fuldført batch - skrivebeskyttet",
+  "lang_intake_committed_banner_detail": "Disse rækker har allerede skrevet deres indkøbsordre og kan ikke redigeres.",
+  "lang_intake_show_committed_rows": "Gennemgå forpligtede rækker",
+  "lang_intake_hide_committed_rows": "Skjul forpligtede rækker"
 }

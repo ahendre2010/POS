@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "在您保存措辞更改之前，您的标准语言将保持不变。",
   "lang_your_time_or_expertise": "你的时间或专业知识",
   "lang_your_wording": "你的措辞",
-  "lang_yourselecteddetails_title": "选定的详细信息将被删除"
+  "lang_yourselecteddetails_title": "选定的详细信息将被删除",
+  "lang_intake_committed_banner": "已完成的批次 - 只读",
+  "lang_intake_committed_banner_detail": "这些行已写入其采购订单，无法编辑。",
+  "lang_intake_show_committed_rows": "查看提交的行",
+  "lang_intake_hide_committed_rows": "隐藏提交的行"
 }

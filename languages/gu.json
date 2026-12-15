@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "જ્યાં સુધી તમે શબ્દોમાં ફેરફારો સાચવો ત્યાં સુધી તમારી માનક ભાષા યથાવત રહે છે",
   "lang_your_time_or_expertise": "તમારો સમય અથવા કુશળતા",
   "lang_your_wording": "તમારી શબ્દસમૂહ",
-  "lang_yourselecteddetails_title": "પસંદ કરેલી વિગતો કાઢી નાખવામાં આવશે"
+  "lang_yourselecteddetails_title": "પસંદ કરેલી વિગતો કાઢી નાખવામાં આવશે",
+  "lang_intake_committed_banner": "પૂર્ણ થયેલ બેચ - ફક્ત વાંચવા માટે",
+  "lang_intake_committed_banner_detail": "આ પંક્તિઓએ પહેલેથી જ તેમનો ખરીદ ઓર્ડર લખ્યો છે અને સંપાદિત કરી શકાતો નથી.",
+  "lang_intake_show_committed_rows": "પ્રતિબદ્ધ પંક્તિઓની સમીક્ષા કરો",
+  "lang_intake_hide_committed_rows": "પ્રતિબદ્ધ પંક્તિઓ છુપાવો"
 }

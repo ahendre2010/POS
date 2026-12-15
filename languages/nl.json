@@ -5942,5 +5942,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Uw standaardtaal blijft ongewijzigd totdat u tekstwijzigingen opslaat.",
   "lang_your_time_or_expertise": "Je tijd of expertise",
   "lang_your_wording": "Jouw formulering",
-  "lang_yourselecteddetails_title": "De geselecteerde gegevens worden verwijderd"
+  "lang_yourselecteddetails_title": "De geselecteerde gegevens worden verwijderd",
+  "lang_intake_committed_banner": "Voltooide batch - alleen-lezen",
+  "lang_intake_committed_banner_detail": "Deze rijen hebben hun inkooporder al geschreven en kunnen niet worden bewerkt.",
+  "lang_intake_show_committed_rows": "Controleer vastgelegde rijen",
+  "lang_intake_hide_committed_rows": "Verberg vastgelegde rijen"
 }
