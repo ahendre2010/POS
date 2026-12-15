@@ -5897,5 +5897,5 @@
   "lang_sl_generate_barcodes_failed": "No se pudieron generar los códigos de barras. Por favor inténtalo de nuevo.",
   "lang_sl_generate_barcodes_hint": "Los códigos de barras internos están escritos en los productos para que cada impresión y escaneo futuro los encuentre.",
   "lang_sl_generate_barcodes_partial": "No se pudieron generar algunos códigos de barras",
-  "lang_sl_missing_barcode_selected_count": "Los productos seleccionados no tienen código de barras; las etiquetas se imprimirían sin él."
+  "lang_sl_missing_barcode_selected_count": "{count} Los productos seleccionados no tienen código de barras; las etiquetas se imprimirían sin él."
 }

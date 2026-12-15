@@ -5901,5 +5901,5 @@
   "lang_sl_generate_barcodes_failed": "बारकोड जनरेट नहीं किया जा सका. कृपया पुन: प्रयास करें।",
   "lang_sl_generate_barcodes_hint": "आंतरिक बारकोड उत्पादों पर लिखे जाते हैं ताकि भविष्य में हर प्रिंट और स्कैन उन्हें ढूंढ सके।",
   "lang_sl_generate_barcodes_partial": "कुछ बारकोड जनरेट नहीं किये जा सके",
-  "lang_sl_missing_barcode_selected_count": "चयनित उत्पाद(उत्पादों) में कोई बारकोड नहीं है - लेबल बिना बारकोड के प्रिंट होंगे।"
+  "lang_sl_missing_barcode_selected_count": "{count} चयनित उत्पाद(उत्पादों) में कोई बारकोड नहीं है - लेबल बिना बारकोड के प्रिंट होंगे।"
 }

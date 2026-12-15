@@ -344,6 +344,41 @@
                     if (b.showPaymentMethod !== false && paymentRows.length) paymentRows.forEach(function (row) { content += pair(row.method, money(row.amount)); });
                     else if (b.showPaymentMethod !== false && data.payment_mode) content += pair('Payment', esc(data.payment_mode));
                     if (data.partial_check === true || data.partial_check === 'true') content += pair('Payments / credits', money(data.partial_balance)) + pair('Balance due', money(data.payment_pending));
+                    /*
+                     * WHAT THE CUSTOMER IS OWED AN ANSWER TO: is this sale paid?
+                     *
+                     * Owner: "Receipt should say paid when printed after payment
+                     * is done." The tender rows above say what was tendered but
+                     * never whether it was enough. The status must be TRUTHFUL:
+                     * a credit or partial sale must never read Paid, so the
+                     * server's own payment_status leads and the figures are the
+                     * fallback, never the other way round.
+                     */
+                    var paidFigures = Number(data.payment_pending || 0) <= 0.004;
+                    var statusText = (data.payment_status == null ? '' : String(data.payment_status)).trim();
+                    // The server stores English statuses; the receipt speaks
+                    // the shop's language for the ones it knows, and prints a
+                    // custom status as the server recorded it.
+                    // "partialy paid" is the misspelling upstream sales carry
+                    // in their stored payment_status; the customer reads the
+                    // language pack's spelling either way. The pack's label
+                    // ends in a colon, which belongs to a label, not a value.
+                    var statusKey = { paid: 'lang_paid', unpaid: 'lang_unpaid', partial: 'lang_partially_paid', 'partially paid': 'lang_partially_paid', 'partialy paid': 'lang_partially_paid' }[statusText.toLowerCase()];
+                    if (statusKey) {
+                        var canonical = { lang_paid: 'Paid', lang_unpaid: 'Unpaid', lang_partially_paid: 'Partially Paid' }[statusKey];
+                        statusText = text(statusKey, canonical).replace(/[\s:]+$/, '');
+                    }
+                    if (!statusText) {
+                        statusText = paidFigures
+                            ? text('lang_paid', 'Paid')
+                            : (data.partial_check === true || data.partial_check === 'true' || Number(data.partial_balance || 0) > 0.004
+                                ? text('lang_partially_paid', 'Partially Paid :')
+                                : text('lang_unpaid', 'Unpaid'));
+                    }
+                    // The pack's partial spelling is a form label and ends in
+                    // a colon; the status is a value and never carries one.
+                    if (statusText) statusText = statusText.replace(/[\s:]+$/, '');
+                    if (statusText) content += pair(text('lang_payment_status', 'Payment Status'), esc(statusText));
                 }
                 content += '</div>';
             } else if (b.type === 'field') {

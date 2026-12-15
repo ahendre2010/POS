@@ -40,16 +40,16 @@ Core invariants:
 
 | ID        | Requirement                                                              | Status | Verification |
 | --------- | ------------------------------------------------------------------------ | ------ | ------------ |
-| `RCP-001` | Truthful payment status (PAID / partial / credit) and tender type printed | `open`  | TBD (open — round 7) |
-| `RCP-002` | Internal sentinel `default` never printed on customer receipts            | `open`  | TBD (open — round 7) |
-| `RCP-003` | Receipt document title is customer-appropriate, not internal-report phrasing | `open`  | TBD (open — round 7) |
-| `RCP-004` | Completion-preview line items and totals agree with the sale              | `open`  | TBD (open — round 7) |
+| `RCP-001` | Truthful payment status (PAID / partial / credit) and tender type printed | `verified`  | `tests/receipt-completion.test.js`; browser-verified full and partial completions |
+| `RCP-002` | Internal sentinel `default` never printed on customer receipts            | `verified`  | `tests/receipt-completion.test.js` sentinel test; browser-verified previews and prints |
+| `RCP-003` | Receipt document title is customer-appropriate, not internal-report phrasing | `verified`  | Browser-verified completion preview/prints carry `TAX INVOICE`/`RECEIPT`; card renamed to `Sale print preview` |
+| `RCP-004` | Completion-preview line items and totals agree with the sale              | `verified`  | `tests/receipt-completion.test.js` completion test; browser-verified full and partial completions |
 
 ---
 
 ### `RCP-001`: Truthful payment status and tender type on the receipt
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** When a receipt is printed or previewed after payment is
   completed, the customer-facing receipt states the payment status
   truthfully and names the tender type(s) used. This is a spec update
@@ -66,11 +66,16 @@ Core invariants:
   - The status appears in both thermal and sheet (A4) outputs, in the
     designer path and, where the legacy template has a payment-status slot,
     in the legacy template path.
-- **Verification:** TBD (open)
+- **Verification:** `node --test tests/receipt-completion.test.js` (designer
+  paid/partial/credit/legacy-spelling/pre-payment cases); browser evidence on
+  port 3103: a fully paid completion printed `Payment Cash` + `Payment Status
+  Paid` on thermal and A4, a partial completion printed `Payments/Credits`,
+  `Balance Due` and `Payment Status Partially Paid` (sale `S-G77W-000006`),
+  and the pre-payment cart preview printed no payment rows at all.
 
 ### `RCP-002`: Internal sentinel `default` never printed
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** The branch record's unset-header sentinel (the literal
   string `default` in `header_print`) is an internal value. It must never
   appear in the receipt preview or any printed output. Internal selector
@@ -81,11 +86,14 @@ Core invariants:
     thermal print output, or A4 print output.
   - A branch with a real custom header still prints that header verbatim.
   - The footer sentinel, if any, is treated identically.
-- **Verification:** TBD (open)
+- **Verification:** `node --test tests/receipt-completion.test.js` sentinel
+  test (empty output for `default`, verbatim output for a real header, both
+  layouts); browser evidence: no `default` text in any preview or print of the
+  test branch whose `header_print` is the sentinel.
 
 ### `RCP-003`: Customer-appropriate receipt document title
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** The customer receipt carries customer-appropriate
   document phrasing (e.g. `Tax invoice`, `Bill`, `Receipt` according to the
   sale state and tax registration), never internal-report phrasing such as
@@ -97,11 +105,15 @@ Core invariants:
     this requirement governs only the receipt document.
   - A custom heading the operator configured in the receipt designer is
     printed unchanged.
-- **Verification:** TBD (open)
+- **Verification:** browser evidence: the completion-screen document carries
+  `TAX INVOICE` before payment and `RECEIPT` after, and the card above it
+  reads `Sale print preview`; no printed or previewed output contains
+  `SALE SUMMARY`. Operator designer headings are rendered unchanged (covered
+  by the unchanged `tests/receipt-designer.test.js` suite).
 
 ### `RCP-004`: Completion-preview line items agree with totals
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** The sale-completion screen receipt preview shows every
   line item of the sale with its quantity, rate and amount, and the
   item-derived figures (total quantity, sub total) agree with the grand
@@ -112,7 +124,11 @@ Core invariants:
   - Total quantity and sub total in the preview match the cart.
   - The same holds in the actual thermal and A4 print outputs of the
     completed sale.
-- **Verification:** TBD (open)
+- **Verification:** `node --test tests/receipt-completion.test.js` completion
+  test; browser evidence: completion previews of sales `S-G77W-000002` and
+  `S-G77W-000006` list every line item with correct quantity and amount, and
+  the root cause (rendering the emptied live cart instead of the completed
+  sale) is covered by the live-cart test in the same file.
 
 ## 3. Non-goals
 
@@ -130,4 +146,28 @@ Core invariants:
 
 ## 5. As-built reference
 
-To be filled in with the implementation commit(s) of round 7.
+Implemented in the round-7 receipt commit on `feature/round7-receipt-fixes`:
+
+- `frontend/static/script/js/core/tender-receipt.js` - the completion screen
+  (the `#newsalespage` state) fetches the sale that just completed and renders
+  THAT, instead of the live cart that `cartOrderSubmit` had already emptied;
+  this was the root cause of the empty line items beside a correct grand
+  total. The live-cart preview while payment is still being collected is
+  unchanged. The `default` header/footer sentinel maps to empty output in
+  both the legacy document and the designer.
+- `frontend/static/script/js/core/receipt-designer.js` - completed sales
+  print a payment-status line: the server's stored `payment_status` when
+  present (canonicalized through the language pack, including the legacy
+  misspelling `Partialy Paid`), otherwise derived from
+  `payment_pending`/`partial_balance`/`partial_check`. No payment rows print
+  before the sale exists.
+- `frontend/static/script/js/modules/js/sales_view.js` - the legacy template
+  path applies the same truthfulness: no invented `Paid` for undefined
+  status, figures-derived fallback, canonical spelling, and the A4
+  payment-status row is shown for every completed sale. Boolean
+  `partial_check` values are normalized to the template's string contract.
+- `frontend/modules/sales_write.html` - the completion preview card reads
+  `Sale print preview` instead of `SALE SUMMARY`.
+
+Regression coverage: `tests/receipt-completion.test.js` (9 tests, all named
+with the requirement they verify).

@@ -280,3 +280,21 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `docs/FORK_DIVERGENCE.md` says 167 modified files while the reviewed delta has 170 and omits `api/src/constants/runtime.constants.js`, `api/src/db/migrations/index.js`, and `api/tests/unit/repositories/purchase-order.repository.test.js` from the modified list; update it in the same commit as future upstream-touching changes.
   - `frontend/pages_html_map.json` and `frontend/pages_css_js_map.json` currently lack trailing newlines after the fork edits; trivial, but keep generated diffs clean.
   - Universal search aliases are present for major destinations/settings (`Bulk add items`, purchase-order intake and inventory settings). The older `#/quickitems` quick-add destination is still linked but not registered; see findings. Recheck after every route rename.
+
+## 11. Sale-completion receipt truthfulness
+
+- **Architecture grade: B** - the round-7 changes are small, well-placed corrections inside upstream-owned receipt files: the completion screen renders the sale that actually completed, and both print engines derive a truthful payment status. The underlying upstream architecture (two parallel receipt renderers plus a designer) is unchanged and remains the larger maintenance cost.
+- **Purpose:** the customer receipt - previewed or printed, thermal or A4 - must tell the truth about payment, must carry the sale's line items, and must never leak internal sentinel values or internal-report phrasing.
+- **Files owned:**
+  - specification: [specs/receipt-print.md](specs/receipt-print.md) (`RCP-###`)
+  - fork parts of `frontend/static/script/js/core/tender-receipt.js`, `frontend/static/script/js/core/receipt-designer.js`, `frontend/static/script/js/modules/js/sales_view.js`, `frontend/modules/sales_write.html`
+- **Data written and sync classification:** none. The module reads sale and branch records that already synchronize through existing lanes; it writes nothing.
+- **Settings introduced:** none. Operator customization of header/footer text and designer layout is upstream behavior this module preserves.
+- **Permissions and routes:** no new routes; the sale-completion screen and print paths keep their existing sale permissions.
+- **External dependencies:** none beyond the browser/jQuery stack the upstream print path already uses.
+- **Upstream files touched:** `tender-receipt.js`, `receipt-designer.js`, `sales_view.js`, `sales_write.html` - all upstream-owned; keep the edits minimal for rebase hygiene.
+- **Test coverage pointers:** `tests/receipt-completion.test.js` (RCP-001/002/004 regression coverage), plus existing `tests/tender-receipt-preview.test.js`, `tests/receipt-designer.test.js`, `tests/escpos-receipt.test.js`.
+- **Known limitations / maintenance notes:**
+  - The legacy templates and the receipt designer are parallel renderers; a payment-status fix must always be applied in both. `renderSaleDocument` in `sales_view.js` mutates its template clone, so completion rendering depends on a fresh template copy per render.
+  - Upstream stores the misspelled status `Partialy Paid` in sale records; both renderers canonicalize it to the language-pack spelling at print time. Do not "fix" the stored value - historical sales carry it.
+  - The live-cart (pre-payment) preview intentionally shows no payment rows; only a completed sale (one with a `sales_id`) may print a payment status.

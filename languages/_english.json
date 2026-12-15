@@ -4377,7 +4377,6 @@
   "lang_sale_redirect_help": "0 = immediately. Applies after a successful sale. Receipt printing continues. Click the completion panel to pause a countdown.",
   "lang_sale_redirect_seconds": "Return to New Sale after (seconds)",
   "lang_sale_summary": "&nbsp;Denomination",
-  "lang_sale_summary_2": "SALE SUMMARY",
   "lang_sale_time_newest": "Sale date & time: newest first",
   "lang_sale_time_oldest": "Sale date & time: oldest first",
   "lang_sale_total": "Sale total",
@@ -4808,6 +4807,7 @@
   "lang_sl_load_failed": "Could not load product prices.",
   "lang_sl_loading_products": "Loading products…",
   "lang_sl_missing_barcode_excluded_count": "{count} product(s) excluded because no barcode is available.",
+  "lang_sl_missing_barcode_selected_count": "{count} selected product(s) have no barcode - labels would print without one.",
   "lang_sl_move_additional_details_down": "Move Additional details down",
   "lang_sl_move_additional_details_up": "Move Additional details up",
   "lang_sl_move_barcode_qr_code_down": "Move Barcode / QR code down",
@@ -5613,6 +5613,5 @@
   "lang_your_session_has_ended_please_sign_in_ag": "Your session has ended. Please sign in again.",
   "lang_your_standard_language_stays_unchanged_unt": "Your standard language stays unchanged until you save wording changes.",
   "lang_your_time_or_expertise": "Your time or expertise",
-  "lang_yourselecteddetails_title": "Selected details will be deleted",
-  "lang_sl_missing_barcode_selected_count": "{count} selected product(s) have no barcode - labels would print without one."
+  "lang_yourselecteddetails_title": "Selected details will be deleted"
 }
