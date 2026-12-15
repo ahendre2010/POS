@@ -455,7 +455,7 @@
             var excluded = state.injected && e.excluded;
             var row = $('<div class="sl-product-row">').toggleClass('sl-product-excluded', excluded), checked = $('<input type="checkbox">').prop('checked', e.selected).prop('disabled', excluded).attr('aria-label', t('lang_select', 'Select') + ' ' + e.item.name);
             checked.attr('id', 'sl-product-select-' + index);
-            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); });
+            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); /* the barcodeless warning and its generation escape live in the row render - a selection change is exactly what arms or disarms them */ renderRows(); });
             var name = $('<label>').attr('for', checked.attr('id')).css({ margin: 0, cursor: excluded ? 'default' : 'pointer' }).text(e.item.name).append($('<small>').text(e.item.barcode_id || t('lang_sl_no_barcode', 'No barcode')));
             if (state.injected && e.quantityBasis) name.append($('<small class="sl-product-basis">').text(quantityBasisLabel(e.quantityBasis) + (excluded ? ' · ' + t('lang_sl_excluded', 'Excluded') : '')));
             if (e.sourceRow) name.append($('<small class="sl-product-basis">').text(sourceRowLabel(e.sourceRow)));
