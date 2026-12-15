@@ -1426,6 +1426,9 @@
   "No items to import": [
     "src/repositories/item.repository.js"
   ],
+  "No matching catalog subcategories in the selection": [
+    "src/services/business-catalog.js"
+  ],
   "No matching expenses found": [
     "src/models/expense.model.js"
   ],
@@ -2404,6 +2407,9 @@
   ],
   "The family needs a product name.": [
     "src/services/item.service.js"
+  ],
+  "The item type was not found in this branch.": [
+    "src/controllers/setup.controller.js"
   ],
   "The live voice service did not answer": [
     "src/services/ai.service.js"
