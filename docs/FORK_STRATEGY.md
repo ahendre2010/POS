@@ -42,9 +42,9 @@ Rule: **whenever an upstream-owned file is modified, added to, or no longer need
 
 This file is the rebase map. Without it every upstream merge becomes a guessing game. Include generated files when they matter, but resolve generated outputs through their owning generators rather than hand-editing conflict chunks.
 
-### Specs are operational truth
+### Specs are the source of truth
 
-The files in [specs/](specs/) describe actual behavior. When behavior changes, update the spec with the code. Do not document intended behavior that tests do not demonstrate.
+This fork follows [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md). Requirements are written into [specs/](specs/) as `open` items with stable IDs and acceptance criteria _before_ implementation begins, commits reference requirement IDs, QA maps to acceptance criteria, and the spec's status and as-built reference update in the same commit as behavior changes. Do not document unbuilt behavior inside an as-built section.
 
 ## 3. Upstream tracking model
 
@@ -153,7 +153,7 @@ When the probe is clean, merge/fast-forward it into integration according to the
 
 ## 6. Migration and schema-version discipline
 
-`API_SCHEMA_VERSION` is currently 7 because the fork ships database migrations.
+`API_SCHEMA_VERSION` is currently 8 because the fork ships database migrations `005`–`007`.
 
 Rules:
 

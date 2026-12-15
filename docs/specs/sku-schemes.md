@@ -1,70 +1,213 @@
 # SKU scheme engine specification
 
-**Audience:** owner/maintainer of this fork. This documents the implemented scheme system, including where it intentionally differs from a simple global counter.
+- **Requirement prefix:** `SKU-###`
+- **Workflow:** [Spec-driven development workflow](../SPEC_WORKFLOW.md)
+- **Audience:** owner/maintainer of this fork.
+- **Primary files:**
+  - `api/src/services/sku-schemes.js`
+  - `api/src/services/sku-template.js`
+  - `api/src/services/sku-sequence-lanes.js`
+  - `api/src/services/sku-scheme-identity.js`
+  - `api/src/services/identifier-repair.js`
+  - `api/src/routes/sku-schemes.routes.js`
+  - `api/src/db/migrations/sku-scheme-backstops.js` (`005`)
+  - `api/src/db/migrations/sku-scheme-business-default.js` (`006`)
+  - `api/src/db/migrations/identifier-generation-repair.js` (`007`)
+  - SKU UI portions of `frontend/static/script/js/modules/js/item-settings-report.js`, `purchase_intake.js`, `quick_items.js`, and `frontend/modules/settings_write.html`
+  - Shared browser engine: `frontend/static/script/js/modules/js/intake_type_engine.js`
 
-Primary files:
+## 1. Purpose and problem statement
 
-- `api/src/services/sku-schemes.js`
-- `api/src/services/sku-template.js`
-- `api/src/services/sku-sequence-lanes.js`
-- `api/src/services/sku-scheme-identity.js`
-- `api/src/routes/sku-schemes.routes.js`
-- `api/src/db/migrations/sku-scheme-backstops.js` (`005`)
-- `api/src/db/migrations/sku-scheme-business-default.js` (`006`)
-- SKU UI portions of `frontend/static/script/js/modules/js/item-settings-report.js`, `purchase_intake.js`, `quick_items.js` and `frontend/modules/settings_write.html`
-- Shared browser engine: `frontend/static/script/js/modules/js/intake_type_engine.js`
+The fork generates human-readable, branch-unique retail SKUs from a business-controlled template instead of relying on Posnic's legacy numeric `itemid` fallback. A template can encode item type, brand, colour, size, and an installation-local sequence.
 
-## Purpose
+Generation is always an **editable suggestion for a blank field**. It never overwrites a typed or scanned SKU and never writes an item by itself.
 
-The fork generates useful retail SKUs from a business-controlled template instead of relying only on Posnic's legacy numeric `itemid` fallback. A template can encode item type, brand, colour, size and a local sequence.
+## 2. Requirements
 
-Generation is always a suggestion for a blank field. It never overwrites a typed or scanned SKU and never writes an item by itself.
+### Status summary
 
-## User stories
+| ID        | Requirement                                                                                      | Status     | Verification                                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SKU-001` | Business-default scheme with explicit subcategory and item-type override resolution              | `verified` | `api/tests/sku-schemes.integration.cjs`, `tests/setup-item-types-attributes.test.js`                                                                  |
+| `SKU-002` | Validated template language and ambiguity-resistant fragment normalization                       | `verified` | `api/tests/sku-schemes.integration.cjs`                                                                                                               |
+| `SKU-003` | Installation-local sequence lanes with collision burn-and-retry                                  | `verified` | `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-scheme-migration.integration.cjs`                                                             |
+| `SKU-004` | Deterministic logical scheme IDs for offline configuration convergence                           | `verified` | `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`                                            |
+| `SKU-005` | Blank-only editable SKU suggestion that never overwrites typed input                             | `verified` | `api/tests/sku-schemes.integration.cjs`, `tests/purchase-intake-sku.test.js`                                                                          |
+| `SKU-006` | Isolated fixed-route mounting before legacy `/items/:id` with per-endpoint auth                  | `verified` | `api/tests/sku-schemes-route.cjs`                                                                                                                     |
+| `SKU-007` | Inventory Settings SKU schemes management (create, update, remove overrides)                     | `verified` | `tests/catalog-seeding-settings.test.js`, `tests/generation-chain.test.js`                                                                            |
+| `SKU-008` | Upgrade migrations (`005`, `006`, `007`) preserving high-water marks and healing legacy branches | `verified` | `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/generation-chain.test.js` |
+| `SKU-009` | Operator-invoked identifier repair for existing legacy items                                     | `verified` | `tests/generation-chain.test.js`                                                                                                                      |
+| `SKU-010` | Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`                             | `verified` | `tests/generation-chain.test.js`                                                                                                                      |
+| `SKU-011` | Blank optional attribute omission verified and made visible to operators                         | `open`     | TBD (open — round 7)                                                                                                                                  |
+| `SKU-012` | Soft 16-character length guidance, conservative segment compression, and sale-time findability   | `open`     | TBD (open — round 7)                                                                                                                                  |
 
-- As the owner, I can set one item-code pattern for the whole business.
-- As the owner, I can add an exception for a subcategory or item type only when that line genuinely needs one.
-- As an intake operator, I can choose an item type, fill its attributes, and receive an editable SKU suggestion without opening settings.
-- As the owner, I know generated values are unique in the current local branch view; collisions burn sequence numbers instead of reusing an SKU.
-- As the maintainer, I can upgrade older per-type scheme rows without losing sequence high-water marks.
+---
 
-## Resolution order
+### `SKU-001`: Business-default scheme with explicit subcategory and item-type override resolution
 
-For a requested item type, `resolveScheme` in `api/src/services/sku-schemes.js` uses exactly this order:
+- **Status:** `verified`
+- **Requirement:** Each branch owns one active business-default SKU scheme plus optional subcategory or item-type overrides resolved in strict precedence order.
+- **Acceptance criteria:**
+  - `resolveScheme` checks (1) active item-type override, (2) active subcategory override, (3) active business default.
+  - The item type's own `code` populates `{type}` even when a wider subcategory or business-default scheme supplies the template.
+  - Read endpoints (`GET /api/setup/item-types`) present the fallback virtually without lazily writing scheme documents.
+- **Verification:** `api/tests/sku-schemes.integration.cjs`, `tests/setup-item-types-attributes.test.js`
+
+### `SKU-002`: Validated template language and ambiguity-resistant fragment normalization
+
+- **Status:** `verified`
+- **Requirement:** Templates accept only known segments (`{type}`, `{brand}`, `{colour}`, `{size}`, `{seq:n}`) and alphanumeric/dash constants, require exactly one `{seq:n}` (width 1-8), and strip ambiguous letters `O`/`I` from fragments when stripping leaves non-empty text.
+- **Acceptance criteria:**
+  - Unknown tokens, missing/duplicate `{seq:n}`, unclosed braces, and spaces/special characters in constants are rejected at save time.
+  - Seeded colour-master names resolve to their hand-chosen ambiguity-free codes (e.g. `Navy` -> `NV`).
+  - Repeated or edge dashes caused by blank optional attributes collapse cleanly.
+- **Verification:** `api/tests/sku-schemes.integration.cjs`
+
+### `SKU-003`: Installation-local sequence lanes with collision burn-and-retry
+
+- **Status:** `verified`
+- **Requirement:** Sequence counters live in installation-local `sku_scheme_counters` (never synced) and allocate inside the license-scoped write lock, burning colliding values and retrying up to 25 times.
+- **Acceptance criteria:**
+  - `sku_scheme_counters` is classified `local` in `api/src/sync/collections.json`.
+  - Collisions with existing branch items burn the sequence value and advance; exhaustion returns `collision-exhausted`.
+- **Verification:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-scheme-migration.integration.cjs`
+
+### `SKU-004`: Deterministic logical scheme IDs for offline configuration convergence
+
+- **Status:** `verified`
+- **Requirement:** `sku_schemes` documents use deterministic ObjectIds derived from `(license, branch_id, scope, target)` so independent creations converge as one document.
+- **Acceptance criteria:**
+  - Two installations creating the same logical default or override derive the same 24-hex ObjectId.
+- **Verification:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`
+
+### `SKU-005`: Blank-only editable SKU suggestion that never overwrites typed input
+
+- **Status:** `verified`
+- **Requirement:** `POST /api/items/generate-sku` refuses nonblank `sku` inputs, returns an editable suggestion without writing items, and browser callers never overwrite operator-edited SKUs.
+- **Acceptance criteria:**
+  - Supplying a nonblank `sku` to `/api/items/generate-sku` is rejected.
+  - Generation failure in the browser surfaces as a nonblocking row warning/state without clearing typed input.
+- **Verification:** `api/tests/sku-schemes.integration.cjs`, `tests/purchase-intake-sku.test.js`
+
+### `SKU-006`: Isolated fixed-route mounting before legacy `/items/:id` with per-endpoint auth
+
+- **Status:** `verified`
+- **Requirement:** SKU and repair routes mount at `/items` before the legacy parameterized router with per-endpoint `protect` so public storefront/kiosk traffic on `/items` is unaffected.
+- **Acceptance criteria:**
+  - Fixed paths (`/skuSchemes`, `/generate-sku`, `/generate-barcodes`, `/repair-legacy-skus`) are never shadowed by `/items/:id`.
+  - Public storefront/kiosk routes on `/items` remain reachable.
+- **Verification:** `api/tests/sku-schemes-route.cjs`
+
+### `SKU-007`: Inventory Settings SKU schemes management (create, update, remove overrides)
+
+- **Status:** `verified`
+- **Requirement:** Operators with item read can view effective schemes; administrators with branch write can edit the business default and create, update, or delete subcategory/item-type overrides in Inventory Settings (never on a Features card).
+- **Acceptance criteria:**
+  - Duplicate target overrides or overrides identical to the business default return HTTP 409.
+  - `DELETE /api/items/skuSchemes/:id` removes an override (never the business default) so affected types fall back to the business default.
+- **Verification:** `tests/catalog-seeding-settings.test.js`, `tests/generation-chain.test.js`
+
+### `SKU-008`: Upgrade migrations (`005`, `006`, `007`) preserving high-water marks and healing legacy branches
+
+- **Status:** `verified`
+- **Requirement:** Database migrations consolidate legacy per-type schemes into the business-default + override model, preserve sequence high-water marks, remove invalid overrides lacking `{seq}`, and enable internal identifier policy on legacy scheme-owning branches without lowering explicit opt-outs.
+- **Acceptance criteria:**
+  - Migration `005` collapses duplicates and seeds local sequence lanes.
+  - Migration `006` establishes one default per branch, promotes uniform overrides, removes obsolete `item_types.sku_scheme` hints, and creates partial unique indexes.
+  - Migration `007` enables missing internal-identifier flags on scheme-owning branches and cleans invalid overrides.
+- **Verification:** `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/generation-chain.test.js`
+
+### `SKU-009`: Operator-invoked identifier repair for existing legacy items
+
+- **Status:** `verified`
+- **Requirement:** Operators with item write can explicitly generate missing barcodes (`POST /api/items/generate-barcodes`) and relabel bare integer legacy fallback SKUs (`POST /api/items/repair-legacy-skus`) with item-type inference from leading name tokens; the legacy SKU repair UI section appears only when repairable items exist.
+- **Acceptance criteria:**
+  - Repair never runs automatically and never rewrites a valid non-legacy identifier.
+  - Legacy integer SKUs infer item type from leading item-name tokens against branch seeded types (e.g. `Bra White 32-C` -> `BRA-...`) and never churn on re-run.
+  - Settings UI hides the legacy SKU repair section when zero items qualify.
+- **Verification:** `tests/generation-chain.test.js`
+
+### `SKU-010`: Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`
+
+- **Status:** `verified`
+- **Requirement:** The committed catalog default SKU scheme is `{type}-{brand}-{colour}-{size}-{seq:3}`, matching common retail/apparel intake while collapsing unused optional attributes cleanly.
+- **Acceptance criteria:**
+  - `business-catalog.json` ships `defaultSkuScheme: "{type}-{brand}-{colour}-{size}-{seq:3}"`.
+- **Verification:** `tests/generation-chain.test.js`
+
+### `SKU-011`: Blank optional attribute omission verified and made visible to operators
+
+- **Status:** `open`
+- **Requirement:** When an operator leaves `{brand}` (or another optional attribute such as `{colour}` or `{size}`) blank, the rendered SKU drops that segment cleanly with no doubled or trailing dashes, and this omission behavior is explicitly visible and understandable to the operator in settings and intake surfaces.
+- **Acceptance criteria:**
+  - Automated tests verify that rendering `{type}-{brand}-{colour}-{size}-{seq:3}` with blank `brand` produces `{type}-{colour}-{size}-{seq}` (e.g. `BRA-WH-32C-001`), and with all optional attributes blank produces `{type}-{seq}` (e.g. `BRA-001`), with no `--`, leading `-`, or trailing `-`.
+  - Inventory Settings (SKU schemes tab) and/or the intake SKU helper copy clearly communicates to the operator that blank optional fields (such as Brand) are automatically omitted from the generated SKU, including a concrete live preview or example.
+  - Leaving Brand blank in purchase intake or bulk item add does not block live SKU generation when an item type is selected.
+- **Verification:** TBD (open — round 7)
+
+### `SKU-012`: Soft 16-character length guidance, conservative segment compression, and sale-time findability
+
+- **Status:** `open`
+- **Requirement:** The 16-character SKU length threshold remains a non-blocking scanning guidance warning (never a hard cap), while smarter-but-conservative segment compression keeps typical retail/apparel SKUs within the 16-character budget without hurting sale-time findability (operators typing a brand or item name fragment during a sale must still find the right SKU).
+- **Acceptance criteria:**
+  - Confirm and document in UI/helper copy that 16 characters is a **warning for barcode-label scanning density, not a hard limit**; SKUs longer than 16 characters remain valid to generate, save, and sell.
+  - Segment compression in `sku-template.js` conservatively trims or compacts typical multi-segment combinations (e.g. `{type}-{brand}-{colour}-{size}-{seq:3}`) so common inputs (3-char type + brand + colour + size + 3-digit seq) stay at or under 16 characters without dropping `{type}` or `{seq}` or producing cryptic unreadable codes.
+  - Existing uniqueness, ambiguity stripping (`O`/`I`), and colour-master code rules remain intact, and any compression change does not break existing saved SKUs.
+  - Sale-screen item search is verified (by automated test and/or recorded QA) to match item name fragments and brand names (e.g. typing a brand name returns the matching items and their SKUs), proving that shorter/compressed SKU fragments do not impair sale-time lookup.
+- **Verification:** TBD (open — round 7)
+
+## 3. Non-goals
+
+- SKU generation **never writes items** or overwrites a typed/scanned SKU.
+- SKU generation does **not** guarantee global cross-till uniqueness while two installations are offline simultaneously (local sequence lanes prevent systematic last-writer-wins re-collision, not independent offline races).
+- The 16-character length guidance is **not** a hard rejection limit.
+- Custom attribute tokens beyond `{type}`, `{brand}`, `{colour}`, `{size}`, and `{seq:n}` are **not** supported by the template validator.
+
+## 4. Open questions
+
+1. **Compression strategy (`SKU-012`):** Which conservative compression rule best balances the 16-character label budget and human readability — e.g. reducing default `{brand}` cap from 4 to 3 chars, dropping dashes only when over 16, or adaptive per-segment cap budgets when all 5 segments are populated?
+2. **Sale search brand indexing (`SKU-012`):** Does the POS sale-screen search query `item_name`, `brand`, and `itemid` together, or only `item_name` + `itemid`? Verify during `SKU-012` implementation and ensure brand-typed lookup works even when brand is compressed or omitted in the SKU.
+3. **Migration namespace:** Before a public fork release, should fork migrations `005`–`007` be namespaced (e.g. `9xx`) to avoid colliding with future upstream migration numbers?
+
+---
+
+## 5. As-built reference
+
+_Everything below describes the currently implemented behavior on this branch. Open requirements (`SKU-011`, `SKU-012`) are not yet reflected here._
+
+### 5.1 Resolution order
+
+For a requested item type, `resolveScheme` in `api/src/services/sku-schemes.js` uses:
 
 1. active scheme whose `item_type` equals the requested type id;
 2. active scheme whose `subcategory_id` equals the requested type's `subcategory_id` and whose `item_type` is null;
 3. active business default, defined by both `item_type` and `subcategory_id` being null.
 
-The item type's own `code` is still used for `{type}` even when a wider subcategory/default scheme supplies the template. Example: a Rice type with no override still renders with its own `RIC` type fragment under the business default.
+The item type's own `code` is still used for `{type}` even when a wider subcategory/default scheme supplies the template. If no persistent default exists, first generation/settings list lazily creates it under the shared write lock with the catalog fallback (`{type}-{brand}-{colour}-{size}-{seq:3}`). `GET /api/setup/item-types` presents that fallback virtually without writing it.
 
-If no persistent default exists, first generation/settings list lazily creates it under the shared write lock with the catalog fallback `{type}-{seq:4}`. `GET /api/setup/item-types` can present that fallback virtually without writing it.
-
-## Template language
+### 5.2 Template language
 
 Implemented by `api/src/services/sku-template.js`.
 
 Supported segments:
 
-| Segment | Meaning | Fragment rule |
-| --- | --- | --- |
-| `{type}` | item type code | ambiguity-stripped alphanumeric code |
-| `{brand}` | `attributes.brand` | uppercase alphanumeric, max 4 chars |
-| `{colour}` | `attributes.colour` | seeded colour-master code when recognized, otherwise uppercase alphanumeric max 4 |
-| `{size}` | `attributes.size` | uppercase alphanumeric, max 5 chars |
-| `{seq:n}` | installation-local sequence | zero-padded to width `n`, width 1-8 |
+| Segment    | Meaning                     | Current fragment rule                                                             |
+| ---------- | --------------------------- | --------------------------------------------------------------------------------- |
+| `{type}`   | item type code              | ambiguity-stripped alphanumeric code                                              |
+| `{brand}`  | `attributes.brand`          | uppercase alphanumeric, max 4 chars                                               |
+| `{colour}` | `attributes.colour`         | seeded colour-master code when recognized, otherwise uppercase alphanumeric max 4 |
+| `{size}`   | `attributes.size`           | uppercase alphanumeric, max 5 chars                                               |
+| `{seq:n}`  | installation-local sequence | zero-padded to width `n`, width 1-8                                               |
 
-Constant text may contain only letters, digits and dashes. Templates must contain exactly one `{seq:n}` segment.
-
-Current validation rejects unknown well-formed tokens. `{type}-{nonsense}-{seq:2}` is not accepted. This was tightened after review because unknown tokens previously parsed as arbitrary attributes while the error text promised rejection.
+Constant text may contain only letters, digits and dashes. Templates must contain exactly one `{seq:n}` segment. Unknown well-formed tokens are rejected.
 
 Attribute normalization:
 
 - whitespace and non-alphanumerics are removed;
-- letters `O` and `I` are dropped wherever stripping leaves something, because printed tags cannot reliably distinguish O/0 and I/1;
+- letters `O` and `I` are dropped wherever stripping leaves something;
 - if stripping would empty the fragment, the original letters are retained;
-- repeated separators caused by blank attributes collapse (`--` becomes `-`, edge dashes are removed);
-- rendered output over 16 characters produces a warning, not an error.
+- repeated separators caused by blank attributes collapse (`--` -> `-`, edge dashes removed);
+- rendered output over 16 characters (`LENGTH_GUIDANCE = 16`) produces a warning string, not an error.
 
 Example:
 
@@ -76,287 +219,54 @@ sequence:   7
 SKU:        SHT-NKE-NV-M-007
 ```
 
-`Nike` becomes `NKE` because `I` is dropped. `Navy` becomes `NV` because the seeded colour master has that hand-chosen code.
+### 5.3 Data model
 
-## Data model
+#### `sku_schemes` — synchronized branch configuration
 
-### `sku_schemes` — synchronized branch configuration
+Business default (`item_type: null`, `subcategory_id: null`), subcategory override (`item_type: null`, `subcategory_id: '<id>'`), or item-type override (`item_type: '<string id>'`, `subcategory_id: null`). Each carries deterministic `_id` from `api/src/services/sku-scheme-identity.js` (first 24 hex chars of SHA-256 of logical key), `license`, `branch_id`, `template`, `active`, `seeded_by`, `created_date`, and legacy `next_seq` (inert after lane seeding).
 
-Representative business default:
+#### `sku_scheme_counters` — installation-local sequence lanes
 
-```js
-{
-  _id: ObjectId('<deterministic 24-hex id>'),
-  license: ObjectId('<license>'),
-  branch_id: ObjectId('<branch>'),
-  item_type: null,
-  item_type_name: '',
-  item_type_code: '',
-  subcategory_id: null,
-  subcategory_label: '',
-  template: '{type}-{seq:4}',
-  next_seq: 1,
-  active: true,
-  seeded_by: 'sku-scheme-default',
-  created_date: Date
-}
-```
+Keyed by `(license, branch_id, scheme_id)` with `next_seq`, `seeded_from`, `created_date`, `updated_date`. Explicitly `local` in `api/src/sync/collections.json` to avoid last-writer-wins counter clobbering across offline tills.
 
-Representative subcategory override:
+### 5.4 API contracts
 
-```js
-{
-  item_type: null,
-  subcategory_id: 'readymade-store',
-  subcategory_label: 'Readymade Store',
-  template: '{type}-{brand}-{colour}-{size}-{seq:3}',
-  active: true,
-  seeded_by: 'manual-override'
-}
-```
+Mounted via `api/src/routes/sku-schemes.routes.js` at `/items` before legacy `/items/:id`, with per-endpoint `protect`:
 
-Representative item-type override uses `item_type` as a **string** item-type id, plus denormalized `item_type_name` and `item_type_code`; `subcategory_id` is null.
+- `GET /api/items/skuSchemes` (item read) — returns `{ schemes, itemTypes, defaultScheme, canManage }`. `next_seq` reads from the local lane when present.
+- `POST /api/items/skuSchemes` (branch write) — creates one item-type or subcategory override; rejects duplicate target or template identical to business default with 409; returns `{ scheme, warnings }`.
+- `PUT /api/items/skuSchemes/:id` (branch write) — updates `{ template, active }`; refuses setting a non-default override equal to the business default; returns `{ scheme, warnings }`.
+- `DELETE /api/items/skuSchemes/:id` (branch write) — removes an explicit override so affected types inherit the business default.
+- `POST /api/items/generate-sku` (item write) — accepts `{ item_type, attributes }`, refuses nonblank `sku`, allocates sequence + branch uniqueness check (up to 25 retries) inside the license write lock, returns `{ sku, scheme_id, template, sequence, warnings }`.
+- `POST /api/items/generate-barcodes` (item write) — explicit repair generating missing internal barcodes for supplied `item_ids` (max 200 per call).
+- `POST /api/items/repair-legacy-skus` (item write) — explicit repair relabeling bare legacy integer fallback SKUs (requires `confirm: true` to write; infers item type from leading name token against branch seeded types).
 
-`next_seq` remains on the document for mixed-version compatibility and as the one-time lane seed, but current allocation does not increment this embedded value after the lane exists. Treat it as inert legacy data once migration/allocation has run.
+### 5.5 Migrations and schema version
 
-### `sku_scheme_counters` — installation-local sequence lanes
+`API_SCHEMA_VERSION` is **8** in `api/src/constants/runtime.constants.js`.
 
-```js
-{
-  license: ObjectId('<license>'),
-  branch_id: ObjectId('<branch>'),
-  scheme_id: ObjectId('<scheme id>'),
-  next_seq: 8,
-  seeded_from: 'scheme-next-seq',
-  created_date: Date,
-  updated_date: Date
-}
-```
+- **Migration `005` (`sku-scheme-backstops`):** collapses duplicate scheme rows per license/branch/type (preferring highest `next_seq`, then older row), creates best-effort unique indexes, seeds local counter lanes once.
+- **Migration `006` (`sku-scheme-business-default`):** guarantees one default per branch, normalizes `item_type` to string, drops obsolete 005 index, folds identical per-type rows into default lane, promotes uniform legacy `item_types.sku_scheme` hints to subcategory overrides, unsets obsolete embedded hints, creates partial unique indexes.
+- **Migration `007` (`identifier-generation-repair`):** raises absent/false `inventory_internal_identifiers` flags (`enabled`, `generate_sku`, `generate_barcode`) on legacy branches that already own SKU schemes without lowering existing opt-outs, and removes invalid override templates lacking `{seq}`.
 
-A lane is keyed `(license, branch_id, scheme_id)` and is explicitly local-only in `api/src/sync/collections.json`.
+### 5.6 Sync classification and known limitations
 
-Why local: synchronizing one counter would be last-writer-wins. Two offline installations could allocate the same next value, lose one increment on convergence, and then re-hand already-used numbers systematically. Local lanes cannot prevent independent offline collisions, but they avoid guaranteeing re-collision. Collision handling remains burn-and-retry plus post-convergence health scanning.
-
-## Deterministic scheme ids
-
-`api/src/services/sku-scheme-identity.js` derives an ObjectId from SHA-256 of a logical key containing:
-
-```text
-sku-scheme
-license
-branch_id
-business-default | item-type | subcategory
-item_type (when present)
-subcategory_id (when present)
-```
-
-The first 24 hex chars become the ObjectId. Therefore two installations independently creating the same logical default/override converge as the same document rather than duplicate configuration rows. This is convergence identity, not a security boundary.
-
-## API contracts
-
-The isolated router `api/src/routes/sku-schemes.routes.js` is mounted at `/items` before the legacy item router so fixed paths win over `/:id`. Authentication is per-endpoint, not router-wide, because the `/items` mount also carries public storefront/kiosk traffic to the legacy router.
-
-### `GET /api/items/skuSchemes`
-
-Requires item read. Response data:
-
-```json
-{
-  "schemes": [
-    {
-      "id": "9f…",
-      "scope": "default",
-      "item_type": null,
-      "item_type_name": "",
-      "item_type_code": "",
-      "subcategory_id": null,
-      "subcategory_label": "",
-      "template": "{type}-{seq:4}",
-      "next_seq": 8,
-      "active": true
-    }
-  ],
-  "itemTypes": [
-    {
-      "id": "665f…",
-      "name": "Shirt",
-      "code": "SHT",
-      "subcategory_id": "readymade-store",
-      "subcategory_label": "Readymade Store"
-    }
-  ],
-  "defaultScheme": { "scope": "default" },
-  "canManage": true
-}
-```
-
-`next_seq` is read from this installation's lane when present, otherwise falls back to the embedded legacy seed.
-
-### `POST /api/items/skuSchemes`
-
-Requires branch write. Creates exactly one explicit item-type or subcategory override; it is not for creating the default.
-
-Request examples:
-
-```json
-{
-  "item_type": "665f0d…",
-  "template": "{type}-{brand}-{seq:4}",
-  "active": true
-}
-```
-
-or:
-
-```json
-{
-  "subcategory_id": "readymade-store",
-  "template": "{type}-{brand}-{colour}-{size}-{seq:3}",
-  "active": true
-}
-```
-
-Rules enforced:
-
-- exactly one of `item_type` or `subcategory_id`;
-- template must validate;
-- target must exist in this branch;
-- duplicate target override → 409;
-- template identical to business default → 409 because no exception is needed;
-- duplicate-key race → 409.
-
-Response data: `{ scheme, warnings }`.
-
-### `PUT /api/items/skuSchemes/:id`
-
-Requires branch write. Body may update:
-
-```json
-{ "template": "{type}-{seq:4}", "active": true }
-```
-
-The target must exist in this license/branch. A non-default override cannot be changed to the exact business-default template; the API tells the operator to deactivate the override instead. Response is `{ scheme, warnings }`.
-
-### `POST /api/items/generate-sku`
-
-Requires item write. Request:
-
-```json
-{
-  "item_type": "665f0d…",
-  "attributes": {
-    "brand": "Nike",
-    "colour": "Navy",
-    "size": "42"
-  }
-}
-```
-
-If the request carries a nonblank `sku`, the endpoint refuses: generation fills blank fields only.
-
-Success response data:
-
-```json
-{
-  "sku": "SHT-NKE-NV-M-007",
-  "scheme_id": "9f…",
-  "template": "{type}-{brand}-{colour}-{size}-{seq:3}",
-  "sequence": 7,
-  "warnings": []
-}
-```
-
-Failure cases include:
-
-- no item write permission → 403;
-- no active governing scheme → error code `no-scheme`;
-- repeated collision exhaustion after 25 attempts → `collision-exhausted`.
-
-Generation allocates the sequence and checks item uniqueness inside the shared license-scoped write lock. Branch SKU uniqueness uses the same scope logic as intake matching. A collision burns that sequence value and retries; gaps are accepted.
-
-## Browser generation and consent
-
-The server never decides that the operator wanted generation. The host surface does.
-
-- Internal identifier settings must be enabled on the branch.
-- Each intake batch has fresh consent checkboxes; they reset after a completed/cleared batch.
-- Generation fills only blank SKU/barcode fields.
-- An operator edit marks the field as no longer generated and prevents overwriting.
-- A generation failure is a row warning or quiet nonblocking state, never a reason to discard a typed SKU.
-
-`frontend/static/script/js/modules/js/intake_type_engine.js` is the shared browser extraction. It loads item types once per page, renders free-text attribute inputs with datalists, computes suggested names, and calls `items/generate-sku`. It never writes items, never owns grid rows and never decides consent. Purchase intake and Bulk Item Add both consume it.
-
-## Settings UX
-
-Inventory Settings owns the **SKU schemes** tab. It is not a Features-card control. The page emphasizes the business default and makes subcategory/item-type exceptions explicit. Operators with item read can list effective schemes; managing them requires branch write.
-
-## Migrations and schema version
-
-`API_SCHEMA_VERSION` is currently **7** in `api/src/constants/runtime.constants.js` because database migrations shipped.
-
-### Migration 005 — `sku-scheme-backstops`
-
-- collapses duplicate scheme rows per license/branch/type, preferring the highest embedded `next_seq` and then the older row;
-- creates best-effort unique indexes for schemes and sequence lanes;
-- seeds each local counter lane once from embedded `next_seq`.
-
-Index failures are logged and swallowed so a dirty legacy database can still boot; the write lock remains primary ordering.
-
-### Migration 006 — `sku-scheme-business-default`
-
-Implements the ownership model:
-
-- guarantees one default per license/branch pair found in schemes/types;
-- normalizes legacy ObjectId `item_type` values to strings;
-- drops the obsolete 005 compound index that treated nullable targets incorrectly;
-- removes active per-type rows identical to the default after folding their high-water sequence into the default lane;
-- promotes uniform legacy embedded `item_types.sku_scheme` hints into one subcategory override when every type in that subcategory agrees;
-- leaves non-uniform or inactive explicit rows as item-type overrides;
-- preserves high-water marks in local lanes;
-- unsets obsolete embedded hints from `item_types`;
-- creates partial unique indexes for one default and one override per logical target.
-
-Subcategory override rows are a schema-7 shape. Mixed-version fleets need coordinated rollout because versions before migration 006 cannot reliably distinguish a nullable-item-type subcategory override from the business default.
-
-## Error behavior and edge cases pinned by QA
-
-- Exactly one `{seq:n}` is mandatory; zero or two sequence segments fail validation.
-- Unknown tokens now fail validation.
-- Constants with spaces/special characters fail validation.
-- Over-16-character generated SKUs return warnings but still generate.
-- Typed SKUs are never overwritten by generation.
-- Concurrent allocation on one installation is ordered by the write lock.
-- Collision burns sequence values; gaps are intentional.
-- Blank optional attributes collapse dashes instead of leaving malformed double separators.
-- A read endpoint must not lazily write configuration; generation/seed paths own persistent creation.
-- The route order matters: fixed `/items/skuSchemes` and `/items/generate-sku` must precede legacy `/items/:id`.
-
-## Sync behavior and known limitations
-
-`api/src/sync/collections.json` classifies:
-
-- `sku_schemes`: branch;
-- `item_types`: branch;
-- `sku_scheme_counters`: local-only with an explicit explanation;
-- `items`: existing branch lane for the final SKU value.
-
-The POS-side classification is verified here, but the private Gateway and sync-agent are not present in this checkout. End-to-end multi-installation delivery is not proven until those lanes and the installer/agent rollout are verified together.
+Sync (`api/src/sync/collections.json`): `sku_schemes` (`branch`), `item_types` (`branch`), `sku_scheme_counters` (`local`), `items` (`existing branch lane`). Gateway/sync-agent delivery is outside this checkout and unverified here.
 
 Known limitations:
 
-- Two independently offline installations can still generate the same SKU before convergence because neither sees the other's items. Local lanes reduce systematic re-collision but do not provide global uniqueness.
-- The write lock is process-local. Migration backstops help for scheme/counter identity, but distributed correctness still depends on database uniqueness and rollout topology.
-- Migration index creation is best-effort; inspect production index-build failures before relying on it as a hard backstop.
-- Item type rows can exist with same names across verticals; generation keys by type id, but operators may see similar names.
-- Custom attributes beyond `brand`, `colour` and `size` are not accepted as template tokens under current validation.
+- Two independently offline installations can still mint colliding SKUs before convergence.
+- The write lock is process-local; migration index creation is best-effort.
+- Item type rows can share names across verticals; generation keys by type id.
+- Custom attributes beyond `brand`, `colour`, and `size` are rejected by template validation.
 
-## Tests
+### 5.7 Tests
 
-- `api/tests/sku-schemes.integration.cjs` — template validation, resolution, seeding, atomic allocation, collisions, branch boundaries, length warnings, route permissions and never-overwrite behavior.
-- `api/tests/sku-schemes-route.cjs` — isolated route registration and permission behavior.
+- `api/tests/sku-schemes.integration.cjs` — template validation, resolution, seeding, atomic allocation, collisions, branch boundaries, length warnings, permissions, never-overwrite.
+- `api/tests/sku-schemes-route.cjs` — isolated route registration and permissions.
 - `api/tests/sku-scheme-migration.integration.cjs` — migration 005.
-- `api/tests/sku-scheme-business-default-migration.integration.cjs` — migration 006 consolidation and lanes.
+- `api/tests/sku-scheme-business-default-migration.integration.cjs` — migration 006.
+- `tests/generation-chain.test.js` — round-6 end-to-end generation chain, migration 007, override removal, and identifier repair.
 - `tests/setup-item-types-attributes.test.js` — effective templates and attribute field presentation.
 - `tests/catalog-seeding-settings.test.js` — settings consumption.
-- `tests/purchase-intake-sku.test.js` — live generation behavior in purchase intake.
-- `tests/bulk-item-intake.test.js` / `tests/quick-items.test.js` — shared-engine behavior in the bulk grid.
+- `tests/purchase-intake-sku.test.js`, `tests/bulk-item-intake.test.js`, `tests/quick-items.test.js` — intake and bulk-grid consumers.

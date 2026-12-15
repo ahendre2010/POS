@@ -1,44 +1,241 @@
 # Purchase intake specification
 
-**Audience:** owner/maintainer of this fork. This is the authoritative description of the typed/paste supplier-line intake currently implemented.
+- **Requirement prefix:** `PI-###`
+- **Workflow:** [Spec-driven development workflow](../SPEC_WORKFLOW.md)
+- **Audience:** owner/maintainer of this fork.
+- **Primary files:**
+  - `api/src/services/purchase-intake.js`
+  - `api/src/services/item-intake-batches.js`
+  - `api/src/services/intake-references.js`
+  - `api/src/controllers/purchase-orders.controller.js`
+  - `api/src/routes/purchase-orders.routes.js`
+  - `api/src/repositories/purchase-order.repository.js`
+  - `frontend/modules/purchaseOrders.html`
+  - `frontend/static/script/js/modules/js/purchase_intake.js`
+  - `frontend/static/script/js/modules/js/intake_type_engine.js`
 
-Primary files:
+## 1. Purpose and problem statement
 
-- `api/src/services/purchase-intake.js`
-- `api/src/services/item-intake-batches.js`
-- `api/src/services/intake-references.js`
-- `api/src/controllers/purchase-orders.controller.js`
-- `api/src/routes/purchase-orders.routes.js`
-- `api/src/repositories/purchase-order.repository.js`
-- `frontend/modules/purchaseOrders.html`
-- `frontend/static/script/js/modules/js/purchase_intake.js`
-- `frontend/static/script/js/modules/js/intake_type_engine.js`
-
-## Purpose
-
-Purchase intake is the fast door for a supplier invoice or packing list. It turns typed, pasted or keyboard-wedge-scanned rows into:
+Purchase intake is the fast door for a supplier invoice or packing list. Operators receive dozens to hundreds of supplier lines and need to turn typed, pasted, or keyboard-wedge-scanned rows into:
 
 1. catalog items where needed; and
 2. exactly one purchase order;
 
-but **never into stock**. Stock is written only by the ordinary receiving flow after a person confirms physical quantities.
+without writing stock. Stock is written only by the ordinary receiving flow after a person confirms physical quantities.
 
-The central product rule is review-before-write: preview validates and matches without writing; commit re-runs the same server-side validation/matching and refuses a stale or edited review token.
+The central invariant is **review-before-write**: preview validates and matches without writing, and commit re-runs the same server-side validation and matching while refusing a stale or edited review token.
 
-## User stories
+## 2. Requirements
 
-- As a receiving operator, I can paste spreadsheet rows from a supplier invoice rather than keying each catalog item manually.
-- As a scanning operator, I can scan a crate row by row with a keyboard-wedge scanner and use Enter to advance.
-- As the owner, I can see whether each row is new, an existing item, an attach-barcode decision, a conflict or an error before anything is written.
-- As the owner, duplicate barcodes/SKUs/names are not silently merged.
-- As the owner, retrying after a network drop cannot duplicate the items or purchase order from the same batch.
-- As the owner, partial failure is named honestly and completed rows are reused on retry.
+### Status summary
 
-## UX flow
+| ID       | Requirement                                                                     | Status        | Verification                                                                                 |
+| -------- | ------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `PI-001` | Typed, spreadsheet-paste, and scanner intake grid with 500-row cap              | `verified`    | `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`                       |
+| `PI-002` | Stable physical row numbers and keyboard/scanner navigation                     | `verified`    | `tests/purchase-intake.test.js`                                                              |
+| `PI-003` | Item type, attribute, and editable live SKU assistance                          | `verified`    | `tests/purchase-intake-sku.test.js`, `tests/generation-chain.test.js`                        |
+| `PI-004` | Review-before-write preview with non-writing validation and review token        | `verified`    | `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`                 |
+| `PI-005` | Deterministic catalog matching and non-silent conflict detection                | `verified`    | `api/tests/purchase-intake.integration.cjs`                                                  |
+| `PI-006` | Explicit operator resolutions and alternate-only barcode attachment             | `verified`    | `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`                 |
+| `PI-007` | Exact reference resolution and mandatory supplier gate                          | `verified`    | `api/tests/purchase-intake.integration.cjs`                                                  |
+| `PI-008` | Idempotent commit creating catalog items and one PO without writing stock       | `verified`    | `api/tests/purchase-intake.integration.cjs`, `api/tests/item-intake-batches.integration.cjs` |
+| `PI-009` | Honest partial failure reporting and batch-ID retention on retry                | `verified`    | `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`                 |
+| `PI-010` | Post-commit label printing (ordered basis) and manual receiving handoff         | `verified`    | `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`                       |
+| `PI-011` | Branch isolation, dual write permissions, and quantity realism guards           | `verified`    | `api/tests/purchase-intake.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`    |
+| `PI-012` | Branch-policy-driven identifier generation consent defaults                     | `verified`    | `tests/generation-chain.test.js`, `tests/purchase-intake-sku.test.js`                        |
+| `PI-013` | Browser-generated SKU provenance accuracy                                       | `implemented` | Known defect: browser-generated SKUs persist as `operator` (see §5.11)                       |
+| `PI-014` | Brand and size typeahead/filtering suggestions from existing items and masters  | `open`        | TBD (open — round 7)                                                                         |
+| `PI-015` | Carry forward cost, selling, and MRP prices to the next row as editable prefill | `open`        | TBD (open — round 7)                                                                         |
+| `PI-016` | Multi-colour rapid entry with per-colour quantities                             | `open`        | TBD (open — round 7)                                                                         |
+
+---
+
+### `PI-001`: Typed, spreadsheet-paste, and scanner intake grid with 500-row cap
+
+- **Status:** `verified`
+- **Requirement:** Operators can enter supplier lines by typing in compact mode, pasting tab-separated spreadsheet rows, or scanning barcodes with a keyboard-wedge scanner, up to a 500-row cap per batch.
+- **Acceptance criteria:**
+  - Pasting tab-separated rows maps onto the fixed logical column order without treating commas as delimiters; a single-column barcode paste creates one row per line.
+  - Pastes exceeding 500 rows are refused/dropped at paste time with a message naming pasted, maximum, and dropped counts rather than silently hiding rows.
+  - Rows carrying only a type or generated name/SKU with no supplier line identity are not turned into nameless items.
+- **Verification:** `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`
+
+### `PI-002`: Stable physical row numbers and keyboard/scanner navigation
+
+- **Status:** `verified`
+- **Requirement:** Keyboard/scanner Enter advances smoothly without accidentally submitting the surrounding purchase-order form, and physical row numbers remain stable when rows are deleted.
+- **Acceptance criteria:**
+  - Enter inside the intake grid navigates cells/rows and sprouts a new row at the end without submitting the parent form.
+  - Deleting a row invalidates review state but never renumbers surviving rows.
+  - `beforeunload` warns while uncommitted rows have input and disarms after commit.
+- **Verification:** `tests/purchase-intake.test.js`
+
+### `PI-003`: Item type, attribute, and editable live SKU assistance
+
+- **Status:** `verified`
+- **Requirement:** Each intake row can pick a branch item type, display its effective scheme/variant attributes, and request an editable SKU suggestion for blank SKU fields.
+- **Acceptance criteria:**
+  - Selecting an item type renders the attributes required by its effective SKU scheme and variant metadata via the shared `intake_type_engine`.
+  - Live SKU generation fills only blank SKU inputs and never overwrites a typed or edited SKU.
+  - Generation failure is nonblocking and never discards operator input.
+- **Verification:** `tests/purchase-intake-sku.test.js`, `tests/generation-chain.test.js`
+
+### `PI-004`: Review-before-write preview with non-writing validation and review token
+
+- **Status:** `verified`
+- **Requirement:** Preview validates and matches every row without mutating the database and returns a review token that commit must verify.
+- **Acceptance criteria:**
+  - `POST /api/purchaseOrders/intake/preview` performs zero writes and returns per-row status, matches, reference resolution, errors, warnings, counts, and `review_token`.
+  - Any edit in the grid invalidates decisions and `review_token` and disables commit.
+  - `POST /api/purchaseOrders/intake/commit` re-runs preview and returns HTTP 409 (`review-mismatch`) if the token differs, leaving typed rows intact in the browser.
+- **Verification:** `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`
+
+### `PI-005`: Deterministic catalog matching and non-silent conflict detection
+
+- **Status:** `verified`
+- **Requirement:** Duplicate identifiers in a batch and ambiguous/conflicting catalog matches must never be silently merged.
+- **Acceptance criteria:**
+  - Repeated barcode, SKU, or normalized name within a batch produces blocking row errors.
+  - Catalog matching runs in strict order: exact barcode (primary or alternate) -> exact SKU -> exact normalized name (always `needs-review`).
+  - Barcode matching one item while SKU matches another produces `needs-review` naming both items; SKU match with an unknown barcode produces `needs-review`.
+- **Verification:** `api/tests/purchase-intake.integration.cjs`
+
+### `PI-006`: Explicit operator resolutions and alternate-only barcode attachment
+
+- **Status:** `verified`
+- **Requirement:** Operators resolve `needs-review` rows explicitly (`create-item`, `use-existing`, `attach-existing`), and attaching a barcode never overwrites an existing primary barcode.
+- **Acceptance criteria:**
+  - Explicit existing-item decisions re-fetch the target server-side in the active license/branch and reject deleted or foreign-branch targets.
+  - `attach-existing` requires a barcode, blocks if another item owns that barcode, and appends only to alternate `barcodes` via `$addToSet`.
+- **Verification:** `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`
+
+### `PI-007`: Exact reference resolution and mandatory supplier gate
+
+- **Status:** `verified`
+- **Requirement:** Category, unit, tax, and supplier references resolve by exact active match; missing or ambiguous values are never guessed.
+- **Acceptance criteria:**
+  - Blank category, unit, or tax is valid; supplied but missing or ambiguous values put a create row into `needs-review`.
+  - Blank supplier fails commit with `supplier-required` before writes; unresolved supplier fails with `supplier-missing` before writes.
+- **Verification:** `api/tests/purchase-intake.integration.cjs`
+
+### `PI-008`: Idempotent commit creating catalog items and one PO without writing stock
+
+- **Status:** `verified`
+- **Requirement:** Commit creates needed catalog items (with `available_quantity: 0` and no stock log) and exactly one ordered purchase order, reusing prior rows/order on retry of the same `batch_id`.
+- **Acceptance criteria:**
+  - Retrying a commit with the same `batch_id` reuses items keyed by `(license, branch, intake_batch_id, intake_row_key)` and the PO keyed by `(license, branch, intake_batch_id)`.
+  - Generated barcode values from authoritative items are copied into PO line snapshots.
+  - Zero stock or receiving records are written by intake commit, even when `receive_now: true`.
+  - Blank/null numeric cost defaults to `0`; blank/null MRP defaults to `selling_price`.
+- **Verification:** `api/tests/purchase-intake.integration.cjs`, `api/tests/item-intake-batches.integration.cjs`
+
+### `PI-009`: Honest partial failure reporting and batch-ID retention on retry
+
+- **Status:** `verified`
+- **Requirement:** If a runtime write failure occurs after some rows succeed, the server reports `partial-failure` with `completed_row_keys` and per-row outcomes, and the browser retains the same `batch_id` until definite completion.
+- **Acceptance criteria:**
+  - `partial-failure` names every completed row key and every rejected row's field errors.
+  - Server row errors pin onto the matching physical row in the grid without clearing input.
+  - Browser rotates `batch_id` only when the operator starts a new batch after a completed commit.
+- **Verification:** `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`
+
+### `PI-010`: Post-commit label printing (ordered basis) and manual receiving handoff
+
+- **Status:** `verified`
+- **Requirement:** After commit, the operator can open the shelf-label wizard with ordered quantities or hand off to the ordinary manual receiving flow.
+- **Acceptance criteria:**
+  - Label printing injects authoritative items with `quantityBasis: 'ordered'` and visibly flags rows without usable barcodes.
+  - **Receive stock** / `receive_now` opens the normal receiving overlay (`receive_now_status: 'manual-receiving-required'`, `receiving: null`).
+- **Verification:** `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`
+
+### `PI-011`: Branch isolation, dual write permissions, and quantity realism guards
+
+- **Status:** `verified`
+- **Requirement:** Intake routes enforce license/branch isolation, require both purchase/receiving write and item write, and reject unrealistic or non-positive quantities.
+- **Acceptance criteria:**
+  - Preview and commit return 403 unless the caller holds both purchase/receiving write and item write.
+  - Quantities `<= 0`, non-finite, or `> 10,000,000` are rejected before writes.
+- **Verification:** `api/tests/purchase-intake.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`
+
+### `PI-012`: Branch-policy-driven identifier generation consent defaults
+
+- **Status:** `verified`
+- **Requirement:** Per-batch SKU/barcode generation checkboxes start ticked when enabled by branch policy, respect manual unticking for the active batch, and reset to policy defaults on a fresh batch.
+- **Acceptance criteria:**
+  - When branch `inventory_internal_identifiers` enables SKU and/or barcode generation, the corresponding batch consent checkboxes default checked.
+  - Manually unticking a box suppresses that generation for the current batch; starting a new batch re-applies branch policy defaults.
+  - Server enforces branch policy independently of client flags.
+- **Verification:** `tests/generation-chain.test.js`, `tests/purchase-intake-sku.test.js`
+
+### `PI-013`: Browser-generated SKU provenance accuracy
+
+- **Status:** `implemented`
+- **Requirement:** A SKU generated via `POST /api/items/generate-sku` in the browser and left unedited by the operator must persist with generated-internal provenance rather than `operator` provenance.
+- **Acceptance criteria:**
+  - Unedited browser-generated SKUs record generated provenance on the created item.
+  - Operator-edited SKUs record `operator` provenance.
+- **Verification:** Not yet met — currently persists as `operator` because the batch payload carries no trusted generated marker (see §5.11).
+
+### `PI-014`: Brand and size typeahead/filtering suggestions from existing items and masters
+
+- **Status:** `open`
+- **Requirement:** In the purchase intake table, once a brand or size has been added on any existing item in the branch (or exists in the branch Size variant master), it must appear as a selectable, filterable typeahead suggestion in subsequent rows (for example, typing `32-C` filters matching size suggestions immediately), while keeping free-text entry fully allowed.
+- **Acceptance criteria:**
+  - Brand suggestions include distinct non-blank brand values already saved on active items in the current branch (plus values entered earlier in the same intake session where helpful), deduplicated case-insensitively.
+  - Size suggestions combine the branch Size variant master (and item-type seeded sizes) with distinct size values already used on existing branch items / attributes, deduplicated case-insensitively.
+  - Typing a partial value (such as `32-C` or `Nik`) filters the dropdown/suggestion list in real time and allows keyboard or click selection.
+  - Free-text entry of a brand or size not yet in the suggestions remains completely valid and unblocked.
+  - Suggestions are loaded through the shared `intake_type_engine.js` (same behavior as `BA-010` in [bulk-item-add.md](bulk-item-add.md)) and respect license/branch isolation.
+- **Verification:** TBD (open — round 7)
+
+### `PI-015`: Carry forward cost, selling, and MRP prices to the next row as editable prefill
+
+- **Status:** `open`
+- **Requirement:** When an operator adds or advances to the next row in typed purchase intake (for example, entering colour-only variants of the same garment), cost price, selling price, and MRP from the previous row carry forward as editable prefills so changing only the colour requires zero price retyping.
+- **Acceptance criteria:**
+  - Creating or advancing into a new blank row in typed mode prefills `cost_price`, `selling_price`, and `mrp_price` from the immediately preceding populated row when those cells on the new row are empty.
+  - Prefilled prices remain freely editable; editing any price on the new row updates the value carried to the subsequent row.
+  - Spreadsheet paste never gets clobbered by carry-forward prefills, and a row that only received carried-forward prices (with no item identity/name/barcode/SKU) is still treated as empty rather than becoming a nameless supplier line.
+  - Behavior is aligned with `BA-011` in [bulk-item-add.md](bulk-item-add.md).
+- **Verification:** TBD (open — round 7)
+
+### `PI-016`: Multi-colour rapid entry with per-colour quantities
+
+- **Status:** `open`
+- **Requirement:** Operators can enter one piece type (shared item type, brand, size, and prices) across multiple colours with per-colour quantities in one rapid flow (for example, 10 total pieces split across Black 4, White 3, Navy 3), expanding cleanly into normal reviewable intake rows.
+- **Acceptance criteria:**
+  - From the purchase intake surface, an operator can trigger a multi-colour entry flow for a base item (item type, optional brand, optional size, cost/selling/MRP, optional category/unit/tax) and enter multiple `(colour, quantity)` pairs with a visible running total quantity.
+  - Submitting the multi-colour flow appends one normal intake row per colour with quantity > 0, each receiving its own stable `row_key`, suggested name, shared prices/attributes, and (when SKU consent is on) distinct SKU suggestion.
+  - Zero-quantity or blank-colour entries are skipped or rejected cleanly before row expansion; negative/unrealistic quantities are refused under the same validation rules as `PI-011`.
+  - Expanded rows behave identically to manually entered rows through preview, conflict detection, review token, commit, and label printing — no separate write endpoint or stock shortcut is introduced.
+- **Verification:** TBD (open — round 7)
+
+## 3. Non-goals
+
+- Purchase intake **never writes stock** or creates receiving documents. Physical stock counts belong exclusively to the receiving flow.
+- Purchase intake does **not** silently merge duplicate barcodes, SKUs, or names.
+- Purchase intake is **not** available when editing an existing purchase order.
+- Purchase intake does **not** invent a separate variant-matrix database schema for multi-colour entry (`PI-016` expands into standard catalog/PO rows).
+- Purchase intake does **not** guarantee multi-process distributed atomicity while the write lock remains process-local.
+
+## 4. Open questions
+
+1. **Multi-colour UI ergonomics (`PI-016`):** Should multi-colour rapid entry open as an inline expandable drawer on a row, a dedicated compact modal triggered from the toolbar/row, or both?
+2. **Price carry-forward scope (`PI-015`):** Should carry-forward copy only `cost_price`, `selling_price`, and `mrp_price`, or also optionally copy `item_type`, `brand`, and `size` when using an explicit "Add colour variant" action?
+3. **Review-token hardening:** Should supplier identity and resolved category/unit/tax IDs be added to the review-token fingerprint alongside the write-lock revalidation fix?
+4. **Database uniqueness backstops:** When should partial unique indexes for `(license, branch, intake_batch_id, intake_row_key)` on `items` and `(license, branch, intake_batch_id)` on `purchase_orders` ship as a migration?
+
+---
+
+## 5. As-built reference
+
+_Everything below describes the currently implemented behavior on this branch. Open requirements (`PI-014`–`PI-016`) are not yet reflected here._
+
+### 5.1 UX flow
 
 Entry point: `#/purchaseorders/new`, inside `frontend/modules/purchaseOrders.html`. The panel is not available when editing an existing order and is hidden for users without item write permission.
 
-### Typed and paste modes
+#### Typed and paste modes
 
 The grid's logical column order is:
 
@@ -58,19 +255,19 @@ Paste format is the normal spreadsheet clipboard shape:
 
 The cap is **500 rows**. The client mirrors the server cap. Rows over the cap are not hidden in the grid; they are refused at paste time with a message naming pasted, maximum and dropped counts and instructing the operator to split the invoice.
 
-### Keyboard/scanner behavior
+#### Keyboard/scanner behavior
 
 - Enter in a barcode cell moves to the next row's barcode cell and creates a row when needed.
 - In typed mode, Enter walks visible inputs/selects/attribute inputs and sprouts the next row at the end.
 - Physical row numbers are identities. Removing a row does not renumber survivors, because labels/physical pieces may already have been hand-numbered.
 
-### Type and SKU assistance
+#### Type and SKU assistance
 
 Each row can choose a seeded item type. The shared `intakeTypeEngine` renders the attribute inputs required by the effective SKU scheme and/or variant metadata. Attributes are free text with datalist suggestions; they are not forced selects.
 
 When SKU generation consent is on and required scheme attributes exist, the browser debounce-calls `POST /api/items/generate-sku`. The answer lands in the SKU input marked generated and remains editable. A typed or edited value is never overwritten. Failure is a row warning/nonblocking state.
 
-### Review and commit UX
+#### Review and commit UX
 
 1. Operator clicks review.
 2. Browser posts the payload to preview.
@@ -78,20 +275,20 @@ When SKU generation consent is on and required scheme attributes exist, the brow
 4. Browser renders the rows and decision buttons. Commit is disabled while any row is `error` or `needs-review`, supplier is not resolved, or no token exists.
 5. Choosing a decision stores `resolution`/`existing_item_id` for that stable row key and immediately re-reviews.
 6. Commit posts the same canonical payload plus `review_token`.
-7. After successful commit the grid becomes read-only evidence. **Start a new batch** rotates the batch id and consent state.
+7. After successful commit the grid becomes read-only evidence. **Start a new batch** rotates the batch id and resets consent checkboxes to branch policy defaults.
 8. The success panel offers purchase-order link, **Receive stock** and **Print labels**.
 
 Any edit invalidates decisions/token and disables commit. A refused commit does not clear the grid; row-keyed server errors are pinned onto the matching numbered rows.
 
 `beforeunload` is armed while uncommitted rows contain input. It cannot save data but prevents silent loss on refresh/navigation. A committed batch no longer warns.
 
-## API contracts
+### 5.2 API contracts
 
 Routes are deliberately registered before `/:id` in `api/src/routes/purchase-orders.routes.js`.
 
 Both routes require purchase/receiving write permission and item write permission. Queries are scoped to license and current branch.
 
-### `POST /api/purchaseOrders/intake/preview`
+#### `POST /api/purchaseOrders/intake/preview`
 
 Representative request:
 
@@ -161,7 +358,7 @@ Success response wrapper is the normal `{ type: 'success', message, data }`; `da
 
 Preview writes nothing.
 
-### `POST /api/purchaseOrders/intake/commit`
+#### `POST /api/purchaseOrders/intake/commit`
 
 Request is the preview payload plus:
 
@@ -205,21 +402,21 @@ Success response data:
 
 When `receive_now: true`, `receive_now_status` is `manual-receiving-required`, still with `receiving: null`. The browser opens the ordinary receiving overlay. Intake does not write a receiving because receiving currently has no batch-level idempotency key.
 
-## Matching and validation rules
+### 5.3 Matching and validation rules
 
-### Batch shape
+#### Batch shape
 
 - `batch_id`: 8-100 chars, letters/digits/dash/underscore only.
 - row keys: unique, 1-80 chars.
 - 1-500 rows.
 - quantity must be finite and greater than zero.
-- quantity above **10,000,000** is rejected as unrealistic. This upper guard was added after QA showed `1e+21` could pass a simple positive-number test.
+- quantity above **10,000,000** is rejected as unrealistic.
 - supplied cost/selling/MRP must be finite and nonnegative.
 - blank cost defaults to zero in the item batch.
 - blank MRP defaults to selling price in the item batch.
 - rows creating an item require a valid nonnegative selling price. Existing-item rows keep the item's price.
 
-### In-batch duplicates
+#### In-batch duplicates
 
 Blocking errors, never merges:
 
@@ -227,7 +424,7 @@ Blocking errors, never merges:
 - repeated SKU;
 - repeated normalized product name (trimmed, whitespace-collapsed, case-insensitive).
 
-### Catalog matching order
+#### Catalog matching order
 
 For rows not explicitly resolved by the operator:
 
@@ -241,7 +438,7 @@ Cross-identifier conflict: if barcode matches one item and SKU matches a differe
 
 Name matches are always `needs-review`; the operator must confirm same product. A SKU match carrying an unknown barcode is also `needs-review`: it may be packaging change (attach alternate) or a genuinely different product.
 
-### Explicit resolutions
+#### Explicit resolutions
 
 Allowed `resolution` values are `auto`, `create-item`, `attach-existing`, `use-existing`.
 
@@ -254,7 +451,7 @@ For explicit existing-item decisions:
 - a barcode owned by another item is a blocking error;
 - commit attaches only as an alternate entry in `barcodes`; primary manufacturer barcodes are never overwritten.
 
-### Reference resolution
+#### Reference resolution
 
 `category`, `unit` and `tax` use exact active-name resolution shared with the item batch service. Blank is valid. Supplied but missing or ambiguous values make a create row `needs-review`; the server never guesses the first match.
 
@@ -262,29 +459,21 @@ Supplier is stricter because purchase orders require one:
 
 - supplier id is tried, then supplier name;
 - branch supplier-sharing rules are respected;
-- blank supplier → commit code `supplier-required` before writes;
-- supplied but unresolved supplier → `supplier-missing` before writes.
+- blank supplier -> commit code `supplier-required` before writes;
+- supplied but unresolved supplier -> `supplier-missing` before writes.
 
-## Review token semantics
+### 5.4 Review token semantics
 
 The token is SHA-256 over canonical JSON containing:
 
 - canonical payload;
 - branch id;
 - license id;
-- per-row fingerprint.
-
-Current per-row fingerprint is:
-
-```text
-<row status>:<matched item id or blank>
-```
+- per-row fingerprint (`<row status>:<matched item id or blank>`).
 
 It is an accidental-mismatch guard, not a credential.
 
-**Known limitation:** supplier identity and resolved category/unit/tax identity are not currently included in the fingerprint. Preview is also re-run before entering the write lock. A concurrent reference/match change can theoretically slip through in narrow races. See round-4 review P2 token-binding finding. Do not claim the token proves review of reference identity until this is strengthened.
-
-## Commit write chain
+### 5.5 Commit write chain
 
 Inside the shared license/branch-scoped write lock:
 
@@ -296,36 +485,31 @@ Inside the shared license/branch-scoped write lock:
 6. Create exactly one purchase order through the ordinary purchase-order repository. Lines use authoritative item barcode snapshots, quantity, cost and `intake_row_key`.
 7. Return rows in the operator's original intake order.
 
-Purchase order line shape sent to the repository is approximately:
+Purchase order line shape sent to the repository:
 
 ```js
 {
-  item_id,
-  item_name,
-  barcode_id,
-  qty_ordered,
-  unit_cost,
-  intake_row_key
+  (item_id, item_name, barcode_id, qty_ordered, unit_cost, intake_row_key);
 }
 ```
 
 The order itself includes `supplier_id`, `supplier_name`, `expected_date`, `notes`, `status: 'ordered'` and `intake_batch_id`.
 
-## Item creation semantics delegated to the batch service
+### 5.6 Item creation semantics delegated to the batch service
 
-The item batch contract is shared with Bulk Item Add. Important behavior:
+The item batch contract is shared with Bulk Item Add:
 
 - validation of ordinary input happens before first write;
 - generated identifiers are optional and server-policy checked;
-- internal barcodes are random 8-digit values starting `2`; internal SKUs start `9`;
+- internal barcodes are random 8-digit values starting `2`; internal SKUs start `9` (or scheme-rendered when an item type and scheme apply);
 - blank SKU remains valid and the legacy repository may assign its numeric `itemid` fallback;
 - `inventory: true` is passed so intake-created items track stock under normal item-form behavior;
 - `available_quantity: 0` is passed and item-creation stock logging is explicitly suppressed;
 - brand from `attributes.brand`/`brand` lands on the item;
 - size/colour remain generation inputs until the variant model can represent them truthfully;
-- `identifier_provenance` records operator/generated-internal origins as the batch service understands them. Important caveat: a SKU generated live in the browser and then placed into the SKU input is currently persisted as `operator` because the final payload has a nonblank SKU and no trusted generated marker. Server-side random generation is marked generated; browser-assisted scheme generation provenance is a known unresolved round-4 defect.
+- `identifier_provenance` records operator/generated-internal origins as the batch service understands them.
 
-## Idempotency model
+### 5.7 Idempotency model
 
 Identity:
 
@@ -335,13 +519,11 @@ Identity:
 
 The implementation reads those keys inside the process-local write lock and reuses existing rows/orders.
 
-**Known limitation:** there are no partial unique database indexes enforcing those identities, and the write lock is process-local. Two API processes sharing one tenant database can race. A retried standalone batch key with changed content is also not fingerprint-compared by the generic item batch service. Purchase intake's review token protects its own payload but not all process-topology races. See round-4 P1 idempotency finding.
-
-## Error surfacing
+### 5.8 Error surfacing
 
 The browser uses `quietStatuses` for 400/409 and parses the response body. Server row errors are keyed by stable `row_key` and pinned on the matching physical row. If rows cannot be mapped, their messages are appended to the toast.
 
-`partial-failure` explicitly means some rows may already be written. It includes:
+`partial-failure` explicitly means some rows may already be written:
 
 ```json
 {
@@ -349,74 +531,65 @@ The browser uses `quietStatuses` for 400/409 and parses the response body. Serve
   "completed_row_keys": ["r1", "r2"],
   "rows": [
     { "row_key": "r1", "status": "created", "item_id": "…" },
-    { "row_key": "r3", "status": "rejected", "errors": [{ "field": "write", "message": "…" }] }
+    {
+      "row_key": "r3",
+      "status": "rejected",
+      "errors": [{ "field": "write", "message": "…" }]
+    }
   ]
 }
 ```
 
-The client keeps the same batch id after network failure or partial failure. Rotating it would be what creates duplicates.
+The client keeps the same batch id after network failure or partial failure.
 
-## Labels and receiving follow-through
+### 5.9 Labels and receiving follow-through
 
 After commit, label printing calls the shared shelf-label wizard with injected entries:
 
 ```js
 PosnicShelfLabels.open(null, {
   entries: [{ item, copies }],
-  quantityBasis: 'ordered',
-  source: { type: 'purchase-intake', batch_id }
+  quantityBasis: "ordered",
+  source: { type: "purchase-intake", batch_id },
 });
 ```
 
-The basis is `ordered` because nothing has been received. Authoritative item data is loaded through the Items API in chunks of at most 100 ids. Rows without usable barcodes are visibly excluded, never silently skipped.
+Authoritative item data is loaded through the Items API in chunks of at most 100 ids. Rows without usable barcodes are visibly flagged and offer an in-place barcode generation escape rather than silently printing without barcodes.
 
 `receive_now` routes to the normal purchase-order receiving overlay; it is not a stock write inside intake.
 
-## Edge cases pinned by QA loops
-
-- Blank numeric cost/MRP in JSON (`null`) must behave like omitted/empty values: cost zero, MRP fallback to selling. This was fixed after round-4 review exposed a preview/commit disagreement.
-- Generated barcode values must be copied from authoritative items into purchase-order line snapshots, or labels/scan-back cannot use them.
-- Rows with only a type or only generated name/SKU are not supplier lines and must not become nameless items.
-- Enter must not submit the surrounding purchase-order form while the intake grid uses it for row navigation.
-- A paste over existing rows behaves column-by-column like a spreadsheet.
-- Rows over 500 are dropped before review with a named count.
-- Deleting a row invalidates review but does not renumber physical rows.
-- A commit refusal leaves typed rows intact.
-- Successful rows lock completely, including type selects and attribute inputs.
-- Quantity has a realistic upper bound.
-- Batch's own created items are excluded from matching on retry.
-
-## Settings and permissions
+### 5.10 Settings, permissions, and sync classification
 
 - Purchase/receiving write plus item write is required for preview and commit.
-- Internal barcode/SKU generation is controlled by branch `inventory_internal_identifiers` and per-batch consent.
+- Internal barcode/SKU generation is controlled by branch `inventory_internal_identifiers` and per-batch consent (which defaults ticked to the branch policy).
 - Item type metadata comes from seeded `item_types` and effective SKU schemes.
 - No independent feature switch exists.
 
-## Sync classification
+Sync classification (`api/src/sync/collections.json`):
 
 - `items`: existing branch lane, including intake identity/provenance fields.
-- `purchase_orders`: branch lane in POS-side `api/src/sync/collections.json`.
-- references (`categories`, `variants`, `item_types`, suppliers/units/taxes) use their existing lanes.
-- preview state/review tokens are transient and never synchronized.
+- `purchase_orders`: branch lane.
+- references (`categories`, `variants`, `item_types`, suppliers/units/taxes): existing lanes.
+- preview state/review tokens: transient, never synchronized.
 
 Gateway/sync-agent lane delivery is not proven in this checkout; do not claim end-to-end cloud synchronization until verified there.
 
-## Known limitations
+### 5.11 Known limitations
 
-- Process-local lock/no uniqueness backstop as described above.
-- Review-token fingerprint does not include supplier/reference identity.
-- Reference resolution is sequential and can be N+1-heavy near 500 rows.
-- Purchase-order draft deletion currently writes a nested custom recycle-bin shape (`collection_name`, `document`) rather than the established top-level `BaseModel.deletedDocumentBackup` tombstone shape. This is a sync/deletion risk documented in round-4 review.
-- Blank SKU can still result in the legacy numeric `itemid`; it may visually resemble generated 9-prefix internal SKUs even though generation collision-checks prevent equal values.
-- Browser-generated SKU provenance is wrong as described above: it records `operator` rather than internal generation.
-- Editing a purchase order re-attaches `intake_row_key` by item queues plus line position as a legacy compatibility inference. Reordered or duplicate lines can misattribute physical-row lineage; this is unresolved round-4 debt.
-- Intake-created items track inventory by default, but branches/items using non-tracking behavior still follow upstream inventory rules.
+- **Process-local lock / no uniqueness backstop:** there are no partial unique database indexes enforcing `(license, branch, intake_batch_id, intake_row_key)` or `(license, branch, intake_batch_id)`. Two API processes sharing one tenant database can race.
+- **Review-token scope:** supplier identity and resolved category/unit/tax identity are not included in the per-row fingerprint, and preview runs before entering the write lock.
+- **Sequential reference resolution:** lookups can become N+1-heavy near 500 rows.
+- **Purchase-order draft deletion:** writes a nested custom recycle-bin shape (`collection_name`, `document`) rather than the established top-level `BaseModel.deletedDocumentBackup` tombstone shape.
+- **Blank SKU fallback:** can still result in the legacy numeric `itemid`.
+- **Browser-generated SKU provenance (`PI-013`):** a SKU generated live in the browser and placed into the SKU input is currently persisted as `operator` because the final payload carries no trusted generated marker.
+- **PO edit lineage:** editing a purchase order re-attaches `intake_row_key` by item queues plus line position; reordered or duplicate lines can misattribute physical-row lineage.
 
-## Tests
+### 5.12 Tests
 
 - `api/tests/purchase-intake.integration.cjs` — matching, conflicts, duplicate rows, references, generation snapshots, token mismatch, retry, attach-as-alternate, tenant isolation, partial failure and no-stock boundary.
 - `tests/purchase-intake.test.js` — shipped DOM panel: paste parsing, scanner Enter flow, review/commit payload, decisions, labels and failure honesty.
 - `tests/purchase-intake-sku.test.js` — type columns, attributes, debounced generation, consent and typed-SKU protection.
+- `tests/intake-ux-integration.test.js` — round-6 intake UX, receive layout and PO integration gates.
+- `tests/generation-chain.test.js` — round-6 end-to-end SKU/barcode generation chain.
 - `api/tests/item-intake-batches.integration.cjs` — catalog batch service contract.
 - `api/tests/qa-round5-guards.integration.cjs` — quantity realism, negative quantity and related round-5 regression guards.

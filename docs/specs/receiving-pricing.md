@@ -1,247 +1,170 @@
 # Receiving pricing overlay specification
 
-**Audience:** owner/maintainer of this fork. This describes the implemented receiving-time pricing feature and its exact write semantics.
+- **Requirement prefix:** `RP-###`
+- **Workflow:** [Spec-driven development workflow](../SPEC_WORKFLOW.md)
+- **Audience:** owner/maintainer of this fork.
+- **Primary files:**
+  - `api/src/services/receiving-pricing.js`
+  - `api/src/helpers/margin-pricing.js`
+  - `api/src/models/receiving.model.js`
+  - `api/src/controllers/receivings.controller.js`
+  - `api/src/repositories/item.repository.js`
+  - `frontend/static/script/js/modules/js/receiving_add.js`
+  - Receiving panel markup in `frontend/modules/purchaseOrders.html` and `frontend/modules/receivings_write.html`
+  - `frontend/pages_css_js_map.json` — ships `../api/src/helpers/margin-pricing.js` verbatim into the browser bundle
+  - Settings controls in `frontend/modules/settings_write.html` and `frontend/static/script/js/modules/js/settings.js`
 
-Primary files:
+## 1. Purpose and problem statement
 
-- `api/src/services/receiving-pricing.js`
-- `api/src/helpers/margin-pricing.js`
-- `api/src/models/receiving.model.js`
-- `api/src/controllers/receivings.controller.js`
-- `api/src/repositories/item.repository.js`
-- `frontend/static/script/js/modules/js/receiving_add.js`
-- Receiving panel markup in `frontend/modules/purchaseOrders.html` / receiving page composition
-- `frontend/pages_css_js_map.json` — ships `../api/src/helpers/margin-pricing.js` verbatim into the browser bundle
-- Settings controls in `frontend/modules/settings_write.html` and `frontend/static/script/js/modules/js/settings.js`
+Supplier invoices often reveal a new cost at the moment stock is counted at the door. The receiving pricing overlay lets an operator review cost, current selling price, MRP, and a margin/markup-based suggestion while receiving goods, decide row by row, and write reviewed price changes after the receiving write succeeds.
 
-## Purpose
+The central invariant is **silence is not consent**: a collapsed or untouched pricing panel writes nothing, and undecided rows are never sent in `price_updates`.
 
-Supplier invoices often reveal a new cost at the moment stock is counted at the door. The receiving screen can suggest a selling price from a margin/markup percentage, let the operator decide row by row, and write reviewed price changes after the receiving write succeeds.
+## 2. Requirements
 
-The central rule is **silence is not consent**. A collapsed or untouched pricing panel writes nothing. Rows the operator never decided are absent from `price_updates`, and absent rows are never written. Receiving stock does not automatically change prices.
+### Status summary
 
-## User stories
+| ID       | Requirement                                                                                   | Status        | Verification                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------- |
+| `RP-001` | Explicit operator consent (`dirty` rows only) — untouched panel writes nothing                | `verified`    | `tests/receiving-pricing.test.js`                                                               |
+| `RP-002` | Single shared margin/markup arithmetic between server and browser                             | `verified`    | `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`                |
+| `RP-003` | Blank MRP means "not decided" and never overwrites existing MRP with zero                     | `verified`    | `tests/receiving-pricing.test.js`, `api/tests/receiving-pricing.integration.cjs`                |
+| `RP-004` | Before-write MRP cap validation (`selling_price <= mrp_price`) and detached PO-line guard     | `verified`    | `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`     |
+| `RP-005` | After-write per-row price apply with honest `price_results` reporting and `Receiving` history | `verified`    | `api/tests/receiving-pricing.integration.cjs`                                                   |
+| `RP-006` | Permission gate (receiving write + item write for prices) and branch isolation                | `implemented` | `api/tests/receiving-pricing.integration.cjs` (legacy empty `branch_access` gap open; see §5.5) |
+| `RP-007` | Receiving quantity realism and purchase-order over-receive guards                             | `verified`    | `api/tests/qa-round5-guards.integration.cjs`                                                    |
+| `RP-008` | Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults           | `verified`    | `tests/receiving-pricing-threshold.test.js`, `tests/receiving-pricing.test.js`                  |
 
-- As a receiving operator, I can see cost, current selling price, MRP and a margin-based suggestion while receiving goods.
-- As the owner, I can edit one row, click one suggestion, or explicitly apply suggestions to all rows.
-- As the owner, blank MRP means “not decided here”, not “write zero over the existing MRP”.
-- As the owner, selling price may not exceed MRP; a violation blocks the receiving save before anything is written.
-- As the owner, if a price write is refused after the stock write because something raced in between, the response names it in `price_results` rather than hiding it.
+---
 
-## UX flow
+### `RP-001`: Explicit operator consent (`dirty` rows only) — untouched panel writes nothing
 
-The pricing panel lives inside the receiving flow implemented by `frontend/static/script/js/modules/js/receiving_add.js`.
+- **Status:** `verified`
+- **Requirement:** Opening or ignoring the pricing panel writes no prices; only rows explicitly edited or accepted by the operator enter `price_updates`.
+- **Acceptance criteria:**
+  - A row becomes `dirty` only on manual edit, clicking its suggestion link, or clicking the panel-level apply-suggestions action.
+  - Dirty rows survive line rebuilds keyed by item id so quantity edits do not discard decisions.
+- **Verification:** `tests/receiving-pricing.test.js`
 
-1. Operator adds receiving lines.
-2. Operator opens the pricing panel. Merely opening it writes nothing.
-3. The panel loads current item data. Items in a variant family are expanded to family rows where applicable; the row actually being received carries quantity/cost and sibling rows start with their own catalog values.
-4. Default margin/mode come from general settings:
-   - `receiving_default_margin` — blank means no automatic margin percentage;
-   - `receiving_margin_mode` — `margin` or `markup`.
-5. Suggestions are links, not writes.
-6. A row becomes `dirty` only through explicit operator action:
-   - editing its selling/MRP input;
-   - clicking that row's suggestion;
-   - clicking the panel-level apply-suggestions action.
-7. On save, only dirty rows enter `price_updates`. The live inputs are read one final time before constructing the payload.
-8. The ordinary receiving payload is submitted with `price_updates` attached.
+### `RP-002`: Single shared margin/markup arithmetic between server and browser
 
-The panel also has a nonblocking GST threshold hint: when an HSN-carrying item's edited selling price crosses a curated price threshold, it warns that the item's tax rate may need review. It never changes tax.
+- **Status:** `verified`
+- **Requirement:** Client and server execute the exact same `api/src/helpers/margin-pricing.js` file verbatim so suggestions never drift.
+- **Acceptance criteria:**
+  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; results round to 2 decimals.
+  - Zero or negative cost returns `null` (no suggestion, never zero).
+- **Verification:** `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`
 
-## Shared pricing arithmetic
+### `RP-003`: Blank MRP means "not decided" and never overwrites existing MRP with zero
 
-`api/src/helpers/margin-pricing.js` is the single implementation. The frontend ships the same file verbatim through the asset map rather than reimplementing the formulas.
+- **Status:** `verified`
+- **Requirement:** Omitting or leaving MRP blank in a pricing row preserves the item's existing MRP rather than writing `0`.
+- **Acceptance criteria:**
+  - Blank MRP is omitted from `price_updates` and untouched by `applyReceivingPrice`.
+- **Verification:** `tests/receiving-pricing.test.js`, `api/tests/receiving-pricing.integration.cjs`
 
-Exact formulas:
+### `RP-004`: Before-write MRP cap validation (`selling_price <= mrp_price`) and detached PO-line guard
 
-```text
-margin mode  selling = cost / (1 - margin/100)   margin is percent OF selling
-markup mode  selling = cost * (1 + margin/100)   margin is percent ON cost
-```
+- **Status:** `verified`
+- **Requirement:** Server validates `price_updates` against live catalog records before writing stock: selling above MRP blocks the whole save, and PO receivings refuse price updates for zero-quantity/deferred lines.
+- **Acceptance criteria:**
+  - Merged `selling_price > mrp_price` rejects the save before any receiving or item write.
+  - When `source_po_id` is set, every `price_updates` item must have `quantity > 0` on the submitted receiving or the save is refused.
+- **Verification:** `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`
 
-Behavior:
+### `RP-005`: After-write per-row price apply with honest `price_results` reporting and `Receiving` history
 
-- zero/negative cost returns `null` — no basis for a suggestion;
-- margin percentage must be finite and nonnegative;
-- margin mode at or above 100% is invalid;
-- results are rounded to two decimals;
-- no positive cost means no suggestion, not a zero price.
+- **Status:** `verified`
+- **Requirement:** Validated price updates apply per row after the receiving write via `item.repository.applyReceivingPrice`, logging `Receiving` price history and returning per-row `price_results` including any race/hold refusals.
+- **Acceptance criteria:**
+  - Each row in `price_results` reports `{ item_id, item_name, applied, held, message }`.
+  - A late price hold or race is reported honestly without silently dropping it.
+- **Verification:** `api/tests/receiving-pricing.integration.cjs`
 
-The helper also knows both price-rule violations (`exceeds_mrp`, `below_cost`), but the receiving validation/apply path specifically blocks `exceeds_mrp`. Do not infer that every helper rule is automatically a receiving blocker; read the caller.
+### `RP-006`: Permission gate (receiving write + item write for prices) and branch isolation
 
-## Request shape
+- **Status:** `implemented`
+- **Requirement:** Bare receiving requires receiving write; a non-empty `price_updates` array additionally requires item write (HTTP 403 otherwise) and must only update items accessible to the active branch.
+- **Acceptance criteria:**
+  - Non-empty `price_updates` without item write returns 403 (`Updating item prices requires item write permission`).
+  - Foreign-branch items cannot be updated even when `branch_access` is empty/missing. _(Not yet met: legacy items with empty `branch_access` bypass the current check; see §5.5.)_
+- **Verification:** `api/tests/receiving-pricing.integration.cjs` (branch-isolation hardening for legacy items open)
 
-`price_updates` is an optional array on the ordinary receiving create/update payload:
+### `RP-007`: Receiving quantity realism and purchase-order over-receive guards
 
-```json
-{
-  "supplier_name": "ABC Traders",
-  "source_po_id": "665f…",
-  "items": [
-    {
-      "item_id": "665f0d…",
-      "item_name": "Shirt 42 Navy",
-      "item_quantity": "12",
-      "purchase_unit_cost": 20
-    }
-  ],
-  "price_updates": [
-    {
-      "item_id": "665f0d…",
-      "selling_price": 32.5,
-      "mrp_price": 35
-    }
-  ]
-}
-```
+- **Status:** `verified`
+- **Requirement:** Receiving creation rejects malformed/negative quantities and refuses positive PO receiving quantities exceeding the PO's remaining outstanding quantity.
+- **Acceptance criteria:**
+  - Blank, nonfinite, or negative quantity fails before write (`Enter a valid non-negative quantity.`).
+  - Over-receiving a PO line fails before write naming the attempted quantity, item name, and allowed outstanding quantity.
+- **Verification:** `api/tests/qa-round5-guards.integration.cjs`
 
-Important exact details:
+### `RP-008`: Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults
 
-- fields are `selling_price` and `mrp_price`, not `new_*`;
-- there is no barcode key in the pricing row contract;
-- `mrp_price` may be omitted. Blank MRP is never written;
-- rows are capped at 500;
-- unrelated keys are discarded by `cleanRows`.
+- **Status:** `verified`
+- **Requirement:** Crossing a curated HSN price threshold shows a non-blocking tax-review warning (never changing tax), and default margin/mode live in Inventory Settings (not a Features card).
+- **Acceptance criteria:**
+  - Crossing a curated threshold displays a warning without mutating tax fields.
+  - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) persist on `branches` with presence-gated writes.
+- **Verification:** `tests/receiving-pricing-threshold.test.js`, `tests/receiving-pricing.test.js`
 
-## Server validation semantics
+## 3. Non-goals
 
-`api/src/services/receiving-pricing.js` exposes two phases.
+- Stock receiving and price updates are **not** wrapped in a single multi-collection database transaction; validation runs before write and apply runs after write with explicit `price_results`.
+- Receiving pricing does **not** clear an existing MRP when MRP is left blank.
+- Receiving pricing does **not** automatically alter item tax rates when an HSN threshold is crossed.
+- The margin helper does **not** implement tax-inclusive price cascades, psychological rounding, or supplier-specific pricing rules.
 
-### `validate()`
+## 4. Open questions
 
-Runs before the receiving or item write. It:
+1. **Legacy branch-scoping hole (`RP-006`):** Add a branch predicate to `applyReceivingPrice` and tighten `receiving-pricing.validate()` for items with empty `branch_access`.
+2. **Large-receipt lookup batching:** The browser currently issues per-line item lookups plus variant-family lookups; should this batch into a single bulk lookup endpoint?
 
-1. verifies `price_updates`, when present, is an array;
-2. validates each `item_id` as an ObjectId;
-3. loads the live item in the current license;
-4. checks branch availability when branch data exists: if the item has non-empty `branch_access`, the active branch must be in it or match `branch_id`;
-5. parses present `selling_price`/`mrp_price` as finite nonnegative numbers and rounds to two decimals;
-6. ignores a row that carries no decided fields;
-7. evaluates the merged item + update for the MRP cap. Selling above MRP is a blocking error for the whole save.
+---
 
-This validation deliberately uses live catalog data; the browser is not authoritative.
+## 5. As-built reference
 
-### Purchase-order detached-line guard
+_Everything below describes the currently implemented behavior on this branch._
 
-Before validation is used, `receiving.model.js` applies a PO-specific guard: when `source_po_id` exists, every `price_updates` row must name an item whose receiving line has quantity greater than zero. A zero-quantity/deferred line is not being received now and cannot carry a price decision in this write. The whole save is refused with:
+### 5.1 UX flow
 
-```text
-Price updates can only be saved for purchase-order lines being received now.
-```
+Implemented in `frontend/static/script/js/modules/js/receiving_add.js` (also refined in round 6 `51f7cbfd` for receive layout). Opening the pricing panel loads live item data (expanding variant families where applicable), reads `receiving_default_margin` and `receiving_margin_mode`, and tracks `dirty` rows explicitly. On save, only `dirty` rows enter `price_updates` on the ordinary receiving payload.
 
-This is a binding to positive-quantity lines in the submitted receiving. It is not a full independent proof that every item belongs to the original purchase-order document; do not overstate it.
+### 5.2 Request and response contract
 
-### `apply()`
-
-Runs after the receiving write. Each validated row goes through `item.repository.applyReceivingPrice`, which:
-
-- re-fetches the item in the license;
-- revalidates finite nonnegative values;
-- re-checks merged MRP cap;
-- enforces the selling-price hold/write guard;
-- writes only the decided fields;
-- writes price history/change log entries with process `Receiving`;
-- nudges sync.
-
-Apply is best-effort per row **after** validation passed. Individual refusals are collected and returned, not silently dropped. They do not roll back the receiving write.
-
-Success data therefore includes:
+Optional `price_updates` array (max 500 rows) on receiving create/update:
 
 ```json
-{
-  "receiving_id": "665f…",
-  "receiving_status": "Open",
-  "price_results": [
-    {
-      "item_id": "665f0d…",
-      "item_name": "Shirt 42 Navy",
-      "applied": true,
-      "held": false,
-      "message": "Price updated"
-    }
-  ]
-}
+"price_updates": [
+  { "item_id": "665f0d…", "selling_price": 32.5, "mrp_price": 35 }
+]
 ```
 
-or, for an update, `{ modified, price_results }`.
+Fields are `selling_price` and optional `mrp_price` (rounded to 2 decimals; unrelated keys stripped by `cleanRows`). Response adds `price_results: [{ item_id, item_name, applied, held, message }]`.
 
-## Quantity and over-receive guards
+### 5.3 Validation, guards, and apply phases
 
-Round-5 QA added guards in the same receiving write path:
+- `receiving.model.js` enforces quantity validation (`Enter a valid non-negative quantity.`), PO over-receive guard (`Cannot receive <qty> of <name> - only <allowed> is outstanding on this purchase order...`), and detached PO-line guard (`Price updates can only be saved for purchase-order lines being received now.`).
+- `receiving-pricing.validate()` checks array shape, ObjectIds, live license items, branch availability (when `branch_access` non-empty), finite nonnegative numbers, and merged `selling_price <= mrp_price`.
+- `receiving-pricing.apply()` runs post-write through `item.repository.applyReceivingPrice`, re-checking MRP cap and price-hold guards, writing decided fields, logging `Receiving` price history, and nudging sync.
 
-- malformed, blank, nonfinite or negative line quantity → refusal before write with `Enter a valid non-negative quantity.`;
-- positive quantity on a purchase-order receiving may not exceed outstanding quantity on that PO;
-- exact over-receive error shape:
+### 5.4 Permissions, settings, and sync classification
 
-```text
-Cannot receive <qty> of <name> - only <allowed> is outstanding on this purchase order. Correct the quantity or cancel the remainder.
-```
+- Bare receiving: receiving write. Non-empty `price_updates`: also requires item write (403 otherwise).
+- Settings on `branches` (`global` lane): `receiving_default_margin`, `receiving_margin_mode`.
+- No new collection: `items`, `price_history`, and `receivings` use their existing `branch` lanes.
 
-Existing partial receivings reduce what remains outstanding. Editing an existing receiving keeps its own update rules; the over-receive guard shown here is for the create path.
+### 5.5 Known limitations
 
-## Permission model
+- Non-transactional across `receivings` and `items`.
+- Legacy items with missing/empty `branch_access` bypass branch checking in `validate()` and `applyReceivingPrice` (`RP-006`).
+- PO-line guard binds to positive-quantity submitted receiving lines rather than re-verifying against the original PO snapshot independently.
+- `below_cost` exists in `margin-pricing.js`, but receiving validation blocks only `exceeds_mrp`.
 
-Create/update first require normal receiving write permission. If the request has a non-empty `price_updates` array, `api/src/controllers/receivings.controller.js` additionally requires item write and returns 403 otherwise:
+### 5.6 Tests
 
-```text
-Updating item prices requires item write permission
-```
-
-A bare receiving remains available to receiving-only staff. Client visibility is convenience only; server permission is authoritative.
-
-## Error behavior
-
-- malformed `price_updates` → refusal before receiving write;
-- invalid/nonnegative price violation → refusal before receiving write;
-- selling above MRP → refusal before receiving write;
-- detached/zero-quantity PO price row → refusal before receiving write;
-- negative/nonfinite quantity → refusal before receiving write;
-- over-receive → refusal before receiving write;
-- item write permission missing → 403 before write;
-- a price hold or race discovered during `apply()` → receiving remains written and the row is reported in `price_results` with `held`/`message`.
-
-Do not describe the whole stock+price operation as transactionally atomic. Validation is before-write, but apply happens after the receiving write by design.
-
-## Data model impact
-
-No new collection exists.
-
-- `price_updates` is request-only operational input.
-- Resulting item prices are ordinary fields on `items` and sync through the existing `items` branch lane.
-- Price/history records use existing history lanes (`price_history` / item change logging behavior).
-- Receiving documents remain ordinary `receivings` branch-lane records.
-
-## Settings
-
-The receiving settings tab in Inventory/Settings carries:
-
-- `receiving_default_margin` — blank means operator chooses;
-- `receiving_margin_mode` — `margin` or `markup`.
-
-These are module settings, not Features-card controls. Server-side setting normalization caps margin input to 0-999 and normalizes mode.
-
-## Edge cases pinned by QA loops
-
-- Blank MRP is omitted rather than written as zero.
-- Clicking/apply-all is explicit consent; merely displaying a suggestion is not.
-- Dirty rows survive line rebuilds keyed by item so quantity edits do not erase decisions.
-- Variant-family rows may be shown even when only one family member is being received; zero-quantity family members still require deliberate operator decisions and are subject to PO-line rules.
-- GST threshold crossing is a warning only.
-- The client/server margin arithmetic must not drift; this is why the helper file is shared verbatim.
-- Validation-before-write prevents an over-MRP price and its receiving from disagreeing about which happened.
-- Apply-after-write is honest about races through `price_results`.
-
-## Known limitations
-
-- Not transactionally atomic across receivings and items.
-- Branch enforcement is incomplete for malformed/legacy items. Validation checks branch access only inside a non-empty `branch_access` guard, and `applyReceivingPrice` loads by `_id` + license without a branch predicate. A foreign-branch item with missing/empty `branch_access` can therefore slip through in current code. This is unresolved round-4 debt.
-- Price rows bind to positive-quantity submitted receiving lines, but the implementation does not independently verify every updated item against the original purchase-order line snapshot beyond that check.
-- The pricing engine handles simple margin/markup only. It does not implement tax-inclusive price cascades, psychological price points, supplier-specific rules or automatic tax changes.
-- `below_cost` exists in the shared rule helper but receiving validation blocks only the MRP violation; below-cost behavior may instead interact with selling-price hold/bulk tooling depending on the path. Document actual caller behavior when changing it.
-
-## Tests
-
-- `api/tests/receiving-pricing.integration.cjs` — validation-before-write, MRP cap, permissions, apply-after-write and result reporting.
-- `api/tests/qa-round5-guards.integration.cjs` — negative quantities, realistic quantities, over-receive and detached price-update guards.
-- `tests/receiving-pricing.test.js` — shipped DOM behavior: collapsed/untouched writes nothing, suggestions, dirty rows, blank MRP omission and settings.
+- `api/tests/receiving-pricing.integration.cjs` — validation-before-write, MRP cap, permissions, apply-after-write, result reporting.
+- `api/tests/qa-round5-guards.integration.cjs` — negative/realistic quantities, over-receive, detached price-update guards.
+- `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, dirty rows, blank MRP omission, settings.
 - `tests/receiving-pricing-threshold.test.js` — HSN threshold warning behavior.
+- `tests/intake-ux-integration.test.js` — round-6 receive layout checks.
