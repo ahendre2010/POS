@@ -134,7 +134,8 @@
             /* Verticals expand to subcategories; each subcategory expands to
                the item types it would seed - name, HSN hint, GST rule. At
                most one vertical-level SKU suggestion is shown as advice;
-               scheme ownership and editing live in the SKU schemes tab above.
+               scheme ownership and editing arrive with the later sku-schemes
+               port - until then the suggestion is reference text only.
                Native details/
                summary keeps the disclosure keyboard-operable and
                presentational: the checkbox is still the only thing the seed

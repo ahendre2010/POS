@@ -61,7 +61,11 @@ async function catalogMenu(req, res) {
       const rows = await req.db
         .collection('item_types')
         .find(
-          { ...wall, subcategory_id: { $exists: true, $ne: '' }, del_status: { $nin: [1, '1', true] } },
+          {
+            ...wall,
+            subcategory_id: { $exists: true, $ne: '' },
+            del_status: { $nin: [1, '1', true] },
+          },
           { projection: { name: 1, subcategory_id: 1 } }
         )
         .toArray();
@@ -83,13 +87,24 @@ async function catalogMenu(req, res) {
         .collection('item_types')
         .find({ ...wall, del_status: { $nin: [1, '1', true] } }, { projection: { name: 1 } })
         .toArray();
-      const branchNames = new Set((allTypeRows || []).map((r) => String(r.name || '').trim().toLowerCase()));
+      const branchNames = new Set(
+        (allTypeRows || []).map((r) =>
+          String(r.name || '')
+            .trim()
+            .toLowerCase()
+        )
+      );
       for (const vertical of menu.verticals) {
         for (const sub of vertical.subcategories) {
           sub.seeded = seededSet.has(sub.id);
           if (sub.seeded) {
             const missing = (sub.itemTypes || []).filter(
-              (t) => !branchNames.has(String(t.name || '').trim().toLowerCase())
+              (t) =>
+                !branchNames.has(
+                  String(t.name || '')
+                    .trim()
+                    .toLowerCase()
+                )
             );
             sub.newTypeCount = missing.length;
             sub.newTypesAvailable = missing.length > 0;
@@ -132,13 +147,17 @@ async function seedCatalog(req, res) {
  * "Bralette X" never counts against "Bra".
  */
 function typeNamePattern(typeName) {
-  const escaped = String(typeName || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = String(typeName || '')
+    .trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return escaped ? new RegExp(`^${escaped}(?=[\\s\\-/]|$)`, 'i') : null;
 }
 
 function itemReferencesType(item, type) {
   const id = String(type._id);
-  const name = String(type.name || '').trim().toLowerCase();
+  const name = String(type.name || '')
+    .trim()
+    .toLowerCase();
   for (const field of ['item_type', 'item_type_id']) {
     const value = item[field];
     if (value == null || value === '') continue;
@@ -182,7 +201,23 @@ async function itemTypes(req, res) {
   if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
   const rows = await db
     .collection('item_types')
-    .find({ ...wall, del_status: { $nin: [1, '1', true] } }, { projection: { name: 1, code: 1, variant_fields: 1, sizes: 1, hsn: 1, gst_rule: 1, sku_scheme: 1, subcategory_id: 1, subcategory_label: 1, categories: 1 } })
+    .find(
+      { ...wall, del_status: { $nin: [1, '1', true] } },
+      {
+        projection: {
+          name: 1,
+          code: 1,
+          variant_fields: 1,
+          sizes: 1,
+          hsn: 1,
+          gst_rule: 1,
+          sku_scheme: 1,
+          subcategory_id: 1,
+          subcategory_label: 1,
+          categories: 1,
+        },
+      }
+    )
     .sort({ name: 1 })
     .limit(500)
     .toArray();
@@ -207,7 +242,12 @@ async function itemTypes(req, res) {
        fallback virtually; the first actual generation still owns creating the
        persistent scheme under its write lock. */
     if (!schemes.some((scheme) => !scheme.item_type && !scheme.subcategory_id)) {
-      schemes.push({ item_type: null, subcategory_id: null, template: skuSchemesService.defaultTemplate(), active: true });
+      schemes.push({
+        item_type: null,
+        subcategory_id: null,
+        template: skuSchemesService.defaultTemplate(),
+        active: true,
+      });
     }
     effective = skuSchemesService.effectiveTemplates(rows, schemes);
   } else {
@@ -215,10 +255,12 @@ async function itemTypes(req, res) {
        type presents the catalog default template virtually as the business
        default. Nothing is written. */
     const fallback = businessCatalog.catalog().defaultSkuScheme || '';
-    effective = new Map(rows.map((row) => [
-      String(row._id),
-      { item_type: null, subcategory_id: null, template: fallback, active: true },
-    ]));
+    effective = new Map(
+      rows.map((row) => [
+        String(row._id),
+        { item_type: null, subcategory_id: null, template: fallback, active: true },
+      ])
+    );
   }
   const fieldsInScheme = (template) => {
     const fields = [];
@@ -227,20 +269,29 @@ async function itemTypes(req, res) {
     }
     return fields;
   };
-  return ok(res, rows.map((r) => {
-    const scheme = effective.get(String(r._id));
-    const template = scheme ? scheme.template : '';
-    const variantFields = Array.isArray(r.variant_fields) ? r.variant_fields : [];
-    const attributeFields = [...new Set([...fieldsInScheme(template), ...variantFields])];
-    return {
-      ...r,
-      _id: String(r._id),
-      sku_scheme: template,
-      sku_scheme_scope: scheme ? (scheme.item_type ? 'item-type' : scheme.subcategory_id ? 'subcategory' : 'default') : '',
-      attribute_fields: attributeFields,
-      usage_count: usageCounts.get(String(r._id)) || 0,
-    };
-  }));
+  return ok(
+    res,
+    rows.map((r) => {
+      const scheme = effective.get(String(r._id));
+      const template = scheme ? scheme.template : '';
+      const variantFields = Array.isArray(r.variant_fields) ? r.variant_fields : [];
+      const attributeFields = [...new Set([...fieldsInScheme(template), ...variantFields])];
+      return {
+        ...r,
+        _id: String(r._id),
+        sku_scheme: template,
+        sku_scheme_scope: scheme
+          ? scheme.item_type
+            ? 'item-type'
+            : scheme.subcategory_id
+              ? 'subcategory'
+              : 'default'
+          : '',
+        attribute_fields: attributeFields,
+        usage_count: usageCounts.get(String(r._id)) || 0,
+      };
+    })
+  );
 }
 
 /*
@@ -288,14 +339,18 @@ async function deleteItemType(req, res) {
             'Move or delete those items first - an in-use type is never removed.',
         };
       }
-      await db.collection('item_types').updateOne(
-        { _id: id },
-        { $set: { del_status: 1, deleted_date: new Date(), deleted_by: ctx.userName || '' } }
-      );
-      const override = await db.collection('sku_schemes').updateMany(
-        { ...wall, item_type: String(id), active: { $ne: false } },
-        { $set: { active: false, updated_date: new Date(), deactivated_by: 'item-type-delete' } }
-      );
+      await db
+        .collection('item_types')
+        .updateOne(
+          { _id: id },
+          { $set: { del_status: 1, deleted_date: new Date(), deleted_by: ctx.userName || '' } }
+        );
+      const override = await db
+        .collection('sku_schemes')
+        .updateMany(
+          { ...wall, item_type: String(id), active: { $ne: false } },
+          { $set: { active: false, updated_date: new Date(), deactivated_by: 'item-type-delete' } }
+        );
       return {
         status: 200,
         removed: { _id: String(type._id), name: type.name || '', usage_count: 0 },

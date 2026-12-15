@@ -84,7 +84,10 @@ function selectedSubcategories(ids) {
   return out;
 }
 
-const norm = (s) => String(s || '').trim().toLowerCase();
+const norm = (s) =>
+  String(s || '')
+    .trim()
+    .toLowerCase();
 
 /* Case-insensitive exact-name lookup inside one branch - the idempotency key
    for everything the seed creates. */
@@ -194,7 +197,8 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
      benchmark warns against. */
   const variantValues = new Map();
   const usesColour = subs.some((s) =>
-    (s.itemTypes || []).some((t) => (t.variantFields || []).includes('colour')));
+    (s.itemTypes || []).some((t) => (t.variantFields || []).includes('colour'))
+  );
   const sizeSet = new Set();
   for (const s of subs) {
     for (const t of s.itemTypes || []) {
@@ -209,20 +213,24 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
     const found = await findByName(variantsCol, wall, label);
     /* Colour values come from the catalog master list; size values were
        collected per type; other fields start empty and grow in use. */
-    const seeded = label === 'Colour'
-      ? cat.colourMaster.map((c) => c.name)
-      : [...values];
+    const seeded = label === 'Colour' ? cat.colourMaster.map((c) => c.name) : [...values];
     if (found) {
       const have = new Set((found.fields || []).map((f) => norm(f.name)));
       const additions = seeded.filter((v) => !have.has(norm(v)));
       if (additions.length) {
         await variantsCol.updateOne(
           { _id: found._id },
-          { $push: { fields: { $each: additions.map((name) => ({ name })) } }, $set: { updated_date: new Date() } }
+          {
+            $push: { fields: { $each: additions.map((name) => ({ name })) } },
+            $set: { updated_date: new Date() },
+          }
         );
       }
       result.variants.existing += 1;
-      result.variants.names.push({ name: label, status: additions.length ? 'extended' : 'existing' });
+      result.variants.names.push({
+        name: label,
+        status: additions.length ? 'extended' : 'existing',
+      });
       continue;
     }
     await variantsCol.insertOne({
