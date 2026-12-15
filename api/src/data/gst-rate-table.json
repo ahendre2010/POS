@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "caveat": "Curated retail rate table. Rates change by notification; the shop's CA confirms the applicable rate. Sources cite the operative notification entries.",
+  "rules": [
+    {
+      "id": "apparel-threshold",
+      "match": {
+        "chapters": [
+          "61",
+          "62"
+        ]
+      },
+      "thresholdSaleValue": 2500,
+      "lowRate": 5,
+      "highRate": 18,
+      "thresholdBasis": "per piece",
+      "effectiveFrom": "2025-09-22",
+      "priorLowRate": 5,
+      "priorHighRate": 12,
+      "priorThresholdSaleValue": 1000,
+      "source": "Notification 9/2025-CT(Rate) Schedule I S.No. 388 / Schedule II S.No. 197",
+      "description": "Articles of apparel and clothing accessories, knitted/crocheted (61) or not (62)"
+    },
+    {
+      "id": "made-up-textiles-threshold",
+      "match": {
+        "chapters": [
+          "63"
+        ],
+        "excludeHeadings": [
+          "63053200",
+          "63053300",
+          "6309"
+        ]
+      },
+      "thresholdSaleValue": 2500,
+      "lowRate": 5,
+      "highRate": 18,
+      "thresholdBasis": "per piece",
+      "effectiveFrom": "2025-09-22",
+      "priorLowRate": 5,
+      "priorHighRate": 12,
+      "priorThresholdSaleValue": 1000,
+      "source": "Notification 9/2025-CT(Rate) Schedule I / Schedule II",
+      "description": "Other made-up textile articles, sets"
+    },
+    {
+      "id": "footwear-threshold",
+      "match": {
+        "chapters": [
+          "64"
+        ]
+      },
+      "thresholdSaleValue": 2500,
+      "lowRate": 5,
+      "highRate": 18,
+      "thresholdBasis": "per pair",
+      "effectiveFrom": "2025-09-22",
+      "priorLowRate": 5,
+      "priorHighRate": 12,
+      "priorThresholdSaleValue": 1000,
+      "source": "Notification 9/2025-CT(Rate); footwear threshold raised from Rs.1000 to Rs.2500 per pair",
+      "description": "Footwear, gaiters and the like"
+    },
+    {
+      "id": "textiles-fabric-5",
+      "match": {
+        "chapters": [
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60"
+        ]
+      },
+      "rate": 5,
+      "effectiveFrom": "2025-09-22",
+      "source": "Notification 9/2025-CT(Rate) Schedule I; manmade fibre/yarn inversion corrected to 5%",
+      "description": "Silk, wool, cotton, other fibres, yarns and woven/knitted fabrics"
+    },
+    {
+      "id": "precious-jewellery-3",
+      "match": {
+        "headings": [
+          "7113",
+          "7114"
+        ]
+      },
+      "rate": 3,
+      "effectiveFrom": "2017-07-01",
+      "source": "Notification 1/2017-CT(Rate) Schedule III (unchanged by 9/2025)",
+      "description": "Articles of jewellery and goldsmiths'/silversmiths' wares of precious metal"
+    },
+    {
+      "id": "imitation-jewellery-5",
+      "match": {
+        "headings": [
+          "7117"
+        ]
+      },
+      "rate": 5,
+      "effectiveFrom": "2025-09-22",
+      "uncertain": true,
+      "source": "Verify against current notification; imitation jewellery moved in GST 2.0 rationalisation",
+      "description": "Imitation jewellery"
+    },
+    {
+      "id": "electronics-18",
+      "match": {
+        "chapters": [
+          "84",
+          "85"
+        ]
+      },
+      "rate": 18,
+      "effectiveFrom": "2025-09-22",
+      "source": "Notification 9/2025-CT(Rate) Schedule II; consumer durables moved 28% -> 18%",
+      "description": "Machinery, computers, mobiles, electronics and appliances"
+    },
+    {
+      "id": "toiletries-5",
+      "match": {
+        "headings": [
+          "3305",
+          "3401",
+          "3402",
+          "960321"
+        ],
+        "extraHeadings": [
+          "330610",
+          "330620"
+        ]
+      },
+      "rate": 5,
+      "effectiveFrom": "2025-09-22",
+      "source": "Notification 9/2025-CT(Rate) Schedule I; hair oil, soaps, shampoos, toothpaste, toothbrushes",
+      "description": "Hair oil, toilet soap, shampoos, toothpaste, toothbrushes"
+    },
+    {
+      "id": "cosmetics-18",
+      "match": {
+        "chapters": [
+          "33"
+        ]
+      },
+      "rate": 18,
+      "effectiveFrom": "2025-09-22",
+      "source": "Notification 9/2025-CT(Rate) Schedule II; perfumery and cosmetics not in merit list",
+      "description": "Perfumery, cosmetics and toilet preparations not in the merit list"
+    },
+    {
+      "id": "food-staples-0",
+      "match": {
+        "chapters": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "11"
+        ]
+      },
+      "rate": 0,
+      "uncertain": true,
+      "effectiveFrom": "2017-07-01",
+      "source": "Unbranded fresh staples largely exempt; branded/packaged variants often 5%. Verify per heading.",
+      "description": "Fresh/unbranded staple foods (exemption depends on branding and packing)"
+    },
+    {
+      "id": "packaged-food-5",
+      "match": {
+        "chapters": [
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21"
+        ]
+      },
+      "rate": 5,
+      "uncertain": true,
+      "effectiveFrom": "2025-09-22",
+      "source": "Notification 9/2025-CT(Rate) Schedule I; most packaged food preparations moved to merit rate. Verify per heading.",
+      "description": "Packaged and prepared foods, sweets, namkeen, bakery"
+    },
+    {
+      "id": "household-5",
+      "match": {
+        "headings": [
+          "6911",
+          "6912",
+          "7323",
+          "8215"
+        ],
+        "chapters": []
+      },
+      "rate": 5,
+      "effectiveFrom": "2025-09-22",
+      "source": "Notification 9/2025-CT(Rate) Schedule I; tableware, kitchenware, household articles",
+      "description": "Tableware, kitchenware and household articles"
+    },
+    {
+      "id": "stationery-18",
+      "match": {
+        "chapters": [
+          "96"
+        ]
+      },
+      "rate": 18,
+      "uncertain": true,
+      "effectiveFrom": "2025-09-22",
+      "source": "Verify per heading; stationery headings are split across rate entries",
+      "description": "Miscellaneous manufactured articles incl. stationery"
+    },
+    {
+      "id": "standard-18",
+      "rate": 18,
+      "effectiveFrom": "2025-09-22",
+      "source": "Notification 9/2025-CT(Rate) Schedule II; residual standard rate under GST 2.0",
+      "description": "Standard rate goods not otherwise specified",
+      "match": {
+        "chapters": []
+      },
+      "namedOnly": true
+    }
+  ],
+  "demeritRate": 40,
+  "fallback": null
+}
