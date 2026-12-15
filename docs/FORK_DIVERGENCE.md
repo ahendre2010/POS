@@ -7,6 +7,7 @@ This document is the inventory of upstream files modified by the inventory-onboa
 - Upstream fork point used here: `389484f70` (`upstream/main` at the time this branch was reviewed).
 - Inventory command: `git diff --name-status 389484f70..HEAD`, filtered to status `M`.
 - Count at review time: **167 modified upstream files**. Files newly added by the fork (services, tests, `frontend/setup.html`, this document, and `api/src/routes/sku-schemes.routes.js`) are not listed because they do not create upstream rebase conflicts.
+- Later documentation work additionally modifies `docs/ARCHITECTURE.md`; it is listed below even though it postdates that review-time count.
 - `frontend/public` is ignored upstream and has **zero tracked files** on this branch, matching upstream exactly; no hashed build artifact is part of the divergence.
 
 A one-line reason is intentionally terse. It answers “why does the fork need to touch this upstream file?”, not the whole design; feature documentation and tests carry the detail.
@@ -17,6 +18,7 @@ Generated output is separated here because it is large but mechanical.
 - `README.md` — Update the generated REST endpoint counts after the new intake, HSN, setup and wizard routes.
 - `docs/API.md` — Regenerate the route reference for the new endpoints and their source route modules.
 - `docs/openapi.json` — Regenerate the machine-readable OpenAPI path catalog alongside docs/API.md.
+- `docs/ARCHITECTURE.md` — Rewritten on the documentation branch as the owner-facing map of the fork-added onboarding architecture, while preserving the upstream local-first constraints that still apply.
 
 ## Translation catalogs and translation policy
 
