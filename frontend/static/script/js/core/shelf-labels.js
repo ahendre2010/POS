@@ -455,7 +455,14 @@
             var excluded = state.injected && e.excluded;
             var row = $('<div class="sl-product-row">').toggleClass('sl-product-excluded', excluded), checked = $('<input type="checkbox">').prop('checked', e.selected).prop('disabled', excluded).attr('aria-label', t('lang_select', 'Select') + ' ' + e.item.name);
             checked.attr('id', 'sl-product-select-' + index);
-            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); /* the barcodeless warning and its generation escape live in the row render - a selection change is exactly what arms or disarms them */ renderRows(); });
+            /* Selection must never re-render the rows: emptying the list
+               strips every row's handlers and swaps the nodes under the
+               operator's cursor mid-gesture, so the very next click lands on
+               a dead element. The checkbox the person toggled already shows
+               the right state natively; only the barcodeless warning and its
+               generation escape are selection-dependent, and they update in
+               place. */
+            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); renderMissingBarcodeNotice(); });
             var name = $('<label>').attr('for', checked.attr('id')).css({ margin: 0, cursor: excluded ? 'default' : 'pointer' }).text(e.item.name).append($('<small>').text(e.item.barcode_id || t('lang_sl_no_barcode', 'No barcode')));
             if (state.injected && e.quantityBasis) name.append($('<small class="sl-product-basis">').text(quantityBasisLabel(e.quantityBasis) + (excluded ? ' · ' + t('lang_sl_excluded', 'Excluded') : '')));
             if (e.sourceRow) name.append($('<small class="sl-product-basis">').text(sourceRowLabel(e.sourceRow)));
@@ -476,6 +483,13 @@
             row.append(checked, name, $('<div class="sl-product-price">').text(money), copies); body.append(row);
         });
         if (!current.length) body.append($('<div class="sl-empty">').text(state.loading ? t('lang_sl_loading_products', 'Loading products…') : t('lang_sl_no_matches', 'No matching products.')));
+        renderMissingBarcodeNotice();
+        $('#sl-listed').text(state.productPage + ' / ' + state.totalPages + ' · ' + state.total + ' ' + t('lang_sl_products_count', 'products'));
+        $('#sl-product-prev').prop('disabled', state.loading || state.productPage <= 1); $('#sl-product-next').prop('disabled', state.loading || state.productPage >= state.totalPages);
+        $('#sl-product-note').text(state.injected ? t('lang_sl_injected_note', 'This selection was supplied by the calling workflow. Rows without barcodes are excluded and cannot be selected here.') : t('lang_sl_none_automatic', 'Click a product row or checkbox to select or deselect it.'));
+        refresh();
+    }
+    function renderMissingBarcodeNotice() {
         /* Barcodeless rows surface wherever they bite: an injected selection
            excludes them outright, while a hand-picked row stays selectable
            (a text-only label is a legitimate print) but must not silently
@@ -506,10 +520,6 @@
             generateButton.on('click', function () { generateMissingBarcodes(missing); });
             missingHost.append(generateButton, $('<span>').text(' ' + t('lang_sl_generate_barcodes_hint', 'Internal barcodes are written onto the products so every future print and scan finds them.')));
         }
-        $('#sl-listed').text(state.productPage + ' / ' + state.totalPages + ' · ' + state.total + ' ' + t('lang_sl_products_count', 'products'));
-        $('#sl-product-prev').prop('disabled', state.loading || state.productPage <= 1); $('#sl-product-next').prop('disabled', state.loading || state.productPage >= state.totalPages);
-        $('#sl-product-note').text(state.injected ? t('lang_sl_injected_note', 'This selection was supplied by the calling workflow. Rows without barcodes are excluded and cannot be selected here.') : t('lang_sl_none_automatic', 'Click a product row or checkbox to select or deselect it.'));
-        refresh();
     }
     function request(params) {
         return new Promise(function (resolve, reject) {
