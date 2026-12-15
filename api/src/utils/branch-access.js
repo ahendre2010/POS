@@ -3,6 +3,12 @@ const accountAuthority = require('./account-authority');
 const { ObjectId } = require('mongodb');
 const fail = (message, status = 422) => {
   const e = new Error(message);
+  /* The central errorHandler keys on statusCode/isOperational - without
+     them a validation refusal (the SKU template needs exactly one {seq:n},
+     say) reached the client as an opaque HTTP 500, and the UI fell back to
+     its generic toast while the precise reason sat unread in the body. */
+  e.statusCode = status;
+  e.isOperational = true;
   e.status = status;
   throw e;
 };

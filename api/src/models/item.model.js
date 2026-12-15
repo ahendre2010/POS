@@ -17,8 +17,10 @@ const itemSchema = new mongoose.Schema(
     },
     barcode_id: String,
     sku: String,
-    /* Generated and operator-supplied identifiers stay distinguishable after
-       the item synchronizes. */
+    /* Reviewed intake provenance/idempotency. Generated and operator-supplied
+       identifiers stay distinguishable after the item synchronizes. */
+    intake_batch_id: String,
+    intake_row_key: String,
     identifier_provenance: { type: mongoose.Schema.Types.Mixed, default: {} },
     category_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Category' },
     category_name: { type: String, trim: true },
@@ -257,6 +259,8 @@ class ItemModel {
     translations: { type: 'Array', select: true },
     itemid: { type: 'String', select: true },
     barcode_id: { type: 'String', select: true },
+    intake_batch_id: { type: 'String', select: true },
+    intake_row_key: { type: 'String', select: true },
     identifier_provenance: { type: 'Object', select: true },
     /*
      * The GLOBAL identifier, kept apart from barcode_id on purpose.

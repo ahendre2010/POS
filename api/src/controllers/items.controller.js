@@ -2215,6 +2215,49 @@ class ItemsController extends BaseController {
   }
 
   /**
+   * Reviewed catalogue intake batch (inventory onboarding contract).
+   * The response body is the batch contract itself, not the legacy wrapper,
+   * because purchase onboarding consumes row keys and status mechanically.
+   */
+  async intakeBatch(req, res) {
+    try {
+      /* The same rule as itemsImport: the resolved permission matrix is the
+         authority. A missing or undefined grant is NOT consent - only the
+         explicit matrix answer (or an administrator) may write items. */
+      if (!this.checkPermission('item', 'write', req.user)) {
+        return this.error(res, ERROR_MESSAGES.UNAUTHORIZED, 403);
+      }
+      await this.ensureContext(req);
+      const user = req.user || {};
+      const result = await require('../services/item-intake-batches').createBatch(
+        Array.isArray(req.body?.rows) ? req.body.rows : [],
+        {
+          branchId: this.model?.branchId || null,
+          branchName: req.itemContext?.branchName || user.branch_name || '',
+          licenseId: this.model?.licenseId || null,
+          user,
+          userName: user.username || user.email || user.name || 'System',
+          userId: user._id || null,
+        },
+        {
+          batchId: req.body?.batch_id,
+          allowGeneration: true,
+        }
+      );
+      const code =
+        result.status === 'created' || result.status === 'validated'
+          ? 200
+          : result.status === 'rejected'
+            ? 400
+            : 500;
+      return res.status(code).json(result);
+    } catch (error) {
+      console.error('Error in intakeBatch:', error);
+      return this.error(res, error.message || 'Item intake batch failed', 500);
+    }
+  }
+
+  /**
    * PHP: itemsImport() - Bulk import items from CSV/Excel
    * Frontend posts to `items/itemsImport` with body { result: [...] }.
    */
