@@ -3,7 +3,7 @@
 Date: 2026-12-13. Builds on `retail-onboarding-benchmark.md` and the delivered
 `inventory-onboarding-design.md` (whose contracts — review-before-write,
 idempotency, per-batch generation consent, branch-scoped uniqueness — all
-still apply). Base branch: `feature/inventory-onboarding-integration`
+still apply). Base branch: `fork/retail-integration`
 (the already-integrated intake work), itself on upstream `main`.
 
 ## 1. Startup wizard (self-hosted first-run)

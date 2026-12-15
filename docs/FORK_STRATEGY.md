@@ -6,27 +6,33 @@ The goal is not “diverge as little as possible” in the abstract. The goal is
 
 ## 1. How changes flow
 
-Use three kinds of branches:
+The concrete branch topology on GitHub:
 
-1. **Worker branches** — `feature/*`, `fix/*`, `review/*`, `docs/*`. Small, reviewable, disposable before merge.
-2. **Integration branch** — the long-lived branch where completed workers meet and where upstream convergence is rehearsed. In the current workspace this is represented by the integration worktree/branch setup.
-3. **Fork main** — the release/default branch once pushing and publication are available.
+| Branch | Role | Lifespan |
+|---|---|---|
+| `feature/roundN-<topic>`, `fix/*` | One coherent unit of work, spec-first | Days; deleted after merge |
+| `fork/retail-integration` | The permanent accumulation line for the fork's retail customizations — where workers merge and QA runs | Long-lived, protected, never force-pushed |
+| `develop` | The fork's stable/release line | Updated only at milestones |
 
 Normal flow:
 
 ```text
-worker branch
-     │  local tests + documentation updates
+worker branch          reviewed at PR granularity — this is the human review unit
+     │  local tests + spec status flips + registry updates in the same commits
      ▼
-integration branch
-     │  broader regression pass + module/divergence registry updates
+fork/retail-integration   continuously merged, QA-verified, never diff-reviewed as a whole
+     │  milestone promotion: full QA cycle green
      ▼
-fork main              when push/release flow is unblocked
+develop                milestone merge + release tag inventory-onboarding/v<upstream>-fork.N
 ```
 
-Do not commit half-tested work directly to integration just because branches are local. Integration is the place where work should be believable.
+The operating rules that keep this humanly possible:
 
-Do not force-push a shared integration branch. If a cleaner patch stack is needed, create a fresh candidate branch and merge it only after verification.
+1. **Humans review worker PRs, never integration-vs-develop diffs.** A worker branch is one spec's worth of work — a few files of real logic, tests, spec updates, translation filler. That is reviewable in one sitting using the six questions in §9. The integration line is trusted because each piece was reviewed going in and QA verified the merge; its total diff against upstream only grows forever and measuring it tells you nothing.
+2. **Milestone promotions, not continuous sync, to `develop`.** When integration passes a full QA cycle, merge it into `develop` as one milestone whose commit message is the round summary, and tag it per §8. `develop` then reads as a short sequence of understandable milestones instead of hundreds of interleaved commits — that log is what a maintainer reads to answer "what does this fork do".
+3. **Merged branches are deleted immediately** — locally, remotely, and their worktrees removed. The workspace should contain exactly two checkouts: the pristine upstream-tracking clone and the integration checkout. Anything else is scar tissue.
+4. Do not commit half-tested work directly to integration. Integration is the place where work should be believable.
+5. Do not force-push the shared integration branch. If a cleaner patch stack is needed, create a fresh candidate branch and merge it only after verification.
 
 ## 2. The two registries are part of the code
 
