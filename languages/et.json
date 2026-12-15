@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU skeemid",
   "lang_sku_schemes_help": "Üks ettevõtte vaikemuster kehtib iga kaubatüübi kohta. Lisage alistamine ainult alamkategooriale või üksusetüübile, mis vajab tõesti teistsugust mustrit. Segmendid:{type}üksuse tüüpi kood,{brand},{colour},{size}, {seq:3} nullpolsterdatud jada ja püsitekst. Tühjad valikulised väljad, nagu Brand, jäetakse loodud SKU-st lihtsalt välja – mitte kunagi topeltkriips. Loodud väärtustes ei esine kunagi tähti O ja I, seega ei aeta prinditud silti kunagi segi numbritega 0 ja 1. 16 tähemärki on tihedate vöötkoodisiltide otsimise juhised, mitte range piirang: pikemad SKU-d genereerivad, salvestavad ja müüvad ikkagi. Pikad kombinatsioonid lühendatakse automaatselt ja müügiotsing leiab alati kaubad nime ja vöötkoodi järgi mõlemal juhul.",
   "lang_sku_schemes_load_failed": "SKU skeeme ei saanud laadida. Palun proovi uuesti.",
-  "lang_subcategory_title": "Alamkategooria"
+  "lang_subcategory_title": "Alamkategooria",
+  "lang_internal_identifier_ranges": "Loodud SKU-d järgivad haru SKU-skeeme – kaubatüübi kood, bränd, värv, suurus ja järjestus. Sisemised vöötkoodid koosnevad kaheksast numbrist, mis algavad 2-ga, pigem juhuslikud kui järjestikused ja iga väärtust kontrollitakse enne kasutamist selles harus olemasolevate üksustega.",
+  "lang_internal_identifiers_help": "Üksuse loomine võib täita tühjad SKU ja vöötkoodi väljad sisemiste väärtustega, kui see haru selle lubab. See ei asenda kunagi tootja või operaatori sisestatud koodi."
 }

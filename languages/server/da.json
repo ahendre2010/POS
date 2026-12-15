@@ -1003,5 +1003,7 @@
   "This account is disabled.": "Denne konto er deaktiveret.",
   "This account or branch assignment requires the company owner.": "Denne konto eller filialtildeling kræver virksomhedsejeren.",
   "Your role cannot change goods receipts.": "Din rolle kan ikke ændre varemodtagelser.",
-  "That item was not found in this branch.": "Denne vare blev ikke fundet i denne filial."
+  "That item was not found in this branch.": "Denne vare blev ikke fundet i denne filial.",
+  "A row key can appear only once in one identifier generation call.": "En rækketast kan kun optræde én gang i ét identifikatorgenereringsopkald.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Hver identifikationsanmodning skal have en rækketast og en type stregkode eller sku."
 }

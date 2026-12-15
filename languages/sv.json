@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU-scheman",
   "lang_sku_schemes_help": "Ett affärsstandardmönster gäller för varje artikeltyp. Lägg till en åsidosättning endast för en underkategori eller objekttyp som verkligen behöver ett annat mönster. Segment:{type}objekttypskod,{brand},{colour},{size}, {seq:3} den nollstoppade sekvensen och konstant text. Tomma valfria fält som Brand lämnas helt enkelt utanför den genererade SKU:n - aldrig ett dubbelt streck. Bokstäverna O och I visas aldrig i genererade värden, så en utskriven tagg förväxlas aldrig med siffrorna 0 och 1. 16 tecken är skanningsvägledning för täta streckkodsetiketter, inte en hård gräns: längre SKU:er genererar, sparar och säljer fortfarande. Långa kombinationer förkortas automatiskt, och reasökning hittar alltid artiklar med namn och streckkod oavsett.",
   "lang_sku_schemes_load_failed": "Det gick inte att läsa in SKU-scheman. Försök igen.",
-  "lang_subcategory_title": "Underkategori"
+  "lang_subcategory_title": "Underkategori",
+  "lang_internal_identifier_ranges": "Genererade SKU:er följer gren SKU-scheman - artikeltypskod, varumärke, färg, storlek och en sekvens. Interna streckkoder är åtta siffror som börjar med 2, slumpmässigt snarare än sekventiellt, och varje värde kontrolleras mot befintliga föremål i denna gren före användning.",
+  "lang_internal_identifiers_help": "Objektskapande kan fylla tomma SKU- och streckkodsfält med interna värden när denna gren aktiverar det. Den ersätter aldrig en kod som anges av tillverkare eller operatör."
 }

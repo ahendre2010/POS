@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU šeme",
   "lang_sku_schemes_help": "Jedan poslovni zadani obrazac primjenjuje se na svaku vrstu stavke. Dodajte zamjenu samo za potkategoriju ili tip stavke kojoj je zaista potreban drugačiji obrazac. Segmenti:{type}kod tipa stavke, {brand}, {colour}, {size}, {seq:3} sekvenca ispunjena nulom i konstantni tekst. Prazna neobavezna polja, kao što je Brand, jednostavno se izostavljaju iz generiranog SKU-a - nikad udvostručena crtica. Slova O i I nikada se ne pojavljuju u generiranim vrijednostima, tako da se štampana oznaka nikada ne miješa sa ciframa 0 i 1. 16 znakova je smjernica za skeniranje gustih barkod etiketa, a ne tvrdo ograničenje: duži SKU-ovi i dalje generiraju, čuvaju i prodaju. Duge kombinacije se automatski skraćuju, a pretraga prodaje uvijek pronalazi artikle po nazivu i bar kodu u bilo kojem smjeru.",
   "lang_sku_schemes_load_failed": "Nije moguće učitati SKU šeme. Molimo pokušajte ponovo.",
-  "lang_subcategory_title": "Podkategorija"
+  "lang_subcategory_title": "Podkategorija",
+  "lang_internal_identifier_ranges": "Generisani SKU-ovi prate šeme SKU-a grane - kod tipa artikla, brend, boja, veličina i redosled. Interni bar kodovi su osam cifara koje počinju sa 2, nasumično, a ne sekvencijalno, a svaka vrijednost se provjerava u odnosu na postojeće stavke u ovoj grani prije upotrebe.",
+  "lang_internal_identifiers_help": "Kreiranje artikla može ispuniti prazna polja SKU i bar koda internim vrijednostima kada ova grana to omogući. Nikada ne zamjenjuje kod proizvođača ili operatera."
 }

@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU-ordninger",
   "lang_sku_schemes_help": "Ett forretningsstandardmønster gjelder for hver varetype. Legg til en overstyring kun for en underkategori eller varetype som virkelig trenger et annet mønster. Segmenter:{type}elementtypekode,{brand},{colour},{size}, {seq:3} den nullpolstrede sekvensen og konstant tekst. Tomme valgfrie felt, for eksempel merkevare, blir ganske enkelt utelatt fra den genererte SKU-en – aldri en doblet strek. Bokstavene O og I vises aldri i genererte verdier, så en trykt kode forveksles aldri med sifrene 0 og 1. 16 tegn er skanneveiledning for tette strekkodeetiketter, ikke en hard grense: lengre SKUer genererer, lagrer og selger fortsatt. Lange kombinasjoner forkortes automatisk, og salgssøk finner alltid varer etter navn og strekkode uansett.",
   "lang_sku_schemes_load_failed": "Kunne ikke laste inn SKU-skjemaene. Vennligst prøv igjen.",
-  "lang_subcategory_title": "Underkategori"
+  "lang_subcategory_title": "Underkategori",
+  "lang_internal_identifier_ranges": "Genererte SKU-er følger gren-SKU-skjemaene - varetypekode, merke, farge, størrelse og en sekvens. Interne strekkoder er åtte sifre som begynner med 2, tilfeldig i stedet for sekvensielle, og hver verdi kontrolleres mot eksisterende elementer i denne grenen før bruk.",
+  "lang_internal_identifiers_help": "Vareoppretting kan fylle tomme SKU- og strekkodefelt med interne verdier når denne grenen aktiverer det. Den erstatter aldri en kode som er angitt av produsent eller operatør."
 }

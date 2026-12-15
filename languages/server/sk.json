@@ -1003,5 +1003,7 @@
   "This account is disabled.": "Tento účet je zakázaný.",
   "This account or branch assignment requires the company owner.": "Toto pridelenie účtu alebo pobočky vyžaduje vlastníka spoločnosti.",
   "Your role cannot change goods receipts.": "Vaša rola nemôže meniť príjemky tovaru.",
-  "That item was not found in this branch.": "Táto položka sa v tejto pobočke nenašla."
+  "That item was not found in this branch.": "Táto položka sa v tejto pobočke nenašla.",
+  "A row key can appear only once in one identifier generation call.": "Kľúč riadka sa môže objaviť iba raz v jednom volaní na generovanie identifikátorov.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Každá požiadavka na identifikátor potrebuje kľúč riadka a druh čiarového kódu alebo SKU."
 }

@@ -1003,5 +1003,7 @@
   "This account is disabled.": "یہ اکاؤنٹ غیر فعال ہے۔",
   "This account or branch assignment requires the company owner.": "یہ اکاؤنٹ یا برانچ اسائنمنٹ کمپنی کے مالک کی ضرورت ہے۔",
   "Your role cannot change goods receipts.": "آپ کا کردار سامان کی رسیدوں کو تبدیل نہیں کر سکتا۔",
-  "That item was not found in this branch.": "وہ چیز اس برانچ میں نہیں ملی۔"
+  "That item was not found in this branch.": "وہ چیز اس برانچ میں نہیں ملی۔",
+  "A row key can appear only once in one identifier generation call.": "ایک قطار کی کلید ایک شناخت کنندہ نسل کال میں صرف ایک بار ظاہر ہو سکتی ہے۔",
+  "Each identifier request needs a row key and kind barcode or sku.": "ہر شناخت کنندہ کی درخواست کو ایک قطار کی کلید اور قسم کے بارکوڈ یا sku کی ضرورت ہوتی ہے۔"
 }

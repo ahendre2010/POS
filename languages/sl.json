@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "Sheme SKU",
   "lang_sku_schemes_help": "En poslovni privzeti vzorec velja za vsako vrsto artikla. Dodajte preglasitev samo za podkategorijo ali vrsto predmeta, ki resnično potrebuje drugačen vzorec. Segmenti: koda vrste postavke {type}, {brand}, {colour}, {size}, {seq:3} zaporedje z ničlami ​​in konstantno besedilo. Prazna izbirna polja, kot je Blagovna znamka, preprosto izpustimo iz ustvarjene SKU – nikoli podvojenega pomišljaja. Črki O in I se nikoli ne pojavita v ustvarjenih vrednostih, zato natisnjene oznake nikoli ne zamenjamo s števkama 0 in 1. 16 znakov je navodilo za skeniranje za goste nalepk s črtno kodo in ne stroga omejitev: daljše SKU-je še vedno ustvarjajo, shranjujejo in prodajajo. Dolge kombinacije se samodejno skrajšajo, iskanje po prodaji pa tako ali tako vedno najde artikle po imenu in črtni kodi.",
   "lang_sku_schemes_load_failed": "Ni bilo mogoče naložiti shem SKU. prosim poskusite ponovno",
-  "lang_subcategory_title": "Podkategorija"
+  "lang_subcategory_title": "Podkategorija",
+  "lang_internal_identifier_ranges": "Ustvarjene SKU-je sledijo shemam SKU-jev podružnice – koda vrste artikla, znamka, barva, velikost in zaporedje. Notranje črtne kode so osemmestne, ki se začnejo z 2, naključne in ne zaporedne, in vsaka vrednost se pred uporabo preveri glede na obstoječe elemente v tej veji.",
+  "lang_internal_identifiers_help": "Ustvarjanje artikla lahko zapolni prazna polja SKU in črtne kode z notranjimi vrednostmi, ko ta veja to omogoča. Nikoli ne nadomesti kode, ki jo vnese proizvajalec ali operater."
 }

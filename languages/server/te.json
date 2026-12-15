@@ -1003,5 +1003,7 @@
   "This account is disabled.": "ఈ ఖాతా నిలిపివేయబడింది.",
   "This account or branch assignment requires the company owner.": "ఈ ఖాతా లేదా శాఖ అసైన్‌మెంట్‌కు కంపెనీ యజమాని అవసరం.",
   "Your role cannot change goods receipts.": "మీ పాత్ర వస్తువుల రసీదులను మార్చదు.",
-  "That item was not found in this branch.": "ఈ శాఖలో ఆ అంశం కనుగొనబడలేదు."
+  "That item was not found in this branch.": "ఈ శాఖలో ఆ అంశం కనుగొనబడలేదు.",
+  "A row key can appear only once in one identifier generation call.": "ఒక ఐడెంటిఫైయర్ జనరేషన్ కాల్‌లో అడ్డు వరుస కీ ఒక్కసారి మాత్రమే కనిపిస్తుంది.",
+  "Each identifier request needs a row key and kind barcode or sku.": "ప్రతి ఐడెంటిఫైయర్ అభ్యర్థనకు అడ్డు వరుస కీ మరియు రకమైన బార్‌కోడ్ లేదా sku అవసరం."
 }

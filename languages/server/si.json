@@ -1003,5 +1003,7 @@
   "This account is disabled.": "මෙම ගිණුම අබල කර ඇත.",
   "This account or branch assignment requires the company owner.": "මෙම ගිණුම හෝ ශාඛා පැවරුම සඳහා සමාගමේ හිමිකරු අවශ්‍ය වේ.",
   "Your role cannot change goods receipts.": "ඔබේ කාර්යභාරය භාණ්ඩ ලැබීම් වෙනස් කළ නොහැක.",
-  "That item was not found in this branch.": "එම භාණ්ඩය මෙම ශාඛාවේ සොයාගත නොහැකි විය."
+  "That item was not found in this branch.": "එම භාණ්ඩය මෙම ශාඛාවේ සොයාගත නොහැකි විය.",
+  "A row key can appear only once in one identifier generation call.": "පේළි යතුරක් දිස්විය හැක්කේ එක් හඳුනාගැනීමේ උත්පාදන ඇමතුමක එක් වරක් පමණි.",
+  "Each identifier request needs a row key and kind barcode or sku.": "සෑම හඳුනාගැනීමේ ඉල්ලීමකටම පේළි යතුරක් සහ කාරුණික තීරු කේතයක් හෝ sku අවශ්‍ය වේ."
 }

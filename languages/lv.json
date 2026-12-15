@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU shēmas",
   "lang_sku_schemes_help": "Viens uzņēmuma noklusējuma modelis attiecas uz katru preču veidu. Pievienojiet ignorēšanu tikai apakškategorijai vai vienuma veidam, kam patiešām nepieciešams cits modelis. Segmenti:{type}vienuma tipa kods,{brand},{colour},{size}, {seq:3} nulles polsterētā secība un nemainīgs teksts. Tukši izvēles lauki, piemēram, Zīmols, vienkārši tiek atstāti ārpus ģenerētā SKU — nekad nav dubultā domuzīme. Burti O un I nekad neparādās ģenerētajās vērtībās, tāpēc drukātā atzīme nekad netiek sajaukta ar cipariem 0 un 1. 16 rakstzīmes ir blīvu svītrkoda uzlīmju skenēšanas norādījumi, nevis stingrs ierobežojums: garāki SKU joprojām ģenerē, saglabā un pārdod. Garās kombinācijas tiek automātiski saīsinātas, un izpārdošanas meklēšana vienmēr atrod preces pēc nosaukuma un svītrkoda.",
   "lang_sku_schemes_load_failed": "Nevarēja ielādēt SKU shēmas. Lūdzu, mēģiniet vēlreiz.",
-  "lang_subcategory_title": "Apakškategorija"
+  "lang_subcategory_title": "Apakškategorija",
+  "lang_internal_identifier_ranges": "Ģenerētie SKU atbilst filiāles SKU shēmām - preces tipa kods, zīmols, krāsa, izmērs un secība. Iekšējie svītrkodi sastāv no astoņiem cipariem, kas sākas ar 2, — tie ir nejauši, nevis secīgi, un katra vērtība pirms lietošanas tiek salīdzināta ar esošajiem vienumiem šajā nozarē.",
+  "lang_internal_identifiers_help": "Vienuma izveide var aizpildīt tukšos SKU un svītrkoda laukus ar iekšējām vērtībām, ja šī filiāle to iespējo. Tas nekad neaizstāj ražotāja vai operatora ievadīto kodu."
 }

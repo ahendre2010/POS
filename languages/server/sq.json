@@ -1003,5 +1003,7 @@
   "This account is disabled.": "Kjo llogari është çaktivizuar.",
   "This account or branch assignment requires the company owner.": "Kjo llogari ose detyrë dege kërkon pronarin e kompanisë.",
   "Your role cannot change goods receipts.": "Roli juaj nuk mund të ndryshojë faturat e mallrave.",
-  "That item was not found in this branch.": "Ky artikull nuk u gjet në këtë degë."
+  "That item was not found in this branch.": "Ky artikull nuk u gjet në këtë degë.",
+  "A row key can appear only once in one identifier generation call.": "Një çelës rresht mund të shfaqet vetëm një herë në një thirrje gjenerimi të identifikuesit.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Çdo kërkesë identifikuese ka nevojë për një çelës rreshti dhe një barkod ose sku."
 }

@@ -396,6 +396,35 @@ test('the create route adds a subcategory override which generation then uses', 
     skuSchemes.create(fakeReq({ body: { subcategory_id: 'readymade-store', template: '{type}-{seq:3}' } })),
     /already has/
   );
+
+  /* Item-type overrides are not migration-only rows: the same management
+     endpoint creates them, precedence still puts them ahead of the wider
+     subcategory, duplicates are refused, and removal restores inheritance. */
+  const typed = await skuSchemes.create(
+    fakeReq({ body: { item_type: String(typeId), template: '{type}-{size}-{seq:2}' } })
+  );
+  assert.equal(typed.scheme.scope, 'item-type');
+  const specific = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { brand: 'Acme', size: '42' },
+  });
+  assert.match(specific.sku, /^SHT-42-\d{2}$/);
+  await assert.rejects(
+    skuSchemes.create(fakeReq({ body: { item_type: String(typeId), template: '{type}-{colour}-{seq:2}' } })),
+    /already has/
+  );
+  const removed = await skuSchemes.remove(fakeReq({ params: { id: typed.scheme.id } }));
+  assert.equal(removed.removed.id, typed.scheme.id);
+  const inherited = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { brand: 'Acme', size: '42' },
+  });
+  assert.match(inherited.sku, /^SHT-ACME-\d{2}$/, 'removal returns the type to its subcategory override');
+  const branchDefault = (await skuSchemes.seedSchemes(db, context)).find((s) => !s.item_type && !s.subcategory_id);
+  await assert.rejects(
+    skuSchemes.remove(fakeReq({ params: { id: String(branchDefault._id) } })),
+    /business default cannot be removed/
+  );
 });
 
 test('the update route requires branch write permission and validates', async () => {

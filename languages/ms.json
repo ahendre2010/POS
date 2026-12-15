@@ -5633,5 +5633,7 @@
   "lang_sku_schemes": "Skim SKU",
   "lang_sku_schemes_help": "Satu corak lalai perniagaan digunakan pada setiap jenis item. Tambahkan penggantian hanya untuk subkategori atau jenis item yang benar-benar memerlukan corak yang berbeza. Segmen: kod jenis item {type},{brand},{colour},{size}, {seq:3} jujukan berlapik sifar dan teks tetap. Medan pilihan kosong seperti Jenama hanya ditinggalkan daripada SKU yang dijana - tidak sekali-kali sempang berganda. Huruf O dan saya tidak pernah muncul dalam nilai yang dijana, jadi teg yang dicetak tidak pernah dikelirukan dengan digit 0 dan 1. 16 aksara ialah panduan mengimbas untuk label kod bar padat, bukan had keras: SKU yang lebih panjang masih menjana, menyimpan dan menjual. Gabungan panjang dipendekkan secara automatik, dan carian jualan sentiasa mencari item mengikut nama dan kod bar sama ada.",
   "lang_sku_schemes_load_failed": "Tidak dapat memuatkan skim SKU. Sila cuba lagi.",
-  "lang_subcategory_title": "Subkategori"
+  "lang_subcategory_title": "Subkategori",
+  "lang_internal_identifier_ranges": "SKU yang dijana mengikut skim SKU cawangan - kod jenis item, jenama, warna, saiz dan urutan. Kod bar dalaman ialah lapan digit bermula 2, rawak dan bukannya berurutan, dan setiap nilai disemak terhadap item sedia ada dalam cawangan ini sebelum digunakan.",
+  "lang_internal_identifiers_help": "Penciptaan item boleh mengisi medan SKU dan kod bar kosong dengan nilai dalaman apabila cawangan ini mendayakannya. Ia tidak pernah menggantikan kod yang dimasukkan oleh pengilang atau pengendali."
 }

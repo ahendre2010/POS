@@ -5711,5 +5711,7 @@
   "lang_sku_schemes": "Esquemas de SKU",
   "lang_sku_schemes_help": "Um padrão comercial padrão se aplica a cada tipo de item. Adicione uma substituição apenas para uma subcategoria ou tipo de item que realmente precise de um padrão diferente. Segmentos: código do tipo de item {type},{brand},{colour},{size}, {seq:3} a sequência preenchida com zeros e texto constante. Campos opcionais em branco, como Marca, são simplesmente deixados de fora do SKU gerado – nunca um traço duplo. As letras O e I nunca aparecem nos valores gerados, portanto, uma etiqueta impressa nunca é confundida com os dígitos 0 e 1. 16 caracteres são uma orientação de leitura para etiquetas de código de barras densas, não um limite rígido: SKUs mais longos ainda geram, salvam e vendem. Combinações longas são encurtadas automaticamente e a pesquisa de vendas sempre encontra itens por nome e código de barras de qualquer maneira.",
   "lang_sku_schemes_load_failed": "Não foi possível carregar os esquemas de SKU. Por favor, tente novamente.",
-  "lang_subcategory_title": "Subcategoria"
+  "lang_subcategory_title": "Subcategoria",
+  "lang_internal_identifier_ranges": "Os SKUs gerados seguem os esquemas de SKU da filial - código do tipo de item, marca, cor, tamanho e sequência. Os códigos de barras internos têm oito dígitos começando com 2, aleatórios em vez de sequenciais, e cada valor é verificado em relação aos itens existentes nesta ramificação antes do uso.",
+  "lang_internal_identifiers_help": "A criação de itens pode preencher campos de SKU e código de barras em branco com valores internos quando esta ramificação permitir. Ele nunca substitui um código inserido pelo fabricante ou pelo operador."
 }

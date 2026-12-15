@@ -5711,5 +5711,7 @@
   "lang_sku_schemes": "Schemi SKU",
   "lang_sku_schemes_help": "A ogni tipo di articolo si applica un modello aziendale predefinito. Aggiungi una sostituzione solo per una sottocategoria o un tipo di articolo che necessita realmente di un modello diverso. Segmenti:{type}codice del tipo di elemento,{brand},{colour},{size}, {seq:3} la sequenza con riempimento zero e testo costante. I campi facoltativi vuoti come Marchio vengono semplicemente esclusi dallo SKU generato, mai con un trattino doppio. Le lettere O e I non compaiono mai nei valori generati, quindi un tag stampato non viene mai confuso con le cifre 0 e 1. 16 caratteri rappresentano una guida per la scansione di etichette con codici a barre dense, non un limite rigido: SKU più lunghi continuano a generare, salvare e vendere. Le combinazioni lunghe vengono abbreviate automaticamente e la ricerca delle vendite trova sempre gli articoli in base al nome e al codice a barre in entrambi i casi.",
   "lang_sku_schemes_load_failed": "Impossibile caricare gli schemi SKU. Per favore riprova.",
-  "lang_subcategory_title": "Sottocategoria"
+  "lang_subcategory_title": "Sottocategoria",
+  "lang_internal_identifier_ranges": "Gli SKU generati seguono gli schemi SKU della filiale: codice del tipo di articolo, marca, colore, taglia e una sequenza. I codici a barre interni sono costituiti da otto cifre che iniziano con 2, casuali anziché sequenziali e ogni valore viene confrontato con gli elementi esistenti in questo ramo prima dell'uso.",
+  "lang_internal_identifiers_help": "La creazione dell'articolo può riempire i campi SKU e codici a barre vuoti con valori interni quando questo ramo lo abilita. Non sostituisce mai il codice immesso dal produttore o dall'operatore."
 }

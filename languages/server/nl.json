@@ -1003,5 +1003,7 @@
   "This account is disabled.": "Dit account is uitgeschakeld.",
   "This account or branch assignment requires the company owner.": "Voor deze account- of filiaaltoewijzing is de bedrijfseigenaar vereist.",
   "Your role cannot change goods receipts.": "Uw rol kan geen goederenontvangsten wijzigen.",
-  "That item was not found in this branch.": "Dat item is niet gevonden in dit filiaal."
+  "That item was not found in this branch.": "Dat item is niet gevonden in dit filiaal.",
+  "A row key can appear only once in one identifier generation call.": "Een rijsleutel kan slechts één keer voorkomen tijdens één oproep voor het genereren van identificatiegegevens.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Voor elk identificatieverzoek is een rijsleutel en een soort streepjescode of SKU nodig."
 }

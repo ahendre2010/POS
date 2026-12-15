@@ -61,8 +61,8 @@ function normalizeIds(input) {
 
 /*
  * Generate barcodes for existing items that have none. Items already
- * carrying a barcode are reported unchanged, never rewritten. Used by the
- * shelf-label designer's dead-end escape and callable for any item list.
+ * carrying a barcode are reported unchanged, never rewritten. The caller
+ * supplies the exact item list; nothing scans or repairs automatically.
  */
 async function generateMissingBarcodes(db, context, rawIds) {
   const ids = normalizeIds(rawIds);

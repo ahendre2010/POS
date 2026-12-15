@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU sheme",
   "lang_sku_schemes_help": "Jedan poslovni zadani obrazac primjenjuje se na svaku vrstu artikla. Dodajte nadjačavanje samo za potkategoriju ili vrstu stavke kojoj je uistinu potreban drugačiji uzorak. Segmenti:{type}kod tipa stavke, {brand}, {colour}, {size}, {seq:3} sekvenca dopunjena nulama i stalni tekst. Prazna opcijska polja kao što je Brand jednostavno se izostavljaju iz generiranog SKU-a - nikad dvostruka crtica. Slova O i I nikada se ne pojavljuju u generiranim vrijednostima, tako da se ispisana oznaka nikada ne miješa sa znamenkama 0 i 1. 16 znakova je smjernica za skeniranje za guste naljepnice crtičnog koda, a ne čvrsto ograničenje: duži SKU-ovi i dalje se generiraju, spremaju i prodaju. Duge kombinacije se automatski skraćuju, a pretraživanje rasprodaje uvijek pronalazi artikle prema nazivu i crtičnom kodu u oba smjera.",
   "lang_sku_schemes_load_failed": "Nije moguće učitati SKU sheme. Molimo pokušajte ponovo.",
-  "lang_subcategory_title": "Potkategorija"
+  "lang_subcategory_title": "Potkategorija",
+  "lang_internal_identifier_ranges": "Generirani SKU-ovi slijede sheme SKU-a grane - kod vrste artikla, marku, boju, veličinu i redoslijed. Interni crtični kodovi imaju osam znamenki koje počinju s 2, nasumične, a ne uzastopne, a svaka se vrijednost provjerava u odnosu na postojeće stavke u ovoj grani prije upotrebe.",
+  "lang_internal_identifiers_help": "Stvaranje artikla može ispuniti prazna SKU i polja crtičnog koda internim vrijednostima kada to ova grana omogući. Nikada ne zamjenjuje šifru koju je unio proizvođač ili operater."
 }

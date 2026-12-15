@@ -1003,5 +1003,7 @@
   "This account is disabled.": "Ta račun je onemogočen.",
   "This account or branch assignment requires the company owner.": "Ta dodelitev računa ali podružnice zahteva lastnika podjetja.",
   "Your role cannot change goods receipts.": "Vaša vloga ne more spremeniti prejemov blaga.",
-  "That item was not found in this branch.": "Tega artikla v tej veji ni bilo mogoče najti."
+  "That item was not found in this branch.": "Tega artikla v tej veji ni bilo mogoče najti.",
+  "A row key can appear only once in one identifier generation call.": "Ključ vrstice se lahko pojavi samo enkrat v enem klicu generiranja identifikatorja.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Vsaka zahteva za identifikator potrebuje ključ vrstice in vrsto črtne kode ali sku."
 }

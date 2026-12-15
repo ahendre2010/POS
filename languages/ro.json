@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "Scheme SKU",
   "lang_sku_schemes_help": "Pentru fiecare tip de articol se aplică un model prestabilit de afaceri. Adăugați o modificare numai pentru o subcategorie sau un tip de articol care are nevoie cu adevărat de un model diferit. Segmente: codul de tip de articol {type},{brand},{colour},{size}, {seq:3} secvența cu zero și text constant. Câmpurile opționale goale, cum ar fi Brand, sunt pur și simplu lăsate în afara SKU-ului generat - niciodată o liniuță dublată. Literele O și I nu apar niciodată în valorile generate, așa că o etichetă tipărită nu este niciodată confundată cu cifrele 0 și 1. 16 caractere reprezintă un ghid de scanare pentru etichete dense de coduri de bare, nu o limită strictă: SKU-urile mai lungi încă generează, salvează și vând. Combinațiile lungi sunt scurtate automat, iar căutarea de reduceri găsește întotdeauna articole după nume și cod de bare, în orice caz.",
   "lang_sku_schemes_load_failed": "Nu s-au putut încărca schemele SKU. Vă rugăm să încercați din nou.",
-  "lang_subcategory_title": "Subcategorie"
+  "lang_subcategory_title": "Subcategorie",
+  "lang_internal_identifier_ranges": "SKU-urile generate urmează schemele SKU ale ramurilor - cod de tip de articol, marcă, culoare, dimensiune și o secvență. Codurile de bare interne sunt opt ​​cifre care încep cu 2, mai degrabă aleatoare decât secvenţiale, iar fiecare valoare este verificată cu elementele existente în această ramură înainte de utilizare.",
+  "lang_internal_identifiers_help": "Crearea articolului poate completa câmpurile SKU și coduri de bare goale cu valori interne atunci când această ramură o activează. Nu înlocuiește niciodată un cod introdus de producător sau de operator."
 }

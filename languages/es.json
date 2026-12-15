@@ -5707,5 +5707,7 @@
   "lang_sku_schemes": "Esquemas de SKU",
   "lang_sku_schemes_help": "Se aplica un patrón empresarial predeterminado a cada tipo de artículo. Agregue una anulación solo para una subcategoría o tipo de elemento que realmente necesite un patrón diferente. Segmentos: código de tipo de elemento {type}, {brand}, {colour}, {size}, {seq:3} la secuencia rellena con ceros y texto constante. Los campos opcionales en blanco, como Marca, simplemente se omiten en el SKU generado, nunca un guión doble. Las letras O y I nunca aparecen en los valores generados, por lo que una etiqueta impresa nunca se confunde con los dígitos 0 y 1. 16 caracteres son una guía de escaneo para etiquetas de códigos de barras densas, no un límite estricto: los SKU más largos aún generan, guardan y venden. Las combinaciones largas se acortan automáticamente y la búsqueda de ofertas siempre encuentra artículos por nombre y código de barras en ambos sentidos.",
   "lang_sku_schemes_load_failed": "No se pudieron cargar los esquemas de SKU. Por favor inténtalo de nuevo.",
-  "lang_subcategory_title": "Subcategoría"
+  "lang_subcategory_title": "Subcategoría",
+  "lang_internal_identifier_ranges": "Los SKU generados siguen los esquemas de SKU de las sucursales: código de tipo de artículo, marca, color, tamaño y secuencia. Los códigos de barras internos tienen ocho dígitos que comienzan con 2, son aleatorios en lugar de secuenciales, y cada valor se compara con los elementos existentes en esta rama antes de su uso.",
+  "lang_internal_identifiers_help": "La creación de artículos puede llenar campos de SKU y códigos de barras en blanco con valores internos cuando esta sucursal lo habilita. Nunca reemplaza un código ingresado por el fabricante o el operador."
 }

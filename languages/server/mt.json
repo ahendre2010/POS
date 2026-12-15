@@ -1003,5 +1003,7 @@
   "This account is disabled.": "Dan il-kont huwa diżattivat.",
   "This account or branch assignment requires the company owner.": "Dan il-kont jew assenjazzjoni tal-fergħa jeħtieġ lis-sid tal-kumpanija.",
   "Your role cannot change goods receipts.": "Ir-rwol tiegħek ma jistax ibiddel l-irċevuti tal-merkanzija.",
-  "That item was not found in this branch.": "Dak l-oġġett ma nstabx f'din il-fergħa."
+  "That item was not found in this branch.": "Dak l-oġġett ma nstabx f'din il-fergħa.",
+  "A row key can appear only once in one identifier generation call.": "Ċavetta ta' ringiela tista' tidher darba biss f'sejħa waħda ta' ġenerazzjoni ta' identifikatur.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Kull talba ta' identifikatur teħtieġ ċavetta ta' ringiela u barcode jew sku tat-tip."
 }

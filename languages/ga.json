@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "Scéimeanna SKU",
   "lang_sku_schemes_help": "Baineann patrún réamhshocraithe gnó amháin le gach cineál míre. Cuir sáraíocht leis ach amháin le haghaidh fochatagóir nó cineál míre a bhfuil patrún difriúil ag teastáil uaidh i ndáiríre. Deighleoga:{type}cód cineál míre,{brand},{colour},{size}, {seq:3} an t-ord nialasach padded, agus téacs tairiseach. Fágtar réimsí roghnacha bána ar nós Branda go simplí as an SKU ginte - gan das faoi dhó riamh. Ní bhíonn Litreacha O agus mé le feiceáil i luachanna ginte riamh, mar sin ní dhéantar mearbhall ar chlib chlóite le digití 0 agus 1. Is treoir scanadh 16 carachtar do lipéid bharrachód dlúth, ní teorainn chrua: gineann, sábháil agus díolachán SKUanna níos faide fós. Déantar teaglaim fhada a ghiorrú go huathoibríoch, agus aimsítear míreanna de réir ainm agus barrachóid i gcónaí trí chuardach díola.",
   "lang_sku_schemes_load_failed": "Níorbh fhéidir na scéimeanna SKU a lódáil. Bain triail eile as.",
-  "lang_subcategory_title": "Fochatagóir"
+  "lang_subcategory_title": "Fochatagóir",
+  "lang_internal_identifier_ranges": "Leanann SKUanna ginte na scéimeanna brainse SKU - cód cineál míre, branda, dath, méid agus seicheamh. Is éard atá i mbarrachóid inmheánacha ná ocht ndigit ag tosú le 2, randamach seachas seicheamhach, agus déantar gach luach a sheiceáil i gcoinne míreanna atá sa bhrainse seo cheana féin roimh úsáid.",
+  "lang_internal_identifiers_help": "Is féidir le cruthú míreanna réimsí bána SKU agus barrachóid a líonadh le luachanna inmheánacha nuair a chumasaíonn an brainse seo é. Ní thagann sé riamh in ionad cód déantóra nó oibreoir-iontráilte."
 }

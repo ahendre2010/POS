@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "Schematy SKU",
   "lang_sku_schemes_help": "Do każdego typu przedmiotu ma zastosowanie jeden domyślny wzorzec biznesowy. Dodaj zastąpienie tylko dla podkategorii lub typu elementu, który naprawdę potrzebuje innego wzorca. Segmenty: kod typu elementu {type}, {brand}, {colour}, {size}, {seq:3} sekwencja uzupełniona zerami i tekst stały. Puste pola opcjonalne, takie jak Marka, są po prostu pomijane w wygenerowanym SKU — nigdy nie jest to podwójny myślnik. Litery O i I nigdy nie pojawiają się w generowanych wartościach, więc drukowanego znacznika nigdy nie należy mylić z cyframi 0 i 1. 16 znaków to wytyczne skanowania w przypadku gęstych etykiet z kodami kreskowymi, a nie sztywny limit: dłuższe jednostki SKU nadal generują, zapisują i sprzedają. Długie kombinacje są automatycznie skracane, a wyszukiwarka wyprzedaży zawsze znajduje przedmioty według nazwy i kodu kreskowego.",
   "lang_sku_schemes_load_failed": "Nie można załadować schematów SKU. Spróbuj ponownie.",
-  "lang_subcategory_title": "Podkategoria"
+  "lang_subcategory_title": "Podkategoria",
+  "lang_internal_identifier_ranges": "Wygenerowane jednostki SKU są zgodne ze schematami branżowymi SKU – kod typu artykułu, marka, kolor, rozmiar i kolejność. Wewnętrzne kody kreskowe składają się z ośmiu cyfr zaczynających się od 2 i są losowe, a nie sekwencyjne, a przed użyciem każda wartość jest sprawdzana z istniejącymi pozycjami w tej branży.",
+  "lang_internal_identifiers_help": "Tworzenie przedmiotu może wypełnić puste pola SKU i kodu kreskowego wartościami wewnętrznymi, jeśli ta gałąź to umożliwia. Nigdy nie zastępuje kodu wprowadzonego przez producenta lub operatora."
 }

@@ -1003,5 +1003,7 @@
   "This account is disabled.": "हे खाते अक्षम केले आहे.",
   "This account or branch assignment requires the company owner.": "हे खाते किंवा शाखा असाइनमेंट कंपनी मालक आवश्यक आहे.",
   "Your role cannot change goods receipts.": "तुमची भूमिका मालाच्या पावत्या बदलू शकत नाही.",
-  "That item was not found in this branch.": "ती वस्तू या शाखेत आढळली नाही."
+  "That item was not found in this branch.": "ती वस्तू या शाखेत आढळली नाही.",
+  "A row key can appear only once in one identifier generation call.": "एका अभिज्ञापक जनरेशन कॉलमध्ये पंक्ती की फक्त एकदाच दिसू शकते.",
+  "Each identifier request needs a row key and kind barcode or sku.": "प्रत्येक अभिज्ञापक विनंतीला एक पंक्ती की आणि प्रकारचा बारकोड किंवा sku आवश्यक आहे."
 }

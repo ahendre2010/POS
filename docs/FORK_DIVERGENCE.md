@@ -40,9 +40,9 @@ Business-default SKU templates, explicit overrides, installation-local sequence 
 - `tests/sales-search-preferences.test.js` — Keep the exact default sales-search field expectation honest when brand joins the existing name lane.
 - `tests/universal-search.test.js` — Cover discovery and fresh-shop hiding of the new settings controls through the existing command-palette test.
 - `docs/ITEM_BARCODES.md` — Document the internal identifier consent contract, provenance, synchronization and collision limits.
-- `docs/API.md` and `docs/openapi.json` — Regenerated REST references now carrying the catalog and isolated SKU/identifier endpoints (mechanical output of `api/scripts/generate-api-docs.js`).
+- `docs/API.md` and `docs/openapi.json` — Carry only this slice's isolated SKU/identifier endpoint reference additions; catalog endpoints remain the catalog slice's own documentation debt rather than leakage here.
 - `frontend/modules/settings_write.html` — Add Inventory Settings sections/tabs for item identifiers, repair review and SKU scheme management; never a Features-card control.
-- `frontend/static/script/js/modules/js/item-settings-report.js` — Add settings behavior for consent persistence, live blank/compression examples, business-default/override management and explicit repair.
+- `frontend/static/script/js/modules/js/item-settings-report.js` — Add settings behavior for consent persistence, live blank/compression examples, business-default and subcategory/item-type override management, and explicit repair.
 - `frontend/static/script/js/core/command-palette.js` — Index eligible settings action buttons and reveal nested Inventory Settings tabs so the new identifier/SKU controls are discoverable at their exact controls.
 - `languages/_english.json`, shipped frontend language packs and server language packs — Add the SKU scheme, consent, repair and validation wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).

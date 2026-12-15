@@ -148,7 +148,7 @@
             .replace(/^-|-$/g, '');
     }
     function refreshSkuDefaultExample() {
-        var first = ($('#sku_override_subcategory option:first').data('code') || 'ABC');
+        var first = ($('#sku_override_target option:first').data('code') || 'ABC');
         var template = $('#sku_default_template').val();
         $('#sku_default_example').text(template ? 'e.g. ' + skuSchemeExample(template, first) : '');
         /* SKU-011 made visible: the operator sees exactly what leaving Brand
@@ -174,14 +174,38 @@
             if (!type.subcategory_id) return;
             if (!typeBySub[type.subcategory_id]) typeBySub[type.subcategory_id] = { label: type.subcategory_label || type.subcategory_id, code: type.code || 'ABC' };
         });
-        var existingSubcategories = {};
-        schemes.forEach(function (scheme) { if (scheme.scope === 'subcategory') existingSubcategories[scheme.subcategory_id] = true; });
-        var select = $('#sku_override_subcategory').empty();
-        Object.keys(typeBySub).sort(function (a, b) { return typeBySub[a].label.localeCompare(typeBySub[b].label); }).forEach(function (id) {
-            if (existingSubcategories[id]) return;
-            $('<option></option>').val(id).text(typeBySub[id].label).attr('data-code', typeBySub[id].code).appendTo(select);
+        var existingSubcategories = {}, existingItemTypes = {};
+        schemes.forEach(function (scheme) {
+            if (scheme.scope === 'subcategory') existingSubcategories[scheme.subcategory_id] = true;
+            if (scheme.scope === 'item-type') existingItemTypes[scheme.item_type] = true;
         });
-        $('#sku_override_add,#sku_override_template,#sku_override_subcategory').prop('disabled', !canManage || !select.find('option').length);
+        var select = $('#sku_override_target').empty();
+        var targets = [];
+        Object.keys(typeBySub).forEach(function (id) {
+            if (existingSubcategories[id]) return;
+            targets.push({
+                value: 'subcategory:' + id,
+                label: typeBySub[id].label + ' · ' + PosnicPro.i18n.t('lang_subcategory_title', 'Subcategory'),
+                code: typeBySub[id].code,
+                sort: typeBySub[id].label
+            });
+        });
+        (data.itemTypes || []).forEach(function (type) {
+            if (!type.id || existingItemTypes[type.id]) return;
+            /* Item-type exceptions remain available even inside an overridden
+               subcategory: they are the more specific row in the documented
+               precedence chain. Only an exact existing type override is hidden. */
+            targets.push({
+                value: 'item-type:' + type.id,
+                label: type.name + (type.subcategory_label ? ' (' + type.subcategory_label + ')' : '') + ' · ' + PosnicPro.i18n.t('lang_item_type', 'Item type'),
+                code: type.code || 'ABC',
+                sort: (type.subcategory_label || '') + ' ' + (type.name || '')
+            });
+        });
+        targets.sort(function (a, b) { return a.sort.localeCompare(b.sort); }).forEach(function (target) {
+            $('<option></option>').val(target.value).text(target.label).attr('data-code', target.code).appendTo(select);
+        });
+        $('#sku_override_add,#sku_override_template,#sku_override_target').prop('disabled', !canManage || !select.find('option').length);
 
         var host = $('#sku_scheme_rows').empty();
         schemes.filter(function (scheme) { return scheme.scope !== 'default'; }).forEach(function (scheme) {
@@ -287,11 +311,13 @@
     });
     $(document).on('click', '#sku_override_add', function () {
         var button = $(this).prop('disabled', true);
+        var chosen = String($('#sku_override_target').val() || '');
         var payload = {
-            subcategory_id: $('#sku_override_subcategory').val(),
             template: $('#sku_override_template').val(),
             active: true
         };
+        if (chosen.indexOf('item-type:') === 0) payload.item_type = chosen.slice('item-type:'.length);
+        else payload.subcategory_id = chosen.slice('subcategory:'.length);
         PosnicPro.post({ url: 'items/skuSchemes', data: JSON.stringify(payload) }, function (response) {
             button.prop('disabled', false);
             if (response.type !== 'success') {

@@ -1003,5 +1003,7 @@
   "This account is disabled.": "חשבון זה מושבת.",
   "This account or branch assignment requires the company owner.": "הקצאת חשבון או סניף זה מחייבת את בעל החברה.",
   "Your role cannot change goods receipts.": "התפקיד שלך לא יכול לשנות את קבלות הסחורה.",
-  "That item was not found in this branch.": "פריט זה לא נמצא בסניף זה."
+  "That item was not found in this branch.": "פריט זה לא נמצא בסניף זה.",
+  "A row key can appear only once in one identifier generation call.": "מקש שורה יכול להופיע רק פעם אחת בקריאה אחת ליצירת מזהים.",
+  "Each identifier request needs a row key and kind barcode or sku.": "כל בקשת מזהה צריכה מפתח שורה וברקוד חביב או מק\"ט."
 }

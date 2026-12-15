@@ -5711,5 +5711,7 @@
   "lang_sku_schemes": "SKU-Systeme",
   "lang_sku_schemes_help": "Für jeden Artikeltyp gilt ein Geschäftsstandardmuster. Fügen Sie eine Überschreibung nur für eine Unterkategorie oder einen Artikeltyp hinzu, der wirklich ein anderes Muster benötigt. Segmente: {type}-Artikeltypcode,{brand},{colour},{size}, {seq:3} die mit Nullen aufgefüllte Sequenz und konstanter Text. Leere optionale Felder wie „Marke“ werden in der generierten SKU einfach weggelassen – niemals ein doppelter Bindestrich. Die Buchstaben „O“ und „I“ erscheinen nie in generierten Werten, sodass ein gedrucktes Etikett nie mit den Ziffern 0 und 1 verwechselt wird. 16 Zeichen dienen als Scan-Richtwert für dichte Barcode-Etiketten und sind keine feste Grenze: Längere SKUs werden weiterhin generiert, gespeichert und verkauft. Lange Kombinationen werden automatisch gekürzt und die Sale-Suche findet Artikel immer nach Name und Barcode.",
   "lang_sku_schemes_load_failed": "Die SKU-Schemata konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
-  "lang_subcategory_title": "Unterkategorie"
+  "lang_subcategory_title": "Unterkategorie",
+  "lang_internal_identifier_ranges": "Generierte SKUs folgen den Filial-SKU-Schemata – Artikeltypcode, Marke, Farbe, Größe und eine Reihenfolge. Interne Barcodes bestehen aus acht Ziffern, beginnend mit 2, zufällig und nicht sequenziell, und jeder Wert wird vor der Verwendung mit vorhandenen Elementen in diesem Zweig verglichen.",
+  "lang_internal_identifiers_help": "Bei der Artikelerstellung können leere SKU- und Barcodefelder mit internen Werten gefüllt werden, wenn dieser Zweig dies aktiviert. Es ersetzt niemals einen vom Hersteller oder Bediener eingegebenen Code."
 }

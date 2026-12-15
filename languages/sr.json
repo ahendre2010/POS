@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "СКУ шеме",
   "lang_sku_schemes_help": "Jedan podrazumevani poslovni šablon važi za svaki tip proizvoda. Dodajte izuzetak samo za podkategoriju ili tip proizvoda kojem je zaista potreban drugačiji šablon. Segmenti: {type} kôd tipa proizvoda, {brand}, {colour}, {size}, {seq:3} sekvenca popunjena nulama i konstantni tekst. Prazna opciona polja kao što je Marka se jednostavno izostavljaju iz generisanog SKU koda - nikada dvostruka crta. Slova O i I se nikada ne pojavljuju u generisanim vrednostima, pa se štampana nalepnica nikada ne meša sa ciframa 0 i 1. 16 karaktera je smernica za skeniranje gustih barkod nalepnica, ne čvrsto ograničenje: duži SKU kodovi se i dalje generišu, čuvaju i prodaju. Duge kombinacije se automatski skraćuju, a prodajna pretraga u svakom slučaju pronalazi proizvode po nazivu i barkodu.",
   "lang_sku_schemes_load_failed": "Није могуће учитати СКУ шеме. Покушајте поново.",
-  "lang_subcategory_title": "Подкатегорија"
+  "lang_subcategory_title": "Подкатегорија",
+  "lang_internal_identifier_ranges": "Генерисани СКУ-ови прате шеме СКУ-а гране - код типа артикла, бренд, боја, величина и редослед. Интерни бар кодови су осам цифара које почињу са 2, насумично, а не секвенцијално, и свака вредност се проверава у односу на постојеће ставке у овој грани пре употребе.",
+  "lang_internal_identifiers_help": "Креирање ставке може попунити празна поља СКУ и бар кода интерним вредностима када ова грана то омогући. Никада не замењује код произвођача или оператера."
 }

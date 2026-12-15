@@ -1003,5 +1003,7 @@
   "This account is disabled.": "Ce compte est désactivé.",
   "This account or branch assignment requires the company owner.": "Cette cession de compte ou de succursale nécessite le propriétaire de l'entreprise.",
   "Your role cannot change goods receipts.": "Votre rôle ne peut pas modifier les entrées de marchandises.",
-  "That item was not found in this branch.": "Cet élément n'a pas été trouvé dans cette branche."
+  "That item was not found in this branch.": "Cet élément n'a pas été trouvé dans cette branche.",
+  "A row key can appear only once in one identifier generation call.": "Une clé de ligne ne peut apparaître qu'une seule fois dans un appel de génération d'identifiant.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Chaque demande d'identifiant nécessite une clé de ligne et un type de code-barres ou sku."
 }

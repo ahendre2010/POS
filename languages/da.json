@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU ordninger",
   "lang_sku_schemes_help": "Ét forretningsstandardmønster gælder for hver varetype. Tilføj kun en tilsidesættelse for en underkategori eller varetype, der virkelig har brug for et andet mønster. Segmenter:{type}varetypekode,{brand},{colour},{size}, {seq:3} den nulpolstrede sekvens og konstant tekst. Tomme valgfrie felter såsom Brand udelades simpelthen af ​​den genererede SKU - aldrig en fordoblet tankestreg. Bogstaverne O og I vises aldrig i genererede værdier, så et udskrevet mærke forveksles aldrig med cifrene 0 og 1. 16 tegn er scanningsvejledning for tætte stregkodeetiketter, ikke en hård grænse: længere SKU'er genererer, gemmer og sælger stadig. Lange kombinationer forkortes automatisk, og udsalgssøgning finder altid varer ved navn og stregkode begge veje.",
   "lang_sku_schemes_load_failed": "SKU-skemaerne kunne ikke indlæses. Prøv venligst igen.",
-  "lang_subcategory_title": "Underkategori"
+  "lang_subcategory_title": "Underkategori",
+  "lang_internal_identifier_ranges": "Genererede SKU'er følger grenens SKU-skemaer - varetypekode, mærke, farve, størrelse og en rækkefølge. Interne stregkoder er otte cifre, der begynder med 2, tilfældige snarere end sekventielle, og hver værdi kontrolleres mod eksisterende elementer i denne gren før brug.",
+  "lang_internal_identifiers_help": "Vareoprettelse kan udfylde tomme SKU- og stregkodefelter med interne værdier, når denne gren aktiverer det. Den erstatter aldrig en kode, der er indtastet af producenten eller operatøren."
 }

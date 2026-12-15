@@ -150,12 +150,14 @@ test('the SKU settings tab makes the business default prominent and lists overri
     const override = $('#sku_scheme_rows tr[data-scheme-id="override1"]');
     assert.match(override.children().first().text(), /Kids wear/);
     assert.match(override.children().first().text(), /Subcategory/);
-    assert.equal($('#sku_override_subcategory option').length, 1, 'subcategories already overridden are not offered twice');
-    assert.equal($('#sku_override_subcategory option').val(), 'inner-wear');
+    assert.equal($('#sku_override_target option[value="subcategory:kids-wear"]').length, 0,
+      'subcategories already overridden are not offered twice');
+    assert.ok($('#sku_override_target option[value="subcategory:inner-wear"]').length, 'a new subcategory override remains available');
+    assert.ok($('#sku_override_target option[value="item-type:type1"]').length, 'a new item-type override remains available');
   } finally { dom.window.close(); }
 });
 
-test('the SKU settings tab saves the default and posts a new subcategory override', async () => {
+test('the SKU settings tab saves the default and posts subcategory and item-type overrides', async () => {
   const { dom, $, posts, puts } = boot();
   try {
     $('a[href="#inv-sub-sku-schemes"]').trigger('shown.bs.tab');
@@ -166,17 +168,28 @@ test('the SKU settings tab saves the default and posts a new subcategory overrid
     assert.equal(puts[0].url, 'items/skuSchemes/default1');
     assert.deepEqual(puts[0].body, { template: '{type}-{brand}-{seq:4}', active: true });
 
-    $('#sku_override_subcategory').val('inner-wear');
+    $('#sku_override_target').val('subcategory:inner-wear');
     $('#sku_override_template').val('{type}-{colour}-{seq:3}');
     $('#sku_override_add').trigger('click');
     await wait(10);
     const create = posts.find((p) => p.url === 'items/skuSchemes');
-    assert.ok(create, 'override create posted');
+    assert.ok(create, 'subcategory override create posted');
     assert.deepEqual(create.body, {
       subcategory_id: 'inner-wear',
       template: '{type}-{colour}-{seq:3}',
       active: true,
     });
+
+    $('#sku_override_target').val('item-type:type1');
+    $('#sku_override_template').val('{type}-{size}-{seq:3}');
+    $('#sku_override_add').trigger('click');
+    await wait(10);
+    const typeCreate = posts.filter((p) => p.url === 'items/skuSchemes').pop();
+    assert.deepEqual(typeCreate.body, {
+      item_type: 'type1',
+      template: '{type}-{size}-{seq:3}',
+      active: true,
+    }, 'item-type overrides are operator-creatable too');
   } finally { dom.window.close(); }
 });
 

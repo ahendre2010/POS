@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "SKU-sémák",
   "lang_sku_schemes_help": "Egy üzleti alapértelmezett minta vonatkozik minden cikktípusra. Felülbírálást csak olyan alkategóriához vagy elemtípushoz adjon meg, amelynek valóban más mintára van szüksége. Szegmensek:{type}elemtípus kódja,{brand},{colour},{size}, {seq:3} a nullával kitöltött sorozat és állandó szöveg. Az üres opcionális mezők, például a Brand egyszerűen kimaradnak a generált cikkszámból – soha nem dupla kötőjel. Az O és I betű soha nem jelenik meg a generált értékekben, így a nyomtatott címkét soha nem lehet összetéveszteni a 0 és 1 számjegyekkel. A 16 karakter a sűrű vonalkódcímkék szkennelésére szolgál, nem pedig szigorú határ: a hosszabb SKU-k továbbra is generálnak, mentenek és értékesítenek. A hosszú kombinációk automatikusan lerövidülnek, és az akciós keresés mindig név és vonalkód alapján találja meg a tételeket.",
   "lang_sku_schemes_load_failed": "Nem sikerült betölteni az SKU-sémákat. Kérjük, próbálja újra.",
-  "lang_subcategory_title": "Alkategória"
+  "lang_subcategory_title": "Alkategória",
+  "lang_internal_identifier_ranges": "A generált cikkszámok az elágazó SKU-sémákat követik – cikktípus kódja, márka, szín, méret és sorrend. A belső vonalkódok nyolc számjegyből állnak, amelyek 2-vel kezdődnek, és nem szekvenciálisak, hanem véletlenszerűek, és használat előtt minden értéket összevetnek az ebben az ágban meglévő tételekkel.",
+  "lang_internal_identifiers_help": "Az elem létrehozása kitöltheti az üres cikkszám- és vonalkódmezőket belső értékekkel, ha ez az ág lehetővé teszi. Soha nem helyettesíti a gyártó vagy a kezelő által megadott kódot."
 }

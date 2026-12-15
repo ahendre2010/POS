@@ -5633,5 +5633,7 @@
   "lang_sku_schemes": "Chương trình SKU",
   "lang_sku_schemes_help": "Một mẫu mặc định của doanh nghiệp áp dụng cho mọi loại mặt hàng. Chỉ thêm ghi đè cho danh mục phụ hoặc loại mục thực sự cần mẫu khác. Các phân đoạn: mã loại mục {type},{brand},{colour},{size}, {seq:3} chuỗi không đệm và văn bản không đổi. Các trường tùy chọn trống như Thương hiệu chỉ bị loại khỏi SKU được tạo - không bao giờ có dấu gạch ngang kép. Chữ O và I không bao giờ xuất hiện trong các giá trị được tạo, do đó thẻ được in không bao giờ bị nhầm lẫn với các chữ số 0 và 1. 16 ký tự là hướng dẫn quét cho nhãn mã vạch dày đặc, không phải giới hạn cứng: SKU dài hơn vẫn tạo, lưu và bán. Các kết hợp dài được rút ngắn tự động và tìm kiếm bán hàng luôn tìm thấy các mặt hàng theo tên và mã vạch.",
   "lang_sku_schemes_load_failed": "Không thể tải sơ đồ SKU. Vui lòng thử lại.",
-  "lang_subcategory_title": "Tiểu thể loại"
+  "lang_subcategory_title": "Tiểu thể loại",
+  "lang_internal_identifier_ranges": "SKU được tạo tuân theo sơ đồ SKU nhánh - mã loại mặt hàng, nhãn hiệu, màu sắc, kích thước và trình tự. Mã vạch bên trong có tám chữ số bắt đầu từ 2, ngẫu nhiên thay vì tuần tự và mọi giá trị đều được kiểm tra đối với các mục hiện có trong nhánh này trước khi sử dụng.",
+  "lang_internal_identifiers_help": "Việc tạo mục có thể điền vào các trường SKU và mã vạch trống bằng các giá trị nội bộ khi nhánh này kích hoạt điều đó. Nó không bao giờ thay thế mã do nhà sản xuất hoặc nhà điều hành nhập."
 }

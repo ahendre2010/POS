@@ -1003,5 +1003,7 @@
   "This account is disabled.": "该帐户已被禁用。",
   "This account or branch assignment requires the company owner.": "此帐户或分支机构分配需要公司所有者。",
   "Your role cannot change goods receipts.": "您的角色无法更改收货。",
-  "That item was not found in this branch.": "在此分支中未找到该项目。"
+  "That item was not found in this branch.": "在此分支中未找到该项目。",
+  "A row key can appear only once in one identifier generation call.": "行键在一次标识符生成调用中只能出现一次。",
+  "Each identifier request needs a row key and kind barcode or sku.": "每个标识符请求都需要一个行键和种类条形码或 SKU。"
 }

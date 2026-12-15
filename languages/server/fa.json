@@ -1003,5 +1003,7 @@
   "This account is disabled.": "این حساب غیرفعال است.",
   "This account or branch assignment requires the company owner.": "این حساب یا واگذاری شعبه به مالک شرکت نیاز دارد.",
   "Your role cannot change goods receipts.": "نقش شما نمی تواند رسید کالا را تغییر دهد.",
-  "That item was not found in this branch.": "آن مورد در این شعبه یافت نشد."
+  "That item was not found in this branch.": "آن مورد در این شعبه یافت نشد.",
+  "A row key can appear only once in one identifier generation call.": "یک کلید ردیف فقط یک بار در یک تماس تولید شناسه ظاهر می شود.",
+  "Each identifier request needs a row key and kind barcode or sku.": "هر درخواست شناسه به یک کلید ردیف و بارکد نوع یا sku نیاز دارد."
 }

@@ -1003,5 +1003,7 @@
   "This account is disabled.": "هذا الحساب معطل.",
   "This account or branch assignment requires the company owner.": "يتطلب هذا الحساب أو تعيين الفرع صاحب الشركة.",
   "Your role cannot change goods receipts.": "لا يمكن لدورك تغيير إيصالات البضائع.",
-  "That item was not found in this branch.": "لم يتم العثور على هذا العنصر في هذا الفرع."
+  "That item was not found in this branch.": "لم يتم العثور على هذا العنصر في هذا الفرع.",
+  "A row key can appear only once in one identifier generation call.": "يمكن أن يظهر مفتاح الصف مرة واحدة فقط في مكالمة إنشاء معرف واحدة.",
+  "Each identifier request needs a row key and kind barcode or sku.": "يحتاج كل طلب معرف إلى مفتاح صف ونوع باركود أو SKU."
 }

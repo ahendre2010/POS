@@ -1003,5 +1003,7 @@
   "This account is disabled.": "このアカウントは無効になっています。",
   "This account or branch assignment requires the company owner.": "このアカウントまたは支店の割り当てには会社の所有者が必要です。",
   "Your role cannot change goods receipts.": "あなたの役割は入庫を変更できません。",
-  "That item was not found in this branch.": "そのアイテムはこのブランチでは見つかりませんでした。"
+  "That item was not found in this branch.": "そのアイテムはこのブランチでは見つかりませんでした。",
+  "A row key can appear only once in one identifier generation call.": "行キーは、1 つの識別子生成呼び出しで 1 回だけ出現できます。",
+  "Each identifier request needs a row key and kind barcode or sku.": "各識別子リクエストには、行キーと種類のバーコードまたは SKU が必要です。"
 }

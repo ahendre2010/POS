@@ -5711,5 +5711,7 @@
   "lang_sku_schemes": "Mipango ya SKU",
   "lang_sku_schemes_help": "Mchoro mmoja chaguomsingi wa biashara hutumika kwa kila aina ya bidhaa. Ongeza ubatilishaji wa kitengo kidogo au aina ya kipengee ambacho kinahitaji mchoro tofauti kikweli. Sehemu: msimbo wa aina ya kipengee {type},{brand},{colour},{size}, {seq:3} mfuatano wa vipengee sifuri, na maandishi yasiyobadilika. Sehemu tupu za hiari kama vile Chapa zimeachwa nje ya SKU iliyotengenezwa - kamwe sio deshi iliyoongezwa mara mbili. Herufi O na mimi hazionekani katika thamani zinazozalishwa, kwa hivyo lebo iliyochapishwa haichanganyikiwi na tarakimu 0 na 1. Herufi 16 ni mwongozo wa kuchanganua kwa lebo mnene za msimbo pau, sio kikomo kigumu: SKU ndefu bado zinazalisha, kuhifadhi na kuuza. Michanganyiko mirefu hufupishwa kiotomatiki, na utafutaji wa mauzo hupata bidhaa kila mara kwa majina na msimbopau kwa njia yoyote ile.",
   "lang_sku_schemes_load_failed": "Haikuweza kupakia mipango ya SKU. Tafadhali jaribu tena.",
-  "lang_subcategory_title": "Kitengo kidogo"
+  "lang_subcategory_title": "Kitengo kidogo",
+  "lang_internal_identifier_ranges": "SKU zinazozalishwa hufuata mipango ya SKU ya tawi - msimbo wa aina ya bidhaa, chapa, rangi, saizi na mfuatano. Misimbo pau ya ndani ni tarakimu nane kuanzia 2, nasibu badala ya mfuatano, na kila thamani huangaliwa dhidi ya vipengee vilivyopo kwenye tawi hili kabla ya matumizi.",
+  "lang_internal_identifiers_help": "Uundaji wa bidhaa unaweza kujaza sehemu tupu za SKU na msimbopau na thamani za ndani tawi hili linapowasha. Haichukui nafasi ya mtengenezaji au msimbo ulioingizwa na operator."
 }

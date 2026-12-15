@@ -5633,5 +5633,7 @@
   "lang_sku_schemes": "SKU şemaları",
   "lang_sku_schemes_help": "Her öğe türü için bir iş varsayılan modeli geçerlidir. Yalnızca gerçekten farklı bir kalıba ihtiyaç duyan bir alt kategori veya öğe türü için geçersiz kılma ekleyin. Segmentler:{type}öğe türü kodu,{brand},{colour},{size}, {seq:3} sıfır dolgulu dizi ve sabit metin. Marka gibi isteğe bağlı boş alanlar, oluşturulan SKU'nun dışında bırakılır; asla çift çizgi yoktur. O ve I harfleri oluşturulan değerlerde hiçbir zaman görünmez, dolayısıyla yazdırılan bir etiket hiçbir zaman 0 ve 1 rakamlarıyla karıştırılmaz. 16 karakter, sıkı bir sınır değil, yoğun barkod etiketleri için tarama kılavuzudur: daha uzun SKU'lar yine de oluşturulur, kaydedilir ve satılır. Uzun kombinasyonlar otomatik olarak kısaltılır ve indirimli arama her iki durumda da ürünleri her zaman ada ve barkoda göre bulur.",
   "lang_sku_schemes_load_failed": "SKU şemaları yüklenemedi. Lütfen tekrar deneyin.",
-  "lang_subcategory_title": "Alt kategori"
+  "lang_subcategory_title": "Alt kategori",
+  "lang_internal_identifier_ranges": "Oluşturulan SKU'lar, şube SKU şemalarını (ürün türü kodu, marka, renk, boyut ve sıra) takip eder. Dahili barkodlar 2'den başlayan sekiz haneli olup sıralı değil rastgeledir ve her değer kullanımdan önce bu daldaki mevcut öğelerle karşılaştırılarak kontrol edilir.",
+  "lang_internal_identifiers_help": "Öğe oluşturma, bu dal etkinleştirildiğinde boş SKU ve barkod alanlarını dahili değerlerle doldurabilir. Hiçbir zaman üreticinin veya operatörün girdiği kodun yerine geçmez."
 }

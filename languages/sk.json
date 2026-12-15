@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "schémy SKU",
   "lang_sku_schemes_help": "Jeden obchodný predvolený vzor platí pre každý typ položky. Prepísanie pridajte len pre podkategóriu alebo typ položky, ktorý skutočne potrebuje iný vzor. Segmenty:{type}kód typu položky, {brand}, {colour}, {size}, {seq:3} sekvencia s nulami a konštantný text. Prázdne voliteľné polia, ako napríklad Značka, sú z vygenerovaného SKU jednoducho vynechané – nikdy nie dvojitá pomlčka. Písmená O a I sa nikdy nezobrazujú vo vygenerovaných hodnotách, takže vytlačený štítok sa nikdy nezamieňa s číslicami 0 a 1. 16 znakov je návod na skenovanie pre husté štítky s čiarovým kódom, nie je to pevný limit: dlhšie SKU stále generujú, ukladajú a predávajú. Dlhé kombinácie sa automaticky skracujú a vyhľadávanie predaja vždy nájde položky podľa názvu a čiarového kódu v oboch smeroch.",
   "lang_sku_schemes_load_failed": "Nepodarilo sa načítať schémy SKU. Skúste to znova.",
-  "lang_subcategory_title": "Podkategória"
+  "lang_subcategory_title": "Podkategória",
+  "lang_internal_identifier_ranges": "Vygenerované SKU sa riadia schémami SKU odvetvia - kód typu položky, značka, farba, veľkosť a poradie. Interné čiarové kódy sú osemmiestne začínajúce 2, náhodné, nie postupné, a každá hodnota sa pred použitím porovná s existujúcimi položkami v tejto vetve.",
+  "lang_internal_identifiers_help": "Vytvorenie položky môže vyplniť prázdne polia SKU a čiarových kódov internými hodnotami, ak to táto vetva umožňuje. Nikdy nenahrádza kód zadaný výrobcom alebo operátorom."
 }

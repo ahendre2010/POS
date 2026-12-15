@@ -5633,5 +5633,7 @@
   "lang_sku_schemes": "SKU方案",
   "lang_sku_schemes_help": "一种业务默认模式适用于每种项目类型。仅针对真正需要不同模式的子类别或项目类型添加覆盖。段：{type}项目类型代码、{brand}、{colour}、{size}、 {seq:3} 零填充序列和常量文本。空白可选字段（例如品牌）会简单地从生成的 SKU 中删除 - 绝不是双破折号。字母 O 和 I 永远不会出现在生成的值中，因此打印的标签永远不会与数字 0 和 1 混淆。16 个字符是密集条形码标签的扫描指导，而不是硬性限制：更长的 SKU 仍然会生成、保存和销售。长组合会自动缩短，并且销售搜索始终按名称和条形码查找商品。",
   "lang_sku_schemes_load_failed": "无法加载 SKU 方案。请再试一次。",
-  "lang_subcategory_title": "子类别"
+  "lang_subcategory_title": "子类别",
+  "lang_internal_identifier_ranges": "生成的 SKU 遵循分支 SKU 方案 - 商品类型代码、品牌、颜色、尺寸和序列。内部条形码是从 2 开始的八位数字，是随机的而不是顺序的，并且每个值在使用前都会根据该分支中的现有项目进行检查。",
+  "lang_internal_identifiers_help": "当此分支启用时，项目创建可以使用内部值填充空白 SKU 和条形码字段。它永远不会取代制造商或操作员输入的代码。"
 }

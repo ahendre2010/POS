@@ -5630,5 +5630,7 @@
   "lang_sku_schemes": "Skemat SKU",
   "lang_sku_schemes_help": "Një model i paracaktuar i biznesit zbatohet për çdo lloj artikulli. Shto një zëvendësim vetëm për një nënkategori ose lloj artikulli që vërtet ka nevojë për një model tjetër. Segmentet: kodi i llojit të artikullit {type},{brand},{colour},{size}, {seq:3} sekuenca e mbushur me zero dhe teksti konstant. Fushat e zbrazëta opsionale si Marka thjesht lihen jashtë SKU-së së krijuar - asnjëherë një vizë e dyfishuar. Shkronjat O dhe I nuk shfaqen kurrë në vlera të gjeneruara, kështu që një etiketë e printuar nuk ngatërrohet kurrë me shifrat 0 dhe 1. 16 karaktere janë udhëzime për skanimin e etiketave të dendura të barkodit, jo një kufi i vështirë: SKU-të më të gjata ende gjenerojnë, ruajnë dhe shesin. Kombinimet e gjata shkurtohen automatikisht dhe kërkimi në shitje gjen gjithmonë artikujt sipas emrit dhe kodit të barkut në çdo mënyrë.",
   "lang_sku_schemes_load_failed": "Skemat SKU nuk mund të ngarkoheshin. Ju lutemi provoni përsëri.",
-  "lang_subcategory_title": "Nënkategoria"
+  "lang_subcategory_title": "Nënkategoria",
+  "lang_internal_identifier_ranges": "SKU-të e krijuara ndjekin skemat SKU të degëve - kodin e llojit të artikullit, markën, ngjyrën, madhësinë dhe një sekuencë. Barkodet e brendshme janë tetë shifra që fillojnë me 2, të rastësishme dhe jo të njëpasnjëshme, dhe çdo vlerë kontrollohet kundrejt artikujve ekzistues në këtë degë përpara përdorimit.",
+  "lang_internal_identifiers_help": "Krijimi i artikullit mund të mbushë fushat bosh SKU dhe barkodi me vlera të brendshme kur kjo degë e mundëson atë. Ai kurrë nuk zëvendëson një kod të futur nga prodhuesi ose operatori."
 }
