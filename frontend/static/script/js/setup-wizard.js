@@ -70,8 +70,22 @@
     }
   }
 
+  /* The server's CSRF shield binds writes to whatever ambient credential the
+     browser carries - including a stale login cookie left over from a shop
+     this installation replaced. Truly fresh browsers have no credential and
+     never notice, but anyone reinstalling or re-onboarding after a wipe hits
+     the shield on the final submit and no amount of refreshing clears it.
+     Reflect the token exactly like the main application does: learn it from
+     every response, return it on every write. */
+  let csrfToken = '';
   async function fetchJson(path, options) {
-    const res = await fetch(apiBase() + path.replace(/^\//, ''), options);
+    const opts = options || {};
+    if (csrfToken && opts.method && opts.method !== 'GET') {
+      opts.headers = Object.assign({}, opts.headers, { 'X-XSRF-TOKEN': csrfToken });
+    }
+    const res = await fetch(apiBase() + path.replace(/^\//, ''), opts);
+    const learned = res.headers.get('X-CSRF-TOKEN');
+    if (learned) csrfToken = learned;
     let json = null;
     try {
       json = await res.json();
