@@ -3238,5 +3238,62 @@
   ],
   "valid": [
     "src/controllers/users.controller.js"
+  ],
+  "An item with this exact name exists - confirm it is the same product.": [
+    "src/services/purchase-intake.js"
+  ],
+  "Batch id required": [
+    "src/repositories/purchase-order.repository.js"
+  ],
+  "Choose the existing item first.": [
+    "src/services/purchase-intake.js"
+  ],
+  "Enter a valid non-negative ": [
+    "src/repositories/item.repository.js"
+  ],
+  "MRP must be zero or more.": [
+    "src/services/purchase-intake.js"
+  ],
+  "More than one active ": [
+    "src/services/purchase-intake.js"
+  ],
+  "More than one item matches - choose the right one.": [
+    "src/services/purchase-intake.js"
+  ],
+  "No purchase order for this batch": [
+    "src/repositories/purchase-order.repository.js"
+  ],
+  "Nothing to attach - scan a barcode first.": [
+    "src/services/purchase-intake.js"
+  ],
+  "That barcode is already on this item.": [
+    "src/services/purchase-intake.js"
+  ],
+  "That item was not found.": [
+    "src/services/purchase-intake.js"
+  ],
+  "The SKU matches an existing item, but this barcode is not on it - confirm the same product to attach the barcode, or create a new item.": [
+    "src/services/purchase-intake.js"
+  ],
+  "The barcode belongs to \"": [
+    "src/services/purchase-intake.js"
+  ],
+  "The quantity ": [
+    "src/services/purchase-intake.js"
+  ],
+  "This SKU appears on more than one pasted row.": [
+    "src/services/purchase-intake.js"
+  ],
+  "This barcode already belongs to \"": [
+    "src/services/purchase-intake.js"
+  ],
+  "This barcode appears on more than one pasted row.": [
+    "src/services/purchase-intake.js"
+  ],
+  "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": [
+    "src/services/purchase-intake.js"
+  ],
+  "This product name appears on more than one pasted row - combine the rows or rename one.": [
+    "src/services/purchase-intake.js"
   ]
 }
