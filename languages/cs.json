@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Váš standardní jazyk zůstane nezměněn, dokud neukládáte změny znění.",
   "lang_your_time_or_expertise": "Váš čas nebo odborné znalosti",
   "lang_your_wording": "Vaše znění",
-  "lang_yourselecteddetails_title": "Vybrané detaily budou smazány"
+  "lang_yourselecteddetails_title": "Vybrané detaily budou smazány",
+  "lang_intake_committed_banner": "Dokončená dávka – pouze pro čtení",
+  "lang_intake_committed_banner_detail": "Tyto řádky již zapsaly svou nákupní objednávku a nelze je upravovat.",
+  "lang_intake_show_committed_rows": "Zkontrolujte potvrzené řádky",
+  "lang_intake_hide_committed_rows": "Skrýt potvrzené řádky"
 }

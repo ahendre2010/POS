@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "جب تک آپ الفاظ کی تبدیلیاں محفوظ نہ کریں آپ کی معیاری زبان میں کوئی تبدیلی تبدیل",
   "lang_your_time_or_expertise": "آپ کا وقت یا مہارت",
   "lang_your_wording": "آپ کے الفاظ",
-  "lang_yourselecteddetails_title": "منتخب کردہ تفصیلات حذف کردی"
+  "lang_yourselecteddetails_title": "منتخب کردہ تفصیلات حذف کردی",
+  "lang_intake_committed_banner": "مکمل شدہ بیچ - صرف پڑھنے کے لیے",
+  "lang_intake_committed_banner_detail": "یہ قطاریں پہلے ہی اپنا خریداری آرڈر لکھ چکی ہیں اور اس میں ترمیم نہیں کی جا سکتی۔",
+  "lang_intake_show_committed_rows": "پابند قطاروں کا جائزہ لیں۔",
+  "lang_intake_hide_committed_rows": "پابند قطاریں چھپائیں۔"
 }

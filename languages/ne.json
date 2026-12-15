@@ -5902,5 +5902,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "तपाईको मानक भाषा अपरिवर्तित रहन्छ जब सम्म तपाईले शब्द परिवर्तनहरू बचत गर्नुहुन्छ।",
   "lang_your_time_or_expertise": "तपाईंको समय वा विशेषज्ञता",
   "lang_your_wording": "तपाईंको शब्दावली",
-  "lang_yourselecteddetails_title": "छानिएका विवरणहरू मेटाइनेछन्"
+  "lang_yourselecteddetails_title": "छानिएका विवरणहरू मेटाइनेछन्",
+  "lang_intake_committed_banner": "पूरा ब्याच - पढ्न मात्र",
+  "lang_intake_committed_banner_detail": "यी पङ्क्तिहरूले पहिले नै तिनीहरूको खरिद आदेश लेखेका छन् र सम्पादन गर्न सकिँदैन।",
+  "lang_intake_show_committed_rows": "प्रतिबद्ध पङ्क्तिहरूको समीक्षा गर्नुहोस्",
+  "lang_intake_hide_committed_rows": "प्रतिबद्ध पङ्क्तिहरू लुकाउनुहोस्"
 }

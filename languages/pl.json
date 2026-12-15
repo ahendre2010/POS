@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Standardowy język pozostaje niezmieniony do momentu zapisania zmian w sformułowaniu.",
   "lang_your_time_or_expertise": "Twój czas lub wiedza",
   "lang_your_wording": "Twoje sformułowanie",
-  "lang_yourselecteddetails_title": "Wybrane szczegóły zostaną usunięte"
+  "lang_yourselecteddetails_title": "Wybrane szczegóły zostaną usunięte",
+  "lang_intake_committed_banner": "Ukończona partia - tylko do odczytu",
+  "lang_intake_committed_banner_detail": "W tych wierszach zapisano już zamówienie zakupu i nie można ich edytować.",
+  "lang_intake_show_committed_rows": "Przejrzyj zatwierdzone wiersze",
+  "lang_intake_hide_committed_rows": "Ukryj zatwierdzone wiersze"
 }

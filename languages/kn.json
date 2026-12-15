@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "ನೀವು ಮಾತುಗಳ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸುವವರೆಗೂ ನಿಮ್ಮ ಪ್ರಮಾಣಿತ ಭಾಷೆ ಬದಲಾಗದೆ ಉಳಿಯುತ್ತದೆ.",
   "lang_your_time_or_expertise": "ನಿಮ್ಮ ಸಮಯ ಅಥವಾ ಪರಿಣತಿ",
   "lang_your_wording": "ನಿಮ್ಮ ಮಾತುಗಳು",
-  "lang_yourselecteddetails_title": "ಆಯ್ಕೆಮಾಡಿದ ವಿವರಗಳನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ"
+  "lang_yourselecteddetails_title": "ಆಯ್ಕೆಮಾಡಿದ ವಿವರಗಳನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ",
+  "lang_intake_committed_banner": "ಪೂರ್ಣಗೊಂಡ ಬ್ಯಾಚ್ - ಓದಲು ಮಾತ್ರ",
+  "lang_intake_committed_banner_detail": "ಈ ಸಾಲುಗಳು ಈಗಾಗಲೇ ತಮ್ಮ ಖರೀದಿ ಆದೇಶವನ್ನು ಬರೆದಿವೆ ಮತ್ತು ಎಡಿಟ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "lang_intake_show_committed_rows": "ಬದ್ಧವಾದ ಸಾಲುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "lang_intake_hide_committed_rows": "ಬದ್ಧವಾದ ಸಾಲುಗಳನ್ನು ಮರೆಮಾಡಿ"
 }

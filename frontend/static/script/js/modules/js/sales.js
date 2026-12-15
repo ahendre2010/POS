@@ -13719,7 +13719,11 @@ $(document).ready(function () {
             PosnicPro.sales.view &&
             typeof PosnicPro.sales.view.printSale === 'function') {
             e.preventDefault();
-            PosnicPro.sales.view.printSale(saleId, 'sale');
+            /* RCP-005: this button lives on the completion panel, where the
+               operator's click already held the auto-close countdown.
+               Printing must not close the flow - reprints, SMS and WhatsApp
+               are still ahead - so the print preserves the workspace. */
+            PosnicPro.sales.view.printSale(saleId, 'sale', false, undefined, { preserveWorkspace: true });
         }
         // If anything above is missing, we intentionally fall through and
         // let the browser follow the href (#/sales/{id}/print) so that
@@ -13936,7 +13940,9 @@ $(document).on('click', '#print_receipt_a4, #print_receipt_thermal', function ()
     // before asking for the templates, then print once they are there
     view._layoutOverride = layout;
     view._ensurePrintTemplates(function () {
-        view.printSale(id, 'sale', false, layout);
+        /* RCP-005: same completion-panel rule as the main print button -
+           the paper choice prints without closing the flow. */
+        view.printSale(id, 'sale', false, layout, { preserveWorkspace: true });
     });
 });
 

@@ -44,7 +44,7 @@ Core invariants:
 | `RCP-002` | Internal sentinel `default` never printed on customer receipts            | `verified`  | `tests/receipt-completion.test.js` sentinel test; browser-verified previews and prints |
 | `RCP-003` | Receipt document title is customer-appropriate, not internal-report phrasing | `verified`  | Browser-verified completion preview/prints carry `TAX INVOICE`/`RECEIPT`; card renamed to `Sale print preview` |
 | `RCP-004` | Completion-preview line items and totals agree with the sale              | `verified`  | `tests/receipt-completion.test.js` completion test; browser-verified full and partial completions |
-| `RCP-005` | Completion-screen print actions surface a printable receipt and never close the flow | `open`    | TBD (open) |
+| `RCP-005` | Completion-screen print actions surface a printable receipt and never close the flow | `verified`    | `tests/receipt-print-actions.test.js`; browser-verified headed completion prints |
 
 ---
 
@@ -157,7 +157,14 @@ Core invariants:
     the print surface (dialog cancelled, `afterprint` never fired, render
     error), a subsequent click on any print action prints again.
   - A failed print surfaces an operator-visible error rather than silence.
-- **Verification:** TBD (open)
+- **Verification:** `node --test tests/receipt-print-actions.test.js` (the
+  missing-afterprint deadlock settles and later prints are not swallowed;
+  workspace-preserving prints never invoke `afterPrint` while ordinary prints
+  keep the upstream reset; the completion-panel wiring is pinned); headed-browser
+  evidence on port 3107 / `PosnicPro_r7_defects`: each of Print receipt, Thermal
+  and A4 opened the browser print dialog with the completed sale's document,
+  `afterPrint` was never invoked for the completion prints, and the completion
+  panel was still open well past the auto-close countdown.
 
 ---
 
@@ -202,3 +209,21 @@ Implemented in the round-7 receipt commit on `feature/round7-receipt-fixes`:
 
 Regression coverage: `tests/receipt-completion.test.js` (9 tests, all named
 with the requirement they verify).
+
+Round-7 defect repair (`RCP-005`, issue #23):
+
+- `frontend/static/script/js/core/receipt-designer.js` - the print document
+  settles whether or not `afterprint` ever fires inside the sandboxed print
+  frame. The print promise previously hung forever when `afterprint` never
+  came, and the active-sale guard then swallowed every later print click in
+  silence: the dead print button the QA round reported. Chromium's blocking
+  print dialog settles a beat after `print()` returns; non-blocking browsers
+  keep the `afterprint` path with a long deadlock-breaking fallback.
+- `frontend/static/script/js/modules/js/sales_view.js` - `printSale` accepts
+  print options and hands them to the designer print.
+- `frontend/static/script/js/modules/js/sales.js` - the completion panel's
+  Print receipt, Thermal and A4 actions pass `preserveWorkspace`: printing
+  never closes the completion flow, so the preview, reprint buttons and
+  send actions remain available until the operator closes the panel or the
+  uninterrupted countdown ends. Auto-print on completion keeps the upstream
+  reset behavior.

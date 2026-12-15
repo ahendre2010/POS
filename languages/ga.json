@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Fanann do theanga chaighdeánach gan athrú go dtí go sábhálann tú athruithe",
   "lang_your_time_or_expertise": "Do chuid ama nó do shaineolas",
   "lang_your_wording": "Do fhoclaíocht",
-  "lang_yourselecteddetails_title": "Scriosfar sonraí roghnaithe"
+  "lang_yourselecteddetails_title": "Scriosfar sonraí roghnaithe",
+  "lang_intake_committed_banner": "Baisc críochnaithe - inléite amháin",
+  "lang_intake_committed_banner_detail": "Scríobh na sraitheanna seo a n-ordú ceannaigh cheana féin agus ní féidir iad a chur in eagar.",
+  "lang_intake_show_committed_rows": "Déan athbhreithniú ar na sraitheanna tiomanta",
+  "lang_intake_hide_committed_rows": "Folaigh sraitheanna tiomanta"
 }

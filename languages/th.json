@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "ภาษามาตรฐานของคุณจะไม่เปลี่ยนแปลงจนกว่าคุณจะบันทึกการเปลี่ยนแปลงคำ",
   "lang_your_time_or_expertise": "เวลาหรือความเชี่ยวชาญของคุณ",
   "lang_your_wording": "ถ้อยคำของคุณ",
-  "lang_yourselecteddetails_title": "รายละเอียดที่เลือกจะถูกลบ"
+  "lang_yourselecteddetails_title": "รายละเอียดที่เลือกจะถูกลบ",
+  "lang_intake_committed_banner": "ชุดที่เสร็จสมบูรณ์ - อ่านอย่างเดียว",
+  "lang_intake_committed_banner_detail": "แถวเหล่านี้เขียนใบสั่งซื้อแล้วและไม่สามารถแก้ไขได้",
+  "lang_intake_show_committed_rows": "ตรวจสอบแถวที่คอมมิต",
+  "lang_intake_hide_committed_rows": "ซ่อนแถวที่คอมมิต"
 }

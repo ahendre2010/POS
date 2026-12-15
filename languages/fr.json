@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Votre langue standard reste inchangée tant que vous n'avez pas enregistré les modifications de formulation.",
   "lang_your_time_or_expertise": "Votre temps ou votre expertise",
   "lang_your_wording": "Votre libellé",
-  "lang_yourselecteddetails_title": "Les éléments sélectionnés seront supprimés"
+  "lang_yourselecteddetails_title": "Les éléments sélectionnés seront supprimés",
+  "lang_intake_committed_banner": "Lot terminé - lecture seule",
+  "lang_intake_committed_banner_detail": "Ces lignes ont déjà rédigé leur bon de commande et ne peuvent pas être modifiées.",
+  "lang_intake_show_committed_rows": "Examiner les lignes validées",
+  "lang_intake_hide_committed_rows": "Masquer les lignes validées"
 }

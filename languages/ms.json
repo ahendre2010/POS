@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Bahasa standard anda kekal tidak berubah sehingga anda menyimpan perubahan perkataan.",
   "lang_your_time_or_expertise": "Masa atau kepakaran anda",
   "lang_your_wording": "Kata-kata anda",
-  "lang_yourselecteddetails_title": "Butiran terpilih akan dipadamkan"
+  "lang_yourselecteddetails_title": "Butiran terpilih akan dipadamkan",
+  "lang_intake_committed_banner": "Kumpulan lengkap - baca sahaja",
+  "lang_intake_committed_banner_detail": "Baris ini telah menulis pesanan pembelian mereka dan tidak boleh diedit.",
+  "lang_intake_show_committed_rows": "Semak baris komited",
+  "lang_intake_hide_committed_rows": "Sembunyikan baris komited"
 }

@@ -47,9 +47,9 @@ The central invariant is **review-before-write**: preview validates and matches 
 | `PI-014` | Brand and size typeahead/filtering suggestions from existing items and masters  | `verified`    | `tests/purchase-intake-sku.test.js`; real-browser intake verification                       |
 | `PI-015` | Carry forward cost, selling, and MRP prices to the next row as editable prefill | `verified`    | `tests/purchase-intake.test.js`; real-browser intake verification                           |
 | `PI-016` | Multi-colour rapid entry with per-colour quantities                             | `verified`    | `tests/purchase-intake-sku.test.js`; real-browser intake verification                       |
-| `PI-017` | Brand/size suggestions harvest only committed item values and masters, never transient keystrokes | `open` | TBD (open) |
-| `PI-018` | MRP is visible and editable in typed intake so cost/selling/MRP carry-forward is fully reachable | `open` | TBD (open) |
-| `PI-019` | A committed batch is unmistakable when returning to New Purchase Order           | `open`        | TBD (open) |
+| `PI-017` | Brand/size suggestions harvest only committed item values and masters, never transient keystrokes | `verified` | `tests/purchase-intake-sku.test.js`; real-browser verification on port 3107 |
+| `PI-018` | MRP is visible and editable in typed intake so cost/selling/MRP carry-forward is fully reachable | `verified` | `tests/purchase-intake.test.js`; real-browser verification on port 3107 |
+| `PI-019` | A committed batch is unmistakable when returning to New Purchase Order           | `verified`    | `tests/purchase-intake.test.js`; real-browser verification on port 3107 |
 
 ---
 
@@ -235,7 +235,7 @@ The central invariant is **review-before-write**: preview validates and matches 
     suggestion set for subsequent rows of the session, because they are now
     committed item values.
   - Free-text entry remains fully valid and unblocked.
-- **Verification:** TBD (open)
+- **Verification:** `node --test tests/purchase-intake-sku.test.js` (PI-017 tests: fragment and uncommitted values never harvested, committed batch values join); real-browser verification on port 3107 / `PosnicPro_r7_defects`: fragment `P` blurred out of a brand cell never appeared in the next row's datalist, the uncommitted value `TransientBrand` never harvested, and `CommittedBrand` joined the session suggestions only after commit.
 
 ### `PI-018`: MRP is visible and editable in typed intake so carry-forward is fully reachable
 
@@ -259,7 +259,7 @@ The central invariant is **review-before-write**: preview validates and matches 
   - Spreadsheet paste column order, paste suppression of carry-forward, and
     the hidden-state of genuinely optional columns (barcode, SKU, category,
     unit, tax) are unchanged.
-- **Verification:** TBD (open)
+- **Verification:** `node --test tests/purchase-intake.test.js` (PI-018 tests: MRP column visible in quick mode, Enter passes through it); real-browser verification: the MRP input renders visible in typed mode, Enter from selling lands in MRP, and advancing sprouted row 2 with the visible carried prefill `100/150/180`.
 
 ### `PI-019`: A committed batch is unmistakable when returning to New Purchase Order
 
@@ -283,7 +283,7 @@ The central invariant is **review-before-write**: preview validates and matches 
   - **Start a new batch** still rotates the batch exactly as before, and the
     re-open-for-review expansion never re-enables editing.
   - The form gate (`PI` shadow-save protection) behavior is unchanged.
-- **Verification:** TBD (open)
+- **Verification:** `node --test tests/purchase-intake.test.js` (PI-019 test: collapse, banner, toggle, new-batch restore); real-browser verification: after commit the grid collapsed behind the bannered `Completed batch - read-only` summary, the toggle expanded read-only rows, and navigating away and back to New Purchase Order kept the unmistakable bannered state.
 
 ---
 
@@ -321,7 +321,7 @@ barcode, sku, name, quantity, cost_price, selling_price, mrp_price,
 category, unit, tax, item_type
 ```
 
-`item_type` is last only to preserve positional paste compatibility; it is not pasted. It is chosen per row. Quick typed mode visually moves the type/attribute cell near the row number and hides optional columns. Paste mode keeps spreadsheet order.
+`item_type` is last only to preserve positional paste compatibility; it is not pasted. It is chosen per row. Quick typed mode visually moves the type/attribute cell near the row number and hides the genuinely optional columns (barcode, SKU, category, unit, tax); since `PI-018` the MRP column is visible and editable in typed mode beside cost and selling. Paste mode keeps spreadsheet order.
 
 Paste format is the normal spreadsheet clipboard shape:
 
@@ -341,7 +341,7 @@ The cap is **500 rows**. The client mirrors the server cap. Rows over the cap ar
 
 #### Type and SKU assistance
 
-Each row can choose a seeded item type. The shared `intakeTypeEngine` renders the attribute inputs required by the effective SKU scheme and/or variant metadata. Attributes are free text with native datalist suggestions; they are not forced selects. Brand suggestions combine the branch Brand variant master, distinct nonblank brands on active items in the current branch/license, and values completed earlier in the same page session. Size suggestions combine type-seeded sizes, the branch Size variant master, and distinct size/variant values already present on active branch items. Values are deduplicated case-insensitively and partial typing is filtered by the browser's native datalist UI while unseen free text remains valid.
+Each row can choose a seeded item type. The shared `intakeTypeEngine` renders the attribute inputs required by the effective SKU scheme and/or variant metadata. Attributes are free text with native datalist suggestions; they are not forced selects. Brand suggestions combine the branch Brand variant master, distinct nonblank brands on active items in the current branch/license, and brand values of rows committed earlier in the same page session (`PI-017`: committed item values only - transient typed input is never harvested, because Enter-navigation blurs cells mid-typing and the blur change leaked keystroke fragments into every later row's datalist). Size suggestions combine type-seeded sizes, the branch Size variant master, and distinct size/variant values already present on active branch items. Values are deduplicated case-insensitively and partial typing is filtered by the browser's native datalist UI while unseen free text remains valid.
 
 When SKU generation consent is on and required scheme attributes exist, the browser debounce-calls `POST /api/items/generate-sku`. The answer lands in the SKU input marked generated and remains editable. A typed or edited value is never overwritten. Failure is a row warning/nonblocking state.
 
@@ -360,7 +360,7 @@ Expansion writes nothing by itself. It fills ordinary intake grid rows - reusing
 4. Browser renders the rows and decision buttons. Commit is disabled while any row is `error` or `needs-review`, supplier is not resolved, or no token exists.
 5. Choosing a decision stores `resolution`/`existing_item_id` for that stable row key and immediately re-reviews.
 6. Commit posts the same canonical payload plus `review_token`.
-7. After successful commit the grid becomes read-only evidence. **Start a new batch** rotates the batch id and resets consent checkboxes to branch policy defaults.
+7. After successful commit the grid becomes read-only evidence, collapsed behind a prominent `Completed batch - read-only` banner (`PI-019`) with a one-click review expansion that never re-enables editing. **Start a new batch** rotates the batch id and resets consent checkboxes to branch policy defaults.
 8. The success panel offers purchase-order link, **Receive stock** and **Print labels**.
 
 Any edit invalidates decisions/token and disables commit. A refused commit does not clear the grid; row-keyed server errors are pinned onto the matching numbered rows.

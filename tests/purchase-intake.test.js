@@ -430,6 +430,10 @@ test('Enter walks the quick row field-to-field and sprouts the next physical row
     enter($(dom.window.document.activeElement));
     assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'selling_price');
     enter($(dom.window.document.activeElement));
+    /* PI-018: MRP is a visible typed-mode price, so the walk passes through
+       it before the next row sprouts. */
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'mrp_price');
+    enter($(dom.window.document.activeElement));
     assert.ok($('#po_intake_rows tr').length > before, 'the next row sprouted without a mouse');
     assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'item_type');
     assert.equal($(dom.window.document.activeElement).closest('tr').index(), before,
@@ -489,6 +493,9 @@ test('PI-015: advancing into a blank typed row carries only editable cost sellin
     first.find('input[data-col="mrp_price"]').val('180');
 
     enter(first.find('input[data-col="selling_price"]'));
+    /* PI-018: the pass now visits the visible MRP cell before sprouting. */
+    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'mrp_price');
+    enter(first.find('input[data-col="mrp_price"]'));
 
     const second = $('#po_intake_rows tr').eq(1);
     assert.equal(second.find('input[data-col="cost_price"]').val(), '100');
@@ -504,6 +511,7 @@ test('PI-015: advancing into a blank typed row carries only editable cost sellin
       'editing claims the prefilled price as the operator value');
     second.find('input[data-col="quantity"]').val('1');
     enter(second.find('input[data-col="selling_price"]'));
+    enter(second.find('input[data-col="mrp_price"]'));
 
     const third = $('#po_intake_rows tr').eq(2);
     assert.equal(third.find('input[data-col="cost_price"]').val(), '100', 'unchanged cost cascades');
@@ -546,5 +554,74 @@ test('PI-015: rows created for spreadsheet paste do not receive carry-forward pr
     const seventh = $('#po_intake_rows tr').eq(6);
     assert.equal(seventh.find('input[data-col="cost_price"]').val(), '',
       'a new paste-overflow row with no pasted price is not silently prefilled');
+  } finally { dom.window.close(); }
+});
+
+test('PI-018: quick typed mode shows MRP as a visible editable price column', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    assert.equal(PosnicPro.purchaseIntake._state.mode, 'quick', 'typed mode is the default');
+    const head = $('#po_intake_grid thead th').filter(function () { return $(this).text().trim() === 'MRP'; });
+    assert.ok(head.length, 'the MRP header exists');
+    assert.equal(head.attr('data-quick-optional'), undefined, 'the MRP header is not hidden in quick mode');
+    const cell = $('#po_intake_rows tr').first().find('input[data-col="mrp_price"]');
+    assert.ok(cell.length, 'the MRP input exists');
+    assert.equal(cell.closest('td').attr('data-quick-optional'), undefined,
+      'the MRP cell is not hidden in quick mode - carry-forward has somewhere visible to land');
+    /* Optional columns stay optional: only genuinely secondary columns hide. */
+    assert.equal($('#po_intake_rows tr').first().find('input[data-col="category"]').closest('td').attr('data-quick-optional'), '1',
+      'category stays hidden in quick mode');
+  } finally { dom.window.close(); }
+});
+
+test('PI-018: Enter navigation in typed mode walks the MRP cell in the price pass', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    const row = $('#po_intake_rows tr').eq(0);
+    row.find('input[data-col="quantity"]').val('1');
+    row.find('input[data-col="cost_price"]').val('100');
+    row.find('input[data-col="selling_price"]').val('150');
+    const mrp = row.find('input[data-col="mrp_price"]');
+    mrp.val('180');
+    /* Enter from selling must reach MRP before sprouting the next row: the
+       visible order is cost, selling, MRP and the walk follows it. */
+    const event = $.Event('keydown');
+    event.key = 'Enter';
+    row.find('input[data-col="selling_price"]').trigger(event);
+    assert.equal(dom.window.document.activeElement, mrp[0],
+      'Enter from selling lands in the MRP cell, not past it');
+  } finally { dom.window.close(); }
+});
+
+test('PI-019: a committed batch collapses behind an unmistakable read-only banner', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['890', 'SKU1', 'Tata Salt', '24', '24', '28', '30', 'Grocery', 'piece', 'GST 5%']);
+    PosnicPro.purchaseIntake.review();
+    PosnicPro.purchaseIntake.commit();
+    const wrap = $('#po_intake_grid_wrap');
+    /* jsdom has no layout, so visibility is read off the inline display the
+       hide/show calls write - the same state a browser renders. */
+    assert.equal(wrap[0].style.display, 'none', 'the committed grid is collapsed by default');
+    const banner = $('#po_intake_committed_banner');
+    assert.ok(banner.length, 'the committed banner exists');
+    assert.match(banner.text(), /read-only/i, 'the banner says read-only');
+    assert.match(banner.text(), /cannot be edited/i, 'the banner says the rows cannot be edited');
+    /* Re-open-for-review survives: one deliberate click expands the rows,
+       and they are still read-only evidence. */
+    banner.find('button').trigger('click');
+    assert.notEqual(wrap[0].style.display, 'none', 'the toggle expands the committed rows for review');
+    assert.equal($('#po_intake_rows input').first().prop('readonly'), true, 'expanded rows stay read-only');
+    banner.find('button').trigger('click');
+    assert.equal(wrap[0].style.display, 'none', 'and collapses again');
+    /* Starting a new batch restores an editable grid and drops the banner. */
+    PosnicPro.purchaseIntake.clearRows();
+    assert.equal($('#po_intake_committed_banner').length, 0, 'a new batch clears the banner');
+    assert.notEqual(wrap[0].style.display, 'none', 'a new batch shows the grid again');
+    assert.equal($('#po_intake_rows input[data-col="name"]').first().prop('readonly'), false,
+      'a new batch is editable again');
   } finally { dom.window.close(); }
 });

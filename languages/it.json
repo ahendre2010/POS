@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "La lingua standard rimane invariata finché non salvi le modifiche al testo.",
   "lang_your_time_or_expertise": "Il tuo tempo o la tua competenza",
   "lang_your_wording": "La tua formulazione",
-  "lang_yourselecteddetails_title": "I dettagli selezionati verranno eliminati"
+  "lang_yourselecteddetails_title": "I dettagli selezionati verranno eliminati",
+  "lang_intake_committed_banner": "Batch completato: sola lettura",
+  "lang_intake_committed_banner_detail": "Queste righe hanno già scritto il loro ordine di acquisto e non possono essere modificate.",
+  "lang_intake_show_committed_rows": "Esaminare le righe impegnate",
+  "lang_intake_hide_committed_rows": "Nascondi le righe impegnate"
 }

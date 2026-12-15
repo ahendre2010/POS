@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "ਤੁਹਾਡੀ ਮਿਆਰੀ ਭਾਸ਼ਾ ਉਦੋਂ ਤੱਕ ਤਬਦੀਲੀ ਨਹੀਂ ਰਹਿੰਦੀ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਸ਼ਬਦਾਵਲੀ",
   "lang_your_time_or_expertise": "ਤੁਹਾਡਾ ਸਮਾਂ ਜਾਂ ਮੁਹਾਰਤ",
   "lang_your_wording": "ਤੁਹਾਡਾ ਸ਼ਬਦ",
-  "lang_yourselecteddetails_title": "ਚੁਣੇ ਗਏ ਵੇਰਵੇ ਮਿਟਾਏ ਜਾਣਗੇ"
+  "lang_yourselecteddetails_title": "ਚੁਣੇ ਗਏ ਵੇਰਵੇ ਮਿਟਾਏ ਜਾਣਗੇ",
+  "lang_intake_committed_banner": "ਪੂਰਾ ਕੀਤਾ ਬੈਚ - ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ",
+  "lang_intake_committed_banner_detail": "ਇਹਨਾਂ ਕਤਾਰਾਂ ਨੇ ਪਹਿਲਾਂ ਹੀ ਆਪਣਾ ਖਰੀਦ ਆਰਡਰ ਲਿਖਿਆ ਹੈ ਅਤੇ ਸੰਪਾਦਿਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।",
+  "lang_intake_show_committed_rows": "ਪ੍ਰਤੀਬੱਧ ਕਤਾਰਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ",
+  "lang_intake_hide_committed_rows": "ਵਚਨਬੱਧ ਕਤਾਰਾਂ ਨੂੰ ਲੁਕਾਓ"
 }

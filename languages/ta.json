@@ -5934,5 +5934,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "சொல் மாற்றங்களை நீங்கள் சேமிக்கும் வரை உங்கள் நிலையான மொழி மாறாமல் இருக்கும்.",
   "lang_your_time_or_expertise": "உங்கள் நேரம் அல்லது நிபுணத்துவம்",
   "lang_your_wording": "உங்கள் சொற்கள்",
-  "lang_yourselecteddetails_title": "நீங்கள் தேர்ந்தெடுத்த விவரங்கள் நீக்கப்படும்"
+  "lang_yourselecteddetails_title": "நீங்கள் தேர்ந்தெடுத்த விவரங்கள் நீக்கப்படும்",
+  "lang_intake_committed_banner": "முடிக்கப்பட்ட தொகுதி - படிக்க மட்டும்",
+  "lang_intake_committed_banner_detail": "இந்த வரிசைகள் ஏற்கனவே தங்கள் வாங்குதல் ஆர்டரை எழுதிவிட்டதால் திருத்த முடியாது.",
+  "lang_intake_show_committed_rows": "உறுதியான வரிசைகளை மதிப்பாய்வு செய்யவும்",
+  "lang_intake_hide_committed_rows": "உறுதியான வரிசைகளை மறை"
 }

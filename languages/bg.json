@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Стандартният ви език остава непроменен, докато не запазите промените във формулировката.",
   "lang_your_time_or_expertise": "Вашето време или опит",
   "lang_your_wording": "Вашата формулировка",
-  "lang_yourselecteddetails_title": "Избраните подробности ще бъдат изтрити"
+  "lang_yourselecteddetails_title": "Избраните подробности ще бъдат изтрити",
+  "lang_intake_committed_banner": "Завършен пакет - само за четене",
+  "lang_intake_committed_banner_detail": "Тези редове вече са записали своята поръчка за покупка и не могат да бъдат редактирани.",
+  "lang_intake_show_committed_rows": "Прегледайте ангажираните редове",
+  "lang_intake_hide_committed_rows": "Скриване на ангажираните редове"
 }

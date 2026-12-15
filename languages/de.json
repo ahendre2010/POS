@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Ihre Standardsprache bleibt unverändert, bis Sie die Änderungen am Wortlaut speichern.",
   "lang_your_time_or_expertise": "Deine Zeit oder Fachkenntnisse",
   "lang_your_wording": "Ihr Wortlaut",
-  "lang_yourselecteddetails_title": "Die ausgewählten Daten werden gelöscht"
+  "lang_yourselecteddetails_title": "Die ausgewählten Daten werden gelöscht",
+  "lang_intake_committed_banner": "Abgeschlossener Stapel – schreibgeschützt",
+  "lang_intake_committed_banner_detail": "Diese Zeilen haben bereits ihre Bestellung geschrieben und können nicht bearbeitet werden.",
+  "lang_intake_show_committed_rows": "Überprüfen Sie festgeschriebene Zeilen",
+  "lang_intake_hide_committed_rows": "Festgeschriebene Zeilen ausblenden"
 }

@@ -5841,5 +5841,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Vaš standardni jezik ostaje nepromenjen dok ne sačuvate promene teksta.",
   "lang_your_time_or_expertise": "Vaše vreme ili stručnost",
   "lang_your_wording": "Vaša formulacija",
-  "lang_yourselecteddetails_title": "Odabrani detalji će biti izbrisani"
+  "lang_yourselecteddetails_title": "Odabrani detalji će biti izbrisani",
+  "lang_intake_committed_banner": "Завршена серија - само за читање",
+  "lang_intake_committed_banner_detail": "Ови редови су већ написали своју наруџбу и не могу се мењати.",
+  "lang_intake_show_committed_rows": "Прегледајте урезане редове",
+  "lang_intake_hide_committed_rows": "Сакриј урезане редове"
 }

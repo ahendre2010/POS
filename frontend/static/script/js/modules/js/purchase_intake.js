@@ -237,7 +237,7 @@ PosnicPro.purchaseIntake = (function () {
         var type = $(rowEl).find('select[data-col="item_type"]');
         if (type.length) fields.push(type[0]);
         $(rowEl).find('.po-intake-attr').each(function () { fields.push(this); });
-        ['name', 'quantity', 'cost_price', 'selling_price'].forEach(function (col) {
+        ['name', 'quantity', 'cost_price', 'selling_price', 'mrp_price'].forEach(function (col) {
             var input = $(rowEl).find('input[data-col="' + col + '"]');
             if (input.length) fields.push(input[0]);
         });
@@ -600,7 +600,10 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     function rowHtml(rowNumber) {
-        var optional = ['barcode', 'sku', 'mrp_price', 'category', 'unit', 'tax'];
+        /* PI-018: MRP is a commercial price, not an optional extra - typed mode
+           shows it beside cost and selling so the PI-015 carry-forward is
+           reachable. Barcode/SKU/category/unit/tax stay optional in quick mode. */
+        var optional = ['barcode', 'sku', 'category', 'unit', 'tax'];
         var ordered = state.mode === 'quick'
             ? ['item_type'].concat(COLUMNS.filter(function (col) { return col !== 'item_type'; }))
             : COLUMNS;
@@ -715,6 +718,8 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     function clearRows() {
+        $('#po_intake_committed_banner').remove();
+        $('#po_intake_grid_wrap').show();
         $('#po_intake_rows').empty();
         state.nextRow = 1;
         for (var i = 0; i < 5; i++) addRow();
@@ -1287,6 +1292,14 @@ PosnicPro.purchaseIntake = (function () {
                 return;
             }
             state.committed = response.data;
+            /* PI-017: these rows are now committed item values, so their
+               brand/size may join the session suggestions. Transient input
+               is never harvested anywhere - only this committed state. */
+            $('#po_intake_rows tr').each(function () {
+                var attrs = rowAttributes(this) || {};
+                if (attrs.brand && engine() && engine().registerSuggestion) engine().registerSuggestion('brand', attrs.brand);
+                if (attrs.size && engine() && engine().registerSuggestion) engine().registerSuggestion('size', attrs.size);
+            });
             renderDone(response.data);
         }, function (xhr) {
             state.busy = false;
@@ -1354,9 +1367,44 @@ PosnicPro.purchaseIntake = (function () {
         });
     }
 
+    /* PI-019: a committed batch must be unmistakable. The rows stay available
+       for review behind one deliberate click, but collapsed behind a banner
+       that says what they are - read-only evidence, not a fresh editable
+       batch. Returning to New Purchase Order later in the session shows the
+       same bannered summary instead of a grid that merely LOOKS editable. */
+    function collapseCommittedGrid() {
+        var wrap = $('#po_intake_grid_wrap');
+        if (!wrap.length) return;
+        wrap.hide();
+        $('#po_intake_committed_banner').remove();
+        var banner = $('<div id="po_intake_committed_banner" class="mt-2" role="status"></div>').css({
+            border: '2px solid #30448f', borderRadius: '6px', background: '#eef2fb',
+            color: '#17233f', padding: '10px 14px'
+        });
+        var row = $('<div class="d-flex align-items-center flex-wrap" style="gap:10px;"></div>');
+        row.append('<i class="feather icon-lock mr-1"></i><strong>' + esc(t('lang_intake_committed_banner', 'Completed batch - read-only')) + '</strong>');
+        row.append('<span>' + esc(t('lang_intake_committed_banner_detail', 'These rows already wrote their purchase order and cannot be edited.')) + '</span>');
+        var toggle = $('<button type="button" class="btn btn-sm btn-outline-primary ml-auto"></button>')
+            .text(t('lang_intake_show_committed_rows', 'Review committed rows'));
+        toggle.on('click', function () {
+            /* Read the collapse off the display itself rather than jQuery
+               visibility, so the toggle answers the same way on every row
+               count and layout. */
+            var show = wrap.css('display') === 'none';
+            wrap.toggle(show);
+            toggle.text(show
+                ? t('lang_intake_hide_committed_rows', 'Hide committed rows')
+                : t('lang_intake_show_committed_rows', 'Review committed rows'));
+        });
+        row.append(toggle);
+        banner.append(row);
+        wrap.before(banner);
+    }
+
     function renderDone(data) {
         $('#po_intake_review').empty();
         lockCommittedGrid();
+        collapseCommittedGrid();
         updateFormGate();
         var host = $('#po_intake_done').show().empty();
         var order = data.purchase_order || {};

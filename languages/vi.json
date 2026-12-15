@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Ngôn ngữ tiêu chuẩn của bạn không thay đổi cho đến khi bạn lưu các thay đổi từ ngữ.",
   "lang_your_time_or_expertise": "Thời gian hoặc chuyên môn của bạn",
   "lang_your_wording": "Từ ngữ của bạn",
-  "lang_yourselecteddetails_title": "Các chi tiết đã chọn sẽ bị xóa"
+  "lang_yourselecteddetails_title": "Các chi tiết đã chọn sẽ bị xóa",
+  "lang_intake_committed_banner": "Lô đã hoàn thành - chỉ đọc",
+  "lang_intake_committed_banner_detail": "Những hàng này đã viết đơn đặt hàng và không thể chỉnh sửa được.",
+  "lang_intake_show_committed_rows": "Xem lại các hàng đã cam kết",
+  "lang_intake_hide_committed_rows": "Ẩn các hàng đã cam kết"
 }

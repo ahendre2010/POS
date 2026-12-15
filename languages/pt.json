@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Seu idioma padrão permanece inalterado até que você salve as alterações de redação.",
   "lang_your_time_or_expertise": "O seu tempo ou experiência",
   "lang_your_wording": "Sua redação",
-  "lang_yourselecteddetails_title": "Os detalhes selecionados serão excluídos"
+  "lang_yourselecteddetails_title": "Os detalhes selecionados serão excluídos",
+  "lang_intake_committed_banner": "Lote concluído – somente leitura",
+  "lang_intake_committed_banner_detail": "Estas linhas já escreveram seu pedido de compra e não podem ser editadas.",
+  "lang_intake_show_committed_rows": "Revise as linhas confirmadas",
+  "lang_intake_hide_committed_rows": "Ocultar linhas confirmadas"
 }

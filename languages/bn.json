@@ -5852,5 +5852,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "আপনি শব্দ পরিবর্তনগুলি সংরক্ষণ না করা পর্যন্ত আপনার স্ট্যান্ডার্ড ভাষা অপরি",
   "lang_your_time_or_expertise": "আপনার সময় বা দক্ষতা",
   "lang_your_wording": "আপনার শব্দ",
-  "lang_yourselecteddetails_title": "নির্বাচিত বিবরণ মুছে ফেলা হবে"
+  "lang_yourselecteddetails_title": "নির্বাচিত বিবরণ মুছে ফেলা হবে",
+  "lang_intake_committed_banner": "সম্পূর্ণ ব্যাচ - শুধুমাত্র পঠন",
+  "lang_intake_committed_banner_detail": "এই সারিগুলি ইতিমধ্যেই তাদের ক্রয় আদেশ লিখেছে এবং সম্পাদনা করা যাবে না৷",
+  "lang_intake_show_committed_rows": "প্রতিশ্রুতিবদ্ধ সারি পর্যালোচনা করুন",
+  "lang_intake_hide_committed_rows": "প্রতিশ্রুতিবদ্ধ সারি লুকান"
 }

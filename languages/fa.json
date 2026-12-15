@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "زبان استاندارد شما بدون تغییر باقی می ماند تا زمانی که تغییرات عبارت را ذخیره کنید.",
   "lang_your_time_or_expertise": "زمان یا تخصص شما",
   "lang_your_wording": "اصطلاحات شما",
-  "lang_yourselecteddetails_title": "جزئیات انتخاب شده حذف خواهد شد"
+  "lang_yourselecteddetails_title": "جزئیات انتخاب شده حذف خواهد شد",
+  "lang_intake_committed_banner": "دسته کامل - فقط خواندنی",
+  "lang_intake_committed_banner_detail": "این ردیف ها قبلاً سفارش خرید خود را نوشته اند و قابل ویرایش نیستند.",
+  "lang_intake_show_committed_rows": "ردیف های متعهد را مرور کنید",
+  "lang_intake_hide_committed_rows": "ردیف های متعهد را پنهان کنید"
 }

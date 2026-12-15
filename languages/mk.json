@@ -5849,5 +5849,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "Вашиот стандарден јазик останува непроменет додека не ги зачувате промените во формулацијата.",
   "lang_your_time_or_expertise": "Вашето време или експертиза",
   "lang_your_wording": "Вашата формулација",
-  "lang_yourselecteddetails_title": "Избраните детали ќе бидат избришани"
+  "lang_yourselecteddetails_title": "Избраните детали ќе бидат избришани",
+  "lang_intake_committed_banner": "Завршена серија - само за читање",
+  "lang_intake_committed_banner_detail": "Овие редови веќе ја напишаа својата нарачка и не може да се уредуваат.",
+  "lang_intake_show_committed_rows": "Прегледајте ги посветените редови",
+  "lang_intake_hide_committed_rows": "Скриј посветени редови"
 }

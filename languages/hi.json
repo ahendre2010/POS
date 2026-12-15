@@ -5930,5 +5930,9 @@
   "lang_your_standard_language_stays_unchanged_unt": "आपकी मानक भाषा तब तक अपरिवर्तित रहती है जब तक आप शब्दों में किए गए परिवर्तनों को सहेज नहीं लेते हैं।",
   "lang_your_time_or_expertise": "आपका समय या विशेषज्ञता",
   "lang_your_wording": "आपका शब्दांकन",
-  "lang_yourselecteddetails_title": "चुने गए विवरण हटा दिए जाएंगे"
+  "lang_yourselecteddetails_title": "चुने गए विवरण हटा दिए जाएंगे",
+  "lang_intake_committed_banner": "पूरा बैच - केवल पढ़ने के लिए",
+  "lang_intake_committed_banner_detail": "इन पंक्तियों ने अपना क्रय आदेश पहले ही लिख दिया है और इन्हें संपादित नहीं किया जा सकता।",
+  "lang_intake_show_committed_rows": "प्रतिबद्ध पंक्तियों की समीक्षा करें",
+  "lang_intake_hide_committed_rows": "प्रतिबद्ध पंक्तियाँ छुपाएँ"
 }
