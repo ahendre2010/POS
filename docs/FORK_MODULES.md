@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog and sku-schemes/internal-identifiers slices; later port PRs append their own sections in the same format.
+Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers and startup-wizard slices; later port PRs append their own sections in the same format.
 
 ## How to read the grades
 
@@ -81,3 +81,32 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Item type inference for ordinary item names is a convenience, not restructuring: explicit `item_type` wins and unknown names simply render without a type fragment.
   - Migration 005 creates best-effort unique indexes; inspect index build failures before assuming the database backstop exists.
   - Unknown template tokens are rejected at save time; custom attributes beyond `brand`, `colour`, and `size` are not supported.
+
+## 3. First-run install wizard and install lock
+
+- **Architecture grade: C** - the wizard service is cohesive and the browser page is a focused five-step form, but orchestration spans install mapping, legacy install service, catalog seeding, print design, GSTIN tolerance and recovery ledger; credential, lock and refresh-resume invariants are subtle and currently fragile.
+- **Purpose:** replace a blank first run with one local setup flow: shop profile, owner account, business categories, business-level SKU scheme configuration, optional print design and optional GSTIN; make double-submit/retry safe.
+- **Files owned:**
+  - specification: [specs/startup-wizard.md](specs/startup-wizard.md) (`SW-###`)
+  - `api/src/services/install-wizard.service.js`
+  - `api/src/repositories/install.repository.js` fork additions
+  - `api/src/middleware/install.validation.js` fork additions
+  - fork parts of `api/src/controllers/install.controller.js`, `api/src/routes/install.routes.js`, `api/src/services/install.service.js`
+  - `frontend/setup.html`, `frontend/static/script/js/setup-wizard.js`, `frontend/login.html` fork link/bootstrap behavior
+  - `scripts` entries in `frontend/pages_html_map.json` and `frontend/pages_css_js_map.json`
+- **Data written and sync classification:**
+  - Existing install collections (`users`, `branches`, taxes/defaults) use their existing lanes.
+  - `categories`, `variants`, `item_types` are seeded through the business-catalog lanes; `sku_schemes` through the scheme engine's lane.
+  - `setup_submissions` (`local`): completed setup idempotency ledger and original result.
+  - `install_state` (`local`): atomic install lease.
+  - Wizard browser setup id is session-local and is not business data.
+- **Settings introduced:** initial branch profile fields, optional GSTIN and print design, plus the branch `inventory_internal_identifiers` consent flipped on with generation because the operator chose scheme-owned identifiers during setup. No runtime feature toggle.
+- **Permissions and routes:** unauthenticated static/status endpoints are deliberately narrow; `POST /api/install/wizard` requires install key/secret. `GET /api/install/bootstrap-credentials` is loopback-only, pre-setup-only and refuses proxied requests.
+- **External dependencies:** existing install service/repository, business catalog, SKU scheme engine, country/state/currency reference endpoints, browser session storage. No new package dependency.
+- **Upstream files touched:** install controller/service/repository/routes/validation, login page, first-run welcome modal and settings script (sample-data strict opt-in), public routes test, frontend build maps, sync collection manifest and translations.
+- **Test coverage pointers:** `api/tests/install-wizard.integration.cjs`, `api/tests/install-wizard-resume.integration.cjs`, `api/tests/install-lock.integration.cjs`, `tests/setup-wizard.test.js`, `tests/public-routes.test.js`.
+- **Known limitations / maintenance notes:**
+  - Backend resume after a partial seed failure is implemented and tested, but a refreshed browser can currently be trapped on the generic "already set up" state; see the spec's findings.
+  - The install lease is atomic but release is not ownership-checked; see the spec's findings.
+  - Account creation and catalog seeding are intentionally sequenced rather than transactionally atomic because they span legacy install behavior. The completion ledger is the truth marker.
+  - Recovery codes are deliberately not replayed in the ledger response.
