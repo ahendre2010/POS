@@ -73,3 +73,26 @@ Before opening or merging a feature or bug-fix branch:
    - update [FORK_DIVERGENCE.md](FORK_DIVERGENCE.md) if any upstream-owned file was added or modified.
 4. **During QA:** check each acceptance criterion against the running app and test suite, record the verification pointer in the spec, and promote passing requirements to `verified`.
 5. **Local verification before pushing:** run the relevant unit/DOM/integration tests, `node --test tests/docs-links.test.js`, `npm run check:attribution`, and `git diff --check`.
+
+## 6. Issue-driven change pipeline (the standing git workflow)
+
+Every modification to this fork — feature, defect, refactor — follows the same pipeline. No exceptions for "small" changes: the issue and spec update are cheap, and they are what keeps the fork comprehensible.
+
+```text
+GitHub issue → spec update → USER CONFIRMS SPEC → implement → manual verification → PR review → merge
+```
+
+1. **Open a GitHub issue first.** One issue per requirement. Before creating a new one, search open issues: if an existing issue resembles the requirement, modify that issue instead of duplicating it. The issue body names the requirement ID(s) once minted.
+2. **Create the issue branch** from `feature/posnic-customization`, named `issue/<number>-<short-slug>`.
+3. **The spec update lands first, in its own commit.** The issue branch's first commit adds or updates the requirement in the owning spec (status `open`, acceptance criteria, non-goals where relevant) — before any implementation code exists.
+4. **Confirm the spec with the user before implementing.** The agent pauses and asks the user whether the written spec matches the requirement. Implementation starts only after confirmation. Corrections amend the spec commit; they are normal and cheap at this stage.
+5. **Implement** against the confirmed spec, referencing the requirement ID and the issue (for example `Implements PI-015, BA-011 (#13)`) in commit messages.
+6. **Manual verification** of the changed flows in a real browser — not only automated tests — with the evidence recorded in the spec's Verification field.
+7. **Open the PR into `feature/posnic-customization`.** PRs merge sequentially: one issue branch merges, the customization branch is regression-checked, then the next PR goes in. Parallel PRs that both touch shared machinery (language packs, universal search registration) are reconciled at merge time, never by weakening either change.
+8. **PR review** uses the six questions in FORK_STRATEGY.md §9. Merge closes the issue automatically (use `Closes #<n>` in the PR body).
+
+Branch roles under this pipeline:
+
+- `master` and `develop` track upstream posnic-pos only — they never carry fork customization commits.
+- `feature/posnic-customization` is the fork's default working branch: all customization PRs target it, and releases are tagged from it.
+- Issue branches are short-lived and deleted after merge.

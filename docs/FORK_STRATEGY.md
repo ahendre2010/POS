@@ -10,17 +10,17 @@ The concrete branch topology on GitHub:
 
 | Branch | Role | Lifespan |
 |---|---|---|
-| `feature/roundN-<topic>`, `fix/*` | One coherent unit of work, spec-first | Days; deleted after merge |
-| `fork/retail-integration` | The permanent accumulation line for the fork's retail customizations — where workers merge and QA runs | Long-lived, protected, never force-pushed |
-| `develop` | The fork's stable/release line | Updated only at milestones |
+| `issue/<n>-<slug>` | One GitHub issue's worth of work, spec-first, user-confirmed | Days; deleted after merge |
+| `feature/posnic-customization` | The fork's default working branch — all customization PRs target it, QA runs on it, releases are tagged from it | Long-lived, protected, never force-pushed |
+| `master`, `develop` | Track upstream posnic-pos only — never carry fork customization commits | Synced with upstream; `develop` additionally receives milestone promotions |
 
 Normal flow:
 
 ```text
-worker branch          reviewed at PR granularity — this is the human review unit
-     │  local tests + spec status flips + registry updates in the same commits
+issue branch           reviewed at PR granularity — this is the human review unit
+     │  spec first (user-confirmed) + implementation + verification, one PR per issue
      ▼
-fork/retail-integration   continuously merged, QA-verified, never diff-reviewed as a whole
+feature/posnic-customization   default working branch, QA-verified, never diff-reviewed as a whole
      │  milestone promotion: full QA cycle green
      ▼
 develop                milestone merge + release tag inventory-onboarding/v<upstream>-fork.N
@@ -28,7 +28,7 @@ develop                milestone merge + release tag inventory-onboarding/v<upst
 
 The operating rules that keep this humanly possible:
 
-1. **Humans review worker PRs, never integration-vs-develop diffs.** A worker branch is one spec's worth of work — a few files of real logic, tests, spec updates, translation filler. That is reviewable in one sitting using the six questions in §9. The integration line is trusted because each piece was reviewed going in and QA verified the merge; its total diff against upstream only grows forever and measuring it tells you nothing.
+1. **Humans review issue PRs, never integration-vs-develop diffs.** An issue branch is one spec's worth of work — a few files of real logic, tests, spec updates, translation filler. That is reviewable in one sitting using the six questions in §9. The integration line is trusted because each piece was reviewed going in and QA verified the merge; its total diff against upstream only grows forever and measuring it tells you nothing.
 2. **Milestone promotions, not continuous sync, to `develop`.** When integration passes a full QA cycle, merge it into `develop` as one milestone whose commit message is the round summary, and tag it per §8. `develop` then reads as a short sequence of understandable milestones instead of hundreds of interleaved commits — that log is what a maintainer reads to answer "what does this fork do".
 3. **Merged branches are deleted immediately** — locally, remotely, and their worktrees removed. The workspace should contain exactly two checkouts: the pristine upstream-tracking clone and the integration checkout. Anything else is scar tissue.
 4. Do not commit half-tested work directly to integration. Integration is the place where work should be believable.
