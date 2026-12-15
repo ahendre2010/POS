@@ -482,7 +482,7 @@
            produce a barcodeless label - the selected ones are named here
            with the same in-place generation escape. */
         var missing = state.entries.filter(function (e) {
-            if (!e.excluded) return false;
+            if (entryBarcode(e.item)) return false;
             return state.injected || e.selected;
         });
         var missingHost = $('#sl-excluded').empty().prop('hidden', !missing.length);
