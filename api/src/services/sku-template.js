@@ -108,7 +108,7 @@ function fragment(value, cap) {
   return cap ? out.slice(0, cap) : out;
 }
 
-function colourFragment(value) {
+function colourFragment(value, cap) {
   const name = String(value || '').trim().toLowerCase();
   if (!name) return '';
   try {
@@ -117,40 +117,96 @@ function colourFragment(value) {
        of a mechanical abbreviation. */
     const master = require('./business-catalog').catalog().colourMaster || [];
     const hit = master.find((c) => String(c.name || '').toLowerCase() === name);
-    if (hit && hit.code) return fragment(hit.code, 4);
+    if (hit && hit.code) return fragment(hit.code, cap || 4);
   } catch (e) {
     /* The catalog file is static seed data; never let a lookup aid break generation. */
   }
-  return fragment(value, 4);
+  return fragment(value, cap || 4);
 }
 
-function renderSegments(segments, { typeCode, attributes = {}, seq }) {
+/*
+ * Conservative compression (SKU-012). The 16-character guidance is a
+ * scanning-density budget, so when an honestly-rendered SKU would exceed it
+ * the renderer retries with tighter fragments - never touching {type} or
+ * {seq}, which carry identity and uniqueness:
+ *
+ *   pass 1 - natural caps (brand 4, colour 4, size 5): unchanged legacy
+ *            behaviour, and what most inputs produce;
+ *   pass 2 - compressed caps (brand 3, colour 2, size 3). A brand fragment
+ *            longer than its cap sheds interior vowels before truncation:
+ *            consonants are what a reader recognises ("Amanté" -> AMN,
+ *            not AMA), and O/I are already gone as ambiguous letters;
+ *   pass 3 - the compressed fragments without the dash separators. Only
+ *            the template's own dashes go - fragments never contain any.
+ *
+ * Compression only ever applies at generation time. A SKU once generated is
+ * immutable - nothing here rewrites stored values - and findability does not
+ * depend on the fragments: sale search matches the item NAME (which carries
+ * the brand and attribute text) and the barcode, so a compressed SKU still
+ * finds its item.
+ */
+const RENDER_PASSES = [
+  { brand: 4, colour: 4, size: 5, other: 4, compress: false, dashes: true },
+  { brand: 3, colour: 2, size: 3, other: 3, compress: true, dashes: true },
+  { brand: 3, colour: 2, size: 3, other: 3, compress: true, dashes: false },
+];
+
+function vowelCompress(text, cap) {
+  if (text.length <= cap) return text;
+  const squashed = text[0] + text.slice(1).replace(/[AEU]/g, '');
+  /* If vowels alone do not bring it inside the cap, truncation of the
+     squashed consonant form is still a better abbreviation than chopping
+     the original - the leading letters a reader scans for survive. */
+  return (squashed || text).slice(0, cap);
+}
+
+function renderSegments(segments, { typeCode, attributes = {}, seq }, profile = RENDER_PASSES[0]) {
   const parts = [];
   for (const segment of segments) {
     if (segment.kind === 'text') {
-      parts.push(segment.text.toUpperCase());
+      parts.push(profile.dashes ? segment.text.toUpperCase() : segment.text.toUpperCase().replace(/-/g, ''));
     } else if (segment.kind === 'type') {
       parts.push(fragment(typeCode || '', 0));
     } else if (segment.kind === 'seq') {
       parts.push(String(seq).padStart(segment.width, '0'));
     } else if (segment.kind === 'attr') {
       const raw = attributes[segment.name];
-      if (segment.name === 'colour') parts.push(colourFragment(raw));
-      else if (segment.name === 'brand') parts.push(fragment(raw, 4));
-      else if (segment.name === 'size') parts.push(fragment(raw, 5));
-      else parts.push(fragment(raw, 4));
+      if (segment.name === 'colour') {
+        parts.push(colourFragment(raw, profile.colour));
+      } else if (segment.name === 'size') {
+        parts.push(fragment(raw, profile.size));
+      } else {
+        const cap = segment.name === 'brand' ? profile.brand : profile.other;
+        const plain = fragment(raw, 0);
+        parts.push(profile.compress ? vowelCompress(plain, cap) : plain.slice(0, cap));
+      }
     }
   }
   return parts.join('');
 }
 
-function render(template, input) {
+function collapseBlanks(rendered) {
   /* Blank optional attributes (an unbranded piece, a one-size item) must not
     leave doubled separators behind: fragments never contain dashes, so a
     dash run is always an empty segment's artefact. */
-  return renderSegments(parseTemplate(template), input)
+  return rendered
     .replace(/-{2,}/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+function render(template, input) {
+  const segments = parseTemplate(template);
+  const natural = collapseBlanks(renderSegments(segments, input, RENDER_PASSES[0]));
+  /* Inside the scanning budget the natural render wins untouched. Only an
+     over-length result earns compression, and each pass applies wholesale -
+     never per item beyond the input's own need - so two identical pieces
+     always mint the same shape. */
+  if (natural.length <= LENGTH_GUIDANCE) return natural;
+  for (let pass = 1; pass < RENDER_PASSES.length; pass += 1) {
+    const compressed = collapseBlanks(renderSegments(segments, input, RENDER_PASSES[pass]));
+    if (compressed.length <= LENGTH_GUIDANCE) return compressed;
+  }
+  return collapseBlanks(renderSegments(segments, input, RENDER_PASSES[RENDER_PASSES.length - 1]));
 }
 
 function lengthWarning(sku) {

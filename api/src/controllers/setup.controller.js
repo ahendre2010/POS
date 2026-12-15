@@ -102,6 +102,61 @@ async function seedCatalog(req, res) {
   return ok(res, result, 'Catalog applied');
 }
 
+/*
+ * BC-008 usage counting. Items do not carry a stored item-type reference on
+ * legacy rows, so a reference is counted two ways, deliberately erring on
+ * the over-counting side - a delete guard must never undercount:
+ *
+ *   1. an explicit `item_type` / `item_type_id` field matching the type id
+ *      or name (rows written by type-aware intake paths);
+ *   2. the established leading-name-token inference the legacy SKU repair
+ *      already uses: intake names items "<Type> <brand> <attributes>", so a
+ *      name starting with the type name plus a word boundary references it.
+ *
+ * Matching is case-insensitive exact-prefix with a [\s-/] boundary, so
+ * "Bralette X" never counts against "Bra".
+ */
+function typeNamePattern(typeName) {
+  const escaped = String(typeName || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return escaped ? new RegExp(`^${escaped}(?=[\\s\\-/]|$)`, 'i') : null;
+}
+
+function itemReferencesType(item, type) {
+  const id = String(type._id);
+  const name = String(type.name || '').trim().toLowerCase();
+  for (const field of ['item_type', 'item_type_id']) {
+    const value = item[field];
+    if (value == null || value === '') continue;
+    const text = String(value).trim().toLowerCase();
+    if (text === id.toLowerCase() || (name && text === name)) return true;
+  }
+  const pattern = typeNamePattern(type.name);
+  return pattern ? pattern.test(String(item.name || '').trim()) : false;
+}
+
+async function usageCountsByType(db, wall, types) {
+  /* Items are branch-scoped through branch_access exactly like barcode and
+     SKU conflict checks, not through a bare branch_id equality. */
+  const itemBarcodes = require('../utils/item-barcodes');
+  const scope = { del_status: { $nin: [1, '1', true] } };
+  if (wall.license) scope.license = wall.license;
+  if (wall.branch_id) scope.$and = [itemBarcodes.branchScope(wall.branch_id)];
+  const items = await db
+    .collection('items')
+    .find(scope, { projection: { name: 1, item_type: 1, item_type_id: 1 } })
+    .limit(100000)
+    .toArray();
+  const counts = new Map(types.map((type) => [String(type._id), 0]));
+  for (const item of items || []) {
+    for (const type of types) {
+      if (itemReferencesType(item, type)) {
+        counts.set(String(type._id), (counts.get(String(type._id)) || 0) + 1);
+      }
+    }
+  }
+  return counts;
+}
+
 async function itemTypes(req, res) {
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
@@ -116,6 +171,9 @@ async function itemTypes(req, res) {
     .sort({ name: 1 })
     .limit(500)
     .toArray();
+  /* The usage count is what the operator reads before choosing Delete:
+     zero means safe, anything else is the reason the row stays. */
+  const usageCounts = await usageCountsByType(db, wall, rows);
   /* A scheme segment is an intake question even when the field is not a
      controlled variant master. Resolution is the generator's own order:
      item-type override, subcategory override, business default. The old
@@ -154,8 +212,75 @@ async function itemTypes(req, res) {
       sku_scheme: template,
       sku_scheme_scope: scheme ? (scheme.item_type ? 'item-type' : scheme.subcategory_id ? 'subcategory' : 'default') : '',
       attribute_fields: attributeFields,
+      usage_count: usageCounts.get(String(r._id)) || 0,
     };
   }));
 }
 
-module.exports = { catalogMenu, seedCatalog, itemTypes };
+/*
+ * BC-008: delete an item type only when zero active items reference it. The
+ * count is re-checked inside the shared write lock - the same ordering item
+ * writes observe - so a type cannot vanish under a row being committed at
+ * the same moment. Deletion is the established tombstone (`del_status: 1`)
+ * so sync propagates it cleanly, and a type-specific SKU override is
+ * deactivated rather than deleted: the lane high-water mark it minted SKUs
+ * from must never rewind, and a re-added type can reactivate cleanly.
+ */
+async function deleteItemType(req, res) {
+  if (!matrix.checkPermission('branch', 'write', req.user)) {
+    return fail(res, 'You do not have permission to delete item types', 403);
+  }
+  const db = req.db;
+  if (!db) return fail(res, 'Database unavailable', 503);
+  const ctx = contextOf(req);
+  const { ObjectId } = require('mongodb');
+  if (!ObjectId.isValid(String(req.params && req.params.id))) {
+    return fail(res, 'Choose a valid item type to delete');
+  }
+  const id = new ObjectId(String(req.params.id));
+  const wall = {};
+  if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
+  if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
+  const itemBarcodes = require('../utils/item-barcodes');
+  const result = await itemBarcodes.withWriteLock(
+    { licenseId: ctx.licenseId, branchId: ctx.branchId },
+    async () => {
+      const type = await db.collection('item_types').findOne({
+        _id: id,
+        ...wall,
+        del_status: { $nin: [1, '1', true] },
+      });
+      if (!type) return { status: 404, message: 'The item type was not found in this branch.' };
+      const counts = await usageCountsByType(db, wall, [type]);
+      const usage = counts.get(String(type._id)) || 0;
+      if (usage > 0) {
+        return {
+          status: 409,
+          usage_count: usage,
+          message:
+            `"${type.name}" is used by ${usage} item${usage === 1 ? '' : 's'} in this branch and cannot be deleted. ` +
+            'Move or delete those items first - an in-use type is never removed.',
+        };
+      }
+      await db.collection('item_types').updateOne(
+        { _id: id },
+        { $set: { del_status: 1, deleted_date: new Date(), deleted_by: ctx.userName || '' } }
+      );
+      const override = await db.collection('sku_schemes').updateMany(
+        { ...wall, item_type: String(id), active: { $ne: false } },
+        { $set: { active: false, updated_date: new Date(), deactivated_by: 'item-type-delete' } }
+      );
+      return {
+        status: 200,
+        removed: { _id: String(type._id), name: type.name || '', usage_count: 0 },
+        overrides_deactivated: (override && override.modifiedCount) || 0,
+      };
+    }
+  );
+  if (result.status === 200) {
+    return ok(res, result, `Item type deleted.`);
+  }
+  return fail(res, result.message, result.status);
+}
+
+module.exports = { catalogMenu, seedCatalog, itemTypes, deleteItemType };

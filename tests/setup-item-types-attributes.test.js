@@ -29,6 +29,7 @@ test('setup item types expose scheme attribute segments even when variant_fields
       { item_type: null, subcategory_id: null, template: '{type}-{seq:4}', active: true },
       { item_type: String(typeId), template: '{type}-{brand}-{seq:3}', active: true },
     ]),
+    items: cursor([]),
   };
   const res = {
     payload: null,
@@ -54,6 +55,7 @@ test('setup item types present the business fallback without writing schemes on 
     /* Deliberately no write methods: the old lazy seeding path would throw
        here, proving this GET is presentation-only. */
     sku_schemes: cursor([]),
+    items: cursor([]),
   };
   const res = {
     payload: null,
@@ -65,7 +67,9 @@ test('setup item types present the business fallback without writing schemes on 
     user: {},
   }, res);
   assert.equal(res.payload.type, 'success');
-  assert.equal(res.payload.data[0].sku_scheme, '{type}-{seq:4}');
+  /* The virtual fallback is the catalog default (SKU-010), presented
+     without writing anything. */
+  assert.equal(res.payload.data[0].sku_scheme, '{type}-{brand}-{colour}-{size}-{seq:3}');
   assert.equal(res.payload.data[0].sku_scheme_scope, 'default');
 });
 

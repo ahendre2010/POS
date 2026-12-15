@@ -133,17 +133,30 @@
     function skuSchemesFailed() {
         PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_schemes_load_failed', 'Could not load the SKU schemes. Please try again.'));
     }
-    function skuSchemeExample(template, typeCode) {
+    function skuSchemeExample(template, typeCode, brand) {
+        /* A preview of the same collapse the server renders: a blank optional
+           segment leaves no doubled or trailing dash behind (SKU-011). The
+           server is authoritative - compression, colour-master codes and the
+           sequence are its own - this is the operator-facing illustration. */
         return String(template || '')
             .replace(/\{type\}/g, typeCode || 'ABC')
-            .replace(/\{brand\}/g, 'BRND')
-            .replace(/\{colour\}/g, 'BL')
+            .replace(/\{brand\}/g, brand == null ? 'BRND' : brand)
+            .replace(/\{colour\}/g, 'WH')
             .replace(/\{size\}/g, '38')
-            .replace(/\{seq:(\d+)\}/g, function (match, width) { return '1'.padStart(Number(width) || 3, '0'); });
+            .replace(/\{seq:(\d+)\}/g, function (match, width) { return '1'.padStart(Number(width) || 3, '0'); })
+            .replace(/-{2,}/g, '-')
+            .replace(/^-|-$/g, '');
     }
     function refreshSkuDefaultExample() {
         var first = ($('#sku_override_subcategory option:first').data('code') || 'ABC');
-        $('#sku_default_example').text($('#sku_default_template').val() ? 'e.g. ' + skuSchemeExample($('#sku_default_template').val(), first) : '');
+        var template = $('#sku_default_template').val();
+        $('#sku_default_example').text(template ? 'e.g. ' + skuSchemeExample(template, first) : '');
+        /* SKU-011 made visible: the operator sees exactly what leaving Brand
+           empty does before they ever intake an unbranded piece. */
+        $('#sku_default_example_blank').text(template && /\{brand\}/.test(template)
+            ? PosnicPro.i18n.t('lang_sku_blank_brand_example', 'Brand left blank: {sku} - blank fields are simply left out, never a doubled dash.')
+                .replace('{sku}', skuSchemeExample(template, first, ''))
+            : '');
     }
     function renderSkuSchemes(data, canManage) {
         data = data || {};
@@ -440,6 +453,82 @@
         }, function () {
             button.prop('disabled', false);
             PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
+        });
+    });
+    /* ---------------------------------------------------------------
+       BC-008: branch item types with their live usage counts. Delete is
+       only ever offered at zero usage - an in-use type shows its count as
+       the reason it stays, and the server re-checks inside the write lock
+       regardless of what this list displayed. */
+    function itemTypesFailed() {
+        PosnicPro.alert('error', PosnicPro.i18n.t('lang_item_types_load_failed', 'Could not load the item types. Please try again.'));
+    }
+    function renderItemTypeRows(types) {
+        var host = $('#item_type_rows').empty();
+        (types || []).forEach(function (type) {
+            var usage = Number(type.usage_count) || 0;
+            var tr = $('<tr></tr>').attr('data-type-id', type._id);
+            $('<td></td>').text(type.name + (type.subcategory_label ? ' · ' + type.subcategory_label : '')).appendTo(tr);
+            $('<td></td>').text(type.code || '').appendTo(tr);
+            $('<td></td>').text(PosnicPro.i18n.t('lang_item_type_usage_count', '{count} items').replace('{count}', usage)).appendTo(tr);
+            var action = $('<td class="text-right"></td>').appendTo(tr);
+            if (usage === 0) {
+                action.append($('<button type="button" class="btn btn-sm btn-outline-danger item-type-delete"></button>')
+                    .text(PosnicPro.i18n.t('lang_delete', 'Delete'))
+                    .attr('data-type-name', type.name));
+            } else {
+                action.append($('<button type="button" class="btn btn-sm btn-outline-secondary" disabled></button>')
+                    .text(PosnicPro.i18n.t('lang_delete', 'Delete'))
+                    .attr('title', PosnicPro.i18n.t('lang_item_type_in_use_hint', 'In use - move or delete its items first.')));
+            }
+            host.append(tr);
+        });
+        if (!host.children().length) {
+            host.append($('<tr></tr>').append($('<td colspan="4" class="text-muted"></td>')
+                .text(PosnicPro.i18n.t('lang_no_item_types_yet', 'No item types yet - seed the catalog above or intake creates them.'))));
+        }
+    }
+    function loadItemTypes() {
+        if (!$('#item_type_rows').length) return;
+        $('#item_type_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
+        PosnicPro.get({ url: 'setup/item-types' }, function (response) {
+            if (response.type !== 'success' || !Array.isArray(response.data)) { $('#item_type_status').text(''); itemTypesFailed(); return; }
+            $('#item_type_status').text('');
+            renderItemTypeRows(response.data);
+        }, function () { $('#item_type_status').text(''); itemTypesFailed(); });
+    }
+    $(document).on('shown.bs.tab', 'a[href="#inv-sub-catalog"]', loadItemTypes);
+    $(document).on('click', '.item-type-delete', function () {
+        var button = $(this).prop('disabled', true);
+        var tr = $(this).closest('tr');
+        var name = $(this).attr('data-type-name') || '';
+        if (!window.confirm(PosnicPro.i18n.t('lang_item_type_delete_confirm', 'Delete the item type "{name}"? No items use it. This does not touch any item, and you can seed the type again later.').replace('{name}', name))) {
+            button.prop('disabled', false);
+            return;
+        }
+        PosnicPro.delete({ url: 'setup/item-types/' + tr.attr('data-type-id') }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success') {
+                PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_item_type_delete_failed', 'Could not delete the item type.'));
+                return;
+            }
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_item_type_deleted', 'Item type deleted.'));
+            /* Intake dropdowns cache the type list for the sitting - forget
+               it so the deleted type disappears immediately, exactly like a
+               reseed makes new ones appear. */
+            if (PosnicPro.intakeTypeEngine && PosnicPro.intakeTypeEngine.invalidate) {
+                PosnicPro.intakeTypeEngine.invalidate();
+            }
+            loadItemTypes();
+            loadCatalogTree();
+        }, function (xhr) {
+            button.prop('disabled', false);
+            /* The 409 refusal names the live usage count - show the server's
+               own sentence rather than a generic failure. */
+            var msg = '';
+            try { msg = (JSON.parse(xhr.responseText) || {}).message || ''; } catch (e) { /* no body */ }
+            PosnicPro.alert('error', msg || PosnicPro.i18n.t('lang_item_type_delete_failed', 'Could not delete the item type.'));
+            loadItemTypes();
         });
     });
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', function () { loadIdentifierSetting(); refreshLegacySectionVisibility(); });

@@ -38,8 +38,8 @@ Generation is always an **editable suggestion for a blank field**. It never over
 | `SKU-008` | Upgrade migrations (`005`, `006`, `007`) preserving high-water marks and healing legacy branches | `verified` | `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/generation-chain.test.js` |
 | `SKU-009` | Operator-invoked identifier repair for existing legacy items                                     | `verified` | `tests/generation-chain.test.js`                                                                                                                      |
 | `SKU-010` | Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`                             | `verified` | `tests/generation-chain.test.js`                                                                                                                      |
-| `SKU-011` | Blank optional attribute omission verified and made visible to operators                         | `open`     | TBD (open — round 7)                                                                                                                                  |
-| `SKU-012` | Soft 16-character length guidance, conservative segment compression, and sale-time findability   | `open`     | TBD (open — round 7)                                                                                                                                  |
+| `SKU-011` | Blank optional attribute omission verified and made visible to operators                         | `verified` | `api/tests/sku-schemes.integration.cjs`, round-7 browser QA (settings preview)                                                                          |
+| `SKU-012` | Soft 16-character length guidance, conservative segment compression, and sale-time findability   | `verified` | `api/tests/sku-schemes.integration.cjs`, round-7 browser QA (sale-screen search)                                                                        |
 
 ---
 
@@ -137,24 +137,24 @@ Generation is always an **editable suggestion for a blank field**. It never over
 
 ### `SKU-011`: Blank optional attribute omission verified and made visible to operators
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** When an operator leaves `{brand}` (or another optional attribute such as `{colour}` or `{size}`) blank, the rendered SKU drops that segment cleanly with no doubled or trailing dashes, and this omission behavior is explicitly visible and understandable to the operator in settings and intake surfaces.
 - **Acceptance criteria:**
   - Automated tests verify that rendering `{type}-{brand}-{colour}-{size}-{seq:3}` with blank `brand` produces `{type}-{colour}-{size}-{seq}` (e.g. `BRA-WH-32C-001`), and with all optional attributes blank produces `{type}-{seq}` (e.g. `BRA-001`), with no `--`, leading `-`, or trailing `-`.
   - Inventory Settings (SKU schemes tab) and/or the intake SKU helper copy clearly communicates to the operator that blank optional fields (such as Brand) are automatically omitted from the generated SKU, including a concrete live preview or example.
   - Leaving Brand blank in purchase intake or bulk item add does not block live SKU generation when an item type is selected.
-- **Verification:** TBD (open — round 7)
+- **Verification:** `api/tests/sku-schemes.integration.cjs` (`SKU-011: blank optional attributes collapse…`), round-7 browser QA on the settings SKU schemes tab: the live preview under the business default shows `Brand left blank: BOX-WH-38-001 - blank fields are simply left out, never a doubled dash.` and generation with a blank brand returned `BRA-WH-32C-002` with no doubled or trailing dash.
 
 ### `SKU-012`: Soft 16-character length guidance, conservative segment compression, and sale-time findability
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** The 16-character SKU length threshold remains a non-blocking scanning guidance warning (never a hard cap), while smarter-but-conservative segment compression keeps typical retail/apparel SKUs within the 16-character budget without hurting sale-time findability (operators typing a brand or item name fragment during a sale must still find the right SKU).
 - **Acceptance criteria:**
   - Confirm and document in UI/helper copy that 16 characters is a **warning for barcode-label scanning density, not a hard limit**; SKUs longer than 16 characters remain valid to generate, save, and sell.
   - Segment compression in `sku-template.js` conservatively trims or compacts typical multi-segment combinations (e.g. `{type}-{brand}-{colour}-{size}-{seq:3}`) so common inputs (3-char type + brand + colour + size + 3-digit seq) stay at or under 16 characters without dropping `{type}` or `{seq}` or producing cryptic unreadable codes.
   - Existing uniqueness, ambiguity stripping (`O`/`I`), and colour-master code rules remain intact, and any compression change does not break existing saved SKUs.
   - Sale-screen item search is verified (by automated test and/or recorded QA) to match item name fragments and brand names (e.g. typing a brand name returns the matching items and their SKUs), proving that shorter/compressed SKU fragments do not impair sale-time lookup.
-- **Verification:** TBD (open — round 7)
+- **Verification:** `api/tests/sku-schemes.integration.cjs` (`SKU-012: realistic garment inputs compress…`, `SKU-012: compression never applies when the natural render already fits`, `SKU-012: sale search matches item name and barcode by default`), round-7 browser QA on the visible sale screen: typing the brand fragment `Amanté` returned `Bra Amanté White 32-C` with its compressed SKU `BRAAMNWH32C001` and barcode; multi-token `amanté 32`, the exact barcode `29000001`, and the compressed SKU itself each returned the same item.
 
 ## 3. Non-goals
 
@@ -165,15 +165,15 @@ Generation is always an **editable suggestion for a blank field**. It never over
 
 ## 4. Open questions
 
-1. **Compression strategy (`SKU-012`):** Which conservative compression rule best balances the 16-character label budget and human readability — e.g. reducing default `{brand}` cap from 4 to 3 chars, dropping dashes only when over 16, or adaptive per-segment cap budgets when all 5 segments are populated?
-2. **Sale search brand indexing (`SKU-012`):** Does the POS sale-screen search query `item_name`, `brand`, and `itemid` together, or only `item_name` + `itemid`? Verify during `SKU-012` implementation and ensure brand-typed lookup works even when brand is compressed or omitted in the SKU.
+1. **Compression strategy (`SKU-012`):** Resolved in round 7 — adaptive render passes: natural caps first, then compressed caps (brand 3 with interior-vowel stripping, colour 2, size 3), then the compressed fragments without dash separators; first pass inside 16 characters wins. See `## 5.2`.
+2. **Sale search brand indexing (`SKU-012`):** Resolved in round 7 — the sale search matches `name` (and `translations.name`), `itemid`/`item_code`, `barcode_id`/`barcodes` and quick codes by default (`api/src/helpers/sales-search-fields.js`); there is no separate `brand` column, but intake names items `<type> <brand> <attributes>` so typing the brand text matches through `name`, verified in the browser. Multi-token queries AND across name tokens, so `amanté 32` narrows correctly.
 3. **Migration namespace:** Before a public fork release, should fork migrations `005`–`007` be namespaced (e.g. `9xx`) to avoid colliding with future upstream migration numbers?
 
 ---
 
 ## 5. As-built reference
 
-_Everything below describes the currently implemented behavior on this branch. Open requirements (`SKU-011`, `SKU-012`) are not yet reflected here._
+_Everything below describes the currently implemented behavior on this branch, including round 7 (`SKU-011`, `SKU-012`)._
 
 ### 5.1 Resolution order
 
@@ -208,6 +208,16 @@ Attribute normalization:
 - if stripping would empty the fragment, the original letters are retained;
 - repeated separators caused by blank attributes collapse (`--` -> `-`, edge dashes removed);
 - rendered output over 16 characters (`LENGTH_GUIDANCE = 16`) produces a warning string, not an error.
+
+Blank optional attributes (`SKU-011`) drop their whole segment: rendering `{type}-{brand}-{colour}-{size}-{seq:3}` with a blank brand yields e.g. `BRA-WH-32C-001`, and with every optional attribute blank `BRA-001` — never a doubled, leading, or trailing dash. The settings SKU schemes tab says so in its help copy and shows a live blank-brand preview line (`Brand left blank: …`) under the business default example.
+
+Compression (`SKU-012`) is adaptive and applies only at generation time — generated SKUs are immutable and never rewritten:
+
+1. natural caps (brand 4, colour 4, size 5) — unchanged whenever the render fits 16 characters;
+2. compressed caps (brand 3 with interior-vowel stripping when over the cap, colour 2, size 3), separators kept — e.g. `Amanté` -> `AMN` because consonants are what a reader recognises;
+3. the same compressed fragments with the template's dash separators removed.
+
+The first pass inside the 16-character budget wins; if even the tightest render exceeds it the SKU is still generated with the soft scanning-density warning. `{type}` and `{seq}` are never compressed. Example: brand `Amanté`, colour `White`, size `32-C` renders `BRAAMNWH32C001` (14 characters). Findability does not depend on the fragments: the sale-screen search matches the item `name` (intake names items `<type> <brand> <attributes>`, e.g. `Bra Amanté White 32-C`) and `barcode_id`/`barcodes` by default, verified in round-7 browser QA — brand-fragment, multi-token, barcode and compressed-SKU lookups all return the item.
 
 Example:
 

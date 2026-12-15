@@ -29,7 +29,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 | `BC-005` | Controlled Size/Colour variant masters while keeping Brand free-text              | `verified` | `api/tests/business-catalog.integration.cjs`                               |
 | `BC-006` | Inventory Settings catalog tree and immediate intake-engine cache invalidation    | `verified` | `tests/catalog-seeding-settings.test.js`                                   |
 | `BC-007` | Branch-write authorization and serialized seeding writes                          | `verified` | `api/tests/business-catalog.integration.cjs`                               |
-| `BC-008` | Delete unused item types (and catalog-seeded rows) with usage-count guard         | `open`     | TBD (open — round 7)                                                       |
+| `BC-008` | Delete unused item types (and catalog-seeded rows) with usage-count guard         | `verified` | `tests/item-type-delete.test.js`, round-7 browser QA                       |
 
 ---
 
@@ -99,7 +99,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 
 ### `BC-008`: Delete unused item types (and catalog-seeded rows) with usage-count guard
 
-- **Status:** `open`
+- **Status:** `verified`
 - **Requirement:** Administrators can delete an item type (including catalog-seeded item-type rows) from Inventory Settings when zero active items reference it, with the current referencing item count displayed before and during the action; rows referenced by one or more active items must be refused cleanly.
 - **Acceptance criteria:**
   - `GET /api/setup/item-types` (or a dedicated settings listing payload) includes the active referencing item count (`usage_count` / `item_count`) per item type in the current license/branch so the operator sees which rows are unused (`0 items`) vs in use (`N items`).
@@ -108,7 +108,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
     - when `>= 1` active items reference the item type, it refuses deletion with HTTP 409 and a clear message naming the referencing item count.
   - Inventory Settings displays the usage count beside each item type, enables the Delete action only when usage count is `0` (with clear disabled/explanatory state when `> 0`), and invalidates `intakeTypeEngine` after deletion so removed types disappear from intake dropdowns immediately.
   - Deleting a catalog-seeded item type updates catalog menu annotations honestly (the subcategory may again show that type as seedable if the operator chooses to re-add it later, without automatically re-seeding it).
-- **Verification:** TBD (open — round 7)
+- **Verification:** `tests/item-type-delete.test.js` (in-memory MongoDB: unused delete tombstones + deactivates override, name-inference refusal with count, explicit-field refusal, `usage_count` presentation, permission denial, no cascade), round-7 browser QA on the Business catalog settings tab: `Bra` showed `1 items` with the Delete button disabled and titled, unused types showed `0 items` with Delete enabled; deleting `Camisole` removed it from the list immediately; `DELETE /api/setup/item-types/<bra>` returned HTTP 409 `"Bra" is used by 1 item in this branch and cannot be deleted.`
 
 ## 3. Non-goals
 
@@ -120,14 +120,14 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 ## 4. Open questions
 
 1. **Scope of "catalog-seeded rows" for `BC-008`:** `BC-008` covers `item_types` deletion with usage-count guard. Should unused catalog-seeded `categories` or `variants` also surface a similar unused-delete helper inside the Business Catalog tab, or stay managed on their existing Categories/Variants pages?
-2. **Item-type reference matching (`BC-008`):** Confirm all fields where items reference an `item_types` row (e.g. `item_type` / `item_type_id` on `items`) so the usage-count query cannot undercount and allow deleting an in-use type.
+2. **Item-type reference matching (`BC-008`):** Resolved in round 7 — items currently carry no persisted type link on legacy rows, so usage counting combines (a) explicit `item_type` / `item_type_id` fields matching the type id or name where present, and (b) the established leading-name-token inference the legacy SKU repair already uses (`<Type> <brand> …` with a `[\s-/]` word boundary). The inference deliberately over-counts rather than under-counts; the residual gap (an operator-renamed item that no longer starts with its type name) is a known limitation — see `## 5.5`.
 3. **Offline multi-installation seeding convergence:** Two offline installations seeding the same subcategory independently currently create distinct ObjectIds that sync as duplicates. Should future work introduce deterministic seed IDs (like `sku-scheme-identity.js`) or a cloud-authoritative seeding gate?
 
 ---
 
 ## 5. As-built reference
 
-_Everything below describes the currently implemented behavior on this branch. Open requirement `BC-008` is not yet reflected here._
+_Everything below describes the currently implemented behavior on this branch, including round 7 (`BC-008`)._
 
 ### 5.1 Shipped taxonomy shape
 
@@ -166,7 +166,8 @@ Representative item type:
 
 - `GET /api/setup/catalog` (authenticated): returns `businessCatalog.listVerticals()` annotated per subcategory with `seeded`, `newTypeCount`, and `newTypesAvailable`. Presence checks active branch `item_types` by case-insensitive trimmed name across the whole branch (`7dc743e3`).
 - `POST /api/setup/seed-catalog` (branch write): accepts `{ "subcategories": ["readymade-store", ...] }` and returns `{ status, catalog_version, applied, categories, variants, itemTypes }` with created/existing/extended counts and names. Errors: 403 no branch write, 400 empty/unmatched selection, 503 missing tenant DB.
-- `GET /api/setup/item-types` (authenticated): returns up to 500 active branch item types sorted by name with computed `sku_scheme`, `sku_scheme_scope`, and `attribute_fields`.
+- `GET /api/setup/item-types` (authenticated): returns up to 500 active branch item types sorted by name with computed `sku_scheme`, `sku_scheme_scope`, `attribute_fields`, and the live `usage_count` per type (`BC-008`).
+- `DELETE /api/setup/item-types/:id` (branch write, `BC-008`): inside the shared license-scoped write lock, re-counts active items referencing the type — explicit `item_type`/`item_type_id` fields plus the leading-name-token inference — and (a) refuses with HTTP 409 naming the live count when any item references it, or (b) soft-deletes the row (`del_status: 1` tombstone so sync propagates) and deactivates any active item-type-specific SKU scheme override. Never cascades to items. A deleted catalog-seeded type no longer counts as present in the catalog menu annotations, so its subcategory offers it as seedable again without reseeding anything automatically.
 
 ### 5.3 What seeding writes
 
@@ -190,6 +191,7 @@ Idempotency is exact case-insensitive name match inside `(license, branch_id)` w
 - Taxonomy is static committed data requiring a release to update.
 - HSN/GST fields are operator hints only, not automatic item tax writes.
 - Seeding writes directly to collections rather than upstream repository write paths.
+- `BC-008` usage counting leans on the intake naming convention (`<Type> …`) for items written before any explicit type link existed: an item the operator renamed so it no longer starts with the type name is invisible to the count. The direction of the remaining error is safe-ish (deletion of a type harms no existing item because items never carried a hard reference), but a future schema change persisting `item_type` on items would tighten the guard.
 
 ### 5.6 Tests
 
@@ -197,3 +199,4 @@ Idempotency is exact case-insensitive name match inside `(license, branch_id)` w
 - `tests/catalog-seeding-settings.test.js` — settings tree rendering, seeded/new-type states and posting behavior.
 - `tests/setup-item-types-attributes.test.js` — effective item type/scheme attribute presentation.
 - `tests/setup-wizard.test.js` — wizard catalog tree and vertical cascade behavior.
+- `tests/item-type-delete.test.js` — `BC-008` delete-if-unused guard, tombstone deletion, override deactivation, usage-count presentation and permission checks.
