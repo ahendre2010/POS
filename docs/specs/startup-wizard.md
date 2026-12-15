@@ -1,293 +1,198 @@
 # First-run setup wizard specification
 
-**Audience:** owner/maintainer of this fork. This describes what the code does now, not what upstream Posnic does and not an aspiration.
+- **Requirement prefix:** `SW-###`
+- **Workflow:** [Spec-driven development workflow](../SPEC_WORKFLOW.md)
+- **Audience:** owner/maintainer of this fork.
+- **Primary files:**
+  - `frontend/setup.html`
+  - `frontend/static/script/js/setup-wizard.js`
+  - `api/src/routes/install.routes.js`
+  - `api/src/controllers/install.controller.js`
+  - `api/src/middleware/install.validation.js`
+  - `api/src/services/install-wizard.service.js`
+  - `api/src/services/install.service.js`
+  - `api/src/repositories/install.repository.js`
 
-Primary implementation files:
+## 1. Purpose and problem statement
 
-- `frontend/setup.html`
-- `frontend/static/script/js/setup-wizard.js`
-- `api/src/routes/install.routes.js`
-- `api/src/controllers/install.controller.js`
-- `api/src/middleware/install.validation.js`
-- `api/src/services/install-wizard.service.js`
-- `api/src/services/install.service.js`
-- `api/src/repositories/install.repository.js`
+A new self-hosted or desktop installation must not open on a blank login screen with no shop, owner account, catalog, or receipt defaults. The wizard is the first-run-only guided flow that creates one shop in a single reviewed submit by orchestrating the existing install machinery plus catalog seeding, SKU scheme configuration, optional receipt layout, and optional GSTIN capture.
 
-## Purpose
+## 2. Requirements
 
-A new self-hosted or desktop installation must not open on a blank login screen with no shop, no owner account, no catalog, and no receipt defaults. The wizard is the first-run-only path that creates exactly one shop in one reviewed submit.
+### Status summary
 
-It deliberately reuses the existing install machinery instead of creating a second account/branch writer. Wizard-only orchestration adds:
+| ID       | Requirement                                                                        | Status        | Verification                                                                              |
+| -------- | ---------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| `SW-001` | Five-step guided first-run setup without exposing internal `register_*` contract   | `verified`    | `tests/setup-wizard.test.js`, `api/tests/install-wizard.integration.cjs`                  |
+| `SW-002` | Safe step navigation, early-submit prevention, and `beforeunload` protection       | `verified`    | `tests/setup-wizard.test.js`                                                              |
+| `SW-003` | Country/state/currency dropdowns with race-safe state loading                      | `verified`    | `tests/setup-wizard.test.js`                                                              |
+| `SW-004` | Idempotent `setup_id` replay without re-disclosing one-time recovery codes         | `verified`    | `api/tests/install-wizard.integration.cjs`                                                |
+| `SW-005` | Resumable partial install after post-account seeding/scheme failure                | `implemented` | `api/tests/install-wizard-resume.integration.cjs` (browser refresh UX gap open; see §5.6) |
+| `SW-006` | Catalog seeding, business SKU schemes, optional receipt layout, and tolerant GSTIN | `verified`    | `api/tests/install-wizard.integration.cjs`, `tests/setup-wizard.test.js`                  |
+| `SW-007` | Narrow pre-setup endpoints and loopback-only credential bootstrap                  | `implemented` | `tests/public-routes.test.js` (IPv6 ULA overreach open; see §5.6)                         |
+| `SW-008` | Concurrent first-run install lease (`install_state`)                               | `implemented` | `api/tests/install-lock.integration.cjs` (lock release lacks ownership token; see §5.6)   |
+| `SW-009` | CSRF token reflection on wizard write requests                                     | `verified`    | Commit `b2413fb9`, `tests/setup-wizard.test.js`                                           |
 
-- browser-generated idempotency (`setup_id`);
-- business-catalog seeding;
-- business SKU scheme setup;
-- optional receipt layout;
-- optional GSTIN capture;
-- recovery-code display rules;
-- a local install lease for concurrent first runs.
+---
 
-## User stories
+### `SW-001`: Five-step guided first-run setup without exposing internal `register_*` contract
 
-- As a shopkeeper opening Posnic for the first time, I can create my shop without knowing the internal `register_*` API shape.
-- As a developer-shopkeeper installing remotely, I can still use the install key/secret when the browser is not on the server machine.
-- As the owner, I can pick the lines of business I actually stock and see what item types will be seeded before committing.
-- As the owner, I can choose the business SKU pattern once, with advanced exceptions only where needed.
-- As the owner, I can skip receipt layout and finish setup; defaults remain usable.
-- As the owner, if my browser double-submits or the connection drops after success, retrying must not create a second shop.
-- As the owner, if catalog seeding fails after account creation, a retry must resume rather than duplicate users or catalog rows.
+- **Status:** `verified`
+- **Requirement:** First-run users complete setup through five plain-language steps (Shop, Account, What do you sell, Receipt layout, Finish) mapped server-side onto the legacy install contract with `register_demo: false`.
+- **Acceptance criteria:**
+  - Login page links to `setup.html` only when `GET /api/install/status` reports `needsSetup: true`.
+  - `POST /api/install/wizard` maps wizard fields onto `validateInstallation` / `InstallService.processInstallation` and forces `register_demo: false`.
+- **Verification:** `tests/setup-wizard.test.js`, `api/tests/install-wizard.integration.cjs`
 
-## UX flow
+### `SW-002`: Safe step navigation, early-submit prevention, and `beforeunload` protection
 
-The page is `frontend/setup.html`; the login page links to it only when `GET /api/install/status` says no user exists. It has five steps:
+- **Status:** `verified`
+- **Requirement:** Pressing Enter or triggering implicit form submission before step 5 never submits setup early, and unsaved input warns on navigation without persisting secrets to browser storage.
+- **Acceptance criteria:**
+  - Submit handler refuses unless `step === maxStep`; steps 1-3 revalidate before posting.
+  - Any input arms `beforeunload`; passwords and install secrets are never stored in `localStorage`/`sessionStorage`.
+- **Verification:** `tests/setup-wizard.test.js`
 
-1. **Your shop** — shop name, address, phone, country, state, currency and optional GSTIN.
-2. **Your account** — first/last name, username, email, password and confirmation.
-3. **What do you sell?** — one business SKU pattern, optional advanced subcategory exceptions, and the catalog tree.
-4. **Receipt layout** — optional paper width (`thermal` or `a4`), header and footer. This is the only step with a visible **Skip** button.
-5. **Finish** — a plain-language review plus install credentials when they were not supplied by loopback bootstrap.
+### `SW-003`: Country/state/currency dropdowns with race-safe state loading
 
-Important interaction details in `frontend/static/script/js/setup-wizard.js`:
+- **Status:** `verified`
+- **Requirement:** Country, state, and currency use real selects where changing country clears stale states, ignores out-of-order state responses, and auto-selects currency without overwriting a later manual choice.
+- **Acceptance criteria:**
+  - Older state fetch responses cannot overwrite a newer country selection.
+  - Manual currency choice survives subsequent validation/navigation.
+- **Verification:** `tests/setup-wizard.test.js`
 
-- Enter inside an input/select moves to the next step rather than submitting early.
-- A form submit before step 5 is swallowed even if the browser tries to implicit-submit. QA found that a hidden Finish button did not make early submission safe; the handler now refuses unless `step === maxStep`.
-- Steps 1-3 are revalidated immediately before posting.
-- Any input/change arms the browser `beforeunload` confirmation. The form is not persisted because passwords and install secrets must not be written to browser storage.
-- The `setup_id` is generated once per browser tab and stored in `sessionStorage` as `posnic_setup_id`. A refresh on the finish step retries the same logical setup; a new tab is a new setup attempt and is refused if the first one completed.
-- After success, the login link is `login.html?username=<username>`.
-- If the server accepted setup but dropped a malformed optional GSTIN, `gstinNote` is displayed in a warning on the success panel.
+### `SW-004`: Idempotent `setup_id` replay without re-disclosing one-time recovery codes
 
-### Country, state and currency dropdowns
+- **Status:** `verified`
+- **Requirement:** Retrying a completed setup with the same `setup_id` returns the original result (`replayed: true`) with `recoveryCodes: null`, while any new `setup_id` after completion is refused with HTTP 403 (`setup-complete`).
+- **Acceptance criteria:**
+  - `setup_submissions` stores the completion ledger without recovery codes.
+  - Replays return `replayed: true`, `recoveryCodes: null`, and an explanatory `recoveryNote`.
+  - Completed installations refuse new `setup_id` requests with HTTP 403.
+- **Verification:** `api/tests/install-wizard.integration.cjs`
 
-These are real selects, not free text:
+### `SW-005`: Resumable partial install after post-account seeding/scheme failure
 
-- countries: `GET api/setting/getJSONCountry?name=countries`, falling back to `frontend/static/json/countries.json`;
-- states: `GET api/setting/getJSONState?id=<country-id>`;
-- currencies: `GET api/setting/getJSONCurrency`;
-- country-to-currency map: `GET api/setting/getJSONCountry?name=country_currency`.
+- **Status:** `implemented`
+- **Requirement:** If catalog seeding or SKU scheme configuration fails after user creation, retrying resumes cleanly without duplicating accounts or catalog rows, including after a browser refresh.
+- **Acceptance criteria:**
+  - Backend detects `users > 0` with no completion ledger and resumes post-install steps on retry.
+  - Browser refresh after a partial install still guides the operator to resume rather than stranding them on "already set up". _(Not yet met: `needsSetup` returns `false`; see §5.6.)_
+- **Verification:** `api/tests/install-wizard-resume.integration.cjs` (backend verified; browser refresh UX open)
 
-Country options carry both `data-country-id` and `data-setting-id`. Changing country clears the prior state selection, races are ignored with a request counter, and currency auto-selection happens only on the country change. It never overwrites a later manual currency choice.
+### `SW-006`: Catalog seeding, business SKU schemes, optional receipt layout, and tolerant GSTIN
 
-### Catalog tree and scheme editor
+- **Status:** `verified`
+- **Requirement:** The wizard applies selected business subcategories, configures the business default SKU scheme plus optional overrides, writes optional receipt layout (`thermal`/`a4`, header, footer), and accepts optional GSTIN without blocking setup on malformed GSTIN.
+- **Acceptance criteria:**
+  - Invalid SKU templates block setup with HTTP 400.
+  - Malformed optional GSTIN is dropped non-blockingly and surfaced via `gstinNote`.
+  - Receipt step offers **Skip** and leaves branch defaults untouched when omitted.
+- **Verification:** `api/tests/install-wizard.integration.cjs`, `tests/setup-wizard.test.js`
 
-Step 3 renders `GET /api/install/catalog` as an expandable tree. The actual selection is the **subcategory** checkbox. Vertical checkboxes are bulk gestures that select/clear their children but have no value of their own. Expanded rows show item types with code, variant fields, HSN and GST-rule hints.
+### `SW-007`: Narrow pre-setup endpoints and loopback-only credential bootstrap
 
-The default scheme input is seeded from the catalog's `defaultSkuScheme` (currently `{type}-{seq:4}`). The advanced editor can add an exception for a selected subcategory. Rows for unselected subcategories are removed/inert, and overrides identical to the default are not meaningful.
+- **Status:** `implemented`
+- **Requirement:** Pre-setup status exposes only `{ users, needsSetup }`, and `GET /api/install/bootstrap-credentials` serves install credentials only to direct local loopback peers before setup completes.
+- **Acceptance criteria:**
+  - Proxied requests (`X-Forwarded-For`) and post-setup requests (`users > 0`) are refused.
+  - Non-loopback peers are refused strictly. _(Not yet met: IPv6 `fc00::/7` ULA range is currently accepted as loopback; see §5.6.)_
+- **Verification:** `tests/public-routes.test.js` (IPv6 ULA hardening open)
 
-### Receipt layout
+### `SW-008`: Concurrent first-run install lease (`install_state`)
 
-The UI value is mapped as follows:
+- **Status:** `implemented`
+- **Requirement:** Concurrent first-run installs serialize via an atomic `install_state` lease (`install-lock`), rejecting a second concurrent installer with `install-in-progress` and reclaiming stale leases safely.
+- **Acceptance criteria:**
+  - Second concurrent install returns `install-in-progress`.
+  - Stale lease older than 15 minutes can be reclaimed without an older installer deleting the new owner's lock. _(Not yet met: `releaseInstallLock()` deletes by constant `_id` without an ownership token; see §5.6.)_
+- **Verification:** `api/tests/install-lock.integration.cjs` (ownership-token release open)
 
-| Wizard value | Branch field written |
-| --- | --- |
-| `printDesign.paper === 'thermal'` | `print_type: 'standard'` |
-| `printDesign.paper === 'a4'` | `print_type: 'a4'` |
-| nonblank `printDesign.header` | `header_print`, trimmed, max 500 chars |
-| nonblank `printDesign.footer` | `footer_print`, trimmed, max 500 chars |
+### `SW-009`: CSRF token reflection on wizard write requests
 
-No `printDesign` object, or an object producing no recognized fields, leaves branch defaults untouched.
+- **Status:** `verified`
+- **Requirement:** Wizard write requests reflect the `X-CSRF-TOKEN` header into `X-XSRF-TOKEN` just like the main application.
+- **Acceptance criteria:**
+  - `POST /api/install/wizard` carries the reflected CSRF token when issued by the server.
+- **Verification:** Commit `b2413fb9`, `tests/setup-wizard.test.js`
 
-## HTTP contract
+## 3. Non-goals
 
-### `GET /api/install/status`
+- The wizard does **not** run after setup is complete (post-setup reseeding and SKU editing belong in Inventory Settings).
+- The wizard does **not** silently install demo/sample packs (`register_demo` is forced to `false`).
+- The wizard does **not** persist passwords or install credentials in browser storage.
+- The wizard does **not** re-display recovery codes on replay or resume.
 
-Unauthenticated by design. Response:
+## 4. Open questions
 
-```json
-{
-  "type": "success",
-  "message": "OK",
-  "data": { "users": 0, "needsSetup": true }
-}
-```
+1. **IPv6 ULA loopback fix (`SW-007`):** Remove `fc00::/7` from the loopback check in `install.controller.js` so only true loopback (`127.0.0.1`, `::1`, `::ffff:127.0.0.1`) passes.
+2. **Install-lock ownership token (`SW-008`):** Add a per-attempt owner token to `install_state` and make `releaseInstallLock()` delete conditionally on `{ _id: 'install-lock', owner }`.
+3. **Browser refresh resume UX (`SW-005`):** Decide whether `GET /api/install/status` should expose a non-sensitive boolean or whether `setup.html` should offer a resume state when `users > 0` without a completion ledger.
 
-It intentionally exposes only a count and derived boolean. It does **not** expose shop name, version, users, resume state or setup completion.
+---
 
-### `GET /api/install/catalog`
+## 5. As-built reference
 
-Unauthenticated because the wizard runs before any account exists. It returns static committed reference data from `api/src/data/business-catalog.json` through `businessCatalog.listVerticals()`:
+_Everything below describes the currently implemented behavior on this branch._
 
-```json
-{
-  "type": "success",
-  "message": "OK",
-  "data": {
-    "version": 3,
-    "defaultSkuScheme": "{type}-{seq:4}",
-    "schemaNotes": { "brand": "Brand is a universal free-text item attribute, not a separate multibrand-store data model. Every garment, apparel and footwear SKU scheme carries {brand}; a single-brand shop simply enters the same brand on every item, while a multibrand shop enters the brand of each line. Brand stays free text rather than a controlled variant master because shops cannot know every supplier brand in advance." },
-    "verticals": [
-      {
-        "id": "garment-apparel",
-        "label": "Garment & Apparel Stores",
-        "suggestedSkuScheme": "{type}-{brand}-{colour}-{size}-{seq:3}",
-        "subcategories": [
-          {
-            "id": "readymade-store",
-            "label": "Readymade Store",
-            "itemTypeCount": 10,
-            "categories": ["Men's Wear", "Women's Wear", "Kids Wear"],
-            "itemTypes": [
-              {
-                "name": "Shirt",
-                "code": "SHT",
-                "variantFields": ["brand", "size", "colour"],
-                "hsn": "6205",
-                "gstRule": "apparel-threshold"
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+### 5.1 UX flow
 
-### `GET /api/install/bootstrap-credentials`
+`frontend/setup.html` + `frontend/static/script/js/setup-wizard.js` implement five steps:
 
-Pre-setup only and machine-local by intention. On success:
+1. **Your shop** — shop name, address, phone, country, state, currency, optional GSTIN.
+2. **Your account** — first/last name, username, email, password, confirmation.
+3. **What do you sell?** — business SKU pattern (seeded from `business-catalog.json` `defaultSkuScheme`: `{type}-{brand}-{colour}-{size}-{seq:3}`), optional subcategory overrides, and expandable catalog tree (subcategory checkboxes are the real payload; vertical checkboxes are bulk toggles).
+4. **Receipt layout** — optional paper width (`thermal` -> `print_type: 'standard'`, `a4` -> `print_type: 'a4'`), header (`header_print`, max 500), footer (`footer_print`, max 500), with **Skip**.
+5. **Finish** — review summary plus install key/secret fields when loopback bootstrap was unavailable.
 
-```json
-{
-  "type": "success",
-  "message": "OK",
-  "data": { "key": "<posnic_key>", "secret": "<posnic_secret>" }
-}
-```
+`setup_id` is generated once per tab and stored in `sessionStorage` as `posnic_setup_id`. After success, login links to `login.html?username=<username>`.
 
-The controller checks `req.socket.remoteAddress`, not `req.ip`, because production sets `trust proxy` and `req.ip` can be influenced by forwarded headers. It refuses:
+### 5.2 HTTP contracts
 
-- any request carrying `X-Forwarded-For` (a proxied request cannot prove who originated it);
-- non-loopback peers;
-- any server with `users > 0`;
-- a server without configured `posnic_key`/`posnic_secret` (`503`).
+- `GET /api/install/status` (unauthenticated): returns `{ users, needsSetup }`.
+- `GET /api/install/catalog` (unauthenticated): returns static `businessCatalog.listVerticals()`.
+- `GET /api/install/bootstrap-credentials` (pre-setup, checks `req.socket.remoteAddress`, rejects `X-Forwarded-For`, `users > 0`, or missing env creds -> 503): returns `{ key, secret }`.
+- `POST /api/install/wizard` (protected by install key/secret middleware): accepts `{ setup_id, key, secret, shop, admin, businessCategories, skuSchemeDefault, skuSchemeOverrides, printDesign }`. Validates `setup_id` (8-128 chars), non-empty `businessCategories`, optional `printDesign`, optional `gstin` (<=32 chars), and SKU templates via `validateTemplate`, then delegates mapped fields to `validateInstallation`.
 
-**Important current limitation:** the implementation currently treats the whole IPv6 unique-local range `fc00::/7` as loopback. That is broader than true loopback and means a client on another machine in a ULA private network may pass the socket test before setup. This is explicitly not ideal; do not describe the endpoint as strictly loopback-safe until that is fixed. See `docs/review/round4-review.md`, P1 bootstrap finding.
+### 5.3 Server execution order
 
-### `POST /api/install/wizard`
+`InstallWizardService.processWizard` executes sequentially:
 
-Protected by the same install key/secret middleware as `POST /api/install/add`. Browser payload shape:
+1. Replay lookup in `setup_submissions` by `setup_id` (returns `replayed: true`, `recoveryCodes: null`).
+2. Finished-shop refusal (`users > 0` and any completion ledger -> 403 `setup-complete`).
+3. Resume detection (`users > 0` and no ledger -> reuse first branch, skip account creation).
+4. Fresh `InstallService.processInstallation` (acquires `install_state` lock, creates license/branch/users/defaults).
+5. `businessCatalog.applyCatalog` (failure -> `catalog-seed-failed`, no ledger).
+6. `skuSchemes.configureBusinessSchemes` + sets `inventory_internal_identifiers.enabled = true` and `generate_sku = true` while preserving barcode setting (failure -> `sku-scheme-setup-failed`, no ledger).
+7. Receipt print fields written to branch.
+8. Optional GSTIN normalized; well-formed 15-char Indian GSTIN written to `branch_gstin_number`, malformed produces `gstinNote`.
+9. Completion ledger written to `setup_submissions` **without recovery codes**.
 
-```json
-{
-  "setup_id": "setup-6f4d5d3a-….",
-  "key": "install-key",
-  "secret": "install-secret",
-  "shop": {
-    "name": "Asha Garments",
-    "address": "12 Bazaar Street",
-    "phone": "9876543210",
-    "gstin": "33AAAAA0000A1Z5",
-    "country": "India",
-    "country_id": "101",
-    "state": "Tamil Nadu",
-    "currency": "INR"
-  },
-  "admin": {
-    "firstname": "Asha",
-    "lastname": "Rao",
-    "username": "asha",
-    "email": "asha@example.com",
-    "password": "correct horse battery",
-    "password_confirm": "correct horse battery"
-  },
-  "businessCategories": ["readymade-store", "inner-wear"],
-  "skuSchemeDefault": "{type}-{brand}-{colour}-{size}-{seq:3}",
-  "skuSchemeOverrides": {
-    "readymade-store": "{type}-{size}-{seq:4}"
-  },
-  "printDesign": {
-    "paper": "thermal",
-    "header": "Asha Garments",
-    "footer": "Thank you for shopping...!"
-  }
-}
-```
+### 5.4 Data written and sync classification
 
-`mapWizardPayload` translates that shape onto the legacy install contract:
+- Existing lanes: `users`, `branches`, taxes/defaults, `categories`, `variants`, `item_types`, `sku_schemes`.
+- Installation-local (`local` in `api/src/sync/collections.json`): `setup_submissions`, `install_state`.
 
-- `shop.name` → `register_companyname`
-- `shop.address` → `register_address`
-- `shop.phone` → `register_fullnumber` and `register_userphone`
-- `shop.country`, `country_id`, `state`, `city`, `currency`, `timezone` → corresponding `register_*` fields
-- `admin.username/email/password/...` → `register_username`, `register_useremail`, `register_userpassword`, `register_password_confirm`, `register_firstname`, `register_lastname`
-- a fresh random ObjectId string → `register_license` if absent
-- `register_demo` is forced to `false`; wizard catalog seeding is the starter data and demo packs are not implicitly installed.
+### 5.5 Error behavior
 
-Wizard validation requires:
-
-- `setup_id`: string, 8-128 chars;
-- `businessCategories`: non-empty array of short strings;
-- `printDesign.paper`: if present, exactly `thermal` or `a4`;
-- header/footer: strings up to 500 chars;
-- `shop.gstin`: optional string up to 32 chars (shape cap only; not blocking format validation);
-- `skuSchemeDefault` and every `skuSchemeOverrides.*`: optional strings up to 120 chars, and nonblank values must pass `validateTemplate`.
-
-The mapped owner/account fields then pass the same `validateInstallation` chain used by `/api/install/add`; there is not a divergent wizard password or email rule.
-
-## Server execution order and idempotency
-
-`InstallWizardService.processWizard` is the orchestration point.
-
-1. **Replay lookup first.** `setup_submissions` is queried by `setup_id`. If a completed ledger row exists, the original result is returned with `replayed: true`, but `recoveryCodes` is always null and `recoveryNote` explains they were shown once.
-2. **Finished-shop refusal.** If users exist and any completed setup ledger exists, a new `setup_id` is refused with code `setup-complete` and HTTP 403.
-3. **Resume detection.** If users exist but no completed ledger exists, this is treated as a half-finished install. The first branch is loaded and account creation is skipped.
-4. **Fresh install when needed.** Otherwise the existing `InstallService.processInstallation` runs. That service acquires the local `install_state` lock, creates license/branch/users/defaults, and returns recovery codes when recovery codes are enabled.
-5. **Catalog seed.** `businessCatalog.applyCatalog` applies `businessCategories` to the branch. Failure returns `catalog-seed-failed` and deliberately writes no completion ledger. Retrying enters the resume path.
-6. **SKU scheme configuration.** `skuSchemes.configureBusinessSchemes` writes the business default plus selected subcategory overrides. The wizard then preserves the branch's barcode setting but sets `inventory_internal_identifiers.enabled = true` and `generate_sku = true`. It does not enable barcode generation. Failure returns `sku-scheme-setup-failed` without ledger completion.
-7. **Receipt design.** Recognized print fields are written to the branch.
-8. **GSTIN.** The value is uppercased and non-alphanumerics stripped. Only a well-formed 15-character Indian GSTIN is written to `branch_gstin_number`; malformed input does not fail setup and produces `gstinNote`.
-9. **Completion ledger.** `setup_submissions` stores `setup_id`, username, shop, license and the operator-facing result **without recovery codes**. A lost insert race re-reads the winner and returns a replay.
-
-The operations are sequenced, not transactionally atomic, because account creation spans legacy install behavior. The completion ledger is the truth marker, not merely the presence of users.
-
-## Recovery codes security model
-
-Recovery codes are generated by the legacy install path when enabled. They are shown once in the wizard success panel. The service deliberately omits them from `setup_submissions`; a replayed submit never discloses them again. A resumed install cannot mint replacement codes because the owner account already exists.
-
-## Install lock
-
-`InstallService.processInstallation` wraps installation in `install_state` document `_id: 'install-lock'`. A second install receives code `install-in-progress`. Lock debris older than the 15-minute lease can be atomically replaced.
-
-Known limitation: `releaseInstallLock()` deletes by constant `_id` without an ownership token. In the stale-reclaim sequence, an old installer can delete a newer installer's lock. This is documented in `docs/review/round4-review.md` and remains a security/correctness concern.
-
-## Error behavior
-
-- Validation failure: HTTP 400 with field errors and `data.readable`; the browser displays `readable` before the generic message.
-- Bad/missing credentials: HTTP 401; when loopback bootstrap was unavailable the credential fields are revealed.
+- Validation failure: HTTP 400 with field errors and `data.readable`.
+- Bad/missing credentials: HTTP 401 (reveals credential inputs).
 - Completed setup: HTTP 403.
-- Catalog/SKU setup failure: HTTP 400 with a message saying the shop was not lost and to submit again.
-- Network failure: browser leaves all fields intact and reports that the server did not answer.
+- Catalog/SKU failure: HTTP 400 telling operator shop was not lost and to retry.
+- Network failure: browser keeps fields intact.
 
-## Edge cases pinned by QA
+### 5.6 Known limitations
 
-- A browser implicit-submit before step 5 must not create the shop.
-- A refresh with typed fields triggers `beforeunload`; nothing sensitive is persisted.
-- A catalog seed failure after user creation is resumable at HTTP level.
-- A browser refresh after such a partial install still has a UX gap: `needsSetup` is false and the page shows only the generic “already set up” state, even though the backend supports resume. This is an actual current limitation.
-- State responses for an old country cannot overwrite the newly selected country's list.
-- The wizard's `register_demo` is false; sample/demo data is not silently installed.
-- GSTIN format errors are nonblocking but visible in the success result.
-- SKU template errors are blocking because a bad scheme seeds broken configuration into a new shop.
+- `GET /api/install/bootstrap-credentials` currently treats IPv6 `fc00::/7` as loopback (`SW-007`).
+- `releaseInstallLock()` deletes `install_state` by constant `_id` without an ownership token (`SW-008`).
+- Refreshing the browser after a partial install shows the generic "already set up" state because `needsSetup` is `false` even though the backend supports resume (`SW-005`).
+- Physical/desktop browser behavior beyond the JSDOM harness is not claimed by unit/DOM tests.
 
-## Settings, permissions and data written
+### 5.7 Tests
 
-The wizard itself is unauthenticated pre-setup but protected by install key/secret. Later re-seeding is in Inventory Settings and requires branch write.
-
-Data written:
-
-- existing install collections (`users`, `branches`, tax/defaults) through legacy install lanes;
-- `categories`, `variants`, `item_types` through catalog seeding;
-- `sku_schemes` through scheme configuration;
-- branch fields `inventory_internal_identifiers`, print fields and optional `branch_gstin_number`;
-- `setup_submissions` and `install_state`, both installation-local.
-
-## Tests
-
-- `tests/setup-wizard.test.js` — shipped markup in JSDOM, payload shape, dropdown behavior, validation, scheme editor, hidden-submit guard and unload warning.
+- `tests/setup-wizard.test.js` — shipped markup in JSDOM, payload shape, dropdowns, validation, scheme editor, hidden-submit guard, unload warning.
 - `api/tests/install-wizard.integration.cjs` — first-run orchestration against in-memory MongoDB.
-- `api/tests/install-wizard-resume.integration.cjs` — backend resume after a partial install.
+- `api/tests/install-wizard-resume.integration.cjs` — backend resume after partial install.
 - `api/tests/install-lock.integration.cjs` — install lease behavior.
-- `tests/public-routes.test.js` — the deliberately unauthenticated pre-setup routes remain narrow.
-
-Physical/desktop browser behavior beyond the DOM harness is not claimed by these tests.
+- `tests/public-routes.test.js` — narrow unauthenticated route allowlist.

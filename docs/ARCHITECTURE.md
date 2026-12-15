@@ -7,61 +7,62 @@ This document now has two layers:
 
 For the file-by-file divergence inventory, use [FORK_DIVERGENCE.md](FORK_DIVERGENCE.md). For ownership, tests, sync status and limitations per feature module, use [FORK_MODULES.md](FORK_MODULES.md). This document explains how the pieces fit; it does not duplicate those registries.
 
-Feature-level contracts live in [specs/](specs/):
+Feature-level specifications and requirement tracking follow [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and live in [specs/](specs/):
 
-- [startup-wizard.md](specs/startup-wizard.md)
-- [business-catalog.md](specs/business-catalog.md)
-- [sku-schemes.md](specs/sku-schemes.md)
-- [purchase-intake.md](specs/purchase-intake.md)
-- [receiving-pricing.md](specs/receiving-pricing.md)
-- [bulk-item-add.md](specs/bulk-item-add.md)
-- [hsn-gst.md](specs/hsn-gst.md)
+- [startup-wizard.md](specs/startup-wizard.md) (`SW-###`)
+- [business-catalog.md](specs/business-catalog.md) (`BC-###`)
+- [sku-schemes.md](specs/sku-schemes.md) (`SKU-###`)
+- [purchase-intake.md](specs/purchase-intake.md) (`PI-###`)
+- [receiving-pricing.md](specs/receiving-pricing.md) (`RP-###`)
+- [bulk-item-add.md](specs/bulk-item-add.md) (`BA-###`)
+- [hsn-gst.md](specs/hsn-gst.md) (`HSN-###`)
 
 ## 1. Fork module map
 
 ### Server-side services
 
-| Service/module | Responsibility | Main consumers |
-| --- | --- | --- |
-| `api/src/services/install-wizard.service.js` | First-run orchestration, setup idempotency, catalog/scheme/receipt/GSTIN post-install steps | `install.controller.js` |
-| `api/src/services/business-catalog.js` | Static taxonomy loading, additive seeding, seeded/new-type inspection | wizard, setup controller |
-| `api/src/services/sku-template.js` | Parse/validate/render SKU templates | SKU service, validation middleware, settings |
-| `api/src/services/sku-schemes.js` | Scheme seeding, resolution, create/update/list, SKU generation | setup UI, intake engine, batch writes |
-| `api/src/services/sku-sequence-lanes.js` | Installation-local sequence counters | SKU generation, migration 005/006 |
-| `api/src/services/sku-scheme-identity.js` | Deterministic logical scheme ids | scheme creation/wizard/migrations |
-| `api/src/services/purchase-intake.js` | Canonicalize supplier rows, match catalog, preview/commit, PO creation orchestration | purchase-order routes |
-| `api/src/services/item-intake-batches.js` | Batch item creation shared by purchase intake and bulk add | purchase intake, items controller |
-| `api/src/services/intake-references.js` | Exact category/unit/tax resolution for intake rows | purchase intake, item batches |
-| `api/src/services/internal-identifiers.js` | Random internal barcode/SKU candidates and collision checks | item batch service |
-| `api/src/services/internal-identifier-settings.js` | Branch internal-generation policy normalization/read/write | settings, item batch service |
-| `api/src/services/receiving-pricing.js` | Validate-before-write and apply-after-write price updates | receiving model/controller |
-| `api/src/helpers/margin-pricing.js` | One margin/markup implementation shared by server and browser bundle | receiving pricing UI/server |
-| `api/src/services/hsn-codes.js` | In-memory HSN/SAC lookup and curated GST suggestions | HSN controller, item form |
+| Service/module                                     | Responsibility                                                                              | Main consumers                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `api/src/services/install-wizard.service.js`       | First-run orchestration, setup idempotency, catalog/scheme/receipt/GSTIN post-install steps | `install.controller.js`                      |
+| `api/src/services/business-catalog.js`             | Static taxonomy loading, additive seeding, seeded/new-type inspection                       | wizard, setup controller                     |
+| `api/src/services/sku-template.js`                 | Parse/validate/render SKU templates                                                         | SKU service, validation middleware, settings |
+| `api/src/services/sku-schemes.js`                  | Scheme seeding, resolution, create/update/list, SKU generation                              | setup UI, intake engine, batch writes        |
+| `api/src/services/sku-sequence-lanes.js`           | Installation-local sequence counters                                                        | SKU generation, migration 005/006            |
+| `api/src/services/sku-scheme-identity.js`          | Deterministic logical scheme ids                                                            | scheme creation/wizard/migrations            |
+| `api/src/services/identifier-repair.js`            | Operator-invoked missing-barcode generation and legacy integer-SKU relabeling               | `sku-schemes.routes.js`, settings/label UI   |
+| `api/src/services/purchase-intake.js`              | Canonicalize supplier rows, match catalog, preview/commit, PO creation orchestration        | purchase-order routes                        |
+| `api/src/services/item-intake-batches.js`          | Batch item creation shared by purchase intake and bulk add                                  | purchase intake, items controller            |
+| `api/src/services/intake-references.js`            | Exact category/unit/tax resolution for intake rows                                          | purchase intake, item batches                |
+| `api/src/services/internal-identifiers.js`         | Random internal barcode/SKU candidates and collision checks                                 | item batch service                           |
+| `api/src/services/internal-identifier-settings.js` | Branch internal-generation policy normalization/read/write                                  | settings, item batch service                 |
+| `api/src/services/receiving-pricing.js`            | Validate-before-write and apply-after-write price updates                                   | receiving model/controller                   |
+| `api/src/helpers/margin-pricing.js`                | One margin/markup implementation shared by server and browser bundle                        | receiving pricing UI/server                  |
+| `api/src/services/hsn-codes.js`                    | In-memory HSN/SAC lookup and curated GST suggestions                                        | HSN controller, item form                    |
 
 ### Controllers and routes
 
-| Route area | Fork-specific behavior |
-| --- | --- |
-| `api/src/routes/install.routes.js` | Adds unauthenticated pre-setup `status`, `catalog`, `bootstrap-credentials`; protected `POST /install/wizard` beside legacy `/install/add`. |
-| `api/src/routes/setup.routes.js` | Adds authenticated catalog tree, reseed and effective item-type endpoints. |
-| `api/src/routes/sku-schemes.routes.js` | Isolated router mounted at `/items` before legacy item `/:id` routes. Carries per-endpoint auth because the mount is shared. |
-| `api/src/controllers/purchase-orders.controller.js` and routes | Adds `/purchaseOrders/intake/preview` and `/purchaseOrders/intake/commit` before `/:id`; both require receiving write and item write. |
-| `api/src/controllers/items.controller.js` | Adds `/items/intake-batches`, returning the batch contract with explicit 200/400/500 mapping. |
-| `api/src/routes/hsn.routes.js` | Adds authenticated `/hsn/search` and `/hsn/rate-suggestion`. |
-| `api/src/controllers/receivings.controller.js` | Extends receiving authorization so `price_updates` also requires item write. |
+| Route area                                                     | Fork-specific behavior                                                                                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api/src/routes/install.routes.js`                             | Adds unauthenticated pre-setup `status`, `catalog`, `bootstrap-credentials`; protected `POST /install/wizard` beside legacy `/install/add`. |
+| `api/src/routes/setup.routes.js`                               | Adds authenticated catalog tree, reseed and effective item-type endpoints.                                                                  |
+| `api/src/routes/sku-schemes.routes.js`                         | Isolated router mounted at `/items` before legacy item `/:id` routes. Carries per-endpoint auth because the mount is shared.                |
+| `api/src/controllers/purchase-orders.controller.js` and routes | Adds `/purchaseOrders/intake/preview` and `/purchaseOrders/intake/commit` before `/:id`; both require receiving write and item write.       |
+| `api/src/controllers/items.controller.js`                      | Adds `/items/intake-batches`, returning the batch contract with explicit 200/400/500 mapping.                                               |
+| `api/src/routes/hsn.routes.js`                                 | Adds authenticated `/hsn/search` and `/hsn/rate-suggestion`.                                                                                |
+| `api/src/controllers/receivings.controller.js`                 | Extends receiving authorization so `price_updates` also requires item write.                                                                |
 
 ### Frontend modules
 
-| Module/page | Responsibility |
-| --- | --- |
-| `frontend/setup.html` + `frontend/static/script/js/setup-wizard.js` | Five-step first-run wizard, dropdowns, catalog tree, scheme editor, payload construction, beforeunload, replay/retry UX. |
-| `frontend/static/script/js/modules/js/intake_type_engine.js` | Shared item-type/attribute/SKU-generation engine for intake surfaces. It never writes items and never owns consent. |
+| Module/page                                                                                        | Responsibility                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/setup.html` + `frontend/static/script/js/setup-wizard.js`                                | Five-step first-run wizard, dropdowns, catalog tree, scheme editor, payload construction, beforeunload, replay/retry UX.                             |
+| `frontend/static/script/js/modules/js/intake_type_engine.js`                                       | Shared item-type/attribute/SKU-generation engine for intake surfaces. It never writes items and never owns consent.                                  |
 | `frontend/static/script/js/modules/js/purchase_intake.js` + `frontend/modules/purchaseOrders.html` | Typed/paste supplier intake grid, paste parsing, scanner Enter flow, review decisions, idempotent batch id behavior, label/receiving follow-through. |
-| `frontend/static/script/js/modules/js/quick_items.js` + `frontend/modules/quick_items.html` | Bulk item grid and legacy quick-add fallback; generation consent, mirror behavior, batch retry semantics. |
-| `frontend/static/script/js/modules/js/item-settings-report.js` + inventory settings markup | Business catalog and SKU scheme settings tabs. Settings live here, not on a Features card. |
-| `frontend/static/script/js/modules/js/receiving_add.js` + receiving panel markup | Receiving pricing suggestions, explicit operator consent and price-update payload collection. |
-| `frontend/static/script/js/modules/js/items.js` | HSN typeahead, code validity, price-aware GST panel and explicit apply button. |
-| `frontend/pages_css_js_map.json` entry for `../api/src/helpers/margin-pricing.js` | Browser receives the server margin helper verbatim; there is no second implementation to drift. |
+| `frontend/static/script/js/modules/js/quick_items.js` + `frontend/modules/quick_items.html`        | Bulk item grid and legacy quick-add fallback; generation consent, mirror behavior, batch retry semantics.                                            |
+| `frontend/static/script/js/modules/js/item-settings-report.js` + inventory settings markup         | Business catalog and SKU scheme settings tabs. Settings live here, not on a Features card.                                                           |
+| `frontend/static/script/js/modules/js/receiving_add.js` + receiving panel markup                   | Receiving pricing suggestions, explicit operator consent and price-update payload collection.                                                        |
+| `frontend/static/script/js/modules/js/items.js`                                                    | HSN typeahead, code validity, price-aware GST panel and explicit apply button.                                                                       |
+| `frontend/pages_css_js_map.json` entry for `../api/src/helpers/margin-pricing.js`                  | Browser receives the server margin helper verbatim; there is no second implementation to drift.                                                      |
 
 ## 2. Shared intake type engine extraction
 
@@ -377,8 +378,9 @@ For the rest of upstream architecture, read the upstream baseline files and [FOR
 
 ## 10. Maintenance rules implied by this architecture
 
-1. If a module changes, update [FORK_MODULES.md](FORK_MODULES.md) in the same commit.
-2. If an upstream file is extended further, update [FORK_DIVERGENCE.md](FORK_DIVERGENCE.md) in the same commit.
-3. If a persisted field/collection changes, review `api/src/sync/collections.json` and state the sync decision.
-4. If behavior changes, update the relevant file in `docs/specs/`; these documents are owner-facing operational truth, not release notes.
-5. If a QA/browser loop finds a behavior not covered by tests, encode a regression where practical before calling the fix finished.
+1. Before implementing new behavior, add an `open` requirement with acceptance criteria to the owning spec in `docs/specs/` (see [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md)), and reference its requirement ID in implementation commits.
+2. If a module changes, update [FORK_MODULES.md](FORK_MODULES.md) in the same commit.
+3. If an upstream file is extended further, update [FORK_DIVERGENCE.md](FORK_DIVERGENCE.md) in the same commit.
+4. If a persisted field/collection changes, review `api/src/sync/collections.json` and state the sync decision.
+5. If behavior changes, update requirement status and the as-built reference in the owning `docs/specs/` file in the same commit.
+6. If a QA/browser loop finds a behavior not covered by tests, encode a regression where practical before calling the fix finished.

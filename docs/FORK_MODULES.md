@@ -1,6 +1,6 @@
 # Fork module registry
 
-Standing registry for the inventory-onboarding fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson.
+Standing registry for the inventory-onboarding fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
 Scope reviewed here is the fork delta from upstream `upstream/main` at `389484f708b94d9c12a6596f2253f0ab97808e7b` to the review branch. The delta contains 222 changed files: 52 added files and 170 modified files. 115 of the modified files are translation catalogs, so there are 55 modified non-language files. `docs/FORK_DIVERGENCE.md` remains the file-level manifest.
 
@@ -23,7 +23,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `api/src/services/purchase-intake.js`
   - `frontend/static/script/js/modules/js/purchase_intake.js`
   - fork parts of `api/src/controllers/purchase-orders.controller.js`, `api/src/repositories/purchase-order.repository.js`, `api/src/routes/purchase-orders.routes.js`, `frontend/modules/purchaseOrders.html`, and `frontend/static/script/js/modules/js/receiving_add.js`
-  - contract documentation: `docs/PURCHASE_INTAKE.md`
+  - specification: [specs/purchase-intake.md](specs/purchase-intake.md) (`PI-###`); legacy contract note: `docs/PURCHASE_INTAKE.md`
 - **Data written and sync classification:**
   - `items` (`existing branch lane`): rows with `create-item` decisions, intake identity and identifier provenance through the catalog batch service.
   - `purchase_orders` (`branch`): `intake_batch_id`, line `intake_row_key`, item/barcode/cost snapshots, totals and lifecycle fields.
@@ -33,7 +33,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Permissions and routes:** `POST /api/purchaseOrders/intake/preview` and `/commit`; both require receiving write (including the granular `pos.purchase_receive` gate) **and** item write. Frontend destination `#/purchaseorders/new` is registered in universal search.
 - **External dependencies:** MongoDB and Node `crypto` server-side; browser/jQuery and the shelf-label module client-side. No external network dependency.
 - **Upstream files touched:** purchase-order controller/repository/routes/page; item repository/model/routes/controller indirectly for batch writes; receiving page/script for labels and quick-create; command palette and translation catalogs.
-- **Test coverage pointers:** `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`, `tests/purchase-intake-sku.test.js`, `tests/purchase-item-quick-create.test.js`, `api/tests/unit/repositories/purchase-order.repository.test.js`.
+- **Test coverage pointers:** `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`, `tests/purchase-intake-sku.test.js`, `tests/intake-ux-integration.test.js`, `tests/generation-chain.test.js`, `tests/purchase-item-quick-create.test.js`, `api/tests/unit/repositories/purchase-order.repository.test.js`.
 - **Known limitations / maintenance notes:**
   - Idempotency is strong inside one Node process but depends on the process-local barcode write lock; there are no database uniqueness backstops for item `(batch,row)` or order `batch` identity.
   - Commit is intentionally non-transactional and can return a named partial failure. Preserve the honest partial-failure contract when refactoring.
@@ -52,6 +52,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `api/src/services/internal-identifier-settings.js`
   - `api/src/services/intake-references.js`
   - `frontend/static/script/js/core/identifier-settings.js`
+  - specification: [specs/bulk-item-add.md](specs/bulk-item-add.md) (`BA-###`)
   - fork parts of `frontend/static/script/js/modules/js/quick_items.js`, `frontend/modules/quick_items.html`, `api/src/controllers/items.controller.js`, `api/src/routes/items.routes.js`, `api/src/repositories/item.repository.js`, `api/src/models/item.model.js`
 - **Data written and sync classification:**
   - `items` (`existing branch lane`): new catalog rows plus `intake_batch_id`, `intake_row_key`, `identifier_provenance`, and optional scanned/operator/generated barcode or SKU fields.
@@ -61,7 +62,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Permissions and routes:** `POST /api/items/intake-batches` requires item write. `GET /api/items/internalIdentifierSettings` requires item read; `PUT` currently checks the nonstandard `setting.write` key. `GET` is intentionally readable by item operators because grids need to know whether generation controls exist.
 - **External dependencies:** MongoDB object IDs/random digits server-side; no runtime package added. The frontend uses jQuery plus browser local storage through `PosnicPro.local`.
 - **Upstream files touched:** item controller/routes/model/repository, settings model/page/script, quick items page/script, command palette, item barcode utility, translation catalogs.
-- **Test coverage pointers:** `api/tests/item-intake-batches.integration.cjs`, `api/tests/item-intake-route.cjs`, `tests/bulk-item-intake.test.js` and `tests/quick-items.test.js`; internal-identifier generation cases are inside `api/tests/item-intake-batches.integration.cjs`.
+- **Test coverage pointers:** `api/tests/item-intake-batches.integration.cjs`, `api/tests/item-intake-route.cjs`, `tests/bulk-item-intake.test.js`, `tests/quick-items.test.js`, `tests/intake-ux-integration.test.js`, and `tests/generation-chain.test.js`.
 - **Known limitations / maintenance notes:**
   - Legacy fallback row-at-a-time behavior is only for servers without the batch endpoint; it cannot provide batch idempotency and must stay visibly a fallback.
   - In-grid duplicate detection is a UX precheck, not the authority; server validation must remain the authority.
@@ -73,13 +74,16 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Architecture grade: C** - template rendering and installation-local sequence persistence are separate focused modules, but the scheme service still orchestrates seeding, tenant reads, generation, permission checks and route handlers; lazy singleton catalog access and hidden database state make isolated testing harder.
 - **Purpose:** one branch/business-default SKU template such as `{type}-{brand}-{colour}-{size}-{seq:3}` with explicit item-type or subcategory overrides, installation-local sequence lanes, collision burn-and-retry, and explicit operator consent before a generated SKU fills a blank field.
 - **Files owned:**
+  - specification: [specs/sku-schemes.md](specs/sku-schemes.md) (`SKU-###`)
   - `api/src/services/sku-schemes.js`
   - `api/src/services/sku-template.js`
   - `api/src/services/sku-sequence-lanes.js`
   - `api/src/services/sku-scheme-identity.js`
+  - `api/src/services/identifier-repair.js`
   - `api/src/routes/sku-schemes.routes.js`
-  - `api/src/db/migrations/sku-scheme-backstops.js`
-  - `api/src/db/migrations/sku-scheme-business-default.js`
+  - `api/src/db/migrations/sku-scheme-backstops.js` (`005`)
+  - `api/src/db/migrations/sku-scheme-business-default.js` (`006`)
+  - `api/src/db/migrations/identifier-generation-repair.js` (`007`)
   - fork registration in `api/src/routes/index.js` and `api/src/db/migrations/index.js`
   - SKU UI portions of `frontend/static/script/js/modules/js/item-settings-report.js`, `purchase_intake.js`, `quick_items.js`, and `settings_write.html`
 - **Data written and sync classification:**
@@ -88,21 +92,22 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `item_types` (`branch`) are read for type/subcategory resolution; migration 006 removes their obsolete embedded scheme hints.
   - `items` (`existing branch lane`) receive generated SKU values only through normal item/batch writes.
 - **Settings introduced:** Inventory Settings -> SKU schemes; prominent business-default editing plus optional subcategory/item-type override creation and activation. Schemes are business configuration, not a Features-card switch.
-- **Permissions and routes:** `GET /api/items/skuSchemes` requires item read; `POST /api/items/skuSchemes` and `PUT /api/items/skuSchemes/:id` require branch write; `POST /api/items/generate-sku` requires item write. The isolated router is deliberately mounted before the legacy parameterised `/items/:id` route.
+- **Permissions and routes:** `GET /api/items/skuSchemes` requires item read; `POST /api/items/skuSchemes`, `PUT /api/items/skuSchemes/:id`, and `DELETE /api/items/skuSchemes/:id` require branch write; `POST /api/items/generate-sku`, `POST /api/items/generate-barcodes`, and `POST /api/items/repair-legacy-skus` require item write. The isolated router is deliberately mounted before the legacy parameterised `/items/:id` route.
 - **External dependencies:** MongoDB only. No external package or service.
 - **Upstream files touched:** routes index/migration index, item settings UI, intake UIs, sync collection manifest and translation catalogs.
-- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/setup-item-types-attributes.test.js`, `tests/catalog-seeding-settings.test.js`, `tests/purchase-intake-sku.test.js`.
+- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `tests/generation-chain.test.js`, `tests/setup-item-types-attributes.test.js`, `tests/catalog-seeding-settings.test.js`, `tests/purchase-intake-sku.test.js`.
 - **Known limitations / maintenance notes:**
   - Migration 005 creates best-effort unique indexes and collapses legacy duplicates; inspect production/index build failures before assuming the backstop exists.
   - Concurrent seeding can still hit duplicate-key errors because insert conflicts are not converted to re-reads.
   - Offline installations can independently hand out colliding SKUs before convergence; the documented answer is burn-and-retry locally plus health-scan visibility, not a global counter.
-  - Template validation currently treats unknown well-formed tokens as attributes; see findings.
+  - Unknown template tokens are rejected at save time; custom attributes beyond `brand`, `colour`, and `size` are not supported.
 
 ## 4. Business catalog, item types and catalog seeding
 
 - **Architecture grade: C** - the service has one clear job and accepts an injectable database in key paths, but it bypasses repository/domain write paths for three collections, keeps static data in a hidden module cache, seeds non-transactionally, and its name-based idempotency does not survive multi-installation convergence.
 - **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU override suggestion for first-run and later inventory setup.
 - **Files owned:**
+  - specification: [specs/business-catalog.md](specs/business-catalog.md) (`BC-###`)
   - `api/src/services/business-catalog.js`
   - `api/src/data/business-catalog.json`
   - `api/src/controllers/setup.controller.js`
@@ -121,7 +126,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Test coverage pointers:** `api/tests/business-catalog.integration.cjs`, `tests/catalog-seeding-settings.test.js`, `tests/setup-item-types-attributes.test.js`.
 - **Known limitations / maintenance notes:**
   - Seeding is additive and case-insensitive by name; renamed operator records are deliberately respected.
-  - Seeding is not transactional. The UI currently treats a subcategory with any seeded type as fully seeded, so interrupted partial seeds can be hard to complete.
+  - Seeding is not transactional, though `GET /api/setup/catalog` now checks branch-wide type presence and reports `newTypesAvailable`/`newTypeCount` so partial or version-expanded seeds remain selectable for additive completion.
   - Name-based idempotency is local to one database view. Two independently offline installations can seed the same catalog rows and synchronize duplicates; the authority/convergence model must be fixed before treating offline reseeding as complete.
   - Shared type names/codes across verticals rely on exact-name reuse; audit collisions before editing the taxonomy.
   - The JSON taxonomy is large reference data. Keep it data-only and review upstream translation/search implications whenever it changes.
@@ -131,6 +136,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Architecture grade: C** - the wizard service is cohesive and the browser page is a focused five-step form, but orchestration spans install mapping, legacy install service, catalog seeding, print design, GSTIN tolerance and recovery ledger; credential, lock and refresh-resume invariants are subtle and currently fragile.
 - **Purpose:** replace a blank first run with one local setup flow: shop profile, owner account, business categories, optional print design and optional GSTIN; make double-submit/retry safe.
 - **Files owned:**
+  - specification: [specs/startup-wizard.md](specs/startup-wizard.md) (`SW-###`)
   - `api/src/services/install-wizard.service.js`
   - `api/src/repositories/install.repository.js` fork additions
   - `api/src/middleware/install.validation.js` fork additions
@@ -159,6 +165,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Architecture grade: B** - `hsn-codes.js` is small and domain-focused with testable pure search/rate functions, though it uses a hidden in-process cache and the exported `lookup` helper is narrower than its longest-prefix comment implies.
 - **Purpose:** offline searchable CBIC HSN/SAC master data, conservative GST rate suggestions with effective dates, thresholds, sources and caveats, and optional application into the item form.
 - **Files owned:**
+  - specification: [specs/hsn-gst.md](specs/hsn-gst.md) (`HSN-###`)
   - `api/src/services/hsn-codes.js`
   - `api/src/controllers/hsn.controller.js`
   - `api/src/routes/hsn.routes.js`
@@ -186,6 +193,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Architecture grade: C** - the arithmetic helper itself is a clean shared seam, but receiving pricing validation/application crosses controller, service, huge receiving model and huge item repository, and branch scoping has a legacy-item hole.
 - **Purpose:** let the operator review selling price/MRP while receiving stock, suggest prices from a configured margin, enforce the selling-price <= MRP rule at the server write, and record price history as a receiving decision.
 - **Files owned:**
+  - specification: [specs/receiving-pricing.md](specs/receiving-pricing.md) (`RP-###`)
   - `api/src/helpers/margin-pricing.js`
   - `api/src/services/receiving-pricing.js`
   - fork parts of `api/src/controllers/receivings.controller.js`, `api/src/models/receiving.model.js`, `api/src/repositories/item.repository.js`, `api/src/models/setting.model.js`
@@ -200,7 +208,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Permissions and routes:** normal receiving create/update requires receiving write; a non-empty `price_updates` array additionally requires item write.
 - **External dependencies:** no new runtime dependency. The same CommonJS helper is served into the frontend bundle through `pages_css_js_map.json`.
 - **Upstream files touched:** receiving controller/model/page/script/css, item repository, settings model/page/script, build map, translations.
-- **Test coverage pointers:** `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`, `tests/receiving-pricing-threshold.test.js`.
+- **Test coverage pointers:** `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`, `tests/receiving-pricing.test.js`, `tests/receiving-pricing-threshold.test.js`, `tests/intake-ux-integration.test.js`.
 - **Known limitations / maintenance notes:**
   - Validation happens before the receiving write and application after it; a late price failure can leave stock written and pricing partially applied even though validation rejects known violations first.
   - Legacy items with missing/empty `branch_access` bypass the service's branch availability check; the item repository write itself is license-scoped but not branch-scoped.
@@ -254,7 +262,8 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Architecture grade: B** - the fork mostly uses small manifest/registration edits and documented migration steps, but the breadth of translation/generated-file churn makes upstream maintenance expensive and some manifest counts are already stale.
 - **Purpose:** register routes/schema/sync behavior, wire frontend bundles, record divergence, and keep operator-facing documentation/translations aligned.
 - **Files owned / upstream files touched:**
-  - `api/src/constants/runtime.constants.js` (`API_SCHEMA_VERSION` 5 -> 6)
+  - `api/src/constants/runtime.constants.js` (`API_SCHEMA_VERSION` bumped to `8` across migrations `005`–`007`)
+  - `docs/SPEC_WORKFLOW.md` and `docs/specs/*.md`
   - `api/src/sync/collections.json`
   - `api/src/routes/index.js`, `api/src/db/migrations/index.js`
   - `frontend/pages_html_map.json`, `frontend/pages_css_js_map.json`, `frontend/static/script/js/core/command-palette.js`

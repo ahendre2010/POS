@@ -1,223 +1,138 @@
 # HSN master and GST suggestion specification
 
-**Audience:** owner/maintainer of this fork. This documents the static HSN/SAC reference data, search API and cautious rate suggestions exactly as implemented.
+- **Requirement prefix:** `HSN-###`
+- **Workflow:** [Spec-driven development workflow](../SPEC_WORKFLOW.md)
+- **Audience:** owner/maintainer of this fork.
+- **Primary files:**
+  - `api/src/data/hsn-master.json`
+  - `api/src/data/gst-rate-table.json`
+  - `api/src/services/hsn-codes.js`
+  - `api/src/controllers/hsn.controller.js`
+  - `api/src/routes/hsn.routes.js`
+  - HSN portions of `frontend/static/script/js/modules/js/items.js`
+  - Catalog hints in `api/src/data/business-catalog.json`
 
-Primary files:
+## 1. Purpose and problem statement
 
-- `api/src/data/hsn-master.json`
-- `api/src/data/gst-rate-table.json`
-- `api/src/services/hsn-codes.js`
-- `api/src/controllers/hsn.controller.js`
-- `api/src/routes/hsn.routes.js`
-- HSN portions of `frontend/static/script/js/modules/js/items.js` around the HSN typeahead/rate panel
-- Catalog hints in `api/src/data/business-catalog.json`
+Indian retail item entry often requires an HSN/SAC code and a plausible GST rate. Because the official CBIC HSN/SAC directory contains codes and descriptions without rates, and GST rates change by notification and per-piece price thresholds, a wrong confident rate is worse than no answer. This feature provides offline searchable HSN/SAC reference data and conservative, sourced GST rate suggestions that never silently overwrite tax configuration.
 
-## Purpose
+## 2. Requirements
 
-Indian retail item entry often needs an HSN/SAC code and a plausible GST rate. The fork ships static reference data locally so a till can search offline, and it offers rate suggestions only where a curated, sourced rule supports them.
+### Status summary
 
-Two facts drive the design:
+| ID        | Requirement                                                                                | Status     | Verification                                                     |
+| --------- | ------------------------------------------------------------------------------------------ | ---------- | ---------------------------------------------------------------- |
+| `HSN-001` | Offline searchable CBIC HSN/SAC directory ranked for retail lookup                         | `verified` | `api/tests/hsn-codes.integration.cjs`, `tests/hsn-embed.test.js` |
+| `HSN-002` | Conservative, effective-dated, price-threshold GST rate suggestions with source and caveat | `verified` | `api/tests/hsn-codes.integration.cjs`                            |
+| `HSN-003` | Honest uncovered-chapter and missing-sale-value responses (never guess a fallback rate)    | `verified` | `api/tests/hsn-codes.integration.cjs`                            |
+| `HSN-004` | Item-form HSN typeahead with freehand 4-8 digit entry and chip suggestions                 | `verified` | `tests/item-hsn-typeahead.test.js`                               |
+| `HSN-005` | Explicit-only rate application ("Use this rate") with stale-response protection            | `verified` | `tests/item-hsn-typeahead.test.js`                               |
+| `HSN-006` | Tax-module visibility gate and static non-synced reference data boundary                   | `verified` | `tests/item-hsn-typeahead.test.js`, `tests/hsn-embed.test.js`    |
 
-1. The official CBIC HSN/SAC master is a **code + description directory**. It does not contain rates.
-2. Rates come from notifications and price-threshold rules. A wrong confident rate is worse than no answer.
+---
 
-Therefore rate output is deliberately incomplete and honest. Unknown chapters return no rate rather than a guess.
+### `HSN-001`: Offline searchable CBIC HSN/SAC directory ranked for retail lookup
 
-## User stories
+- **Status:** `verified`
+- **Requirement:** Authenticated operators can search the bundled CBIC HSN/SAC directory offline by code prefix or description substring with bounded results.
+- **Acceptance criteria:**
+  - `GET /api/hsn/search?q=<query>&limit=<n>` returns `[]` for blank queries, clamps `limit` to 1-50 (default 25), ranks code-prefix matches before description matches, and ranks HSN (goods) before SAC (services).
+  - Reference data loads once in memory from committed JSON without requiring internet access or a Mongo collection.
+- **Verification:** `api/tests/hsn-codes.integration.cjs`, `tests/hsn-embed.test.js`
 
-- As an item-entry operator, I can type part of an HSN/SAC code or description and choose the right code without internet access.
-- As an operator who already knows a four-digit heading, I can type it freehand; the directory is a reference, not a gate.
-- As the owner, I can see the rule, source and caveat behind a suggested GST rate.
-- As the owner, I remain in control: a suggestion never silently overwrites tax setup.
-- As the owner, when coverage is absent, the UI says there is no curated coverage instead of inventing a rate.
+### `HSN-002`: Conservative, effective-dated, price-threshold GST rate suggestions with source and caveat
 
-## Data sources and shape
+- **Status:** `verified`
+- **Requirement:** `GET /api/hsn/rate-suggestion` matches curated chapter/4-digit/6-digit rules (with exclusions winning first and heading-specific rules outranking chapters), respects `effectiveFrom` dates, applies per-piece/per-pair price thresholds, and returns the operative notification source and mandatory caveat verbatim.
+- **Acceptance criteria:**
+  - Exclusions override matching rules; heading rules override chapter rules.
+  - Queries before `effectiveFrom` use prior rates/thresholds when defined.
+  - Every response includes the mandatory CA-confirmation caveat.
+- **Verification:** `api/tests/hsn-codes.integration.cjs`
 
-`api/src/data/hsn-master.json` currently contains:
+### `HSN-003`: Honest uncovered-chapter and missing-sale-value responses (never guess a fallback rate)
 
-- 21,935 HSN rows;
-- 681 SAC rows;
-- source noted in the service comments as the official CBIC directory offered by the GST portal;
-- array rows normalized at module load to `{ code, description, lower }`, with SAC rows marked `kind: 'sac'`.
+- **Status:** `verified`
+- **Requirement:** Uncovered chapters return `{ found: false, reason: 'uncovered-chapter' }` and threshold rules lacking `saleValue` return `rate: null, reason: 'sale-value-required'` rather than guessing a default rate such as 18%.
+- **Acceptance criteria:**
+  - Blank HSN returns `{ found: false, reason: 'no-hsn' }`.
+  - Uncovered chapters never fabricate a fallback percentage.
+  - Threshold rules without `saleValue` return low/high rates, threshold, basis, and `reason: 'sale-value-required'`.
+- **Verification:** `api/tests/hsn-codes.integration.cjs`
 
-The data is loaded once into process memory. It is not a Mongo collection because it is identical on every installation, never written by a shop and replaced only when the application file is regenerated.
+### `HSN-004`: Item-form HSN typeahead with freehand 4-8 digit entry and chip suggestions
 
-`api/src/data/gst-rate-table.json` is a small curated table:
+- **Status:** `verified`
+- **Requirement:** The item form offers debounced HSN autocomplete and name/category-derived suggestion chips while allowing operators to type any valid 4-8 digit code (or leave blank / legacy `0`) freehand.
+- **Acceptance criteria:**
+  - Autocomplete debounces 250 ms and shows at most 12 suggestions; picking a row fills `#items_hsncode` and `#items_hsndescription`.
+  - Suggestion chips fill the code only when clicked, never silently.
+  - Freehand entry is not gated on directory membership (4-8 digits, blank, or legacy `0`).
+- **Verification:** `tests/item-hsn-typeahead.test.js`
 
-- `version: 1`;
-- a mandatory caveat: “Curated retail rate table. Rates change by notification; the shop's CA confirms the applicable rate. Sources cite the operative notification entries.”;
-- 14 rules at the time of writing;
-- effective-dated rules keyed by chapters/headings, with exclusions where needed;
-- price-threshold rules where Indian GST uses per-piece/per-pair sale value.
+### `HSN-005`: Explicit-only rate application ("Use this rate") with stale-response protection
 
-Examples in the current table include `apparel-threshold` for chapters 61/62. Since 22 September 2025 the table uses 5% at or below ₹2,500 per piece and 18% above it, with prior 5%/12% behavior around the older ₹1,000 threshold before that date. The exact operative source string is stored on the rule and rendered to the operator.
+- **Status:** `verified`
+- **Requirement:** Rate suggestions render verbatim with source/caveat, guard against out-of-order responses, and apply to the item form only when the operator clicks **Use this rate**.
+- **Acceptance criteria:**
+  - Sequence guard prevents a slower older response from overwriting a newer suggestion.
+  - Clicking **Use this rate** fills `#hsn_tax` in HSN mode or selects an exact-value existing tax group in tax-group mode; if no matching group exists, it tells the operator to create one in Tax settings.
+  - Nothing is ever auto-applied silently.
+- **Verification:** `tests/item-hsn-typeahead.test.js`
 
-The catalog JSON's item-type `hsn` and `gstRule` fields are hints only. They are not copied automatically into tax records.
+### `HSN-006`: Tax-module visibility gate and static non-synced reference data boundary
 
-## API contracts
+- **Status:** `verified`
+- **Requirement:** The HSN/tax card obeys the item form's tax module gate, and HSN/GST reference files remain static committed application data rather than synchronized tenant collections.
+- **Acceptance criteria:**
+  - Tax-off shops do not see the HSN/tax card.
+  - Only final saved item HSN/tax fields sync via the existing `items` branch lane.
+- **Verification:** `tests/item-hsn-typeahead.test.js`, `tests/hsn-embed.test.js`
 
-`api/src/routes/index.js` mounts the router at `/api/hsn`. Both endpoints are authenticated by `protect`, but no narrower permission is required: this is public government reference data, not business data.
+## 3. Non-goals
 
-### `GET /api/hsn/search?q=<query>&limit=<n>`
+- HSN/GST suggestions are **not** legal tax advice and never validate legal classification.
+- Clicking **Use this rate** does **not** create missing tax groups automatically.
+- Catalog item-type `hsn`/`gstRule` hints are **not** auto-written onto intake-created items.
+- Reference data does **not** auto-download live updates over the internet or sync as tenant data.
 
-The response `data` is an array, not an object wrapping rows:
+## 4. Open questions
 
-```json
-{
-  "type": "success",
-  "message": "OK",
-  "data": [
-    { "code": "6205", "description": "Men's or boys' shirts" },
-    { "code": "996331", "description": "Services provided by ...", "kind": "sac" }
-  ]
-}
-```
+1. **Date-aware item-form queries:** The API supports `at=<date>`, while the item form currently relies on the server default "now". Is there any need for an operator-supplied effective date on the item form?
+2. **`lookup()` helper semantics:** `hsn-codes.js` exports `lookup()` as exact-code only while its comment mentions longest-prefix; align the comment or helper on the next touch.
 
-Search behavior:
+---
 
-- blank query → `[]`;
-- code-prefix matches rank before description substring matches;
-- HSN rows rank before SAC rows because goods are the common retail case;
-- default maximum 25 rows;
-- caller-supplied `limit` is clamped to 1-50;
-- lowercase forms are computed once at module load, not per keystroke.
+## 5. As-built reference
 
-### `GET /api/hsn/rate-suggestion?hsn=<code>&saleValue=<number>&at=<date>`
+_Everything below describes the currently implemented behavior on this branch._
 
-The response `data` is the service object directly. Examples are representative rather than exhaustive.
+### 5.1 Data sources
 
-Uncovered chapter:
+- `api/src/data/hsn-master.json`: 21,935 HSN rows + 681 SAC rows from the official CBIC directory, normalized at module load into `{ code, description, lower }` (`kind: 'sac'` for SAC).
+- `api/src/data/gst-rate-table.json`: `version: 1`, 14 curated effective-dated rules (including `apparel-threshold` for chapters 61/62: 5% `<= ₹2,500` / 18% `> ₹2,500` since `2025-09-22`, with prior `₹1,000` 5%/12% behavior before that date) plus the mandatory caveat.
 
-```json
-{
-  "type": "success",
-  "message": "OK",
-  "data": {
-    "found": false,
-    "reason": "uncovered-chapter",
-    "caveat": "Curated retail rate table. Rates change by notification; the shop's CA confirms the applicable rate. Sources cite the operative notification entries."
-  }
-}
-```
+### 5.2 API contracts
 
-Threshold rule with enough information:
+Mounted at `/api/hsn` with `protect` (no narrower permission required for read-only public reference data):
 
-```json
-{
-  "type": "success",
-  "message": "OK",
-  "data": {
-    "found": true,
-    "ruleId": "apparel-threshold",
-    "description": "Articles of apparel and clothing accessories, knitted/crocheted (61) or not (62)",
-    "source": "Notification 9/2025-CT(Rate) Schedule I S.No. 388 / Schedule II S.No. 197",
-    "uncertain": false,
-    "caveat": "Curated retail rate table...",
-    "effectiveFrom": "2025-09-22",
-    "rate": 5,
-    "thresholdSaleValue": 2500,
-    "thresholdBasis": "per piece",
-    "lowRate": 5,
-    "highRate": 18,
-    "rateBasis": "at-or-below-threshold"
-  }
-}
-```
+- `GET /api/hsn/search?q=<query>&limit=<n>` -> `{ type: 'success', message: 'OK', data: [{ code, description, kind? }] }`.
+- `GET /api/hsn/rate-suggestion?hsn=<code>&saleValue=<number>&at=<date>` -> `{ type: 'success', message: 'OK', data: { found, reason?, ruleId?, description?, source?, uncertain?, caveat, effectiveFrom?, rate?, thresholdSaleValue?, thresholdBasis?, lowRate?, highRate?, rateBasis? } }`.
 
-Threshold rule missing sale value:
+### 5.3 Item form integration and sync
 
-```json
-{
-  "found": true,
-  "ruleId": "apparel-threshold",
-  "rate": null,
-  "reason": "sale-value-required",
-  "thresholdSaleValue": 2500,
-  "thresholdBasis": "per piece",
-  "lowRate": 5,
-  "highRate": 18
-}
-```
+- `frontend/static/script/js/modules/js/items.js` drives `.hsnCode` autocomplete, suggestion chips, and `refreshHsnRateSuggestion` (passing selling price first, falling back to MRP as `saleValue`).
+- Static JSON files are never synced; saved item fields sync via the `items` branch lane.
 
-Rule matching details:
+### 5.4 Known limitations
 
-- blank HSN → `{ found: false, reason: 'no-hsn' }`;
-- chapter, 4-digit heading and 6-digit heading matches are supported;
-- exclusions win first;
-- heading-specific rules outrank chapter rules;
-- `at` defaults to now; invalid dates also fall back to now;
-- if the query date is before `effectiveFrom` and prior rates exist, the prior rate/threshold values are used;
-- no chapter coverage returns `uncovered-chapter` rather than a fallback such as 18%.
+- Curated rate table covers selected retail chapters only; most chapters return `uncovered-chapter`.
+- GST law changes require a reviewed data release; offline data can become stale.
+- SAC rows are searchable, but rate matching is goods-chapter oriented.
+- In-process linear scan over committed rows is fast enough today; index only if latency appears.
 
-## Item form UX
+### 5.5 Tests
 
-`frontend/static/script/js/modules/js/items.js` implements the typeahead, freehand entry, suggestions and explicit apply behavior.
-
-### HSN lookup behavior
-
-- The `.hsnCode` autocomplete calls `hsn/search` after a 250 ms debounce, with at least one character and at most 12 visible suggestions.
-- Picking a row fills `#items_hsncode` and hidden `#items_hsndescription`.
-- Freehand entry remains valid. Blank and legacy `0` do not block saving; a typed real value must be 4-8 digits.
-- A separate “Suggested” chip row uses the longest meaningful word from item name + category when HSN mode is selected and no HSN has been entered. Clicking a chip fills the code; the suggestion never fills it silently.
-
-### Rate panel behavior
-
-`refreshHsnRateSuggestion` runs only for a valid 4-8 digit HSN. It passes selling price first, falling back to MRP, as `saleValue`. Responses are sequence-guarded so a slower older response cannot overwrite a newer one.
-
-The panel renders exactly what arrived:
-
-- no curated coverage message plus caveat;
-- “rate depends on sale value” when `sale-value-required`;
-- low/high rates, threshold and basis;
-- rule description;
-- operative source;
-- uncertainty warning when present;
-- caveat verbatim.
-
-Nothing is ever applied silently. When `rate` is present the panel displays **Use this rate**. The button is the only apply path:
-
-- in HSN mode it fills `#hsn_tax` with the numeric rate;
-- in tax-group mode it selects an existing tax group whose `data-tax-value` exactly equals the rate;
-- if no such group exists, it informs the operator to create it in Tax settings.
-
-## Integration with catalog seeding
-
-Seeded item types may carry:
-
-```json
-{ "hsn": "6205", "gstRule": "apparel-threshold" }
-```
-
-These are reference hints. Current behavior does not automatically write them to every created item, because purchase/bulk intake rows can represent many differently priced variants under one type and because the operator remains responsible for tax selection.
-
-## Permissions and settings
-
-- Both HSN endpoints require authentication but no narrower permission.
-- No independent feature switch exists.
-- The item form's tax module gate controls visibility of the HSN/tax card; tax-off shops do not see it.
-- Actual item tax fields remain governed by normal item write validation/permissions.
-
-## Sync classification
-
-`hsn-master.json` and `gst-rate-table.json` are static committed application data. They are **not** synchronized collections. Item records that ultimately store HSN/tax choices synchronize in the existing `items` branch lane.
-
-This is deliberate: reference data must be identical with the software build and reviewable in version control, not mutated independently by installations.
-
-## Edge cases and limitations
-
-- Rates are not in the official HSN/SAC master.
-- The curated table covers only selected retail chapters/rules; most chapters return no rate.
-- Threshold rules need the relevant sale value; without one the API returns `sale-value-required`.
-- Rate correctness depends on the rule date. `at` can be supplied; the item form currently relies on the server default “now” rather than passing a sale date.
-- GST law changes require a data review/release; offline data can become stale.
-- SAC rows are searchable but the GST rate matcher is primarily goods-chapter oriented.
-- The suggestion does not validate legal classification; choosing the correct HSN remains the operator's responsibility.
-- The apply button does not create missing tax groups.
-- No silent application: automation that expects tax to fill itself would be contrary to the design.
-
-## Tests
-
-- `api/tests/hsn-codes.integration.cjs` exercises search ranking/caps, SAC visibility, uncovered chapters, sale-value-required behavior, thresholds, effective dates and source/caveat propagation.
-- `tests/item-hsn-typeahead.test.js` exercises the item-form typeahead, freehand validity, stale-response protection, chip suggestions, explicit apply behavior and missing-tax-group honesty.
-- `tests/hsn-embed.test.js` checks that the shipped desktop/browser wiring includes the HSN assets it needs.
-- Catalog tests cover HSN/GST hint propagation in the taxonomy menu and item-type metadata.
+- `api/tests/hsn-codes.integration.cjs` — search ranking/caps, SAC visibility, uncovered chapters, sale-value-required, thresholds, effective dates, source/caveat propagation.
+- `tests/item-hsn-typeahead.test.js` — typeahead, freehand validity, stale-response protection, chips, explicit apply, missing-tax-group honesty.
+- `tests/hsn-embed.test.js` — shipped desktop/browser wiring includes HSN assets.

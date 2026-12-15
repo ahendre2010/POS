@@ -1,0 +1,75 @@
+# Spec-driven development workflow
+
+This fork follows spec-driven development. Specifications in [specs/](specs/) are the authoritative source of truth for what each onboarding feature must do, what it deliberately does not do, and what is actually built and verified today.
+
+## 1. Core rules
+
+1. **Specs lead implementation.** Every new capability or behavior change is written into its owning spec as an `open` requirement with testable acceptance criteria _before_ implementation begins.
+2. **Requirements and as-built details stay separate.** Normative requirements (what/why and acceptance criteria) live in `## 2. Requirements`. Implementation details (endpoints, schemas, file paths, known limitations) live in `## 5. As-built reference`. Never blur a planned requirement into the as-built reference, and never pretend an unverified implementation is verified.
+3. **Every requirement has a stable ID.** IDs are never renumbered or reused after a requirement is retired or superseded.
+4. **Commits reference requirement IDs.** Implementation and test commits cite the requirement ID(s) they implement or verify (for example, `Implements PI-015, BA-011` or `Verifies SKU-011`).
+5. **QA maps to acceptance criteria.** Automated tests and manual QA passes verify requirements against their written acceptance criteria. A requirement moves to `verified` only when every acceptance criterion has passing test or recorded QA evidence.
+6. **Specs update in the same commit as behavior changes.** Changing code behavior without updating the owning spec (and [FORK_MODULES.md](FORK_MODULES.md) / [FORK_DIVERGENCE.md](FORK_DIVERGENCE.md) where applicable) leaves the change incomplete.
+
+## 2. Spec registry and requirement ID prefixes
+
+Each feature spec owns a short uppercase prefix followed by a three-digit zero-padded number:
+
+| Prefix    | Spec file                                                | Feature area                                                   |
+| --------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| `SW-###`  | [specs/startup-wizard.md](specs/startup-wizard.md)       | First-run setup wizard and install lease                       |
+| `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md)   | Business catalog taxonomy, seeding, and item types             |
+| `SKU-###` | [specs/sku-schemes.md](specs/sku-schemes.md)             | SKU scheme templates, sequence lanes, and identifier repair    |
+| `PI-###`  | [specs/purchase-intake.md](specs/purchase-intake.md)     | Purchase intake supplier-line review and commit                |
+| `BA-###`  | [specs/bulk-item-add.md](specs/bulk-item-add.md)         | Bulk item add grid and internal identifier policy              |
+| `RP-###`  | [specs/receiving-pricing.md](specs/receiving-pricing.md) | Receiving pricing overlay, margin helper, and receiving guards |
+| `HSN-###` | [specs/hsn-gst.md](specs/hsn-gst.md)                     | HSN/SAC directory and curated GST rate suggestions             |
+
+When a requirement spans two user surfaces (for example, a shared behavior in both Purchase Intake and Bulk Item Add), mint an ID in each affected spec and cross-reference them so each spec remains self-contained for review and QA.
+
+## 3. Requirement status lifecycle
+
+Every requirement carries exactly one status:
+
+| Status        | Meaning                                                                                                      | Transition rule                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `open`        | Approved requirement not yet implemented.                                                                    | Written before coding starts.                                                                |
+| `implemented` | Code exists on the branch, but one or more acceptance criteria lack test/QA verification.                    | Set in the implementation commit; note what remains unverified.                              |
+| `verified`    | Code exists and every acceptance criterion is backed by passing automated tests and/or recorded QA evidence. | Set when tests/QA pass; cite the exact test file(s) or QA round in the `Verification` field. |
+| `deferred`    | Deliberately parked out of current scope.                                                                    | Keeps its ID and rationale so it is not accidentally reinvented.                             |
+| `superseded`  | Replaced by a newer requirement.                                                                             | Link the replacement ID; never delete or reuse the old ID.                                   |
+
+Status honesty rules:
+
+- Do not mark a requirement `verified` based on code inspection alone.
+- If a known defect breaks an acceptance criterion, keep the requirement `implemented` (or note the gap explicitly) and link the limitation in `## 5. As-built reference`.
+- Do not list `open` requirements inside `## 5. As-built reference`.
+
+## 4. Standard spec layout
+
+Every file in `docs/specs/` follows the same five-section layout:
+
+1. **Header** — spec ID prefix, audience, primary implementation files, and links to related docs.
+2. **`## 1. Purpose and problem statement`** — what problem the feature solves, core invariants, and user value.
+3. **`## 2. Requirements`** — a summary status table (`ID | Requirement | Status | Verification`) followed by one `### <ID>: <Title>` block per requirement containing:
+   - **Status:** `open` | `implemented` | `verified` | `deferred` | `superseded`
+   - **Requirement:** concise what/why statement
+   - **Acceptance criteria:** concrete, checkable conditions
+   - **Verification:** test files or `TBD (open)`
+4. **`## 3. Non-goals`** — explicit boundaries of what the feature must not do.
+5. **`## 4. Open questions`** — unresolved product, architecture, or operational questions requiring a decision.
+6. **`## 5. As-built reference`** — truthful description of the currently shipped UX flow, HTTP/service contracts, data model, permissions, sync classification, known limitations, and test pointers.
+
+## 5. Change checklist
+
+Before opening or merging a feature or bug-fix branch:
+
+1. **Before coding:** add or update the requirement(s) in `docs/specs/<feature>.md` with status `open` and clear acceptance criteria.
+2. **During coding:** reference the requirement ID(s) in commit messages.
+3. **With the implementation commit:**
+   - move completed requirements to `implemented` (or `verified` if automated tests cover every acceptance criterion);
+   - update `## 5. As-built reference` in the same spec so contracts, endpoints, and limitations match the code;
+   - update [FORK_MODULES.md](FORK_MODULES.md) if module ownership, routes, data, tests, or limitations changed;
+   - update [FORK_DIVERGENCE.md](FORK_DIVERGENCE.md) if any upstream-owned file was added or modified.
+4. **During QA:** check each acceptance criterion against the running app and test suite, record the verification pointer in the spec, and promote passing requirements to `verified`.
+5. **Local verification before pushing:** run the relevant unit/DOM/integration tests, `node --test tests/docs-links.test.js`, `npm run check:attribution`, and `git diff --check`.
