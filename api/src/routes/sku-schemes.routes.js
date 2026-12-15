@@ -2,6 +2,27 @@ const express = require('express');
 const router = express.Router();
 const { protect } = require('../middleware/auth');
 const skuSchemes = require('../services/sku-schemes');
+const identifierRepair = require('../services/identifier-repair');
+const { context, allowed, fail } = require('../utils/branch-access');
+
+/*
+ * Repair generation for items that already exist (see
+ * services/identifier-repair): explicit, operator-invoked, item-write
+ * acts. Like scheme generation they never run automatically and never
+ * rewrite an identifier an item already carries.
+ */
+const repairHandler = (fn) => async (req, res, next) => {
+  try {
+    if (!req.user || !allowed(req.user, 'item', 'write')) {
+      fail('Item write permission is required to repair identifiers.', 403);
+    }
+    const c = await context(req);
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    res.json({ type: 'success', data: await fn(req.db, { branchId: c.branchId, licenseId: c.license }, body) });
+  } catch (error) {
+    next(error);
+  }
+};
 
 /*
  * Scheme-driven SKU generation (retail-onboarding design §3). The schemes
@@ -29,6 +50,17 @@ const preferenceHandler = (fn) => async (req, res, next) => {
 router.get('/skuSchemes', protect, preferenceHandler(skuSchemes.list));
 router.post('/skuSchemes', protect, preferenceHandler(skuSchemes.create));
 router.put('/skuSchemes/:id', protect, preferenceHandler(skuSchemes.update));
+router.delete('/skuSchemes/:id', protect, preferenceHandler(skuSchemes.remove));
 router.post('/generate-sku', protect, preferenceHandler(skuSchemes.generate));
+router.post(
+  '/generate-barcodes',
+  protect,
+  repairHandler((db, ctx, body) => identifierRepair.generateMissingBarcodes(db, ctx, body.item_ids))
+);
+router.post(
+  '/repair-legacy-skus',
+  protect,
+  repairHandler((db, ctx, body) => identifierRepair.relabelLegacySkus(db, ctx, { confirm: body.confirm === true }))
+);
 
 module.exports = router;

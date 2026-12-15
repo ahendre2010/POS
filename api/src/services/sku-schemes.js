@@ -210,12 +210,31 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
   const wall = schemeWall(context);
   const schemes = await seedSchemes(db, context);
   const key = String(itemType || '');
-  const resolved = await resolveScheme(db, context, key, schemes);
-  const scheme = resolved.scheme;
+  let resolved = await resolveScheme(db, context, key, schemes);
+  let scheme = resolved.scheme;
   if (!scheme) {
     const error = new Error('No active SKU scheme exists for this item type or branch.');
     error.code = 'no-scheme';
     throw error;
+  }
+
+  /* A stored template that fails current validation can never mint honest
+     SKUs - one without a {seq} segment hands every item the same code.
+     Legacy rows like that existed before validation was enforced at save
+     time (migration 007 removes them); until a database is migrated, an
+     invalid override must not win over a valid default, and an invalid
+     default is a hard error rather than a colliding render. */
+  if (!validateTemplate(scheme.template).ok) {
+    const fallback = schemes.find((s) => isDefaultScheme(s) && activeScheme(s) && validateTemplate(s.template).ok);
+    if (fallback && String(fallback._id) !== String(scheme._id)) {
+      scheme = fallback;
+    } else {
+      const error = new Error(
+        'The SKU scheme template for this item type is not usable - repair it in item settings before generating.'
+      );
+      error.code = 'scheme-invalid';
+      throw error;
+    }
   }
 
   /* The type's code is read off the type being generated for, even when the
@@ -513,6 +532,62 @@ async function update(req) {
   return { scheme: presentScheme(doc), warnings: validation.warnings };
 }
 
+/*
+ * Remove one explicit override. The business default is the one row that
+ * can never go away - exactly one must exist for generation to fall back
+ * to - so it is refused with the honest alternative: deactivate it. Before
+ * the row goes, its sequence high-water mark is folded into the default's
+ * local lane: the default is what governs the type afterwards, and where
+ * the two templates overlap a reused number is a duplicated SKU on two
+ * different products. Gaps cost nothing; collisions cost a shelf.
+ */
+async function remove(req) {
+  if (!req.user || !canWrite(req.user)) {
+    fail('An administrator must choose the SKU schemes.', 403);
+  }
+  const c = await require('../utils/branch-access').context(req);
+  const wall = schemeWall({ branchId: c.branchId, licenseId: c.license });
+  const id = objectId(req.params && req.params.id);
+  const normalized = { licenseId: c.license, branchId: c.branchId };
+  const removed = await itemBarcodes.withWriteLock(normalized, async () => {
+    const schemes = req.db.collection(COLLECTION);
+    const existing = await schemes.findOne({ _id: id, ...wall });
+    if (!existing || !existing._id) fail('The SKU scheme was not found in this branch.', 404);
+    if (isDefaultScheme(existing)) {
+      fail(
+        'The business default cannot be removed - generation needs exactly one. Deactivate it or edit its template instead.',
+        409
+      );
+    }
+    const branchDefault = await schemes.findOne({ ...wall, item_type: null, subcategory_id: null });
+    if (branchDefault) {
+      const counters = req.db.collection(COUNTERS_COLLECTION);
+      const laneKey = { license: wall.license, branch_id: wall.branch_id, scheme_id: existing._id };
+      const doomedLane = await counters.findOne(laneKey);
+      const highWater = Math.max(
+        Number(doomedLane && doomedLane.next_seq) || 0,
+        Number(existing.next_seq) || 1
+      );
+      const defaultKey = { license: wall.license, branch_id: wall.branch_id, scheme_id: branchDefault._id };
+      const defaultLane = await counters.findOne(defaultKey);
+      if (!defaultLane) {
+        await counters.insertOne({
+          ...defaultKey,
+          next_seq: Math.max(highWater, Number(branchDefault.next_seq) || 1),
+          seeded_from: 'override-removal',
+          created_date: new Date(),
+        });
+      } else if ((Number(defaultLane.next_seq) || 1) < highWater) {
+        await counters.updateOne(defaultKey, { $set: { next_seq: highWater, updated_date: new Date() } });
+      }
+      await counters.deleteMany(laneKey);
+    }
+    await schemes.deleteOne({ _id: existing._id });
+    return existing;
+  });
+  return { removed: presentScheme(removed) };
+}
+
 async function generate(req) {
   if (!req.user || !canGenerate(req.user)) {
     fail('Item write permission is required to generate SKUs.', 403);
@@ -555,5 +630,6 @@ module.exports = {
   list,
   create,
   update,
+  remove,
   generate,
 };

@@ -392,3 +392,39 @@ test('typed rapid rows suggest name from type attributes and selling from the br
     assert.equal(row.find('input[data-col="selling_price"]').val(), '299');
   } finally { dom.window.close(); }
 });
+
+test('batch consent defaults to ticked when identifiers are enabled, and a manual untick survives refresh', () => {
+  const { dom, $ } = boot();
+  try {
+    openPanel({ $, dom });
+    dom.window.PosnicPro.purchaseIntake.refreshGeneration();
+    /* The policy is the consent: a fresh batch in a shop with internal
+       identifiers on starts with both boxes ticked, visibly, so intake
+       never silently falls back to the integer itemid. */
+    assert.equal($('#po_intake_gen_sku').is(':checked'), true, 'sku generation defaults on');
+    assert.equal($('#po_intake_gen_barcode').is(':checked'), true, 'barcode generation defaults on');
+    assert.equal($('#po_intake_generate_box').is(':visible') || $('#po_intake_generate_box').css('display') !== 'none', true);
+
+    /* A deliberate untick is the operator's own per-batch decision and a
+       settings refresh must never silently re-tick it. */
+    $('#po_intake_gen_sku').prop('checked', false).trigger('change');
+    dom.window.PosnicPro.purchaseIntake.refreshGeneration();
+    assert.equal($('#po_intake_gen_sku').is(':checked'), false, 'a manual untick is respected across refresh');
+    assert.equal($('#po_intake_gen_barcode').is(':checked'), true, 'the unticked box is the only one affected');
+  } finally { dom.window.close(); }
+});
+
+test('consent boxes stay off and hidden when the identifier policy is off', () => {
+  const { dom, $ } = boot();
+  try {
+    dom.window.PosnicIdentifierSettings = {
+      cached: () => ({ enabled: false, generate_barcode: false, generate_sku: false }),
+      refresh: (cb) => cb({ enabled: false, generate_barcode: false, generate_sku: false }),
+    };
+    openPanel({ $, dom });
+    dom.window.PosnicPro.purchaseIntake.refreshGeneration();
+    assert.equal($('#po_intake_gen_sku').is(':checked'), false, 'no policy, no consent');
+    assert.equal($('#po_intake_gen_barcode').is(':checked'), false);
+    assert.equal($('#po_intake_generate_box').css('display'), 'none', 'the boxes do not even show');
+  } finally { dom.window.close(); }
+});

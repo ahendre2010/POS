@@ -131,18 +131,23 @@
                                     <input type="checkbox" class="custom-control-input" id="po_intake_receive_now">
                                     <label class="custom-control-label" for="po_intake_receive_now"><small><lang class="lang_intake_receive_now">Open receiving right after commit</lang></small></label>
                                 </div>
-                                <!-- Generation is a shop setting plus a fresh decision each batch.
-                                     The boxes exist only when an administrator enabled the policy
-                                     in Inventory settings, and even then start unticked: scanning
-                                     fifty manufacturer barcodes is not consent to invent fifty
-                                     internal ones. Only blank codes are ever filled. -->
+                                <!-- Generation is a shop setting plus a per-batch opt-out. The
+                                     boxes exist only when an administrator enabled the policy in
+                                     Inventory settings, and start TICKED because that policy is
+                                     the consent: a shop running scheme-owned internal identifiers
+                                     expects every blank code filled by default, never a silent
+                                     integer fallback. The boxes stay visible next to the rows so
+                                     the state is obvious, and an operator can untick either one
+                                     for a batch that genuinely types or scans its own. Only blank
+                                     codes are ever filled - a scanned manufacturer barcode is
+                                     never handed back as a generated one. -->
                                 <span id="po_intake_generate_box" style="display:none;">
                                     <span class="custom-control custom-checkbox custom-control-inline" id="po_intake_gen_barcode_wrap" style="display:none;">
-                                        <input type="checkbox" class="custom-control-input" id="po_intake_gen_barcode">
+                                        <input type="checkbox" class="custom-control-input" id="po_intake_gen_barcode" checked>
                                         <label class="custom-control-label" for="po_intake_gen_barcode"><small><lang class="lang_generate_missing_barcodes">Generate missing barcodes</lang></small></label>
                                     </span>
                                     <span class="custom-control custom-checkbox custom-control-inline ml-2" id="po_intake_gen_sku_wrap" style="display:none;">
-                                        <input type="checkbox" class="custom-control-input" id="po_intake_gen_sku">
+                                        <input type="checkbox" class="custom-control-input" id="po_intake_gen_sku" checked>
                                         <label class="custom-control-label" for="po_intake_gen_sku"><small><lang class="lang_generate_missing_skus">Generate missing SKUs</lang></small></label>
                                     </span>
                                 </span>
