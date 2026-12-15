@@ -280,3 +280,21 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `docs/FORK_DIVERGENCE.md` says 167 modified files while the reviewed delta has 170 and omits `api/src/constants/runtime.constants.js`, `api/src/db/migrations/index.js`, and `api/tests/unit/repositories/purchase-order.repository.test.js` from the modified list; update it in the same commit as future upstream-touching changes.
   - `frontend/pages_html_map.json` and `frontend/pages_css_js_map.json` currently lack trailing newlines after the fork edits; trivial, but keep generated diffs clean.
   - Universal search aliases are present for major destinations/settings (`Bulk add items`, purchase-order intake and inventory settings). The older `#/quickitems` quick-add destination is still linked but not registered; see findings. Recheck after every route rename.
+
+## 11. Sale business-date invariant
+
+- **Architecture grade: B** - one small parsing helper owns the timezone boundary, while the upstream sale orchestrator remains large but only receives a surgical call-site change.
+- **Purpose:** store every sale business date as the intended branch-local sale moment exactly once, independent of server and browser timezone.
+- **Files owned:**
+  - `api/src/helpers/sale-business-date.js`
+  - fork parts of `api/src/services/sale.service.js`
+  - specification: [specs/sale-business-date.md](specs/sale-business-date.md) (`SBD-###`)
+- **Data written and sync classification:** existing `sales` (`branch`) document fields only: `date`, `created_date`, `updated_date`, `settled_at` and `order_date`. No new collection, field or sync lane.
+- **Settings introduced:** none; the existing branch `time_zone` is authoritative.
+- **Permissions and routes:** no new route. Existing sale create/update/return permissions and restaurant settlement semantics are unchanged.
+- **External dependencies:** existing `moment-timezone` package.
+- **Upstream files touched:** sale service and its unit test file.
+- **Test coverage pointers:** `api/tests/unit/helpers/sale-business-date.test.js`, targeted cases in `api/tests/unit/services/sale.service.test.js`, return-date assertion in `api/tests/business-return.integration.cjs`.
+- **Known limitations / maintenance notes:**
+  - Historical misdated rows are operator-assisted repair only; do not add a migration that infers direction solely from the branch offset.
+  - Sale-history filtering/report boundary redesign is outside this write-path fix.

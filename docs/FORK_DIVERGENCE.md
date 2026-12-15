@@ -94,6 +94,14 @@ Price what arrived through explicit operator review, with server-side MRP enforc
 - `frontend/static/script/js/modules/js/settings.js` — Load, localize and save receiving price-suggestion defaults on the owning settings page.
 - `frontend/static/style/css/modules/receiving.css` — Style the collapsed receiving pricing panel, numeric inputs and rows the operator changed.
 
+## Sale business-date invariant
+
+GitHub issue #19: sale wall-clock input must be interpreted once in the selling branch timezone, independently of the server timezone.
+- `api/src/helpers/sale-business-date.js` — Own parsing of sale wall-clock input and exact-instant input once at the sale write boundary.
+- `api/src/services/sale.service.js` — Replace server-timezone-dependent native Date parsing in the shared sale write path with the branch-aware sale business-date parser.
+- `api/tests/unit/services/sale.service.test.js` — Add regression coverage for Add, Edit/payment round-trip, exact-instant input and restaurant settlement clock behavior.
+- `api/tests/business-return.integration.cjs` — Assert returns do not move the original sale business date.
+
 ## Receiving-aware shelf labels
 
 One label designer is reused for purchase/receiving selections instead of a bespoke purchase-order print sheet.
