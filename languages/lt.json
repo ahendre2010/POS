@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} sukurta.",
   "lang_bulk_created_existing_count": "{created} sukurtas; {existing} jau yra faile.",
   "lang_bulk_fix_rows_first": "Pataisykite eilutes, pažymėtas stulpelyje Būsena – dar nieko neparašyta.",
-  "lang_bulk_intake_column_order": "Įklijuokite stulpelius tinklelio tvarka: pavadinimas, pardavimo kaina, kaina, brūkšninis kodas, kategorija, tada SKU, vienetas, mokestis, MRP ir tiekėjas skiltyje Daugiau stulpelių. Eilutės tikrinamos kartu prieš ką nors rašant – viena bloga eilutė sustabdo partiją, o ne pusę jos. Atsargos skaičiuojamos perkant ir gavus, čia neįvedamos.",
+  "lang_bulk_intake_column_order": "Pirmiausia pasirinkite prekės tipą, o jo atributai sudarys jums pavadinimą, lygiai taip pat, kaip ir perkant. Įklijuojant užpildomi stulpeliai tokia tvarka: pavadinimas, pardavimo kaina, kaina, brūkšninis kodas, kategorija, tada SKU, vienetas, mokestis, MRP ir tiekėjas skiltyje Daugiau stulpelių – prekės tipas pasirenkamas eilutėje, niekada neįklijuojamas. Eilutės tikrinamos kartu prieš ką nors rašant – viena bloga eilutė sustabdo partiją, o ne pusę jos. Atsargos skaičiuojamos perkant ir gavus, čia neįvedamos.",
   "lang_bulk_legacy_done": "{saved} išsaugotas.",
   "lang_bulk_legacy_done_failed": "{saved} išsaugotas; {failed} reikia dėmesio – žr. stulpelį Būsena.",
   "lang_bulk_legacy_saving": "Taupymas",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Įveskite galiojantį neneigiamą kiekį.",
   "lang_catalog_new_types_available": "galimi nauji tipai",
   "lang_intake_rows_over_limit": "{pasted} eilučių įklijuota. Vienoje partijoje telpa daugiausia {max} tiekėjo eilučių. Eilutės viršija ribą:{dropped}; jie nebuvo pridėti. Padalinkite sąskaitą faktūrą ir įklijuokite likusią dalį kaip kitą partiją.",
-  "lang_po_receive_valid_number": "{item} : įveskite tinkamą neneigiamą {field} ."
+  "lang_po_receive_valid_number": "{item} : įveskite tinkamą neneigiamą {field} .",
+  "lang_bulk_barcode_on_save": "brūkšninis kodas, sugeneruotas išsaugojant",
+  "lang_intake_gate_committed": "Ši grupė jau parašė pirkimo užsakymą – atidarykite jį aukščiau esančiame paketų skydelyje arba pradėkite naują paketą.",
+  "lang_intake_gate_rows": "Įsiurbimo eilutės yra tokia tvarka. Peržiūrėkite ir įsipareigokite juos žemiau – užsakymas parašytas ten, o ne čia dubliuojamas."
 }

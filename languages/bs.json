@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} kreiran.",
   "lang_bulk_created_existing_count": "{created} kreiran; {existing} je već u evidenciji.",
   "lang_bulk_fix_rows_first": "Popravite redove označene u koloni Status - još ništa nije napisano.",
-  "lang_bulk_intake_column_order": "Zalijepite kolone u mrežu: naziv, prodajna cijena, cijena, bar kod, kategorija, zatim SKU, jedinica, porez, MRP i dobavljač pod Više kolona. Redovi se provjeravaju zajedno prije nego što se bilo šta upiše - jedan loš red zaustavlja seriju, a nikada pola. Zalihe se računaju kroz kupovinu i prijem, a ne upisuju se ovdje.",
+  "lang_bulk_intake_column_order": "Prvo odaberite tip artikla i njegovi atributi sastavljaju ime za vas, baš kao i unos kupovine. Lepljenjem se popunjavaju kolone ovim redosledom: naziv, prodajna cena, cena, bar kod, kategorija, zatim SKU, jedinica, porez, MRP i dobavljač pod Više kolona - tip artikla se bira po redu, nikada se ne lepi. Redovi se provjeravaju zajedno prije nego što se bilo šta upiše - jedan loš red zaustavlja seriju, a nikada pola. Zalihe se računaju kroz kupovinu i prijem, a ne upisuju se ovdje.",
   "lang_bulk_legacy_done": "{saved} sačuvano.",
   "lang_bulk_legacy_done_failed": "{saved} sačuvano; {failed} treba obratiti pažnju - pogledajte stupac Status.",
   "lang_bulk_legacy_saving": "Saving",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Unesite važeću nenegativnu količinu.",
   "lang_catalog_new_types_available": "dostupne nove vrste",
   "lang_intake_rows_over_limit": "{pasted} redovi zalijepljeni. Jedna serija sadrži najviše {max} redova dobavljača. Redovi preko granice:{dropped}; nisu dodani. Podijelite fakturu i zalijepite ostatak kao sljedeću seriju.",
-  "lang_po_receive_valid_number": "{item} : unesite važeći nenegativni {field} ."
+  "lang_po_receive_valid_number": "{item} : unesite važeći nenegativni {field} .",
+  "lang_bulk_barcode_on_save": "bar kod generiran prilikom spremanja",
+  "lang_intake_gate_committed": "Ova serija je već napisala svoju narudžbu - otvorite je sa gornje ploče serije ili započnite novu seriju.",
+  "lang_intake_gate_rows": "Redovi za unos su ovaj redosled. Pregledajte ih i izvršite u nastavku - nalog je napisan tamo, a ne dupliran ovdje."
 }

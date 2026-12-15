@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} skapad.",
   "lang_bulk_created_existing_count": "{created} skapad; {existing} finns redan i filen.",
   "lang_bulk_fix_rows_first": "Fixa raderna markerade i statuskolumnen - inget har skrivits ännu.",
-  "lang_bulk_intake_column_order": "Klistra in kolumner i rutnätsordning: namn, försäljningspris, kostnad, streckkod, kategori, sedan SKU, enhet, skatt, MRP och leverantör under Fler kolumner. Rader kontrolleras tillsammans innan något skrivs - en dålig rad stoppar partiet, aldrig hälften. Lager räknas genom köp och mottagande, ej inskrivet här.",
+  "lang_bulk_intake_column_order": "Välj artikeltypen först och dess attribut komponerar namnet åt dig, precis som inköpsintaget. Klistrar fyller kolumner i denna ordning: namn, försäljningspris, kostnad, streckkod, kategori, sedan SKU, enhet, moms, MRP och leverantör under Fler kolumner - artikeltypen väljs per rad, klistras aldrig in. Rader kontrolleras tillsammans innan något skrivs - en dålig rad stoppar partiet, aldrig hälften. Lager räknas genom köp och mottagande, ej inskrivet här.",
   "lang_bulk_legacy_done": "{saved} sparad.",
   "lang_bulk_legacy_done_failed": "{saved} sparat; {failed} behöver uppmärksamhet - se statuskolumnen.",
   "lang_bulk_legacy_saving": "Sparar",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Ange en giltig icke-negativ kvantitet.",
   "lang_catalog_new_types_available": "nya typer tillgängliga",
   "lang_intake_rows_over_limit": "{pasted} rader klistrade in. En batch innehåller högst {max} leverantörsrader. Rader över gränsen:{dropped}; de tillkom inte. Dela upp fakturan och klistra in resten som nästa batch.",
-  "lang_po_receive_valid_number": "{item} : ange en giltig icke-negativ {field} ."
+  "lang_po_receive_valid_number": "{item} : ange en giltig icke-negativ {field} .",
+  "lang_bulk_barcode_on_save": "streckkod genererad vid spara",
+  "lang_intake_gate_committed": "Denna batch har redan skrivit sin inköpsorder - öppna den från batchpanelen ovan eller starta en ny batch.",
+  "lang_intake_gate_rows": "Intagsraderna är denna ordning. Granska och utför dem nedan - beställningen är skriven där, inte duplicerad här."
 }

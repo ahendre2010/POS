@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} búin til.",
   "lang_bulk_created_existing_count": "{created} búin til; {existing} þegar á skrá.",
   "lang_bulk_fix_rows_first": "Lagaðu línurnar sem eru merktar í stöðudálknum - ekkert hefur verið skrifað ennþá.",
-  "lang_bulk_intake_column_order": "Límdu dálka í töfluröð: nafn, söluverð, kostnaður, strikamerki, flokkur, síðan SKU, eining, skattur, MRP og birgir undir Fleiri dálkum. Línur eru merktar saman áður en eitthvað er skrifað - ein slæm röð stoppar lotuna, aldrei helmingur hennar. Birgðir eru taldar með kaupum og móttöku, ekki slegið inn hér.",
+  "lang_bulk_intake_column_order": "Veldu vörutegundina fyrst og eiginleikar hennar setja saman nafnið fyrir þig, nákvæmlega eins og innkaup. Líming fyllir dálka í þessari röð: nafn, söluverð, kostnaður, strikamerki, flokkur, svo Vörunúmer, eining, skattur, MRP og birgir undir Fleiri dálka - vörutegundin er valin í hverri röð, aldrei límt. Línur eru merktar saman áður en eitthvað er skrifað - ein slæm röð stoppar lotuna, aldrei helmingur hennar. Birgðir eru taldar með kaupum og móttöku, ekki slegið inn hér.",
   "lang_bulk_legacy_done": "{saved} vistað.",
   "lang_bulk_legacy_done_failed": "{saved} vistað; {failed} þarfnast athygli - sjá stöðudálkinn.",
   "lang_bulk_legacy_saving": "Sparnaður",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Sláðu inn gilt magn sem ekki er neikvætt.",
   "lang_catalog_new_types_available": "nýjar tegundir í boði",
   "lang_intake_rows_over_limit": "{pasted} línur límdar. Ein lota inniheldur að hámarki {max} birgjaraðir. Raðir yfir mörkum:{dropped}; þeim var ekki bætt við. Skiptu reikningnum og límdu afganginn sem næstu lotu.",
-  "lang_po_receive_valid_number": "{item} : sláðu inn gildan óneikvæðan {field} ."
+  "lang_po_receive_valid_number": "{item} : sláðu inn gildan óneikvæðan {field} .",
+  "lang_bulk_barcode_on_save": "strikamerki myndað við vistun",
+  "lang_intake_gate_committed": "Þessi lota skrifaði þegar innkaupapöntun sína - opnaðu hana frá lotuspjaldinu hér að ofan, eða byrjaðu nýja lotu.",
+  "lang_intake_gate_rows": "Inntakslínurnar eru í þessari röð. Skoðaðu og framkvæmdu þau hér að neðan - pöntunin er skrifuð þar, ekki afrituð hér."
 }

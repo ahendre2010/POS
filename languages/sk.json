@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} vytvorené.",
   "lang_bulk_created_existing_count": "{created} vytvorený; {existing} je už v evidencii.",
   "lang_bulk_fix_rows_first": "Opravte riadky označené v stĺpci Stav - zatiaľ nie je nič zapísané.",
-  "lang_bulk_intake_column_order": "Prilepte stĺpce v poradí mriežky: názov, predajná cena, cena, čiarový kód, kategória, potom SKU, jednotka, daň, MRP a dodávateľ v časti Ďalšie stĺpce. Riadky sa kontrolujú spolu predtým, ako sa niečo zapíše - jeden zlý riadok zastaví dávku, nikdy nie jej polovicu. Zásoby sa počítajú prostredníctvom nákupov a prijímania, nezapisujú sa tu.",
+  "lang_bulk_intake_column_order": "Najprv vyberte typ položky a jej atribúty vám zostavia názov, presne ako príjem nákupu. Prilepením sa vyplnia stĺpce v tomto poradí: názov, predajná cena, náklady, čiarový kód, kategória, potom SKU, jednotka, daň, MRP a dodávateľ v časti Viac stĺpcov - typ položky sa vyberá na riadok, nikdy sa neprilepí. Riadky sa kontrolujú spolu predtým, ako sa niečo zapíše - jeden zlý riadok zastaví dávku, nikdy nie jej polovicu. Zásoby sa počítajú prostredníctvom nákupov a prijímania, nezapisujú sa tu.",
   "lang_bulk_legacy_done": "{saved} uložené.",
   "lang_bulk_legacy_done_failed": "{saved} uložené; {failed} vyžadujú pozornosť – pozrite si stĺpec Stav.",
   "lang_bulk_legacy_saving": "Ukladanie",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Zadajte platné nezáporné množstvo.",
   "lang_catalog_new_types_available": "k dispozícii nové typy",
   "lang_intake_rows_over_limit": "{pasted} riadkov prilepených. Jedna dávka obsahuje najviac riadkov dodávateľa {max} . Riadky nad limit:{dropped}; neboli pridané. Rozdeľte faktúru a zvyšok prilepte ako ďalšiu dávku.",
-  "lang_po_receive_valid_number": "{item} : zadajte platný nezáporný {field} ."
+  "lang_po_receive_valid_number": "{item} : zadajte platný nezáporný {field} .",
+  "lang_bulk_barcode_on_save": "čiarový kód vygenerovaný pri uložení",
+  "lang_intake_gate_committed": "Táto dávka už napísala svoju objednávku - otvorte ju z panela dávky vyššie alebo spustite novú dávku.",
+  "lang_intake_gate_rows": "Nasávacie rady sú v tomto poradí. Skontrolujte a potvrďte ich nižšie - objednávka je napísaná tam, nie duplikovaná tu."
 }

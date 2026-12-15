@@ -5536,7 +5536,7 @@
   "lang_bulk_created_count": "{created} が作成されました。",
   "lang_bulk_created_existing_count": "{created} が作成されました。 {existing} はすでにファイルにあります。",
   "lang_bulk_fix_rows_first": "「ステータス」列でマークされた行を修正します。まだ何も書き込まれていません。",
-  "lang_bulk_intake_column_order": "[その他の列] に列をグリッド順に貼り付けます: 名前、販売価格、コスト、バーコード、カテゴリ、SKU、単位、税、MRP、サプライヤー。何かが書き込まれる前に行がまとめてチェックされます。1 つの不良行がバッチを停止するのではなく、バッチの半分が停止することはありません。在庫は購入と受け取りによってカウントされ、ここに入力されるものではありません。",
+  "lang_bulk_intake_column_order": "最初にアイテムのタイプを選択し、購入の取り込みとまったく同じように、その属性によって名前が構成されます。貼り付けると、名前、販売価格、コスト、バーコード、カテゴリ、次に [その他の列] の下の SKU、単位、税、MRP、サプライヤーの順に列が埋められます。項目タイプは行ごとに選択され、貼り付けられることはありません。何かが書き込まれる前に行がまとめてチェックされます。1 つの不良行がバッチを停止するのではなく、バッチの半分が停止することはありません。在庫は購入と受け取りによってカウントされ、ここに入力されるものではありません。",
   "lang_bulk_legacy_done": "{saved} が保存されました。",
   "lang_bulk_legacy_done_failed": "{saved} が保存されました。 {failed} は注意が必要です - 「ステータス」列を参照してください。",
   "lang_bulk_legacy_saving": "保存",
@@ -5800,5 +5800,8 @@
   "lang_enter_a_valid_non_negative_quantity": "負ではない有効な数量を入力してください。",
   "lang_catalog_new_types_available": "新しいタイプが利用可能になりました",
   "lang_intake_rows_over_limit": "{pasted} 行が貼り付けられました。1つのバッチには最大 {max} 件の仕入先明細行を入れられます。上限を超えた行数: {dropped}。これらは追加されませんでした。納品書を分割し、残りを次のバッチとして貼り付けてください。",
-  "lang_po_receive_valid_number": "{item}: {field} には0以上の有効な数値を入力してください。"
+  "lang_po_receive_valid_number": "{item}: {field} には0以上の有効な数値を入力してください。",
+  "lang_bulk_barcode_on_save": "保存時に生成されるバーコード",
+  "lang_intake_gate_committed": "このバッチはすでに注文書を作成しています。上のバッチ パネルから開くか、新しいバッチを開始してください。",
+  "lang_intake_gate_rows": "インテーク列はこの順番です。 Review and commit them below - the order is written there, not duplicated here."
 }

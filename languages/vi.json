@@ -5536,7 +5536,7 @@
   "lang_bulk_created_count": "{created} đã được tạo.",
   "lang_bulk_created_existing_count": "{created} đã tạo; {existing} đã có trong hồ sơ.",
   "lang_bulk_fix_rows_first": "Sửa các hàng được đánh dấu trong cột Trạng thái - chưa có gì được viết.",
-  "lang_bulk_intake_column_order": "Dán các cột theo thứ tự lưới: tên, giá bán, giá thành, mã vạch, danh mục, sau đó đến SKU, đơn vị, thuế, MRP và nhà cung cấp trong cột Thêm. Các hàng được kiểm tra cùng nhau trước khi viết bất cứ thứ gì - một hàng xấu sẽ dừng lô, không bao giờ dừng một nửa. Hàng tồn kho được tính thông qua mua hàng và nhận hàng, không ghi vào đây.",
+  "lang_bulk_intake_column_order": "Trước tiên hãy chọn loại vật phẩm và các thuộc tính của nó sẽ soạn tên cho bạn, giống hệt như lượng mua hàng. Việc dán sẽ điền vào các cột theo thứ tự sau: tên, giá bán, chi phí, mã vạch, danh mục, sau đó là SKU, đơn vị, thuế, MRP và nhà cung cấp trong các cột Khác - loại mặt hàng được chọn trên mỗi hàng, không bao giờ được dán. Các hàng được kiểm tra cùng nhau trước khi viết bất cứ thứ gì - một hàng xấu sẽ dừng lô, không bao giờ dừng một nửa. Hàng tồn kho được tính thông qua mua hàng và nhận hàng, không ghi vào đây.",
   "lang_bulk_legacy_done": "{saved} đã lưu.",
   "lang_bulk_legacy_done_failed": "{saved} đã lưu; {failed} cần chú ý - xem cột Trạng thái.",
   "lang_bulk_legacy_saving": "Đang lưu",
@@ -5800,5 +5800,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Nhập số lượng không âm hợp lệ.",
   "lang_catalog_new_types_available": "các loại mới có sẵn",
   "lang_intake_rows_over_limit": "hàng{pasted}được dán. Một lô chứa tối đa các hàng nhà cung cấp {max} . Hàng vượt quá giới hạn:{dropped}; họ đã không được thêm vào. Tách hóa đơn và dán phần còn lại làm đợt tiếp theo.",
-  "lang_po_receive_valid_number": "{item} : nhập {field} không âm hợp lệ."
+  "lang_po_receive_valid_number": "{item} : nhập {field} không âm hợp lệ.",
+  "lang_bulk_barcode_on_save": "mã vạch được tạo khi lưu",
+  "lang_intake_gate_committed": "Lô này đã viết đơn đặt hàng - hãy mở nó từ bảng điều khiển lô ở trên hoặc bắt đầu một lô mới.",
+  "lang_intake_gate_rows": "Các hàng tiếp nhận theo thứ tự này. Xem lại và cam kết chúng bên dưới - đơn hàng được viết ở đó, không trùng lặp ở đây."
 }

@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} ginawa.",
   "lang_bulk_created_existing_count": "{created} nilikha; Nasa file na ang {existing}.",
   "lang_bulk_fix_rows_first": "Ayusin ang mga row na minarkahan sa column na Status - wala pang nakasulat.",
-  "lang_bulk_intake_column_order": "I-paste ang mga column sa pagkakasunud-sunod ng grid: pangalan, presyo ng pagbebenta, gastos, barcode, kategorya, pagkatapos ay SKU, unit, buwis, MRP at supplier sa ilalim ng Higit pang mga column. Ang mga row ay sama-samang sinusuri bago ang anumang bagay ay nakasulat - isang masamang row ang huminto sa batch, hindi kalahati nito. Ang stock ay binibilang sa pamamagitan ng mga pagbili at pagtanggap, hindi nai-type dito.",
+  "lang_bulk_intake_column_order": "Piliin muna ang uri ng item at ang mga katangian nito ang bumubuo ng pangalan para sa iyo, katulad ng pagbili ng paggamit. Ang pag-paste ay pumupuno sa mga column sa ganitong pagkakasunud-sunod: pangalan, presyo ng pagbebenta, gastos, barcode, kategorya, pagkatapos ay SKU, unit, buwis, MRP at supplier sa ilalim ng Higit pang mga column - ang uri ng item ay pinili sa bawat row, hindi kailanman na-paste. Ang mga row ay sama-samang sinusuri bago ang anumang bagay ay nakasulat - isang masamang row ang huminto sa batch, hindi kalahati nito. Ang stock ay binibilang sa pamamagitan ng mga pagbili at pagtanggap, hindi nai-type dito.",
   "lang_bulk_legacy_done": "{saved} nai-save.",
   "lang_bulk_legacy_done_failed": "{saved} na-save; {failed} kailangan ng pansin - tingnan ang column ng Status.",
   "lang_bulk_legacy_saving": "Nagtitipid",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Maglagay ng wastong di-negatibong dami.",
   "lang_catalog_new_types_available": "magagamit ang mga bagong uri",
   "lang_intake_rows_over_limit": "{pasted} na mga row ang na-paste. Ang isang batch ay mayroong pinakamaraming {max} na hanay ng supplier. Mga row na lampas sa limitasyon:{dropped}; hindi sila idinagdag. Hatiin ang invoice at i-paste ang natitira bilang susunod na batch.",
-  "lang_po_receive_valid_number": "{item} : maglagay ng wastong di-negatibong {field} ."
+  "lang_po_receive_valid_number": "{item} : maglagay ng wastong di-negatibong {field} .",
+  "lang_bulk_barcode_on_save": "nabuo ang barcode sa pag-save",
+  "lang_intake_gate_committed": "Naisulat na ng batch na ito ang purchase order nito - buksan ito mula sa batch panel sa itaas, o magsimula ng bagong batch.",
+  "lang_intake_gate_rows": "Ang mga hilera ng paggamit ay ang pagkakasunud-sunod na ito. Suriin at i-commit ang mga ito sa ibaba - ang order ay nakasulat doon, hindi duplicate dito."
 }

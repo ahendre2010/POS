@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "{created} cruthaithe.",
   "lang_bulk_created_existing_count": "{created} cruthaithe; {existing} ar comhad cheana féin.",
   "lang_bulk_fix_rows_first": "Deisigh na sraitheanna atá marcáilte sa cholún Stádas - níl aon rud scríofa fós.",
-  "lang_bulk_intake_column_order": "Greamaigh na colúin in ord greille: ainm, praghas díola, costas, barrachóid, catagóir, ansin SKU, aonad, cáin, MRP agus soláthraí faoi More colúin. Seiceáiltear na sraitheanna le chéile sula scríobhtar aon rud - ní stopann as a chéile dona an bhaisc, gan a leath de. Déantar stoc a chomhaireamh trí cheannacháin agus trí fháil, ní clóscríofa anseo é.",
+  "lang_bulk_intake_column_order": "Roghnaigh an cineál míre ar dtús agus cruthaíonn a chuid tréithe an t-ainm duit, go díreach cosúil le hiontógáil ceannaigh. Líonann pasting colúin san ord seo: ainm, praghas díola, costas, barrachóid, catagóir, ansin SKU, aonad, cáin, MRP agus soláthraí faoi More colúin - roghnaítear an cineál míre in aghaidh an tsraith, níor ghreamú riamh. Seiceáiltear na sraitheanna le chéile sula scríobhtar aon rud - ní stopann as a chéile dona an bhaisc, gan a leath de. Déantar stoc a chomhaireamh trí cheannacháin agus trí fháil, ní clóscríofa anseo é.",
   "lang_bulk_legacy_done": "{saved} shábháil.",
   "lang_bulk_legacy_done_failed": "{saved} shábháil; {failed} aird - féach an colún Stádas.",
   "lang_bulk_legacy_saving": "Shábháil",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Cuir isteach cainníocht bhailí neamhdhiúltach.",
   "lang_catalog_new_types_available": "cineálacha nua ar fáil",
   "lang_intake_rows_over_limit": "sraitheanna{pasted}pastáilte. Coinníonn baisc amháin sraitheanna soláthraithe {max} ar a mhéad. Sraitheanna thar an teorainn:{dropped}; níor cuireadh iad. Scoilt an sonrasc agus greamaigh an chuid eile mar an chéad bhaisc eile.",
-  "lang_po_receive_valid_number": "{item} : cuir isteach {field} bailí neamhdhiúltach ."
+  "lang_po_receive_valid_number": "{item} : cuir isteach {field} bailí neamhdhiúltach .",
+  "lang_bulk_barcode_on_save": "barrachóid ginte ar shábháil",
+  "lang_intake_gate_committed": "Scríobh an bhaisc seo a ordú ceannaigh cheana féin - é a oscailt ón bpainéal baisc thuas, nó tús a chur le baisc nua.",
+  "lang_intake_gate_rows": "Is iad na sraitheanna ionghabhála an t-ordú seo. Déan iad a athbhreithniú agus a thiomnú thíos - tá an t-ordú scríofa ann, gan a mhacasamhlú anseo."
 }

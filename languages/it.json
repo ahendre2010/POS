@@ -5614,7 +5614,7 @@
   "lang_bulk_created_count": "{created} creato.",
   "lang_bulk_created_existing_count": "{created} creato; {existing} già in archivio.",
   "lang_bulk_fix_rows_first": "Correggi le righe contrassegnate nella colonna Stato: non è stato ancora scritto nulla.",
-  "lang_bulk_intake_column_order": "Incolla le colonne in ordine di griglia: nome, prezzo di vendita, costo, codice a barre, categoria, quindi SKU, unità, imposta, MRP e fornitore in Altre colonne. Le righe vengono controllate insieme prima che venga scritto qualsiasi cosa: una riga errata interrompe il batch, mai la metà. Le scorte vengono conteggiate attraverso gli acquisti e le ricevute, non digitate qui.",
+  "lang_bulk_intake_column_order": "Scegli prima il tipo di articolo e i suoi attributi comporranno il nome per te, esattamente come l'acquisizione degli acquisti. Incollando si riempiono le colonne in questo ordine: nome, prezzo di vendita, costo, codice a barre, categoria, quindi SKU, unità, imposta, MRP e fornitore in Altre colonne: il tipo di articolo viene scelto per riga, mai incollato. Le righe vengono controllate insieme prima che venga scritto qualsiasi cosa: una riga errata interrompe il batch, mai la metà. Le scorte vengono conteggiate attraverso gli acquisti e le ricevute, non digitate qui.",
   "lang_bulk_legacy_done": "{saved} salvato.",
   "lang_bulk_legacy_done_failed": "{saved} salvato; {failed} richiede attenzione: vedere la colonna Stato.",
   "lang_bulk_legacy_saving": "Risparmiare",
@@ -5878,5 +5878,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Inserisci una quantità valida non negativa.",
   "lang_catalog_new_types_available": "nuove tipologie disponibili",
   "lang_intake_rows_over_limit": "{pasted} righe incollate. Un batch contiene al massimo righe fornitore {max} . Righe oltre il limite:{dropped}; non sono stati aggiunti. Dividi la fattura e incolla il resto come batch successivo.",
-  "lang_po_receive_valid_number": "{item}: inserisci uno {field} valido e non negativo."
+  "lang_po_receive_valid_number": "{item}: inserisci uno {field} valido e non negativo.",
+  "lang_bulk_barcode_on_save": "codice a barre generato al salvataggio",
+  "lang_intake_gate_committed": "Questo lotto ha già scritto il suo ordine d'acquisto: aprilo dal pannello batch in alto o avvia un nuovo lotto.",
+  "lang_intake_gate_rows": "Le righe di aspirazione sono in questo ordine. Rivedili e confermali di seguito: l'ordine è scritto lì, non duplicato qui."
 }

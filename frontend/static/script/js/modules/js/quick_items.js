@@ -488,13 +488,25 @@
         if (!PosnicPro.bulkitems.generationChoice().sku) return;
         var typeId = $tr.find('select.bulk-type').val();
         var type = typeEngine().typeById(typeId);
-        if (!type) return;
-        var attributes = bulkReadAttributes($tr);
+        /* A row without a type is not a row without an answer: the branch's
+           default scheme exists exactly for the catalog that never uses
+           types, and "generate missing SKUs" means the missing ones - not
+           only the ones behind a type picker the grocery shop never opens.
+           Typeless rows carry no attribute inputs, so nothing gates them. */
+        var attributes = type ? bulkReadAttributes($tr) : {};
         /* The scheme's own segments gate the question, not the variant list:
            a {type}-{brand}-{seq} template must generate as soon as brand is
            known, without waiting for a size the SKU never encodes. */
-        var required = typeEngine().schemeAttributeFields(type.sku_scheme);
+        var required = type ? typeEngine().schemeAttributeFields(type.sku_scheme) : [];
         if (required.some(function (field) { return !attributes[field]; })) return;
+        /* Rows are content, not type pickers: a row the operator has not
+           started must not burn a sequence number. One real signal - a typed
+           name, price or any attribute - is what makes the row exist. */
+        if (!type) {
+            var started = $.trim($tr.find('input[data-col="name"]').val() || '')
+                || $.trim($tr.find('input[data-col="selling_price"]').val() || '');
+            if (!started) return;
+        }
         var sku = $tr.find('input[data-col="sku"]');
         if (!bulkGeneratedEditable(sku)) return;
         typeEngine().suggestSku(typeId, attributes, function (data) {
@@ -588,7 +600,40 @@
             if ($(this).data('col') === 'sku') {
                 var status = $(this).closest('tr').find('.bulk-status[data-sku-mirror="1"]');
                 status.text('').removeAttr('data-sku-mirror').css('color', '');
+                return;
             }
+            /* The name is not a scheme input, so a generated SKU never
+               regenerates for typing it - one answer per row, stable while
+               the operator reads it. But a row whose SKU is still blank (a
+               typeless row typed after consent was given) has no other
+               trigger: the first real content is what makes it a row. */
+            var sku = $(this).closest('tr').find('input[data-col="sku"]');
+            if (!$.trim(sku.val() || '')) bulkScheduleGenerate($(this).closest('tr'));
+        });
+        /* Barcode consent has no live scheme to ask - internal barcodes are
+           random values the server allocates inside the batch write itself.
+           What the grid owes the operator in either column mode is the truth
+           about what will happen BEFORE it happens: ticking the box marks
+           every blank-barcode content row, unticking unmarks them. */
+        function refreshBarcodeMirror($tr) {
+            var status = $tr.find('.bulk-status');
+            var mirrored = status.attr('data-barcode-mirror') === '1';
+            var on = $('#bulk_gen_barcode').is(':checked')
+                && PosnicPro.bulkitems.generationChoice().barcode;
+            var blank = !$.trim($tr.find('input[data-col="barcode"]').val() || '');
+            var hasContent = $.trim($tr.find('input[data-col="name"]').val() || '')
+                || $.trim($tr.find('input[data-col="selling_price"]').val() || '');
+            if (!on || !blank || !hasContent || $tr.data('saved')) {
+                if (mirrored) status.text('').removeAttr('data-barcode-mirror').css('color', '');
+                return;
+            }
+            if (mirrored || status.attr('data-sku-mirror') || $.trim(status.text() || '')) return;
+            status.text(PosnicPro.i18n.t('lang_bulk_barcode_on_save', 'barcode generated on save'))
+                .css('color', '#6c757d').attr('data-barcode-mirror', '1');
+        }
+        PosnicPro.bulkitems._refreshBarcodeMirror = refreshBarcodeMirror;
+        $(document).on('change', '#bulk_gen_barcode', function () {
+            $('#bulk_rows tr').each(function () { refreshBarcodeMirror($(this)); });
         });
         /* Consent often arrives after the first rows are typed: ticking the
            box resolves every eligible row immediately. Unticking withdraws
@@ -658,7 +703,13 @@
                 });
             }
             if (!$('#bulk_rows tr').length) PosnicPro.bulkitems.addRows(8);
-            $('#bulk_rows tr:first input:first').focus();
+            /* The first question the row asks is the first visible field in
+               DOM order - the type select in a typed shop, the name input
+               where types do not exist. */
+            var firstField = $('#bulk_rows tr:first').find('.bulk-cell, .bulk-attr, select.bulk-type').filter(function () {
+                return !$(this).prop('disabled') && !$(this).prop('readonly') && $(this).is(':visible');
+            }).first();
+            if (firstField.length) firstField.trigger('focus');
         },
 
         /* The types answer landed (or came back empty). Rows that predate it
@@ -703,8 +754,15 @@
                 var typeCell = typesAvailable()
                     ? '<td class="bulk-type-cell" style="min-width:150px;">' + bulkTypeSelectHtml() + '<span class="bulk-attrs"></span></td>'
                     : '<td class="bulk-type-cell" style="display:none;"></td>';
+                /* One layout across the two bulk-entry surfaces: the row
+                   number, then the item type with its attributes, then the
+                   name they compose - the same order purchase intake asks
+                   the same questions. The type cell is never a pasted
+                   column, so leading with it costs the paste contract
+                   nothing: paste still maps columns by field name. */
                 html += '<tr data-row="' + r + '">'
-                    + '<td class="text-muted">' + (r + 1) + '</td>'
+                    + '<td class="text-muted bulk-rowno">' + (r + 1) + '</td>'
+                    + typeCell
                     + '<td><input type="text" class="form-control form-control-sm bulk-cell"'
                     + ' data-col="name" maxlength="100"></td>'
                     + '<td><input type="number" step="0.01" min="0" class="form-control form-control-sm bulk-cell"'
@@ -725,7 +783,6 @@
                     + ' class="form-control form-control-sm bulk-cell" data-col="mrp_price"></td>'
                     + '<td class="bulk-extra"' + hidden + '><input type="text"'
                     + ' class="form-control form-control-sm bulk-cell" data-col="supplier" maxlength="100"></td>'
-                    + typeCell
                     + '<td class="bulk-status text-muted" style="font-size:12px;"></td>'
                     + '</tr>';
             }
@@ -764,6 +821,12 @@
                    grid that no longer exists, and leaving it up next to the
                    operator's new work reads as if the correction failed. */
                 $('#bulk_status').empty();
+                /* Rows typed after consent was given still earn their
+                   barcode note; editing the barcode cell itself or emptying
+                   the row withdraws it. */
+                if (PosnicPro.bulkitems._refreshBarcodeMirror) {
+                    PosnicPro.bulkitems._refreshBarcodeMirror($row);
+                }
             });
 
             /* A batch typed from paper is work a refresh must not eat in
@@ -1167,7 +1230,7 @@
                         e.$tr.find('.bulk-status')
                             .text(ids.length ? ids.join(' · ') : '')
                             .css('color', '#155724')
-                            .removeAttr('title').removeAttr('data-sku-mirror');
+                            .removeAttr('title').removeAttr('data-sku-mirror').removeAttr('data-barcode-mirror');
                     } else {
                         existing++;
                         e.$tr.find('.bulk-status')
@@ -1362,7 +1425,7 @@
                 row.find('select.bulk-type').val('').prop('disabled', false).css('background', '');
                 row.find('.bulk-attr').val('').prop('disabled', false).css('background', '');
                 if (typeEngine()) bulkRenderAttributes(row);
-                row.find('.bulk-status').text('').removeAttr('title').removeAttr('data-sku-mirror').css('color', '');
+                row.find('.bulk-status').text('').removeAttr('title').removeAttr('data-sku-mirror').removeAttr('data-barcode-mirror').css('color', '');
                 row.removeData('rowKey');
             });
             // Whatever the cleared rows were part of no longer exists; a fresh

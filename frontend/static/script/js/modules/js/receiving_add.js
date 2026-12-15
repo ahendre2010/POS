@@ -2735,6 +2735,11 @@ PosnicPro.purchaseorders = {
         var intakeAllowed = !id && PosnicPro.checkAccess('item', 'write');
         $('#po_intake_panel_wrap').toggle(intakeAllowed);
         if (!intakeAllowed && $('#po_intake_panel').is(':visible')) { $('#po_intake_panel').hide(); }
+        /* Reopening the create form re-syncs the one-order-one-door gate:
+           rows left in the batch grid still mean the batch is the order. */
+        if (PosnicPro.purchaseIntake && PosnicPro.purchaseIntake.updateFormGate) {
+            PosnicPro.purchaseIntake.updateFormGate();
+        }
         if (id) {
             PosnicPro.get({ url: 'purchaseOrders/' + id, data: '' }, function (response) {
                 var po = response && response.data;

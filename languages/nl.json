@@ -5666,7 +5666,7 @@
   "lang_bulk_created_count": "{created} aangemaakt.",
   "lang_bulk_created_existing_count": "{created} aangemaakt; {existing} is al geregistreerd.",
   "lang_bulk_fix_rows_first": "Corrigeer de rijen die zijn gemarkeerd in de kolom Status - er is nog niets geschreven.",
-  "lang_bulk_intake_column_order": "Plak de kolommen in rastervolgorde: naam, verkoopprijs, kosten, streepjescode, categorie, vervolgens SKU, eenheid, belasting, MRP en leverancier onder Meer kolommen. Rijen worden samen gecontroleerd voordat er iets wordt geschreven: één slechte rij stopt de batch, nooit de helft ervan. De voorraad wordt geteld via aankopen en ontvangen, niet hier getypt.",
+  "lang_bulk_intake_column_order": "Kies eerst het itemtype en de kenmerken ervan vormen de naam voor u, precies zoals bij de aankoopintake. Door te plakken worden de kolommen in deze volgorde gevuld: naam, verkoopprijs, kosten, streepjescode, categorie, vervolgens SKU, eenheid, belasting, MRP en leverancier onder Meer kolommen - het itemtype wordt per rij gekozen, nooit geplakt. Rijen worden samen gecontroleerd voordat er iets wordt geschreven: één slechte rij stopt de batch, nooit de helft ervan. De voorraad wordt geteld via aankopen en ontvangen, niet hier getypt.",
   "lang_bulk_legacy_done": "{saved} opgeslagen.",
   "lang_bulk_legacy_done_failed": "{saved} opgeslagen; {failed} heeft aandacht nodig - zie de kolom Status.",
   "lang_bulk_legacy_saving": "Opslaan",
@@ -5890,5 +5890,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Voer een geldige, niet-negatieve hoeveelheid in.",
   "lang_catalog_new_types_available": "nieuwe soorten beschikbaar",
   "lang_intake_rows_over_limit": "{pasted} rijen geplakt. Eén batch bevat maximaal {max} leveranciersrijen. Rijen over de limiet:{dropped}; ze zijn niet toegevoegd. Splits de factuur en plak de rest als de volgende batch.",
-  "lang_po_receive_valid_number": "{item} : voer een geldige, niet-negatieve {field} in."
+  "lang_po_receive_valid_number": "{item} : voer een geldige, niet-negatieve {field} in.",
+  "lang_bulk_barcode_on_save": "streepjescode gegenereerd bij opslaan",
+  "lang_intake_gate_committed": "Deze batch heeft de inkooporder al geschreven. Open deze vanuit het batchpaneel hierboven of start een nieuwe batch.",
+  "lang_intake_gate_rows": "De inlaatrijen zijn in deze volgorde. Controleer ze hieronder en leg ze vast. De bestelling wordt daar geschreven en niet hier gedupliceerd."
 }

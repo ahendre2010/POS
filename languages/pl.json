@@ -5533,7 +5533,7 @@
   "lang_bulk_created_count": "Utworzono {created}.",
   "lang_bulk_created_existing_count": "{created} utworzony; {existing} jest już w aktach.",
   "lang_bulk_fix_rows_first": "Popraw zaznaczone wiersze w kolumnie Status - nic nie zostało jeszcze zapisane.",
-  "lang_bulk_intake_column_order": "Wklej kolumny w kolejności siatki: nazwa, cena sprzedaży, koszt, kod kreskowy, kategoria, następnie SKU, jednostka, podatek, MRP i dostawca w kolumnach Więcej. Wiersze są sprawdzane razem, zanim cokolwiek zostanie zapisane — jeden zły wiersz zatrzymuje partię, nigdy połowę. Zapasy są liczone na podstawie zakupów i odbioru, a nie wpisywane tutaj.",
+  "lang_bulk_intake_column_order": "Najpierw wybierz typ przedmiotu, a jego atrybuty utworzą dla Ciebie nazwę, dokładnie tak samo jak liczba zakupów. Wklejanie wypełnia kolumny w następującej kolejności: nazwa, cena sprzedaży, koszt, kod kreskowy, kategoria, następnie SKU, jednostka, podatek, MRP i dostawca w obszarze Więcej kolumn - typ artykułu wybierany jest w każdym wierszu, nigdy nie jest wklejany. Wiersze są sprawdzane razem, zanim cokolwiek zostanie zapisane — jeden zły wiersz zatrzymuje partię, nigdy połowę. Zapasy są liczone na podstawie zakupów i odbioru, a nie wpisywane tutaj.",
   "lang_bulk_legacy_done": "{saved} zapisane.",
   "lang_bulk_legacy_done_failed": "{saved} zapisane; {failed} wymagają uwagi — zobacz kolumnę Status.",
   "lang_bulk_legacy_saving": "Oszczędzanie",
@@ -5797,5 +5797,8 @@
   "lang_enter_a_valid_non_negative_quantity": "Wprowadź prawidłową, nieujemną ilość.",
   "lang_catalog_new_types_available": "dostępne nowe typy",
   "lang_intake_rows_over_limit": "wklejono wiersze {pasted}. Jedna partia zawiera co najwyżej wiersze dostawców {max} . Wiersze przekraczające limit:{dropped}; nie zostały dodane. Podziel fakturę i wklej resztę jako następną partię.",
-  "lang_po_receive_valid_number": "{item}: wprowadź poprawną, nieujemną wartość {field} ."
+  "lang_po_receive_valid_number": "{item}: wprowadź poprawną, nieujemną wartość {field} .",
+  "lang_bulk_barcode_on_save": "kod kreskowy wygenerowany podczas zapisywania",
+  "lang_intake_gate_committed": "Ta partia ma już zapisane zamówienie zakupu - otwórz je z panelu partii powyżej lub rozpocznij nową partię.",
+  "lang_intake_gate_rows": "Rzędy dolotowe są w tej kolejności. Przejrzyj i zatwierdź je poniżej - kolejność jest tam zapisana, a nie powielona tutaj."
 }
