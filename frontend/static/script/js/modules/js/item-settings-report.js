@@ -442,7 +442,17 @@
             PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
         });
     });
-    $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', loadIdentifierSetting);
+    $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', function () { loadIdentifierSetting(); refreshLegacySectionVisibility(); });
+    /* A fresh shop has no legacy problem, so it never sees one: the repair
+       section stays hidden unless the silent dry-run actually finds items
+       that qualify. It appears exactly when there is something to repair
+       and disappears again once nothing remains. */
+    function refreshLegacySectionVisibility() {
+        PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
+            if (response.type !== 'success' || !response.data) return;
+            $('#legacy_sku_section').prop('hidden', !response.data.eligible);
+        }, function () { /* silent - no repair noise on a healthy shop */ });
+    }
     $(document).on('change', '#internal_identifiers_enabled', function () {
         var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_save').prop('disabled');
         $('#internal_generate_barcode,#internal_generate_sku').prop('disabled', !canWrite || !enabled);
@@ -488,6 +498,7 @@
                 host.append($('<p class="text-danger"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_some_failed', '{count} item(s) could not be relabeled.').replace('{count}', failedRows.length)));
             }
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_legacy_sku_done', '{count} item(s) relabeled with scheme SKUs.').replace('{count}', done.length));
+            refreshLegacySectionVisibility();
         }, function () { button.prop('disabled', false); legacyRepairFailed(); });
     });
     $(document).on('click', '#internal_identifiers_save', function () {

@@ -5297,10 +5297,12 @@
 <p class="text-muted"><lang class="lang_internal_identifier_offline_note">Offline copies can change independently, so uniqueness cannot be guaranteed across disconnected installations until their writes converge.</lang></p>
 <button class="btn btn-primary" type="button" id="internal_identifiers_save"><lang class="lang_save_title">Save</lang></button><p id="internal_identifier_status" class="mt-3" role="status"></p>
 <hr>
+<div id="legacy_sku_section" hidden>
 <h6><lang class="lang_legacy_sku_repair">Legacy numeric SKUs</lang></h6>
 <p class="text-muted"><lang class="lang_legacy_sku_repair_help">Items created before scheme generation can carry plain numeric SKUs like "3" and no barcode. Relabeling is your explicit choice: it assigns a fresh scheme-generated SKU and fills the missing barcode. Labels already printed keep the old number - print new ones from the label designer afterwards.</lang></p>
 <button class="btn btn-outline-primary" type="button" id="legacy_sku_review" data-search-aliases="Relabel numeric SKUs|repair legacy SKU|integer SKU fix"><lang class="lang_legacy_sku_review">Review legacy numeric SKUs</lang></button>
 <div id="legacy_sku_review_result" class="mt-3"></div>
+</div>
 </div></div></div>
 <div class="tab-pane fade" id="inv-sub-sku-schemes" role="tabpanel"><div class="card"><div class="card-header"><h5><lang class="lang_sku_schemes">SKU schemes</lang></h5></div><div class="card-body">
 <p><lang class="lang_sku_schemes_help">One business default pattern applies to every item type. Add an override only for a subcategory or item type that genuinely needs a different pattern. Segments: {type} item-type code, {brand}, {colour}, {size}, {seq:3} the zero-padded sequence, and constant text. Letters O and I never appear in generated values, so a printed tag is never confused with digits 0 and 1. Keep the result at 16 characters or fewer.</lang></p>
