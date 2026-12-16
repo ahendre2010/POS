@@ -15,8 +15,6 @@ jest.mock('../../../src/middleware/install.validation', () => ({
   validateWizard: [],
   mapWizardPayload: jest.fn((req, res, next) => next()),
   verifyInstallationCredentials: jest.fn((req, res, next) => next()),
-  validateWizard: [],
-  mapWizardPayload: jest.fn((req, res, next) => next()),
 }));
 
 const router = require('../../../src/routes/install.routes');
