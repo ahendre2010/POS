@@ -188,7 +188,7 @@ The central invariant is **review-before-write**: preview validates and matches 
   - Size suggestions combine the branch Size variant master (and item-type seeded sizes) with distinct size values already used on existing branch items / attributes, deduplicated case-insensitively.
   - Typing a partial value (such as `32-C` or `Nik`) filters the dropdown/suggestion list in real time and allows keyboard or click selection.
   - Free-text entry of a brand or size not yet in the suggestions remains completely valid and unblocked.
-  - Suggestions are loaded through the shared `intake_type_engine.js` (same behavior as `BA-010` in [bulk-item-add.md](bulk-item-add.md)) and respect license/branch isolation.
+  - Suggestions are loaded through the shared `intake_type_engine.js` and respect license/branch isolation.
 - **Verification:** `tests/purchase-intake-sku.test.js`; real-browser verification on port 3101 / `PosnicPro_r7_intake` confirmed catalog/master datalist options, keyboard selection of `Jockey`, free-text `34Z`, and committed rows.
 
 ### `PI-015`: Carry forward cost, selling, and MRP prices to the next row as editable prefill
@@ -199,7 +199,6 @@ The central invariant is **review-before-write**: preview validates and matches 
   - Creating or advancing into a new blank row in typed mode prefills `cost_price`, `selling_price`, and `mrp_price` from the immediately preceding populated row when those cells on the new row are empty.
   - Prefilled prices remain freely editable; editing any price on the new row updates the value carried to the subsequent row.
   - Spreadsheet paste never gets clobbered by carry-forward prefills, and a row that only received carried-forward prices (with no item identity/name/barcode/SKU) is still treated as empty rather than becoming a nameless supplier line.
-  - Behavior is aligned with `BA-011` in [bulk-item-add.md](bulk-item-add.md).
 - **Verification:** `tests/purchase-intake.test.js`; real-browser verification confirmed Enter-advance prefilled cost/selling/MRP `100/150/180` as editable carried values without copying identifiers.
 
 ### `PI-016`: Multi-colour rapid entry with per-colour quantities
@@ -581,7 +580,7 @@ The order itself includes `supplier_id`, `supplier_name`, `expected_date`, `note
 
 ### 5.6 Item creation semantics delegated to the batch service
 
-The item batch contract is shared with Bulk Item Add:
+The item batch contract is a standalone catalog batch service intake commits through:
 
 - validation of ordinary input happens before first write;
 - generated identifiers are optional and server-policy checked;

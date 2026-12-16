@@ -354,18 +354,10 @@
                             <select class="form-control form-control-sm" id="po_receive_payment"></select>
                         </div>
                         <!-- The second row shares the first row's grid: the
-                             note spans the width of two columns above it, and
-                             the margin - a compact percentage with a short
-                             label, its explanation in the tooltip - aligns
-                             under the invoice column instead of wrapping its
-                             sentence-long label inside a sliver. -->
+                             note spans the width of two columns above it. -->
                         <div class="form-group col-md-6 col-12">
                             <label for="po_receive_note" class="mb-1"><small class="text-muted"><lang class="lang_paymentnote_title">Payment Note</lang></small></label>
                             <input type="text" class="form-control form-control-sm" id="po_receive_note" maxlength="500" autocomplete="off">
-                        </div>
-                        <div class="form-group col-md-3 col-6">
-                            <label for="po_receive_margin" class="mb-1" data-toggle="tooltip" title="Margin % on cost - suggests selling prices" data-t-title="lang_po_receive_margin"><small class="text-muted"><lang class="lang_margin_percent">Margin %</lang></small></label>
-                            <input type="number" min="0" step="any" class="form-control form-control-sm text-right" id="po_receive_margin" style="max-width:120px;" autocomplete="off">
                         </div>
                         <div class="form-group col-md-3 col-6 d-flex align-items-end">
                             <div class="custom-control custom-switch mb-1">
@@ -382,8 +374,6 @@
                                     <th class="text-right"><lang class="lang_po_outstanding">Outstanding</lang></th>
                                     <th class="text-right" style="min-width:110px;"><lang class="lang_po_receive_qty">Receive qty</lang></th>
                                     <th class="text-right" style="min-width:110px;"><lang class="lang_po_cost">Purchase cost</lang></th>
-                                    <th class="text-right" style="min-width:110px;"><lang class="lang_selling_price">Selling price</lang></th>
-                                    <th class="text-right" style="min-width:100px;"><lang class="lang_mrp_price">MRP</lang></th>
                                     <th class="text-right po-receive-taxcol"><lang class="lang_module_tax">Tax</lang></th>
                                     <th class="text-right"><lang class="lang_amount_title">Amount</lang></th>
                                 </tr>

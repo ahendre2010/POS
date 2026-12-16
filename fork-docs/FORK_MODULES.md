@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices; later port PRs append their own sections in the same format.
+Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices; append each module's section in the same commit that lands it.
 
 ## How to read the grades
 
@@ -18,7 +18,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 ## 1. Business catalog, item types and catalog seeding
 
 - **Architecture grade: C** - the service has one clear job and accepts an injectable database in key paths, but it bypasses repository/domain write paths for three collections, keeps static data in a hidden module cache, seeds non-transactionally, and its name-based idempotency does not survive multi-installation convergence.
-- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU override suggestion for later inventory setup.
+- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU pattern suggestion for inventory setup.
 - **Files owned:**
   - specification: [specs/business-catalog.md](specs/business-catalog.md) (`BC-###`)
   - `api/src/services/business-catalog.js`
@@ -32,11 +32,10 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `categories` (`existing branch lane`): exact-name additive seed rows.
   - `variants` (`existing branch lane`): shared Colour/Size masters and values.
   - `item_types` (`branch`): type records with variant fields, HSN and GST rule metadata.
-  - `sku_schemes` (`branch`): classified with this slice because the item-type delete path deactivates type-specific overrides; the scheme engine that owns the collection arrives with the later sku-schemes port.
 - **Settings introduced:** Inventory Settings -> Business catalog seeding tree and branch item-type list. No independent feature switch; applying a selected subcategory is the operator action.
 - **Permissions and routes:** authenticated `GET /api/setup/catalog` and `GET /api/setup/item-types`; `POST /api/setup/seed-catalog` and `DELETE /api/setup/item-types/:id` require branch write.
 - **External dependencies:** static committed JSON and MongoDB. The taxonomy itself has no live external dependency.
-- **Upstream files touched:** `api/src/routes/index.js` (router mount), `api/src/sync/collections.json` (two lane decisions), inventory settings markup/script, `frontend/pages_css_js_map.json` (stylesheet registration), wording catalog and language packs.
+- **Upstream files touched:** `api/src/routes/index.js` (router mount), `api/src/sync/collections.json` (the `item_types` lane decision), inventory settings markup/script, `frontend/pages_css_js_map.json` (stylesheet registration), wording catalog and language packs.
 - **Test coverage pointers:** `api/tests/business-catalog.integration.cjs`, `tests/catalog-seeding-settings.test.js`, `tests/setup-item-types-attributes.test.js`, `tests/item-type-delete.test.js`.
 - **Known limitations / maintenance notes:**
   - Seeding is additive and case-insensitive by name; renamed operator records are deliberately respected.
@@ -44,7 +43,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Name-based idempotency is local to one database view. Two independently offline installations can seed the same catalog rows and synchronize duplicates; the authority/convergence model must be fixed before treating offline reseeding as complete.
   - Shared type names/codes across verticals rely on exact-name reuse; audit collisions before editing the taxonomy.
   - The JSON taxonomy is large reference data. Keep it data-only and review upstream translation/search implications whenever it changes.
-  - Until the sku-schemes port lands, `GET /api/setup/item-types` presents the catalog default template virtually for every type; the resolution seam is documented in the spec's open questions.
+  - `GET /api/setup/item-types` presents the catalog default SKU pattern virtually for every type; it is read-only reference and writes nothing.
 
 ## 2. SKU schemes and internal identifiers
 
@@ -120,7 +119,6 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `api/src/services/purchase-intake.js`
   - `api/src/services/item-intake-batches.js` (the reviewed catalog batch boundary intake commits through; also serves the quick-items bulk grid)
   - `api/src/services/intake-references.js` (shared exact reference resolution)
-  - `api/src/helpers/margin-pricing.js` (the shared pure margin/markup arithmetic the browser bundle ships verbatim; intake uses it only for the cost-to-selling prefill suggestion)
   - `frontend/static/script/js/modules/js/purchase_intake.js`
   - `frontend/static/script/js/modules/js/intake_type_engine.js` (shared type/attribute/typeahead engine)
   - `frontend/static/script/js/core/identifier-settings.js` (browser consent cache for the generation checkboxes)
@@ -129,17 +127,18 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `items` (`existing branch lane`): rows with `create-item` decisions, carrying `intake_batch_id`, `intake_row_key` and `identifier_provenance` through the catalog batch service.
   - `purchase_orders` (`branch`): reclassified from upstream `undecided` by this slice - the intake order is shared business data other authorized installations must see. Carries `intake_batch_id`, line `intake_row_key`, item/barcode/cost snapshots, totals and lifecycle fields; deletion goes through the `recycle_bin` lane like other synchronized collections.
   - `price_history` (`existing branch lane`) only if normal item writes log price changes; intake itself never writes physical stock or receiving documents.
-- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types. The cost-to-selling margin prefill reads `receiving_default_margin`/`receiving_margin_mode` when a later slice's settings write them; blank means no suggestion.
+- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types.
 - **Permissions and routes:** `POST /api/purchaseOrders/intake/preview` and `/commit` require receiving write (including the granular `pos.purchase_receive`/`purchase_order_write` gates) **and** item write. `POST /api/items/intake-batches` requires item write. Frontend destination `#/purchaseorders/new` is registered in universal search with intake wording; `#/bulkitems` is registered as Bulk add items.
 - **External dependencies:** MongoDB and Node `crypto` server-side; browser/jQuery and the shelf-label module client-side. No external network dependency.
 - **Upstream files touched:** purchase-order controller/repository/routes/page; item controller/routes/model/repository for the batch write funnel, intake identity and the numeric sanity guard; receiving page script for labels, quick-create and the PO receive overlay; items page and shelf-label core for injected ordered-basis label printing; quick items page/script; command palette; build maps; sync collection manifest; translation catalogs; the vendored jQuery runtime (3.3.1 -> the maintained 3.7.1 dependency copy) on which the shelf-label selection behavior depends.
-- **Test coverage pointers:** `api/tests/purchase-intake.integration.cjs`, `api/tests/item-intake-batches.integration.cjs`, `api/tests/item-intake-route.cjs`, `api/tests/qa-round5-guards.integration.cjs` (trimmed to the item-write numeric funnel and intake quantity realism; the receiving-side guards arrive with the receiving slices), `tests/purchase-intake.test.js`, `tests/purchase-intake-sku.test.js`, `tests/intake-ux-integration.test.js`, `tests/generation-chain.test.js`, `tests/purchase-item-quick-create.test.js`, `tests/quick-items.test.js`, `tests/shelf-labels.test.js`, `tests/shelf-labels-dom.test.js`, `tests/jquery-runtime.test.js`.
+- **Test coverage pointers:** `api/tests/purchase-intake.integration.cjs`, `api/tests/item-intake-batches.integration.cjs`, `api/tests/item-intake-route.cjs`, `api/tests/qa-round5-guards.integration.cjs` (item-write numeric funnel and intake quantity realism), `tests/purchase-intake.test.js`, `tests/purchase-intake-sku.test.js`, `tests/intake-ux-integration.test.js`, `tests/generation-chain.test.js`, `tests/purchase-item-quick-create.test.js`, `tests/quick-items.test.js`, `tests/shelf-labels.test.js`, `tests/shelf-labels-dom.test.js`, `tests/jquery-runtime.test.js`, `tests/purchase-order-receive.test.js`, `tests/purchase-one-door.test.js`, `api/tests/unit/repositories/purchase-order.repository.test.js`.
 - **Known limitations / maintenance notes:**
   - Idempotency is strong inside one Node process but depends on the process-local barcode write lock; there are no database uniqueness backstops for item `(batch,row)` or order `batch` identity.
   - Commit is intentionally non-transactional and can return a named partial failure. Preserve the honest partial-failure contract when refactoring.
   - `receive_now` opens the normal receiving flow; it never receives stock itself.
   - This port's ordinary item-create path generates consented identifiers (sku-schemes slice); the batch service suppresses that policy for its own rows because the batch is the generation authority for them (`suppressCreateIdentifierPolicy`), and ordinary creates record honest `operator` provenance rather than none. Batch contract tests encode the port semantics where they diverge from the fork's.
-  - The PO receive overlay carries the fork's margin/selling-price editing UI; the server-side price-decision write path (`price_updates` validation/apply in `receiving.model.js`, the pricing panel in `receivings_write.html`, `applyReceivingPrice`) is receiving-pricing slice surface and deliberately not yet ported - a price edited there does not yet persist server-side. See the slice boundary note in the handoff.
+  - The PO receive overlay counts physical stock and cost only. It is deliberately not a catalogue repricing surface: a cost corrected at the dock is the receiving's own cost, and selling/MRP decisions stay with the item-editing surfaces that persist them.
   - `PI-013` remains a known defect carried from the fork: browser-generated SKUs persist as `operator` provenance because the batch payload carries no trusted generated marker.
+  - Port-time fix beyond the fork: a shelf-label selection change no longer re-renders the product rows. The fork re-rendered on every toggle, which emptied the list mid-gesture and stripped the row handlers under the operator's cursor (jQuery `empty()` removes descendant data/events), so a second click on the same row dead-ended; only the selection-dependent missing-barcode notice re-renders now. `tests/shelf-labels-dom.test.js` selection tests pass with this correction.
   - Review tokens bind branch/license, canonical payload and item-match fingerprint, but not resolved supplier/reference identity. Any change to canonicalization is a breaking API-schema change.
   - Row/reference lookup is sequential and can become N+1-heavy near the 500-row cap.

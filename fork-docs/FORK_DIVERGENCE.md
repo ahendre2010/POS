@@ -7,7 +7,7 @@ This document is the inventory of upstream files modified by the posnic-customiz
 - Upstream base: posnic release `a59ade053` (the commit `feature/posnic-customization` starts from).
 - Inventory command: `git diff --name-status a59ade053..HEAD`, filtered to status `M`.
 - Files newly added by the fork (services, controllers, route modules, tests, this document and the other fork docs) are not listed because they do not create upstream rebase conflicts.
-- The business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices have landed; later port PRs append their own entries here in the same commit that touches the upstream file.
+- The business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices have landed; append each entry in the same commit that touches the upstream file.
 - `frontend/public` is ignored upstream and has zero tracked files on this branch, matching upstream exactly; no hashed build artifact is part of the divergence.
 
 A one-line reason is intentionally terse. It answers "why does the fork need to touch this upstream file?", not the whole design; feature documentation and tests carry the detail.
@@ -77,14 +77,14 @@ Reviewed supplier-line intake on the purchase-order page: typed/pasted/scanned r
 - `api/src/routes/items.routes.js` — Register `POST /intake-batches` before the parameterised item route.
 - `api/src/sync/collections.json` — Reclassify `purchase_orders` from upstream `undecided` to the `branch` lane: an intake order is shared business data.
 - `api/src/utils/branch-access.js` — Mark validation refusals operational so the client reads the precise reason instead of an opaque HTTP 500.
-- `frontend/modules/purchaseOrders.html` — Add the supplier-line intake panel (typed and paste modes, multi-colour drawer, generation consent checkboxes, review/commit, committed-batch read-only banner) and the compact PO receive margin field.
+- `frontend/modules/purchaseOrders.html` — Add the supplier-line intake panel (typed and paste modes, multi-colour drawer, generation consent checkboxes, review/commit, committed-batch read-only banner) and the compact PO receive overlay.
 - `frontend/modules/items.html` — Add the shelf-label source-context and exclusion-notice markup the ordered-basis label injection uses.
 - `frontend/modules/quick_items.html` and `frontend/static/script/js/modules/js/quick_items.js` — Bulk/quick item entry shares the intake type engine, the reviewed batch endpoint and the generation consent stack.
-- `frontend/static/script/js/modules/js/receiving_add.js` — Purchase-page quick-create autocomplete, shelf-label handoff, PO receive overlay behavior and one-order-one-door gating. The receiving-pricing panel object and its `price_updates` wiring are deliberately NOT ported; they arrive with the receiving-pricing slice.
+- `frontend/static/script/js/modules/js/receiving_add.js` — Purchase-page quick-create autocomplete, shelf-label handoff, PO receive overlay behavior and one-order-one-door gating.
 - `frontend/static/script/js/core/shelf-labels.js` — Injected entries with quantity bases (`ordered`/`received`/`stock`/`custom`), missing-barcode exclusion and in-place consented barcode generation escape.
 - `frontend/static/script/js/core/command-palette.js` — Register the purchase-order intake wording and the bulk-add destination in universal search.
 - `frontend/static/script/js/jquery.min.js` — Replace the obsolete vendored 3.3.1 copy with the maintained 3.7.1 dependency copy (pinned by `tests/jquery-runtime.test.js`); the shelf-label selection behavior the intake label handoff uses depends on it.
-- `frontend/pages_css_js_map.json` — Ship `identifier-settings.js`, `intake_type_engine.js`, `purchase_intake.js` and the shared margin-pricing helper in the built bundle.
+- `frontend/pages_css_js_map.json` — Ship `identifier-settings.js`, `intake_type_engine.js` and `purchase_intake.js` in the built bundle.
 - `languages/_english.json` and the shipped language packs — Add the intake, bulk-entry, generation-consent and shelf-label injection wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
 
