@@ -138,6 +138,10 @@
       "description": "Mounted at /handsets"
     },
     {
+      "name": "Hsn",
+      "description": "Mounted at /hsn"
+    },
+    {
       "name": "Install",
       "description": "Mounted at /install"
     },
@@ -9944,6 +9948,52 @@
           }
         },
         "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/hsn/search": {
+      "get": {
+        "summary": "search",
+        "operationId": "get_hsn_search",
+        "tags": [
+          "Hsn"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/hsn/rate-suggestion": {
+      "get": {
+        "summary": "rateSuggestion",
+        "operationId": "get_hsn_rate_suggestion",
+        "tags": [
+          "Hsn"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
       }
     },
     "/install/status": {
