@@ -61,7 +61,11 @@ async function laneValues(db, wall, schemes) {
   if (!schemes.length) return new Map();
   const lanes = await db
     .collection(COUNTERS_COLLECTION)
-    .find({ license: wall.license, branch_id: wall.branch_id, scheme_id: { $in: schemes.map((s) => s._id) } })
+    .find({
+      license: wall.license,
+      branch_id: wall.branch_id,
+      scheme_id: { $in: schemes.map((s) => s._id) },
+    })
     .toArray();
   return new Map(lanes.map((lane) => [String(lane.scheme_id), lane.next_seq]));
 }
