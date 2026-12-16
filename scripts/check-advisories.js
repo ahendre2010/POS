@@ -45,6 +45,27 @@ const ACCEPTED = {
       'Puppeteer pin.',
     expires: '2026-11-30',
   },
+  'GHSA-rfgr-cjwv-66j6': {
+    package: 'semver',
+    via: 'electron-updater',
+    reason:
+      'Regular expression denial of service in range parsing - the attacker ' +
+      'has to supply the range string. electron-updater never parses a range: ' +
+      'its only semver calls are parse, eq, gt, lt and prerelease on plain ' +
+      'version strings (AppUpdater.js), and the vulnerable Range/satisfies ' +
+      'path is never constructed. Even those version strings are not ' +
+      'attacker-controlled: they come from latest.yml, which our own release ' +
+      'workflow generates and GitHub serves over HTTPS, so feeding the parser ' +
+      'a hostile string means already controlling our update channel - at ' +
+      'which point a redistributable update, not a regex, is the problem. ' +
+      'The direct semver dependency is already patched at 7.8.6; this copy is ' +
+      "electron-updater's own, pinned to ~7.7.3 even in the latest release " +
+      '(6.8.11), so there is no upgrade that fixes it. Taking 7.8.6 here ' +
+      'means overriding the pin underneath the code that decides whether a ' +
+      'till updates. Recheck if electron-updater ever parses ranges or ' +
+      'loosens the pin.',
+    expires: '2027-03-01',
+  },
   'GHSA-w5hq-g745-h8pq': {
     package: 'uuid',
     via: 'exceljs',
