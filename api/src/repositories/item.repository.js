@@ -1919,7 +1919,10 @@ class ItemRepository extends BaseModel {
         if (fields[field] === undefined || fields[field] === null || fields[field] === '') continue;
         const v = Number(fields[field]);
         if (!Number.isFinite(v) || v < 0) {
-          return { status: false, message: `Enter a valid non-negative ${field === 'mrp_price' ? 'MRP' : 'selling price'} for ${item.name || 'the item'}.` };
+          return {
+            status: false,
+            message: `Enter a valid non-negative ${field === 'mrp_price' ? 'MRP' : 'selling price'} for ${item.name || 'the item'}.`,
+          };
         }
         update[field] = Math.round(v * 100) / 100;
       }

@@ -53,7 +53,9 @@ function validateTemplate(template) {
   const segments = parseTemplate(source);
   const seqs = segments.filter((s) => s.kind === 'seq');
   if (seqs.length !== 1) {
-    errors.push('The template needs exactly one {seq:n} segment - the sequence is what keeps generated SKUs unique.');
+    errors.push(
+      'The template needs exactly one {seq:n} segment - the sequence is what keeps generated SKUs unique.'
+    );
   }
   for (const seq of seqs) {
     if (!Number.isInteger(seq.width) || seq.width < 1 || seq.width > 8) {
@@ -61,31 +63,40 @@ function validateTemplate(template) {
     }
   }
   if (!segments.some((s) => s.kind === 'type')) {
-    warnings.push('The template has no {type} segment - every item type will share one sequence of lookalike SKUs.');
+    warnings.push(
+      'The template has no {type} segment - every item type will share one sequence of lookalike SKUs.'
+    );
   }
   for (const segment of segments) {
     if (segment.kind === 'attr' && !KNOWN_TOKENS.has(segment.name)) {
-      errors.push(`Unknown segment {${segment.name}}. Use {type}, {brand}, {colour}, {size} or {seq:n}.`);
+      errors.push(
+        `Unknown segment {${segment.name}}. Use {type}, {brand}, {colour}, {size} or {seq:n}.`
+      );
     }
     if (segment.kind !== 'text') continue;
     if (!/^[A-Za-z0-9-]*$/.test(segment.text)) {
-      errors.push('Constant text may use only letters, digits and dashes - no spaces or special characters.');
+      errors.push(
+        'Constant text may use only letters, digits and dashes - no spaces or special characters.'
+      );
       break;
     }
   }
   const bracesStripped = source.replace(TOKEN_RE, '');
   if (/{|}/.test(bracesStripped)) {
-    errors.push('A segment brace is unclosed or unknown. Use {type}, {brand}, {colour}, {size} or {seq:n}.');
+    errors.push(
+      'A segment brace is unclosed or unknown. Use {type}, {brand}, {colour}, {size} or {seq:n}.'
+    );
   }
   /* Length guidance uses the fixed parts only: attribute lengths are not
     knowable at save time, so the live warning at generation is the precise
     one and this is the early one. */
   const fixedLength =
-    segments
-      .filter((s) => s.kind === 'text')
-      .reduce((n, s) => n + s.text.length, 0) + (seqs[0] ? seqs[0].width : 0);
+    segments.filter((s) => s.kind === 'text').reduce((n, s) => n + s.text.length, 0) +
+    (seqs[0] ? seqs[0].width : 0);
   if (fixedLength > LENGTH_GUIDANCE) {
-    warnings.push(`The constant text and sequence alone already exceed ${LENGTH_GUIDANCE} characters.`);
+    warnings.push(
+      `The constant text and sequence alone already exceed ${LENGTH_GUIDANCE} characters.`
+    );
   }
   return { ok: errors.length === 0, errors, warnings, segments };
 }
@@ -109,7 +120,9 @@ function fragment(value, cap) {
 }
 
 function colourFragment(value, cap) {
-  const name = String(value || '').trim().toLowerCase();
+  const name = String(value || '')
+    .trim()
+    .toLowerCase();
   if (!name) return '';
   try {
     /* The seeded colour master carries hand-chosen ambiguity-free codes;
@@ -164,7 +177,9 @@ function renderSegments(segments, { typeCode, attributes = {}, seq }, profile = 
   const parts = [];
   for (const segment of segments) {
     if (segment.kind === 'text') {
-      parts.push(profile.dashes ? segment.text.toUpperCase() : segment.text.toUpperCase().replace(/-/g, ''));
+      parts.push(
+        profile.dashes ? segment.text.toUpperCase() : segment.text.toUpperCase().replace(/-/g, '')
+      );
     } else if (segment.kind === 'type') {
       parts.push(fragment(typeCode || '', 0));
     } else if (segment.kind === 'seq') {
@@ -189,9 +204,7 @@ function collapseBlanks(rendered) {
   /* Blank optional attributes (an unbranded piece, a one-size item) must not
     leave doubled separators behind: fragments never contain dashes, so a
     dash run is always an empty segment's artefact. */
-  return rendered
-    .replace(/-{2,}/g, '-')
-    .replace(/^-|-$/g, '');
+  return rendered.replace(/-{2,}/g, '-').replace(/^-|-$/g, '');
 }
 
 function render(template, input) {
