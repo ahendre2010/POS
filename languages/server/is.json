@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Innskráður eigandi verður að vera virkur.",
   "This account is disabled.": "Þessi reikningur er óvirkur.",
   "This account or branch assignment requires the company owner.": "Þessi reikningur eða útibúsúthlutun krefst eiganda fyrirtækisins.",
-  "Your role cannot change goods receipts.": "Hlutverk þitt getur ekki breytt vörumóttöku."
+  "Your role cannot change goods receipts.": "Hlutverk þitt getur ekki breytt vörumóttöku.",
+  "That item was not found in this branch.": "Sá hlutur fannst ekki í þessu útibúi.",
+  "A row key can appear only once in one identifier generation call.": "Línulykill getur aðeins birst einu sinni í einu símtali auðkennisframleiðslu.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Hver auðkennisbeiðni þarf línulykil og tegund strikamerkis eða sku."
 }

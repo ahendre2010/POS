@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Der angemeldete Eigentümer muss aktiv bleiben.",
   "This account is disabled.": "Dieses Konto ist deaktiviert.",
   "This account or branch assignment requires the company owner.": "Diese Konto- oder Filialzuordnung erfordert den Firmeninhaber.",
-  "Your role cannot change goods receipts.": "Ihre Rolle kann keine Wareneingänge ändern."
+  "Your role cannot change goods receipts.": "Ihre Rolle kann keine Wareneingänge ändern.",
+  "That item was not found in this branch.": "Der Artikel wurde in dieser Filiale nicht gefunden.",
+  "A row key can appear only once in one identifier generation call.": "Ein Zeilenschlüssel kann in einem Aufruf zur Generierung von Bezeichnern nur einmal vorkommen.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Für jede Identifizierungsanforderung sind ein Zeilenschlüssel und ein Art-Barcode oder eine SKU erforderlich."
 }

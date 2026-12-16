@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Proprietarul conectat trebuie să rămână activ.",
   "This account is disabled.": "Acest cont este dezactivat.",
   "This account or branch assignment requires the company owner.": "Acest cont sau alocarea sucursalei necesită proprietarul companiei.",
-  "Your role cannot change goods receipts.": "Rolul dumneavoastră nu poate schimba intrarea mărfurilor."
+  "Your role cannot change goods receipts.": "Rolul dumneavoastră nu poate schimba intrarea mărfurilor.",
+  "That item was not found in this branch.": "Acest articol nu a fost găsit în această ramură.",
+  "A row key can appear only once in one identifier generation call.": "O cheie de rând poate apărea o singură dată într-un apel de generare a identificatorului.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Fiecare solicitare de identificare are nevoie de o cheie de rând și un cod de bare sau un cod de tip tip."
 }

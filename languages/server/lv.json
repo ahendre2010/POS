@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Pierakstītajam īpašniekam ir jāpaliek aktīvam.",
   "This account is disabled.": "Šis konts ir atspējots.",
   "This account or branch assignment requires the company owner.": "Šim kontam vai filiāles uzdevumam ir nepieciešams uzņēmuma īpašnieks.",
-  "Your role cannot change goods receipts.": "Jūsu loma nevar mainīt preču kvītis."
+  "Your role cannot change goods receipts.": "Jūsu loma nevar mainīt preču kvītis.",
+  "That item was not found in this branch.": "Šī prece netika atrasta šajā filiālē.",
+  "A row key can appear only once in one identifier generation call.": "Rindas taustiņš var parādīties tikai vienu reizi vienā identifikatora ģenerēšanas izsaukumā.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Katram identifikatora pieprasījumam ir nepieciešama rindas atslēga un veida svītrkods vai SKU."
 }

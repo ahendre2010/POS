@@ -1780,6 +1780,113 @@ class ItemRepository extends BaseModel {
     };
   }
 
+  /*
+   * Consented internal identifier generation for an ordinary item create.
+   * The branch settings are the consent boundary: nothing generates merely
+   * because the server is capable of it, and generation fills only fields
+   * the operator left blank. A typed SKU/barcode is always honoured first.
+   * Type selection is explicit when a caller supplies item_type; otherwise
+   * the established leading-name-token inference is used ("Bra White 32-C"
+   * resolves the seeded Bra type), exactly like legacy repair. Failure never
+   * blocks the item write - the legacy unique fallback remains the safe
+   * degraded answer, and repair tooling can heal the row explicitly later.
+   */
+  async _applyCreateIdentifierPolicy(collection, data, branch, branchObjectId, licenseObjectId) {
+    if (!branch || !branch.inventory_internal_identifiers) return {};
+    const internalIdentifiers = require('../services/internal-identifiers');
+    const policy = internalIdentifiers.normalizeSetting(branch.inventory_internal_identifiers);
+    if (!policy.enabled) return {};
+    const provenance = {};
+    const skuInput = String(data.sku_id == null ? '' : data.sku_id).trim();
+    const barcodeInput = itemBarcodes.normalize(data.barcode_id);
+    if (skuInput) provenance.sku = 'operator';
+    if (barcodeInput) provenance.barcode = 'operator';
+
+    if (policy.generate_sku && !skuInput) {
+      try {
+        const db = await BaseModel.getDb();
+        const skuSchemes = require('../services/sku-schemes');
+        const repair = require('../services/identifier-repair');
+        let itemType = String(data.item_type || data.item_type_id || '').trim();
+        const types = await db
+          .collection('item_types')
+          .find({
+            license: licenseObjectId,
+            branch_id: branchObjectId,
+            del_status: { $nin: [1, '1', true] },
+          })
+          .limit(1000)
+          .toArray();
+        if (itemType) {
+          /* Type-aware callers have used both ids and names for this field
+             historically. Resolve either to the canonical id before scheme
+             resolution; an unknown value still degrades to the default. */
+          const explicit = types.find(
+            (type) =>
+              String(type._id) === itemType ||
+              String(type.name || '')
+                .trim()
+                .toLowerCase() === itemType.toLowerCase()
+          );
+          if (explicit) itemType = String(explicit._id);
+        } else {
+          const inferred = repair.inferTypeFromName(data.name, types);
+          itemType = inferred ? String(inferred._id) : '';
+        }
+        const attributes =
+          data.attributes && typeof data.attributes === 'object' && !Array.isArray(data.attributes)
+            ? { ...data.attributes }
+            : {};
+        if (!attributes.brand && data.brand) attributes.brand = data.brand;
+        if (
+          !attributes.size &&
+          data.variant_value &&
+          /size/i.test(String(data.variant_axis || ''))
+        ) {
+          attributes.size = data.variant_value;
+        }
+        if (
+          !attributes.colour &&
+          data.variant_value &&
+          /colou?r/i.test(String(data.variant_axis || ''))
+        ) {
+          attributes.colour = data.variant_value;
+        }
+        const rendered = await skuSchemes.generateSku(
+          db,
+          { branchId: branchObjectId, licenseId: licenseObjectId },
+          { itemType, attributes }
+        );
+        data.sku_id = rendered.sku;
+        provenance.sku = 'generated-internal';
+      } catch (error) {
+        /* Deliberately nonblocking: identifier policy must never make it
+           impossible to create stock. The numeric fallback below remains
+           unique, and the operator-invoked repair surface can heal it. */
+      }
+    }
+
+    if (policy.generate_barcode && !barcodeInput) {
+      try {
+        const internal = require('../services/internal-identifiers');
+        const generated = await internal.generateValues({
+          collection,
+          branchId: branchObjectId,
+          licenseId: licenseObjectId,
+          requests: [{ rowKey: 'create', kind: 'barcode' }],
+        });
+        const value = generated.values.create && generated.values.create.value;
+        if (value) {
+          data.barcode_id = value;
+          provenance.barcode = 'generated-internal';
+        }
+      } catch (error) {
+        /* same nonblocking contract as SKU generation */
+      }
+    }
+    return provenance;
+  }
+
   async upsertItem(data, id = '', context = {}) {
     return itemBarcodes.withWriteLock(context, () => this._upsertItem(data, id, context));
   }
@@ -1808,7 +1915,7 @@ class ItemRepository extends BaseModel {
         _id: branchObjectId,
         license: licenseObjectId,
       })
-        .select('branch_name item_stock_default')
+        .select('branch_name item_stock_default inventory_internal_identifiers')
         .lean();
       if (!branch) {
         return {
@@ -1896,6 +2003,16 @@ class ItemRepository extends BaseModel {
 
       const loggedUserName = context.loggedUserName || context.loggedUser || 'System';
       const loggedUserId = context.loggedUserId !== undefined ? context.loggedUserId : null;
+
+      const createIdentifierProvenance = !id
+        ? await this._applyCreateIdentifierPolicy(
+            collection,
+            data,
+            branch,
+            branchObjectId,
+            licenseObjectId
+          )
+        : {};
 
       /* Give the item a unique itemid within its branch. The form defaults the
          SKU to "1", so left alone every new item collided with the first one -
@@ -2057,6 +2174,9 @@ class ItemRepository extends BaseModel {
         license: licenseObjectId,
         unit: data.unit || 'qty',
         unit_id: data.unit_id || '',
+        ...(!id && Object.keys(createIdentifierProvenance).length
+          ? { identifier_provenance: createIdentifierProvenance }
+          : {}),
       };
 
       /*

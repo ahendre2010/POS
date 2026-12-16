@@ -20,7 +20,7 @@ function validate(key, value) {
 function conditions(fields, query, regex) {
   const selected = Array.isArray(fields) && fields.length ? fields : DEFAULT_SEARCH;
   const columns = {
-    name: ['name', 'translations.name'],
+    name: ['name', 'translations.name', 'brand'],
     sku: ['itemid', 'item_code'],
     barcode: ['barcode_id', 'barcodes'],
     supplier: ['supplier_name'],

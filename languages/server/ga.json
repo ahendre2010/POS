@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Ní mór don úinéir sínithe isteach fanacht gníomhach.",
   "This account is disabled.": "Tá an cuntas seo díchumasaithe.",
   "This account or branch assignment requires the company owner.": "Teastaíonn úinéir na cuideachta don chuntas nó don sannadh brainse seo.",
-  "Your role cannot change goods receipts.": "Ní féidir le do ról admhálacha earraí a athrú."
+  "Your role cannot change goods receipts.": "Ní féidir le do ról admhálacha earraí a athrú.",
+  "That item was not found in this branch.": "Ní bhfuarthas an mhír sin sa bhrainse seo.",
+  "A row key can appear only once in one identifier generation call.": "Ní féidir eochair ró a thaispeáint ach uair amháin i nglao giniúna aitheantóra amháin.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Teastaíonn eochair ró agus barrachód cineálta nó sku do gach iarratas aitheantóra."
 }

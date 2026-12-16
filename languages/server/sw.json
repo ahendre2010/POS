@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Mmiliki aliyeingia lazima abaki amilifu.",
   "This account is disabled.": "Akaunti hii imezimwa.",
   "This account or branch assignment requires the company owner.": "Akaunti hii au kazi ya tawi inahitaji mmiliki wa kampuni.",
-  "Your role cannot change goods receipts.": "Jukumu lako haliwezi kubadilisha risiti za bidhaa."
+  "Your role cannot change goods receipts.": "Jukumu lako haliwezi kubadilisha risiti za bidhaa.",
+  "That item was not found in this branch.": "Kipengee hicho hakikupatikana katika tawi hili.",
+  "A row key can appear only once in one identifier generation call.": "Ufunguo wa safu mlalo unaweza kuonekana mara moja tu katika simu moja ya kuzalisha kitambulisho.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Kila ombi la kitambulisho linahitaji ufunguo wa safu mlalo na aina ya msimbopau au sku."
 }

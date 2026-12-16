@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Kirjautuneen omistajan on pysyttävä aktiivisena.",
   "This account is disabled.": "Tämä tili on poistettu käytöstä.",
   "This account or branch assignment requires the company owner.": "Tämä tili- tai sivuliikkeen toimeksianto edellyttää yrityksen omistajaa.",
-  "Your role cannot change goods receipts.": "Roolisi ei voi muuttaa tavarakuittauksia."
+  "Your role cannot change goods receipts.": "Roolisi ei voi muuttaa tavarakuittauksia.",
+  "That item was not found in this branch.": "Tätä tuotetta ei löytynyt tästä haarasta.",
+  "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Jokainen tunnistepyyntö vaatii riviavaimen ja tyyppisen viivakoodin tai SKU:n."
 }

@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "സൈൻ ഇൻ ചെയ്ത ഉടമ സജീവമായി തുടരണം.",
   "This account is disabled.": "ഈ അക്കൗണ്ട് പ്രവർത്തനരഹിതമാക്കിയിരിക്കുന്നു.",
   "This account or branch assignment requires the company owner.": "ഈ അക്കൗണ്ട് അല്ലെങ്കിൽ ബ്രാഞ്ച് അസൈൻമെൻ്റിന് കമ്പനി ഉടമ ആവശ്യമാണ്.",
-  "Your role cannot change goods receipts.": "നിങ്ങളുടെ റോളിന് ചരക്ക് രസീതുകൾ മാറ്റാൻ കഴിയില്ല."
+  "Your role cannot change goods receipts.": "നിങ്ങളുടെ റോളിന് ചരക്ക് രസീതുകൾ മാറ്റാൻ കഴിയില്ല.",
+  "That item was not found in this branch.": "ആ സാധനം ഈ ശാഖയിൽ കണ്ടില്ല.",
+  "A row key can appear only once in one identifier generation call.": "ഒരു ഐഡൻ്റിഫയർ ജനറേഷൻ കോളിൽ ഒരിക്കൽ മാത്രമേ ഒരു വരി കീ ദൃശ്യമാകൂ.",
+  "Each identifier request needs a row key and kind barcode or sku.": "ഓരോ ഐഡൻ്റിഫയർ അഭ്യർത്ഥനയ്ക്കും ഒരു വരി കീയും തരത്തിലുള്ള ബാർകോഡും അല്ലെങ്കിൽ sku ആവശ്യമാണ്."
 }

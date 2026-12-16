@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "ಸೈನ್ ಇನ್ ಮಾಡಿದ ಮಾಲೀಕರು ಸಕ್ರಿಯವಾಗಿರಬೇಕು.",
   "This account is disabled.": "ಈ ಖಾತೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
   "This account or branch assignment requires the company owner.": "ಈ ಖಾತೆ ಅಥವಾ ಶಾಖೆಯ ನಿಯೋಜನೆಗೆ ಕಂಪನಿಯ ಮಾಲೀಕರ ಅಗತ್ಯವಿದೆ.",
-  "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+  "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "That item was not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಆ ಐಟಂ ಕಂಡುಬಂದಿಲ್ಲ.",
+  "A row key can appear only once in one identifier generation call.": "ಒಂದು ಐಡೆಂಟಿಫೈಯರ್ ಪೀಳಿಗೆಯ ಕರೆಯಲ್ಲಿ ಒಂದು ಸಾಲಿನ ಕೀ ಒಮ್ಮೆ ಮಾತ್ರ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
+  "Each identifier request needs a row key and kind barcode or sku.": "ಪ್ರತಿ ಐಡೆಂಟಿಫಯರ್ ವಿನಂತಿಗೆ ಸಾಲು ಕೀ ಮತ್ತು ರೀತಿಯ ಬಾರ್‌ಕೋಡ್ ಅಥವಾ sku ಅಗತ್ಯವಿದೆ."
 }

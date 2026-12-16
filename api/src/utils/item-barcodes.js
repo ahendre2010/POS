@@ -51,22 +51,30 @@ async function findConflict(collection, candidateCodes, { branchId, licenseId, s
 // A desktop API can receive an import and an item save together. Keep their
 // check-and-write sequences ordered. Independently offline tills are still
 // checked by the startup health scan after their catalogues synchronize.
+const { AsyncLocalStorage } = require('node:async_hooks');
 const writes = new Map();
+const lockScope = new AsyncLocalStorage();
 async function withWriteLock(context, operation) {
   const key = String(context.licenseId || '');
+  // Item creation deliberately composes scheme allocation inside one wider
+  // check/generate/write section. The async scope makes only that composition
+  // re-entrant; independent concurrent calls still queue.
+  if (lockScope.getStore()?.key === key) return operation();
   const previous = writes.get(key) || Promise.resolve();
   let release;
   const pending = new Promise((resolve) => {
     release = resolve;
   });
   writes.set(key, pending);
-  await previous;
-  try {
-    return await operation();
-  } finally {
-    release();
-    if (writes.get(key) === pending) writes.delete(key);
-  }
+  return lockScope.run({ key }, async () => {
+    await previous;
+    try {
+      return await operation();
+    } finally {
+      release();
+      if (writes.get(key) === pending) writes.delete(key);
+    }
+  });
 }
 
 module.exports = {

@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "સાઇન-ઇન થયેલ માલિકે સક્રિય રહેવું આવશ્યક છે.",
   "This account is disabled.": "આ એકાઉન્ટ અક્ષમ છે.",
   "This account or branch assignment requires the company owner.": "આ એકાઉન્ટ અથવા શાખા સોંપણી માટે કંપનીના માલિકની જરૂર છે.",
-  "Your role cannot change goods receipts.": "તમારી ભૂમિકા માલની રસીદો બદલી શકતી નથી."
+  "Your role cannot change goods receipts.": "તમારી ભૂમિકા માલની રસીદો બદલી શકતી નથી.",
+  "That item was not found in this branch.": "તે વસ્તુ આ શાખામાં મળી ન હતી.",
+  "A row key can appear only once in one identifier generation call.": "એક પંક્તિ કી એક ઓળખકર્તા જનરેશન કૉલમાં માત્ર એક જ વાર દેખાઈ શકે છે.",
+  "Each identifier request needs a row key and kind barcode or sku.": "દરેક ઓળખકર્તા વિનંતીને એક પંક્તિ કી અને પ્રકારની બારકોડ અથવા skuની જરૂર છે."
 }

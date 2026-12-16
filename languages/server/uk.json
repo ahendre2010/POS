@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Власник, який увійшов у систему, має залишатися активним.",
   "This account is disabled.": "Цей обліковий запис вимкнено.",
   "This account or branch assignment requires the company owner.": "Для цього облікового запису або філії потрібен власник компанії.",
-  "Your role cannot change goods receipts.": "Ваша роль не може змінювати товарні чеки."
+  "Your role cannot change goods receipts.": "Ваша роль не може змінювати товарні чеки.",
+  "That item was not found in this branch.": "Цей елемент не знайдено в цій гілці.",
+  "A row key can appear only once in one identifier generation call.": "Ключ рядка може з'явитися лише один раз в одному виклику генерації ідентифікатора.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Для кожного запиту на ідентифікатор потрібен ключ рядка та тип штрих-коду або інвентарного номера."
 }

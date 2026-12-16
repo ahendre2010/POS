@@ -71,6 +71,9 @@ function boot() {
     get: (params, ok) => {
       const url = typeof params === 'string' ? params : params.url;
       if (url === 'setup/catalog') return ok({ type: 'success', data: JSON.parse(JSON.stringify(MENU)) });
+      if (url === 'items/internalIdentifierSettings') {
+        return ok({ type: 'success', data: { canManage: true, values: { enabled: false, generate_barcode: false, generate_sku: false } } });
+      }
       if (url === 'items/skuSchemes') {
         return ok({
           type: 'success',
@@ -92,6 +95,9 @@ function boot() {
     },
     post: (params, ok) => {
       posts.push({ url: params.url, body: JSON.parse(params.data) });
+      if (params.url === 'items/repair-legacy-skus') {
+        return ok({ type: 'success', data: { confirmed: false, eligible: 0, preview: [] } });
+      }
       return ok({
         type: 'success',
         data: { categories: { created: 2, existing: 1 }, variants: { created: 1, existing: 0 }, itemTypes: { created: 5, existing: 2 } },
@@ -127,6 +133,84 @@ test('the tab and section exist in the shipped inventory settings page, not a Fe
     const pane = dom.window.document.getElementById('inv-sub-catalog');
     assert.ok(/additive/.test(pane.textContent), 'warns that seeding is additive');
     assert.ok(/merge/i.test(pane.textContent), 'warns that sizes merge into variant masters');
+  } finally { dom.window.close(); }
+});
+
+
+test('the SKU settings tab makes the business default prominent and lists overrides under their scope', async () => {
+  const { dom, $ } = boot();
+  try {
+    $('a[href="#inv-sub-sku-schemes"]').trigger('shown.bs.tab');
+    await wait(10);
+    assert.equal($('#sku_default_template').val(), '{type}-{seq:4}', 'default is the prominent editor');
+    assert.equal($('#sku_default_next').text(), '7');
+    assert.match($('#sku_default_example').text(), /BRA-0001/, 'live example preview');
+    assert.equal($('#sku_scheme_rows tr[data-scheme-id="default1"]').length, 0,
+      'the default is not buried as just another override row');
+    const override = $('#sku_scheme_rows tr[data-scheme-id="override1"]');
+    assert.match(override.children().first().text(), /Kids wear/);
+    assert.match(override.children().first().text(), /Subcategory/);
+    assert.equal($('#sku_override_target option[value="subcategory:kids-wear"]').length, 0,
+      'subcategories already overridden are not offered twice');
+    assert.ok($('#sku_override_target option[value="subcategory:inner-wear"]').length, 'a new subcategory override remains available');
+    assert.ok($('#sku_override_target option[value="item-type:type1"]').length, 'a new item-type override remains available');
+  } finally { dom.window.close(); }
+});
+
+test('the SKU settings tab saves the default and posts subcategory and item-type overrides', async () => {
+  const { dom, $, posts, puts } = boot();
+  try {
+    $('a[href="#inv-sub-sku-schemes"]').trigger('shown.bs.tab');
+    await wait(10);
+    $('#sku_default_template').val('{type}-{brand}-{seq:4}');
+    $('#sku_default_save').trigger('click');
+    await wait(10);
+    assert.equal(puts[0].url, 'items/skuSchemes/default1');
+    assert.deepEqual(puts[0].body, { template: '{type}-{brand}-{seq:4}', active: true });
+
+    $('#sku_override_target').val('subcategory:inner-wear');
+    $('#sku_override_template').val('{type}-{colour}-{seq:3}');
+    $('#sku_override_add').trigger('click');
+    await wait(10);
+    const create = posts.find((p) => p.url === 'items/skuSchemes');
+    assert.ok(create, 'subcategory override create posted');
+    assert.deepEqual(create.body, {
+      subcategory_id: 'inner-wear',
+      template: '{type}-{colour}-{seq:3}',
+      active: true,
+    });
+
+    $('#sku_override_target').val('item-type:type1');
+    $('#sku_override_template').val('{type}-{size}-{seq:3}');
+    $('#sku_override_add').trigger('click');
+    await wait(10);
+    const typeCreate = posts.filter((p) => p.url === 'items/skuSchemes').pop();
+    assert.deepEqual(typeCreate.body, {
+      item_type: 'type1',
+      template: '{type}-{size}-{seq:3}',
+      active: true,
+    }, 'item-type overrides are operator-creatable too');
+  } finally { dom.window.close(); }
+});
+
+
+test('the identifier settings tab is opt-in, saves consent, and hides legacy repair on a fresh shop', async () => {
+  const { dom, $, puts } = boot();
+  try {
+    assert.ok(dom.window.document.querySelector('a[href="#inv-sub-identifiers"]'), 'identifier tab link');
+    assert.equal($('#legacy_sku_section').prop('hidden'), true, 'nothing eligible means no repair section');
+    $('a[href="#inv-sub-identifiers"]').trigger('shown.bs.tab');
+    await wait(10);
+    assert.equal($('#internal_identifiers_enabled').prop('checked'), false, 'generation defaults off');
+    assert.equal($('#internal_generate_sku').prop('disabled'), true, 'specific consent stays disabled while the feature is off');
+    $('#internal_identifiers_enabled').prop('checked', true).trigger('change');
+    $('#internal_generate_sku').prop('checked', true);
+    $('#internal_generate_barcode').prop('checked', true);
+    $('#internal_identifiers_save').trigger('click');
+    await wait(10);
+    assert.equal(puts[0].url, 'items/internalIdentifierSettings');
+    assert.deepEqual(puts[0].body, { enabled: true, generate_barcode: true, generate_sku: true });
+    assert.equal($('#legacy_sku_section').prop('hidden'), true, 'the silent fresh-shop dry-run never reveals repair noise');
   } finally { dom.window.close(); }
 });
 
@@ -182,7 +266,7 @@ test('subcategories expand to item types while the vertical carries at most one 
     assert.match(inner.find('.catalog-subcategory-body').text(), /apparel-threshold/);
     assert.equal(inner.find('.catalog-subcategory-scheme').length, 0, 'no per-subcategory scheme ownership');
     assert.match(verticals.first().find('.catalog-vertical-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
-    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
+    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - the tree is a read-only seeding surface');
     /* expansion is presentational: the checkbox selection is unchanged */
     assert.equal($('.catalog-seed-check').length, 4, 'still exactly one checkbox per subcategory');
   } finally { dom.window.close(); }

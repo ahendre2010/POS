@@ -23,6 +23,9 @@
   "A print job needs a branch": [
     "src/repositories/print-job.repository.js"
   ],
+  "A row key can appear only once in one identifier generation call.": [
+    "src/services/internal-identifiers.js"
+  ],
   "A sale id is required": [
     "src/repositories/invoice.repository.js"
   ],
@@ -786,6 +789,9 @@
   ],
   "Duplicate key error": [
     "src/middleware/async.js"
+  ],
+  "Each identifier request needs a row key and kind barcode or sku.": [
+    "src/services/internal-identifiers.js"
   ],
   "Email is not configured on this server - the PDF was generated but not sent": [
     "app.js"
@@ -2350,6 +2356,9 @@
   ],
   "That is not a sample data pack.": [
     "src/services/install.service.js"
+  ],
+  "That item was not found in this branch.": [
+    "src/services/identifier-repair.js"
   ],
   "That key does not belong to an API user.": [
     "src/middleware/api-key.js"

@@ -22,7 +22,7 @@ Standing decision (owner-confirmed 2026-12-16): **mirror the upstream posnic-pos
 
 ## 2. Fork-only documentation — separated docs structure
 
-Upstream has no spec-driven workflow, so our requirements documentation does not mimic upstream files. It lives entirely under `docs/`:
+Upstream has no spec-driven workflow, so our requirements documentation does not mimic upstream files. It lives entirely under `fork-docs/`, outside upstream's `docs/` tree:
 
 | Path | Content |
 |---|---|
@@ -31,16 +31,14 @@ Upstream has no spec-driven workflow, so our requirements documentation does not
 | `fork-docs/FORK_MODULES.md` | Module registry — what the fork adds, per module |
 | `fork-docs/FORK_DIVERGENCE.md` | Every upstream-owned file the fork modifies, and why |
 | `fork-docs/FORK_STRUCTURE.md` | This document |
-| `docs/ARCHITECTURE.md` | Module map and flow diagrams of the added features |
 | `fork-docs/research/` | Benchmark and design research that informed requirements |
 
-Feature documentation that documents behavior for operators (e.g. PURCHASE_INTAKE.md) stays in `docs/` with the upstream docs, since upstream uses `docs/` for exactly that.
+Feature documentation that documents behavior for operators stays in `docs/` with the upstream docs, since upstream uses `docs/` for exactly that.
 
 ## 3. Standard design patterns (use these, invent nothing new)
 
 - **Layered architecture as upstream practices it**: routes → controllers → services → repositories/models. HTTP concerns never cross into services; persistence never crosses into controllers.
 - **Service-object pattern** for feature logic: one stateless module per capability exporting async functions, matching upstream services.
-- **Template-method / strategy** where behavior varies by configuration (SKU template rendering, scheme resolution) — the existing sku-template engine is the reference implementation.
 - **Migration ledger pattern** for schema changes: numbered, idempotent, never rewritten after release.
 - **Additive seeding pattern**: seed operations dedupe by stable keys and never delete operator data.
 - **Spec-driven change pattern**: requirement → spec confirmation → implementation → verification, per SPEC_WORKFLOW.md §6.
@@ -51,4 +49,4 @@ Feature documentation that documents behavior for operators (e.g. PURCHASE_INTAK
 1. Before placing a new file, find the upstream file most similar in kind and put yours beside it.
 2. Prefer extending an upstream-owned file over shadowing it — and record every such extension in FORK_DIVERGENCE.md in the same commit.
 3. A feature's files should be enumerable in one FORK_MODULES.md section; if they sprawl, the feature boundary is wrong.
-4. Shared logic extracted for reuse (e.g. intake-type-engine) earns its own file at the same level as its consumers, never a utility dumping ground.
+4. Shared logic extracted for reuse earns its own file at the same level as its consumers, never a utility dumping ground.

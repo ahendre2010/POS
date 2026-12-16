@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "A bejelentkezett tulajdonosnak aktívnak kell maradnia.",
   "This account is disabled.": "Ez a fiók le van tiltva.",
   "This account or branch assignment requires the company owner.": "Ehhez a fiókhoz vagy fiókhoz való hozzárendeléshez a cégtulajdonosra van szükség.",
-  "Your role cannot change goods receipts.": "Az Ön szerepe nem módosíthatja az árubevételeket."
+  "Your role cannot change goods receipts.": "Az Ön szerepe nem módosíthatja az árubevételeket.",
+  "That item was not found in this branch.": "Ez az elem nem található ebben az ágban.",
+  "A row key can appear only once in one identifier generation call.": "Egy sorkulcs csak egyszer jelenhet meg egy azonosítógenerálási hívásban.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Minden azonosító kérésnek szüksége van egy sorkulcsra és egy vonalkódra vagy kódra."
 }

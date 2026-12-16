@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Ο συνδεδεμένος κάτοχος πρέπει να παραμείνει ενεργός.",
   "This account is disabled.": "Αυτός ο λογαριασμός είναι απενεργοποιημένος.",
   "This account or branch assignment requires the company owner.": "Αυτός ο λογαριασμός ή η εκχώρηση υποκαταστήματος απαιτεί τον ιδιοκτήτη της εταιρείας.",
-  "Your role cannot change goods receipts.": "Ο ρόλος σας δεν μπορεί να αλλάξει τις αποδείξεις αγαθών."
+  "Your role cannot change goods receipts.": "Ο ρόλος σας δεν μπορεί να αλλάξει τις αποδείξεις αγαθών.",
+  "That item was not found in this branch.": "Αυτό το στοιχείο δεν βρέθηκε σε αυτόν τον κλάδο.",
+  "A row key can appear only once in one identifier generation call.": "Ένα κλειδί σειράς μπορεί να εμφανιστεί μόνο μία φορά σε μία κλήση δημιουργίας αναγνωριστικού.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Κάθε αίτημα αναγνωριστικού χρειάζεται ένα κλειδί σειράς και ένα είδος γραμμικού κώδικα ή sku."
 }

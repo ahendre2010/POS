@@ -426,6 +426,25 @@
         keywords: [page.name, 'settings', control.id.replace(/_/g, ' ')].join(' '),
       });
     }
+    /* Settings actions are controls too: a repair/review button is the exact
+       destination even though no label points at it. Hidden corrective UI is
+       deliberately absent from search until it is eligible. */
+    for (const button of document.querySelectorAll('#v-pills-tabContent button[id][data-search-aliases]')) {
+      const pane = button.closest('[role=tabpanel][id^="v-pills-"]');
+      if (!pane || button.closest('[hidden]')) continue;
+      const hash = 'settings/' + pane.id.slice('v-pills-'.length);
+      const page = list.get(hash);
+      const name = (button.querySelector('lang') || button).textContent.trim();
+      if (!page || !name) continue;
+      list.set(hash + '@' + button.id, {
+        hash,
+        control: button.id,
+        phrases: (button.dataset.searchAliases || '').split('|').filter(Boolean),
+        name,
+        group: 'Settings',
+        keywords: [page.name, 'settings', button.id.replace(/_/g, ' ')].join(' '),
+      });
+    }
     return [...list.values()];
   }
   const requestedSearches = [];
@@ -632,8 +651,14 @@
       if (branchPanel && field.closest('#branchedit_new').getClientRects().length) {
         if (branchPanel.hidden) node(branchPanel.getAttribute('aria-labelledby')).click();
       } else if (!field || (!field.closest('#branch-admin-card') && !field.closest('.tab-pane.active'))) return;
-      const pane = field.closest('.tab-pane');
-      if (pane && !pane.classList.contains('active')) {
+      /* Inventory settings nest tabs inside tabs. Reveal every ancestor pane,
+         outer first; showing only the inner tab leaves the control invisible
+         inside an inactive core section. */
+      const panes = [];
+      for (let pane = field.closest('.tab-pane'); pane; pane = pane.parentElement && pane.parentElement.closest('.tab-pane'))
+        panes.unshift(pane);
+      for (const pane of panes) {
+        if (pane.classList.contains('active')) continue;
         const trigger = document.querySelector('a[href="#' + CSS.escape(pane.id) + '"]');
         if (trigger) $(trigger).tab('show');
       }

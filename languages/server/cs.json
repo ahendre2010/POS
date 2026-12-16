@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Přihlášený vlastník musí zůstat aktivní.",
   "This account is disabled.": "Tento účet je deaktivován.",
   "This account or branch assignment requires the company owner.": "Toto přiřazení účtu nebo pobočky vyžaduje vlastníka společnosti.",
-  "Your role cannot change goods receipts.": "Vaše role nemůže měnit příjemky zboží."
+  "Your role cannot change goods receipts.": "Vaše role nemůže měnit příjemky zboží.",
+  "That item was not found in this branch.": "Tato položka nebyla v této pobočce nalezena.",
+  "A row key can appear only once in one identifier generation call.": "Klíč řádku se může objevit pouze jednou v jednom volání generování identifikátoru.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Každý požadavek na identifikátor potřebuje klíč řádku a druh čárového kódu nebo sku."
 }

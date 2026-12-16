@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Влезлият собственик трябва да остане активен.",
   "This account is disabled.": "Този акаунт е деактивиран.",
   "This account or branch assignment requires the company owner.": "Това присвояване на акаунт или клон изисква собственик на компанията.",
-  "Your role cannot change goods receipts.": "Вашата роля не може да променя разписките за стоки."
+  "Your role cannot change goods receipts.": "Вашата роля не може да променя разписките за стоки.",
+  "That item was not found in this branch.": "Този артикул не беше намерен в този клон.",
+  "A row key can appear only once in one identifier generation call.": "Ключ за ред може да се появи само веднъж в едно извикване за генериране на идентификатор.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Всяка заявка за идентификатор се нуждае от ключ на ред и тип баркод или sku."
 }

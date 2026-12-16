@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Најавениот сопственик мора да остане активен.",
   "This account is disabled.": "Оваа сметка е оневозможена.",
   "This account or branch assignment requires the company owner.": "Оваа сметка или задача на филијала бара сопственикот на компанијата.",
-  "Your role cannot change goods receipts.": "Вашата улога не може да ги промени сметките за стоки."
+  "Your role cannot change goods receipts.": "Вашата улога не може да ги промени сметките за стоки.",
+  "That item was not found in this branch.": "Таа ставка не беше пронајдена во оваа гранка.",
+  "A row key can appear only once in one identifier generation call.": "Копчето за ред може да се појави само еднаш во еден повик за генерирање идентификатор.",
+  "Each identifier request needs a row key and kind barcode or sku.": "На секое барање за идентификатор му треба клуч за ред и вид баркод или sku."
 }

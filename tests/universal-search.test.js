@@ -90,6 +90,18 @@ test('header search resolves action wording, settings and role changes through t
   }
   assert.ok(matches('measurement id').some((r) => /Measurement id/i.test(r.textContent)));
   w.PosnicPro.palette.close();
+  for (const [phrase, label] of [
+    ['default SKU scheme', 'Business default'],
+    ['internal barcode generation', 'Enable internal item identifiers'],
+  ]) {
+    assert.ok(matches(phrase).some((r) => r.textContent.includes(label)), phrase);
+    w.PosnicPro.palette.close();
+  }
+  assert.equal(matches('repair legacy SKU').length, 0, 'hidden fresh-shop repair is not offered');
+  w.PosnicPro.palette.close();
+  d.getElementById('legacy_sku_section').hidden = false;
+  assert.ok(matches('repair legacy SKU').some((r) => r.textContent.includes('Review legacy numeric SKUs')), 'eligible repair action');
+  w.PosnicPro.palette.close();
   w.PosnicPro.userACL.sales.write = false;
   assert.equal(matches('new sales').length, 0);
   w.PosnicPro.userACL.branch.write = false;

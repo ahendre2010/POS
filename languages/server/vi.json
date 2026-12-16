@@ -1002,5 +1002,8 @@
   "The signed-in owner must remain active.": "Chủ sở hữu đã đăng nhập phải duy trì hoạt động.",
   "This account is disabled.": "Tài khoản này đã bị vô hiệu hóa.",
   "This account or branch assignment requires the company owner.": "Việc chuyển nhượng tài khoản hoặc chi nhánh này cần có chủ sở hữu công ty.",
-  "Your role cannot change goods receipts.": "Vai trò của bạn không thể thay đổi biên lai hàng hóa."
+  "Your role cannot change goods receipts.": "Vai trò của bạn không thể thay đổi biên lai hàng hóa.",
+  "That item was not found in this branch.": "Mục đó không được tìm thấy trong chi nhánh này.",
+  "A row key can appear only once in one identifier generation call.": "Khóa hàng chỉ có thể xuất hiện một lần trong một cuộc gọi tạo mã định danh.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Mỗi yêu cầu số nhận dạng cần có khóa hàng và loại mã vạch hoặc sku."
 }
