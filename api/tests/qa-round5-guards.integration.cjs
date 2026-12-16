@@ -119,12 +119,6 @@ test('an ordinary create inside the bounds still writes', async () => {
   assert.equal(result.status, true, JSON.stringify(result));
 });
 
-/* The over-receiving blocker, negative-quantity receiving guard and detached
-   price-update refusal from the fork's round-5 set are NOT ported here: they
-   pin receiving-completion/receiving-pricing slice behavior in
-   receiving.model.js, which is a later port of its own. What remains is the
-   item-write numeric funnel and the intake quantity realism guard. */
-
 test('intake review rejects an unrealistic quantity before commit', async () => {
   const intake = require('../src/services/purchase-intake');
   const supplierId = new ObjectId();

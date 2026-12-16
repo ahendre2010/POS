@@ -334,9 +334,9 @@
         'sku', 'unit', 'tax', 'mrp_price', 'supplier'];
     var NUMERIC_COLUMNS = ['selling_price', 'company_price', 'mrp_price'];
 
-    /* Round 7 price carry-forward (BA-011): prices only, never type,
-       attributes, references or identifiers. A carried value is marked so a
-       row containing nothing else is still empty; manual typing claims the
+    /* Price carry-forward copies prices only, never type, attributes,
+       references or identifiers. A carried value is marked so a row
+       containing nothing else is still empty; manual typing claims the
        cell, and paste writes remove the marker. */
     function bulkRowHasOperatorContent($tr) {
         var dirty = false;

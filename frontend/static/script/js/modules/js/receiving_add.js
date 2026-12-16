@@ -2715,18 +2715,7 @@ PosnicPro.purchaseorders = {
                     qty: outstanding,
                     cost: Math.round(((Number(line.unit_cost) || Number(row.company_price) || 0)) * 100) / 100,
                     rate: Number(row.tax) || 0,
-                    tax_type: row.tax_type || '',
-                    /* Pricing at the dock: the overlay carries the same
-                       selling/MRP decisions as the ordinary receiving
-                       screen, because a cost changed at receiving time is
-                       exactly when the price must be re-thought. The
-                       baselines are what the catalogue holds now; a row
-                       joins price_updates only when the operator's numbers
-                       differ from them. */
-                    selling: Number(row.selling_price) || 0,
-                    mrp: Number(row.mrp_price) || 0,
-                    base_selling: Number(row.selling_price) || 0,
-                    base_mrp: Number(row.mrp_price) || 0
+                    tax_type: row.tax_type || ''
                 });
             });
             if (!lines.length) { PosnicPro.alert('info', PosnicPro.i18n.t('lang_nothing_outstanding_on_this_order', 'Nothing outstanding on this order')); return; }
@@ -2756,19 +2745,6 @@ PosnicPro.purchaseorders = {
         sel.append(new Option('On account (accounts will pay)', 'On account'));
         sel.prop('disabled', receivingOnly);
         if (receivingOnly) sel.val('On account');
-        /* The branch's receiving margin is the starting suggestion, exactly
-           as on the ordinary receiving screen's pricing panel. */
-        var marginDefault = '';
-        try {
-            var gs = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
-            if (gs.receiving_default_margin !== undefined && gs.receiving_default_margin !== null && gs.receiving_default_margin !== '') {
-                marginDefault = String(gs.receiving_default_margin);
-            }
-        } catch (e) { /* no default */ }
-        /* The margin is only a starting point - nothing re-prices itself
-           on open. Suggestions fill in when the operator confirms or edits
-           the margin, never before: silence is not a price decision. */
-        $('#po_receive_margin').val(marginDefault).removeData('touched');
         PosnicPro.purchaseorders.renderReceiveRows();
         $('#po_list_section,#po_form_section,#po_view_section').hide();
         $('#po_receive_section').show();
@@ -2795,35 +2771,6 @@ PosnicPro.purchaseorders = {
         var tax = (base / 100) * rate;
         return { rate: rate, base: base, tax: tax, total: base + tax };
     },
-    /*
-     * Margin-typed suggestions. The arithmetic is the shared helper's, the
-     * same one the ordinary receiving screen prices with; the mode (margin
-     * on selling vs markup on cost) follows the branch setting. Only rows
-     * whose selling input the operator never touched are filled - a typed
-     * price is a decision and is never overwritten by a suggestion.
-     */
-    applyReceiveMargin: function () {
-        var st = PosnicPro.purchaseorders._receive;
-        if (!st || !window.PosnicMarginPricing) { return; }
-        var m = parseFloat($('#po_receive_margin').val());
-        if (!Number.isFinite(m) || PosnicMarginPricing.validateMargin(m, PosnicPro.purchaseorders._receiveMarginMode())) { return; }
-        var mode = PosnicPro.purchaseorders._receiveMarginMode();
-        st.lines.forEach(function (line, idx) {
-            if (line.sellingDirty) { return; }
-            var suggested = PosnicMarginPricing.suggest(mode, m, Number(line.cost) || 0);
-            if (!Number.isFinite(suggested)) { return; }
-            line.selling = Math.round(suggested * 100) / 100;
-            var input = $('.po-receive-selling[data-idx="' + idx + '"]');
-            if (input.length) input.val(line.selling);
-        });
-    },
-    _receiveMarginMode: function () {
-        try {
-            var gs = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
-            if (gs.receiving_margin_mode === 'markup') { return 'markup'; }
-        } catch (e) { /* margin */ }
-        return 'margin';
-    },
     renderReceiveRows: function () {
         var st = PosnicPro.purchaseorders._receive;
         if (!st) { return; }
@@ -2838,8 +2785,6 @@ PosnicPro.purchaseorders = {
                 '<td class="text-right" data-label="Outstanding">' + line.outstanding + ' ' + esc(line.item_unit) + '</td>' +
                 '<td class="text-right" data-label="Receive qty"><input type="number" min="0" max="' + line.outstanding + '" step="any" class="form-control form-control-sm text-right po-receive-qty" data-idx="' + idx + '" value="' + line.qty + '" aria-label="Receive quantity" data-t-aria-label="lang_receive_quantity"></td>' +
                 '<td class="text-right" data-label="Purchase cost"><input type="number" min="0" step="any" class="form-control form-control-sm text-right po-receive-cost" data-idx="' + idx + '" value="' + line.cost + '" aria-label="Unit cost" data-t-aria-label="lang_unit_cost"></td>' +
-                '<td class="text-right" data-label="Selling price"><input type="number" min="0" step="any" class="form-control form-control-sm text-right po-receive-selling" data-idx="' + idx + '" value="' + line.selling + '" aria-label="Selling price" data-t-aria-label="lang_selling_price"></td>' +
-                '<td class="text-right" data-label="MRP"><input type="number" min="0" step="any" class="form-control form-control-sm text-right po-receive-mrp" data-idx="' + idx + '" value="' + line.mrp + '" aria-label="MRP" data-t-aria-label="lang_mrp_price"></td>' +
                 '<td class="text-right po-receive-taxcol" data-label="Tax">' + (c.rate > 0 ? c.rate + '% = ' + c.tax.toFixed(2) : '-') + '</td>' +
                 '<td class="text-right" data-label="Amount">' + c.total.toFixed(2) + '</td>' +
                 '</tr>';
@@ -2852,7 +2797,7 @@ PosnicPro.purchaseorders = {
         var st = PosnicPro.purchaseorders._receive;
         if (!st) { return; }
         var excl = $('#po_receive_excl').is(':checked');
-        var items = [], headerTax = 0, priceUpdates = [];
+        var items = [], headerTax = 0;
         /*
          * Refuse BEFORE the write, not after it. An over-quantity used to
          * sail through: the order capped at the plan while stock took the
@@ -2865,9 +2810,7 @@ PosnicPro.purchaseorders = {
         st.lines.forEach(function (line, idx) {
             [
                 { key: 'qty', cls: 'qty', label: PosnicPro.i18n.t('lang_po_receive_qty', 'Receive qty') },
-                { key: 'cost', cls: 'cost', label: PosnicPro.i18n.t('lang_unit_cost', 'Unit cost') },
-                { key: 'selling', cls: 'selling', label: PosnicPro.i18n.t('lang_selling_price', 'Selling price') },
-                { key: 'mrp', cls: 'mrp', label: PosnicPro.i18n.t('lang_mrp_price', 'MRP') }
+                { key: 'cost', cls: 'cost', label: PosnicPro.i18n.t('lang_unit_cost', 'Unit cost') }
             ].forEach(function (field) {
                 var n = Number(line[field.key]);
                 if ((!Number.isFinite(n) || n < 0) && !numericProblem) {
@@ -2912,40 +2855,6 @@ PosnicPro.purchaseorders = {
             });
         });
         if (!items.length) { PosnicPro.alert('warning', PosnicPro.i18n.t('lang_every_quantity_is_0_nothing_to_receive', 'Every quantity is 0 - nothing to receive.')); return; }
-        /*
-         * Price decisions travel as price_updates - rows whose selling or
-         * MRP the operator changed from what the catalogue holds, validated
-         * and applied server-side through the same write path as the
-         * ordinary receiving screen. The MRP cap is checked here first so
-         * the operator learns it BEFORE the save attempt, with the item
-         * named; the server refuses the same violation as a blocking error.
-         */
-        var mrpProblem = null;
-        st.lines.forEach(function (line) {
-            /* A quantity of zero leaves the line for a later delivery. It is
-               not a receiving of that item, so it cannot carry a catalogue
-               price decision either - otherwise merely reviewing prices on a
-               skipped line silently reprices stock that never arrived. */
-            if ((Number(line.qty) || 0) <= 0) { return; }
-            var selling = Number(line.selling);
-            var mrp = Number(line.mrp);
-            var changed = {};
-            if (Number.isFinite(selling) && selling !== Number(line.base_selling)) { changed.selling_price = selling; }
-            if (Number.isFinite(mrp) && mrp !== Number(line.base_mrp)) { changed.mrp_price = mrp; }
-            if (!Object.keys(changed).length) { return; }
-            /* The cap guards the DECISION, not history: a row the operator
-               never touched is absent from price_updates and stays exactly
-               what it was, whatever the catalogue already carries. The
-               server judges the same rows the same way. */
-            if (mrp > 0 && selling > mrp && !mrpProblem) { mrpProblem = { line: line, selling: selling, mrp: mrp }; }
-            priceUpdates.push(Object.assign({ item_id: line.item_id }, changed));
-        });
-        if (mrpProblem) {
-            PosnicPro.alert('error',
-                mrpProblem.line.item_name + ': selling price ' + mrpProblem.selling.toFixed(2) +
-                ' is above the MRP ' + mrpProblem.mrp.toFixed(2) + '. Lower the price or raise the MRP first.');
-            return;
-        }
         var po = st.po;
         $('#po_receive_save').attr('disabled', 'disabled');
         PosnicPro.post({
@@ -2972,8 +2881,7 @@ PosnicPro.purchaseorders = {
                 exclusive_tax: excl ? 'on' : 'off',
                 delivery_note_ref: $('#po_delivery_note_ref').val(),
                 supplier_invoice_number: $('#po_supplier_invoice_number').val(),
-                source_po_id: String(po._id),
-                price_updates: priceUpdates
+                source_po_id: String(po._id)
             })
         }, function (response) {
             $('#po_receive_save').removeAttr('disabled');
@@ -2998,36 +2906,13 @@ PosnicPro.purchaseorders = {
         });
     }
 };
-$(document).on('input', '#po_receive_margin', function () {
-    PosnicPro.purchaseorders.applyReceiveMargin();
-});
-$(document).on('input', '.po-receive-selling, .po-receive-mrp', function () {
-    var st = PosnicPro.purchaseorders._receive;
-    var line = st && st.lines[Number($(this).data('idx'))];
-    if (!line) { return; }
-    /* A hand edit is a decision: the margin suggestion never overwrites a
-       row the operator priced themselves. */
-    $(this).removeClass('is-invalid').removeAttr('aria-invalid');
-    if ($(this).hasClass('po-receive-selling')) {
-        line.selling = Number($(this).val()) || 0;
-        line.sellingDirty = true;
-    } else {
-        line.mrp = Number($(this).val()) || 0;
-        line.mrpDirty = true;
-    }
-});
 $(document).on('input', '.po-receive-qty, .po-receive-cost', function () {
     var st = PosnicPro.purchaseorders._receive;
     var line = st && st.lines[Number($(this).data('idx'))];
     if (!line) { return; }
     $(this).removeClass('is-invalid').removeAttr('aria-invalid');
     if ($(this).hasClass('po-receive-qty')) { line.qty = Number($(this).val()) || 0; }
-    else {
-        line.cost = Number($(this).val()) || 0;
-        /* The cost is the margin's basis: a cost corrected at the dock
-           re-suggests the rows the operator has not priced by hand. */
-        PosnicPro.purchaseorders.applyReceiveMargin();
-    }
+    else { line.cost = Number($(this).val()) || 0; }
     /* re-render totals without rebuilding the row under the typing finger */
     var excl = $('#po_receive_excl').is(':checked');
     var row = $(this).closest('tr');
