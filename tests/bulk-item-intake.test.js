@@ -6,7 +6,7 @@ const { JSDOM } = require('jsdom');
 
 /*
  * The bulk intake grid against the documented batch contract
- * (docs/specs/bulk-item-add.md).
+ * (fork-docs/specs/bulk-item-add.md).
  *
  * Here the server is a mock that answers exactly what the contract
  * describes, so the grid's half - payload shape, all-or-nothing validation,
