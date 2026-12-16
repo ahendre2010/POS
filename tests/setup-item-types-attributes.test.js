@@ -5,10 +5,10 @@ const { ObjectId } = require('mongodb');
 const controller = require('../api/src/controllers/setup.controller');
 
 /*
- * Item types feed purchase intake's attribute questions. The API derives the
- * questions from the effective SKU scheme as well as variant_fields, because
- * shops seeded before brand became explicit cannot rewrite their catalog just
- * to make a {brand} template answerable.
+ * The item-types read model presents the catalog default SKU pattern's
+ * attribute segments as well as variant_fields, because the pattern's
+ * segments are part of what a type describes even when the field is not a
+ * controlled variant master.
  */
 function cursor(rows, withSort) {
   const chain = {
@@ -25,7 +25,6 @@ test('setup item types expose scheme attribute segments even when variant_fields
   const typeId = new ObjectId();
   const collections = {
     item_types: cursor([{ _id: typeId, name: 'Mobile Cover', variant_fields: ['model'], sku_scheme: '{type}-{seq:4}' }]),
-    sku_schemes: cursor([]),
     items: cursor([]),
   };
   const res = {
@@ -39,11 +38,8 @@ test('setup item types expose scheme attribute segments even when variant_fields
   }, res);
   assert.equal(res.payload.type, 'success');
   assert.equal(res.payload.data.length, 1);
-  /* Catalog-only slice seam: until the sku-schemes port lands, every type
-     presents the catalog default template virtually. Its {brand}/{colour}/
-     {size} segments join the declared variant_fields, which is exactly the
-     union contract intake consumes. Explicit override resolution arrives
-     with the sku-schemes port. */
+  /* Every type presents the catalog default template virtually. Its
+     {brand}/{colour}/{size} segments join the declared variant_fields. */
   assert.deepEqual(res.payload.data[0].attribute_fields, ['brand', 'colour', 'size', 'model']);
   assert.equal(res.payload.data[0].sku_scheme, '{type}-{brand}-{colour}-{size}-{seq:3}');
 });
@@ -56,7 +52,6 @@ test('setup item types present the business fallback without writing schemes on 
     item_types: cursor([{ _id: typeId, name: 'Rice', code: 'RIC', variant_fields: [], subcategory_id: 'grocery-staples' }]),
     /* Deliberately no write methods: the old lazy seeding path would throw
        here, proving this GET is presentation-only. */
-    sku_schemes: cursor([]),
     items: cursor([]),
   };
   const res = {
@@ -69,8 +64,8 @@ test('setup item types present the business fallback without writing schemes on 
     user: {},
   }, res);
   assert.equal(res.payload.type, 'success');
-  /* The virtual fallback is the catalog default (SKU-010), presented
-     without writing anything. */
+  /* The virtual fallback is the catalog default, presented without writing
+     anything. */
   assert.equal(res.payload.data[0].sku_scheme, '{type}-{brand}-{colour}-{size}-{seq:3}');
   assert.equal(res.payload.data[0].sku_scheme_scope, 'default');
 });
