@@ -22,7 +22,7 @@ Standing decision (owner-confirmed 2026-12-16): **mirror the upstream posnic-pos
 
 ## 2. Fork-only documentation — separated docs structure
 
-Upstream has no spec-driven workflow, so our requirements documentation does not mimic upstream files. It lives entirely under `fork-docs/`:
+Upstream has no spec-driven workflow, so our requirements documentation does not mimic upstream files. It lives entirely under `fork-docs/`, outside upstream's `docs/` tree:
 
 | Path | Content |
 |---|---|
@@ -31,7 +31,6 @@ Upstream has no spec-driven workflow, so our requirements documentation does not
 | `fork-docs/FORK_MODULES.md` | Module registry — what the fork adds, per module |
 | `fork-docs/FORK_DIVERGENCE.md` | Every upstream-owned file the fork modifies, and why |
 | `fork-docs/FORK_STRUCTURE.md` | This document |
-| `docs/ARCHITECTURE.md` | Module map and flow diagrams of the added features |
 | `fork-docs/research/` | Benchmark and design research that informed requirements |
 
 Feature documentation that documents behavior for operators stays in `docs/` with the upstream docs, since upstream uses `docs/` for exactly that.

@@ -101,18 +101,21 @@ module.exports = async function skuSchemeBusinessDefault(db) {
   const pairRows = await schemesCol
     .find({}, { projection: { license: 1, branch_id: 1 } })
     .toArray();
-  pairRows.push(...await typesCol.find({}, { projection: { license: 1, branch_id: 1 } }).toArray());
+  pairRows.push(
+    ...(await typesCol.find({}, { projection: { license: 1, branch_id: 1 } }).toArray())
+  );
   const pairs = new Map();
   for (const row of pairRows) {
     if (!row.license || !row.branch_id) continue;
-    pairs.set(keyOf(row.license, row.branch_id), { license: row.license, branch_id: row.branch_id });
+    pairs.set(keyOf(row.license, row.branch_id), {
+      license: row.license,
+      branch_id: row.branch_id,
+    });
   }
 
   for (const wall of pairs.values()) {
     let schemes = await schemesCol.find(wall).toArray();
-    const types = await typesCol
-      .find({ ...wall, del_status: { $nin: [1, '1', true] } })
-      .toArray();
+    const types = await typesCol.find({ ...wall, del_status: { $nin: [1, '1', true] } }).toArray();
     if (!types.length && !schemes.length) continue;
 
     let branchDefault = schemes.find(isDefault);
@@ -152,7 +155,9 @@ module.exports = async function skuSchemeBusinessDefault(db) {
       await raiseLane(countersCol, branchDefault, highWater);
       await schemesCol.deleteMany({ _id: { $in: redundant.map((scheme) => scheme._id) } });
       await countersCol.deleteMany({ scheme_id: { $in: redundant.map((scheme) => scheme._id) } });
-      schemes = schemes.filter((scheme) => !redundant.some((dead) => String(dead._id) === String(scheme._id)));
+      schemes = schemes.filter(
+        (scheme) => !redundant.some((dead) => String(dead._id) === String(scheme._id))
+      );
     }
 
     /* Promote legacy embedded hints. An explicit type row wins over the hint;
@@ -203,7 +208,8 @@ module.exports = async function skuSchemeBusinessDefault(db) {
         (scheme) => !scheme.item_type && String(scheme.subcategory_id || '') === subcategoryId
       );
       let highWater = 1;
-      for (const scheme of subSchemes) highWater = Math.max(highWater, await laneNext(countersCol, scheme));
+      for (const scheme of subSchemes)
+        highWater = Math.max(highWater, await laneNext(countersCol, scheme));
       if (!existing) {
         const labelType = subTypes.find((type) => type.subcategory_label) || subTypes[0];
         const doc = {
@@ -246,13 +252,16 @@ module.exports = async function skuSchemeBusinessDefault(db) {
        they would silently stop applying. These stay item-type specific. */
     schemes = await schemesCol.find(wall).toArray();
     const afterExplicit = new Map(
-      schemes.filter((scheme) => scheme.item_type).map((scheme) => [typeKey(scheme.item_type), scheme])
+      schemes
+        .filter((scheme) => scheme.item_type)
+        .map((scheme) => [typeKey(scheme.item_type), scheme])
     );
     for (const type of types) {
       const id = String(type._id);
       const legacy = norm(type.sku_scheme);
       if (!legacy || legacy === defaultTemplate || afterExplicit.has(id)) continue;
-      if (type.subcategory_id && consolidatedSubcategories.has(String(type.subcategory_id))) continue;
+      if (type.subcategory_id && consolidatedSubcategories.has(String(type.subcategory_id)))
+        continue;
       const governingSubcategory = schemes.find(
         (scheme) =>
           !scheme.item_type &&

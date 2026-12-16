@@ -2174,11 +2174,11 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
        deliberately in the catalogue. */
     if (data.source_po_id && Array.isArray(data.price_updates)) {
       const receivedIds = new Set(
-        items
-          .filter((item) => Number(item.item_quantity) > 0)
-          .map((item) => String(item.item_id))
+        items.filter((item) => Number(item.item_quantity) > 0).map((item) => String(item.item_id))
       );
-      const detached = data.price_updates.find((row) => row && row.item_id && !receivedIds.has(String(row.item_id)));
+      const detached = data.price_updates.find(
+        (row) => row && row.item_id && !receivedIds.has(String(row.item_id))
+      );
       if (detached) {
         return {
           status: false,
@@ -2215,7 +2215,11 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         licenseId: license,
       });
       if (owed.error) {
-        return { status: false, data: null, message: 'Purchase order not found for this receiving.' };
+        return {
+          status: false,
+          data: null,
+          message: 'Purchase order not found for this receiving.',
+        };
       }
       for (const item of items) {
         const qty = parseFloat(item.item_quantity) || 0;
@@ -2227,7 +2231,12 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
             status: false,
             data: null,
             message:
-              'Cannot receive ' + qty + ' of ' + name + ' - only ' + allowed +
+              'Cannot receive ' +
+              qty +
+              ' of ' +
+              name +
+              ' - only ' +
+              allowed +
               ' is outstanding on this purchase order. Correct the quantity or cancel the remainder.',
           };
         }
