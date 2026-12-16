@@ -171,4 +171,3 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Legacy items with missing/empty `branch_access` bypass the service's branch availability check; the item repository write itself is license-scoped but not branch-scoped (`RP-006` remains `implemented`, not `verified`).
   - The browser can issue one item lookup per receiving line plus a family lookup for variants; large receipts need batching.
   - Blank MRP is deliberately never written, so the panel cannot clear an existing MRP.
-  - The HSN/GST threshold warning half of `RP-008` is deferred in this port because the HSN directory and rate-suggestion endpoint are explicitly outside this slice; no HSN code is carried here.

@@ -102,7 +102,7 @@ Reviewed price decisions while receiving stock: explicit dirty-row consent, shar
 - `frontend/static/script/js/modules/js/settings.js` — Load, localize and save receiving price-suggestion defaults on Inventory Settings.
 - `frontend/static/style/css/modules/receiving.css` — Style the collapsed pricing panel, numeric inputs and rows the operator changed.
 - `frontend/pages_css_js_map.json` — Ship the shared `api/src/helpers/margin-pricing.js` verbatim in the receiving browser bundle (already registered by the purchase-intake slice and verified here).
-- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys. The HSN threshold strings are deliberately excluded with the HSN slice.
+- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys.
 - `languages/server/_english.json` — Regenerate the server message catalog with `node tests/tools/i18n-server-text.js --write` after the new validation/write messages.
 
 ## Commit-hygiene rules going forward
