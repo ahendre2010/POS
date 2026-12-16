@@ -19,7 +19,10 @@ const repairHandler = (fn) => async (req, res, next) => {
     }
     const c = await context(req);
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    res.json({ type: 'success', data: await fn(req.db, { branchId: c.branchId, licenseId: c.license }, body) });
+    res.json({
+      type: 'success',
+      data: await fn(req.db, { branchId: c.branchId, licenseId: c.license }, body),
+    });
   } catch (error) {
     next(error);
   }
@@ -53,8 +56,16 @@ router.post('/skuSchemes', protect, preferenceHandler(skuSchemes.create));
 router.put('/skuSchemes/:id', protect, preferenceHandler(skuSchemes.update));
 router.delete('/skuSchemes/:id', protect, preferenceHandler(skuSchemes.remove));
 router.post('/generate-sku', protect, preferenceHandler(skuSchemes.generate));
-router.get('/internalIdentifierSettings', protect, preferenceHandler(internalIdentifierSettings.read));
-router.put('/internalIdentifierSettings', protect, preferenceHandler(internalIdentifierSettings.save));
+router.get(
+  '/internalIdentifierSettings',
+  protect,
+  preferenceHandler(internalIdentifierSettings.read)
+);
+router.put(
+  '/internalIdentifierSettings',
+  protect,
+  preferenceHandler(internalIdentifierSettings.save)
+);
 router.post(
   '/generate-barcodes',
   protect,
@@ -63,7 +74,9 @@ router.post(
 router.post(
   '/repair-legacy-skus',
   protect,
-  repairHandler((db, ctx, body) => identifierRepair.relabelLegacySkus(db, ctx, { confirm: body.confirm === true }))
+  repairHandler((db, ctx, body) =>
+    identifierRepair.relabelLegacySkus(db, ctx, { confirm: body.confirm === true })
+  )
 );
 
 module.exports = router;

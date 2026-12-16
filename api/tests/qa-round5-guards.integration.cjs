@@ -51,27 +51,6 @@ after(async () => {
   await mongo?.stop();
 });
 
-async function seedItem(overrides = {}) {
-  const id = new ObjectId();
-  await db.collection('items').insertOne({
-    _id: id,
-    license: new ObjectId(context.licenseId),
-    branch_id: new ObjectId(context.branchId),
-    branch_access: [{ branch_id: new ObjectId(context.branchId), branch_name: 'QA fixture' }],
-    name: overrides.name || 'Fixture item ' + id.toString().slice(-4),
-    unit: 'Pc',
-    selling_price: 100,
-    mrp_price: 120,
-    company_price: 60,
-    available_quantity: 0,
-    track_inventory: false,
-    item_status: 'regular',
-    del_status: 0,
-    ...overrides,
-  });
-  return id;
-}
-
 function writeCtx() {
   return { ...context, loggedUserId: context.userId, loggedUserName: context.userName };
 }
@@ -139,7 +118,7 @@ test('intake review rejects an unrealistic quantity before commit', async () => 
           row_key: 'r1',
           name: 'Huge Qty Item',
           barcode: 'BC-HUGE-TEST',
-          quantity: 999999999999999999999,
+          quantity: 1e21,
           cost_price: 1,
           selling_price: 2,
         },
