@@ -129,6 +129,9 @@ async function returned({
   );
   assert.equal(result.status, returnDays === undefined && (!registerMode || registerMode === 'valid'), JSON.stringify(result));
   const stored = await db.collection('sales').findOne({ _id: saleId });
+  // A return records its own return/register timestamps, but must never move
+  // the original sale's business date into another branch-local day.
+  assert.equal(stored.date.getTime(), invoiceDate.getTime());
   return {
     result,
     stored,

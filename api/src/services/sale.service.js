@@ -17,6 +17,10 @@ const { NotFoundError, BadRequestError } = require('../utils/appError');
 const { toNumberExpression } = require('../helpers/sales.helper');
 const { notifyKotReady } = require('../helpers/kot-notify');
 const { reportSaleTotal } = require('../helpers/reportable-sales');
+const {
+  parseSaleBusinessDate,
+  validSaleBusinessTimezone,
+} = require('../helpers/sale-business-date');
 
 // Helper to get model instance or class
 const getModel = (SaleModel) => SaleModel || Sale;
@@ -940,9 +944,13 @@ const processSale = async (
       data.sales_total_company_price ?? data.sales_total_companyprice
     );
 
-    // Date
-    const dateInput = data.date || new Date();
-    let mongo_date = new Date(dateInput);
+    // Date. The till sends branch wall time without an offset; applying the
+    // branch zone here is the single conversion. Native Date parsing would
+    // silently use the server process timezone instead.
+    const branchTimeZone = validSaleBusinessTimezone(
+      context.branchSettings?.time_zone || context.branchSettings?.timezone || context.timeZone
+    );
+    let mongo_date = parseSaleBusinessDate(data.date, branchTimeZone);
 
     // Cancelled Items (Remaining in oldItemsData)
     if (id !== '' && Object.keys(oldItemsData).length > 0) {
