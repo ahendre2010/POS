@@ -7,8 +7,7 @@
  * receiving_add.js module in a DOM, then drives the same inputs the operator
  * uses. Only the network is stubbed. These tests pin two write-safety rules:
  * impossible negative numbers stop before the POST, and a zero-quantity
- * deferred line cannot smuggle a catalogue price update into the receipt of
- * another line.
+ * deferred line is not received with the rest of the delivery.
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -72,10 +71,6 @@ function receiveState() {
         cost: 50,
         rate: 0,
         tax_type: 'exclusive',
-        selling: 100,
-        mrp: 120,
-        base_selling: 100,
-        base_mrp: 120,
       },
       {
         item_id: 'dddddddddddddddddddddddd',
@@ -86,10 +81,6 @@ function receiveState() {
         cost: 40,
         rate: 0,
         tax_type: 'exclusive',
-        selling: 90,
-        mrp: 110,
-        base_selling: 90,
-        base_mrp: 110,
       },
     ],
   };
@@ -100,20 +91,16 @@ function openOverlay(PosnicPro) {
   PosnicPro.purchaseorders.renderReceiveRows();
 }
 
-test('negative quantities and prices are not clamped or posted', () => {
+test('negative quantities and costs are not clamped or posted', () => {
   const { dom, $, PosnicPro, alerts, posts } = boot();
   try {
     openOverlay(PosnicPro);
     $('.po-receive-qty[data-idx="0"]').val('-2').trigger('input');
     $('.po-receive-cost[data-idx="0"]').val('-50').trigger('input');
-    $('.po-receive-selling[data-idx="0"]').val('-100').trigger('input');
-    $('.po-receive-mrp[data-idx="0"]').val('-110').trigger('input');
 
     const line = PosnicPro.purchaseorders._receive.lines[0];
     assert.equal(line.qty, -2, 'the typed quantity is preserved for validation, not silently clamped');
     assert.equal(line.cost, -50);
-    assert.equal(line.selling, -100);
-    assert.equal(line.mrp, -110);
 
     PosnicPro.purchaseorders.saveReceive();
     assert.equal(posts.length, 0, 'nothing is posted while an input is negative');
@@ -125,36 +112,30 @@ test('negative quantities and prices are not clamped or posted', () => {
     assert.equal($('.po-receive-qty[data-idx="0"]').attr('aria-invalid'), 'true', 'the offending field is marked');
 
     /* Quantity is only the first offending field. Correct it and the save
-       must still stop at the negative money inputs rather than clamping
-       them into a plausible receipt. */
+       must still stop at the negative cost rather than clamping it into a
+       plausible receipt. */
     $('.po-receive-qty[data-idx="0"]').val('2').trigger('input');
     PosnicPro.purchaseorders.saveReceive();
     assert.equal(posts.length, 0);
     assert.match(alerts[alerts.length - 1].message, /Unit cost/);
     $('.po-receive-cost[data-idx="0"]').val('50').trigger('input');
+    $('.po-receive-qty[data-idx="1"]').val('1').trigger('input');
     PosnicPro.purchaseorders.saveReceive();
-    assert.equal(posts.length, 0);
-    assert.match(alerts[alerts.length - 1].message, /Selling price/);
-    $('.po-receive-selling[data-idx="0"]').val('100').trigger('input');
-    PosnicPro.purchaseorders.saveReceive();
-    assert.equal(posts.length, 0);
-    assert.match(alerts[alerts.length - 1].message, /MRP/);
+    assert.equal(posts.length, 1, 'valid quantities and costs are received');
   } finally { dom.window.close(); }
 });
 
-test('a zero-quantity deferred line does not contribute price_updates', () => {
+test('a zero-quantity deferred line is not received with the delivery', () => {
   const { dom, $, PosnicPro, posts } = boot();
   try {
     openOverlay(PosnicPro);
     $('.po-receive-qty[data-idx="0"]').val('0').trigger('input');
-    $('.po-receive-selling[data-idx="0"]').val('75').trigger('input');
-    $('.po-receive-mrp[data-idx="0"]').val('95').trigger('input');
     $('.po-receive-qty[data-idx="1"]').val('1').trigger('input');
 
     PosnicPro.purchaseorders.saveReceive();
     assert.equal(posts.length, 1, 'the valid second line can be received');
     const payload = JSON.parse(posts[0].data);
     assert.deepEqual(payload.items.map((i) => i.item_id), ['dddddddddddddddddddddddd']);
-    assert.deepEqual(payload.price_updates, [], 'no catalogue price write rides the deferred first line');
+    assert.equal(payload.price_updates, undefined, 'no catalogue price write rides the receiving');
   } finally { dom.window.close(); }
 });

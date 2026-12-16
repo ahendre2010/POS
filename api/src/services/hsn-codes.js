@@ -94,16 +94,6 @@ function search(query, { limit = MAX_RESULTS } = {}) {
     .map(strip);
 }
 
-function lookup(code) {
-  const { hsn } = load();
-  const c = String(code || '').trim();
-  if (!c) return null;
-  /* Longest prefix wins: an 8-digit line item matches its own row first and
-     its 4/2-digit parents after, which is how the rate rules are keyed. */
-  const exact = hsn.find((row) => row.code === c);
-  return exact || null;
-}
-
 function asDate(value) {
   if (!value) return new Date();
   const d = new Date(value);
@@ -194,4 +184,4 @@ function suggestRate(code, saleValue, at) {
   return { ...out, rate: usePrior && rule.priorRate != null ? rule.priorRate : rule.rate };
 }
 
-module.exports = { search, lookup, suggestRate, load };
+module.exports = { search, suggestRate, load };
