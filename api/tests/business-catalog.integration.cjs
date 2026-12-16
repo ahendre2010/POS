@@ -143,7 +143,7 @@ test('the catalog schema documents why brand is universal rather than a separate
   assert.match(cat.schemaNotes?.brand || '', /single-brand shop simply enters the same brand/);
   assert.match(cat.schemaNotes?.brand || '', /not a separate multibrand-store data model/);
   const menu = catalog.listVerticals();
-  assert.equal(menu.schemaNotes.brand, cat.schemaNotes.brand, 'the wizard/settings menu carries the note with the schema');
+  assert.equal(menu.schemaNotes.brand, cat.schemaNotes.brand, 'the settings menu carries the note with the schema');
 });
 
 test('seeding creates categories, variant masters and item types', async () => {
@@ -323,7 +323,7 @@ test('concurrent seeding of the same selection cannot duplicate records', async 
   assert.ok(results.some((r) => r.itemTypes.created > 0), 'one of them did the creating');
 });
 
-test('every seeded garment and footwear type exposes brand to purchase intake through its effective scheme', async () => {
+test('every seeded garment and footwear type exposes brand through its presented catalog scheme', async () => {
   const controller = require('../src/controllers/setup.controller');
   const garment = catalog.catalog().verticals.find((v) => v.id === 'garment-apparel');
   const lifestyle = catalog.catalog().verticals.find((v) => v.id === 'jewellery-lifestyle');
@@ -331,11 +331,8 @@ test('every seeded garment and footwear type exposes brand to purchase intake th
   const selection = garment.subcategories.map((s) => s.id).concat(['footwear-store']);
   const seeded = await catalog.applyCatalog(db, selection, context);
   assert.equal(seeded.status, true);
-  /* Catalog-only slice seam: the full sku-schemes engine (which would let
-     the wizard or settings write an explicit business default) arrives with
-     the later sku-schemes port. Until then the item-types endpoint presents
-     the catalog default template virtually - and that default carries
-     {brand}, which is what this test proves reaches intake. */
+  /* The item-types endpoint presents the catalog default template
+     virtually for every type - and that default carries {brand}. */
   assert.ok(String(catalog.catalog().defaultSkuScheme).includes('{brand}'),
     'the catalog default scheme carries brand');
   const res = {
@@ -364,6 +361,6 @@ test('every seeded garment and footwear type exposes brand to purchase intake th
   }
   assert.deepEqual(missing, [], 'all expanded garment types seeded');
   assert.deepEqual(missingBrand, [],
-    'the API sends brand as an intake attribute for every one; purchase-intake-sku.test.js proves that attribute renders as an input');
+    'the API presents brand as an attribute of every one');
   assert.ok(names.length >= 120, `coverage ran over the expanded catalog (${names.length} unique types)`);
 });

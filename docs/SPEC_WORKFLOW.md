@@ -7,7 +7,7 @@ This fork follows spec-driven development. Specifications in [specs/](specs/) ar
 1. **Specs lead implementation.** Every new capability or behavior change is written into its owning spec as an `open` requirement with testable acceptance criteria _before_ implementation begins.
 2. **Requirements and as-built details stay separate.** Normative requirements (what/why and acceptance criteria) live in `## 2. Requirements`. Implementation details (endpoints, schemas, file paths, known limitations) live in `## 5. As-built reference`. Never blur a planned requirement into the as-built reference, and never pretend an unverified implementation is verified.
 3. **Every requirement has a stable ID.** IDs are never renumbered or reused after a requirement is retired or superseded.
-4. **Commits reference requirement IDs.** Implementation and test commits cite the requirement ID(s) they implement or verify (for example, `Implements PI-015, BA-011` or `Verifies SKU-011`).
+4. **Commits reference requirement IDs.** Implementation and test commits cite the requirement ID(s) they implement or verify (for example, `Implements BC-002` or `Verifies BC-007`).
 5. **QA maps to acceptance criteria.** Automated tests and manual QA passes verify requirements against their written acceptance criteria. A requirement moves to `verified` only when every acceptance criterion has passing test or recorded QA evidence.
 6. **Specs update in the same commit as behavior changes.** Changing code behavior without updating the owning spec (and [FORK_MODULES.md](FORK_MODULES.md) / [FORK_DIVERGENCE.md](FORK_DIVERGENCE.md) where applicable) leaves the change incomplete.
 
@@ -25,7 +25,9 @@ Each feature spec owns a short uppercase prefix followed by a three-digit zero-p
 | `BA-###`  | [specs/bulk-item-add.md](specs/bulk-item-add.md)         | Bulk item intake grid and internal identifiers                 |
 | `HSN-###` | [specs/hsn-gst.md](specs/hsn-gst.md)                     | Offline HSN/SAC directory and conservative GST suggestions     |
 
-When a requirement spans two user surfaces (for example, a shared behavior in both Purchase Intake and Bulk Item Add), mint an ID in each affected spec and cross-reference them so each spec remains self-contained for review and QA.
+Further prefixes are minted in this table as new feature specs land.
+
+When a requirement spans two user surfaces, mint an ID in each affected spec and cross-reference them so each spec remains self-contained for review and QA.
 
 ## 3. Requirement status lifecycle
 
@@ -86,7 +88,7 @@ GitHub issue → spec update → USER CONFIRMS SPEC → implement → manual ver
 2. **Create the issue branch** from `feature/posnic-customization`, named `issue/<number>-<short-slug>`.
 3. **The spec update lands first, in its own commit.** The issue branch's first commit adds or updates the requirement in the owning spec (status `open`, acceptance criteria, non-goals where relevant) — before any implementation code exists.
 4. **Confirm the spec with the user before implementing.** The agent pauses and asks the user whether the written spec matches the requirement. Implementation starts only after confirmation. Corrections amend the spec commit; they are normal and cheap at this stage.
-5. **Implement** against the confirmed spec, referencing the requirement ID and the issue (for example `Implements PI-015, BA-011 (#13)`) in commit messages.
+5. **Implement** against the confirmed spec, referencing the requirement ID and the issue (for example `Implements BC-002 (#20)`) in commit messages.
 6. **Manual verification** of the changed flows in a real browser — not only automated tests — with the evidence recorded in the spec's Verification field.
 7. **Open the PR into `feature/posnic-customization`.** PRs merge sequentially: one issue branch merges, the customization branch is regression-checked, then the next PR goes in. Parallel PRs that both touch shared machinery (language packs, universal search registration) are reconciled at merge time, never by weakening either change.
 8. **PR review** checks the port against its spec's acceptance criteria and the divergence registry. Merge closes the issue automatically (use `Closes #<n>` in the PR body).
