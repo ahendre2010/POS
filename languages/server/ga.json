@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Ní féidir le do ról admhálacha earraí a athrú.",
   "That item was not found in this branch.": "Ní bhfuarthas an mhír sin sa bhrainse seo.",
   "A row key can appear only once in one identifier generation call.": "Ní féidir eochair ró a thaispeáint ach uair amháin i nglao giniúna aitheantóra amháin.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Teastaíonn eochair ró agus barrachód cineálta nó sku do gach iarratas aitheantóra."
+  "Each identifier request needs a row key and kind barcode or sku.": "Teastaíonn eochair ró agus barrachód cineálta nó sku do gach iarratas aitheantóra.",
+  "Another installation is already in progress on this server. ": "Tá suiteáil eile ar siúl ar an bhfreastalaí seo cheana féin. ",
+  "Setup credentials are only available on this machine before setup completes": "Níl dintiúir an tsocraithe ar fáil ar an meaisín seo ach amháin sula gcuirtear an socrú i gcrích",
+  "Setup is already complete on this server. Sign in instead.": "Tá an socrú críochnaithe ar an bhfreastalaí seo cheana féin. Sínigh isteach ina ionad sin.",
+  "The SKU schemes could not be saved: ": "Níorbh fhéidir na scéimeanna SKU a shábháil: ",
+  "The catalog could not be seeded: ": "Níorbh fhéidir an catalóg a shíolrú: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Cruthaíodh an siopa ach níorbh fhéidir a bhrainse a léamh ar ais; tá an socrú neamhiomlán.",
+  "This setup was already completed.": "Cuireadh an socrú seo i gcrích cheana féin.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Tá cuntais úsáideora ann ach tá brainse an tsiopa in easnamh; ní féidir an socrú a atosú. ",
+  "Your shop is ready.": "Tá do shiopa réidh."
 }

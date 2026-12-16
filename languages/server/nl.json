@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Uw rol kan geen goederenontvangsten wijzigen.",
   "That item was not found in this branch.": "Dat item is niet gevonden in dit filiaal.",
   "A row key can appear only once in one identifier generation call.": "Een rijsleutel kan slechts één keer voorkomen tijdens één oproep voor het genereren van identificatiegegevens.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Voor elk identificatieverzoek is een rijsleutel en een soort streepjescode of SKU nodig."
+  "Each identifier request needs a row key and kind barcode or sku.": "Voor elk identificatieverzoek is een rijsleutel en een soort streepjescode of SKU nodig.",
+  "Another installation is already in progress on this server. ": "Er wordt al een andere installatie uitgevoerd op deze server. ",
+  "Setup credentials are only available on this machine before setup completes": "Instelgegevens zijn alleen beschikbaar op deze machine voordat de installatie is voltooid",
+  "Setup is already complete on this server. Sign in instead.": "De installatie is al voltooid op deze server. Meld u in plaats daarvan aan.",
+  "The SKU schemes could not be saved: ": "De SKU-schema's konden niet worden opgeslagen: ",
+  "The catalog could not be seeded: ": "De catalogus kon niet worden gezaaid: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "De winkel is ontstaan ​​maar het filiaal is niet meer terug te lezen; installatie is onvolledig.",
+  "This setup was already completed.": "Deze installatie is al voltooid.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Er bestaan ​​gebruikersaccounts, maar de winkeltak ontbreekt; installatie kan niet worden hervat. ",
+  "Your shop is ready.": "Je winkel is klaar."
 }

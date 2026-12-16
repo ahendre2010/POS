@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "That item was not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಆ ಐಟಂ ಕಂಡುಬಂದಿಲ್ಲ.",
   "A row key can appear only once in one identifier generation call.": "ಒಂದು ಐಡೆಂಟಿಫೈಯರ್ ಪೀಳಿಗೆಯ ಕರೆಯಲ್ಲಿ ಒಂದು ಸಾಲಿನ ಕೀ ಒಮ್ಮೆ ಮಾತ್ರ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
-  "Each identifier request needs a row key and kind barcode or sku.": "ಪ್ರತಿ ಐಡೆಂಟಿಫಯರ್ ವಿನಂತಿಗೆ ಸಾಲು ಕೀ ಮತ್ತು ರೀತಿಯ ಬಾರ್‌ಕೋಡ್ ಅಥವಾ sku ಅಗತ್ಯವಿದೆ."
+  "Each identifier request needs a row key and kind barcode or sku.": "ಪ್ರತಿ ಐಡೆಂಟಿಫಯರ್ ವಿನಂತಿಗೆ ಸಾಲು ಕೀ ಮತ್ತು ರೀತಿಯ ಬಾರ್‌ಕೋಡ್ ಅಥವಾ sku ಅಗತ್ಯವಿದೆ.",
+  "Another installation is already in progress on this server. ": "ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಮತ್ತೊಂದು ಸ್ಥಾಪನೆಯು ಪ್ರಗತಿಯಲ್ಲಿದೆ. ",
+  "Setup credentials are only available on this machine before setup completes": "ಸೆಟಪ್ ಪೂರ್ಣಗೊಳ್ಳುವ ಮೊದಲು ಈ ಯಂತ್ರದಲ್ಲಿ ಮಾತ್ರ ಸೆಟಪ್ ರುಜುವಾತುಗಳು ಲಭ್ಯವಿರುತ್ತವೆ",
+  "Setup is already complete on this server. Sign in instead.": "ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಸೆಟಪ್ ಈಗಾಗಲೇ ಪೂರ್ಣಗೊಂಡಿದೆ. ಬದಲಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+  "The SKU schemes could not be saved: ": "SKU ಯೋಜನೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ: ",
+  "The catalog could not be seeded: ": "ಕ್ಯಾಟಲಾಗ್ ಅನ್ನು ಸೀಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "ಅಂಗಡಿಯನ್ನು ರಚಿಸಲಾಗಿದೆ ಆದರೆ ಅದರ ಶಾಖೆಯನ್ನು ಮತ್ತೆ ಓದಲಾಗಲಿಲ್ಲ; ಸೆಟಪ್ ಅಪೂರ್ಣವಾಗಿದೆ.",
+  "This setup was already completed.": "ಈ ಸೆಟಪ್ ಈಗಾಗಲೇ ಪೂರ್ಣಗೊಂಡಿದೆ.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "ಬಳಕೆದಾರ ಖಾತೆಗಳು ಅಸ್ತಿತ್ವದಲ್ಲಿವೆ ಆದರೆ ಅಂಗಡಿ ಶಾಖೆ ಕಾಣೆಯಾಗಿದೆ; ಸೆಟಪ್ ಪುನರಾರಂಭಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ",
+  "Your shop is ready.": "ನಿಮ್ಮ ಅಂಗಡಿ ಸಿದ್ಧವಾಗಿದೆ."
 }

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Roolisi ei voi muuttaa tavarakuittauksia.",
   "That item was not found in this branch.": "Tätä tuotetta ei löytynyt tästä haarasta.",
   "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Jokainen tunnistepyyntö vaatii riviavaimen ja tyyppisen viivakoodin tai SKU:n."
+  "Each identifier request needs a row key and kind barcode or sku.": "Jokainen tunnistepyyntö vaatii riviavaimen ja tyyppisen viivakoodin tai SKU:n.",
+  "Another installation is already in progress on this server. ": "Toinen asennus on jo käynnissä tälle palvelimelle. ",
+  "Setup credentials are only available on this machine before setup completes": "Asennustunnukset ovat saatavilla vain tällä koneella ennen kuin asennus on valmis",
+  "Setup is already complete on this server. Sign in instead.": "Asennus on jo valmis tällä palvelimella. Kirjaudu sen sijaan sisään.",
+  "The SKU schemes could not be saved: ": "SKU-malleja ei voitu tallentaa: ",
+  "The catalog could not be seeded: ": "Luetteloa ei voitu sieventää: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Kauppa perustettiin, mutta sen haaraa ei voitu lukea takaisin; asennus on kesken.",
+  "This setup was already completed.": "Tämä asennus oli jo valmis.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Käyttäjätilit ovat olemassa, mutta myymäläkonttori puuttuu; asennusta ei voi jatkaa. ",
+  "Your shop is ready.": "Kauppasi on valmis."
 }

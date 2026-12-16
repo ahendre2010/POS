@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "ਤੁਹਾਡੀ ਭੂਮਿਕਾ ਮਾਲ ਰਸੀਦਾਂ ਨੂੰ ਨਹੀਂ ਬਦਲ ਸਕਦੀ।",
   "That item was not found in this branch.": "ਉਹ ਵਸਤੂ ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀ।",
   "A row key can appear only once in one identifier generation call.": "ਇੱਕ ਕਤਾਰ ਕੁੰਜੀ ਇੱਕ ਪਛਾਣਕਰਤਾ ਪੀੜ੍ਹੀ ਕਾਲ ਵਿੱਚ ਸਿਰਫ ਇੱਕ ਵਾਰ ਦਿਖਾਈ ਦੇ ਸਕਦੀ ਹੈ।",
-  "Each identifier request needs a row key and kind barcode or sku.": "ਹਰੇਕ ਪਛਾਣਕਰਤਾ ਬੇਨਤੀ ਨੂੰ ਇੱਕ ਕਤਾਰ ਕੁੰਜੀ ਅਤੇ ਕਿਸਮ ਦੇ ਬਾਰਕੋਡ ਜਾਂ sku ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।"
+  "Each identifier request needs a row key and kind barcode or sku.": "ਹਰੇਕ ਪਛਾਣਕਰਤਾ ਬੇਨਤੀ ਨੂੰ ਇੱਕ ਕਤਾਰ ਕੁੰਜੀ ਅਤੇ ਕਿਸਮ ਦੇ ਬਾਰਕੋਡ ਜਾਂ sku ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।",
+  "Another installation is already in progress on this server. ": "ਇਸ ਸਰਵਰ 'ਤੇ ਇੱਕ ਹੋਰ ਇੰਸਟਾਲੇਸ਼ਨ ਪਹਿਲਾਂ ਹੀ ਜਾਰੀ ਹੈ। ",
+  "Setup credentials are only available on this machine before setup completes": "ਸੈੱਟਅੱਪ ਕ੍ਰੇਡੈਂਸ਼ੀਅਲ ਸਿਰਫ਼ ਸੈੱਟਅੱਪ ਪੂਰਾ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਮਸ਼ੀਨ 'ਤੇ ਉਪਲਬਧ ਹਨ",
+  "Setup is already complete on this server. Sign in instead.": "ਇਸ ਸਰਵਰ 'ਤੇ ਸੈੱਟਅੱਪ ਪਹਿਲਾਂ ਹੀ ਪੂਰਾ ਹੋ ਚੁੱਕਾ ਹੈ। ਇਸਦੀ ਬਜਾਏ ਸਾਈਨ ਇਨ ਕਰੋ।",
+  "The SKU schemes could not be saved: ": "SKU ਸਕੀਮਾਂ ਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: ",
+  "The catalog could not be seeded: ": "ਕੈਟਾਲਾਗ ਨੂੰ ਸੀਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "ਦੁਕਾਨ ਤਾਂ ਬਣ ਗਈ ਪਰ ਇਸ ਦੀ ਬਰਾਂਚ ਵਾਪਸ ਨਹੀਂ ਪੜ੍ਹੀ ਜਾ ਸਕੀ; ਸੈੱਟਅੱਪ ਅਧੂਰਾ ਹੈ।",
+  "This setup was already completed.": "ਇਹ ਸੈੱਟਅੱਪ ਪਹਿਲਾਂ ਹੀ ਪੂਰਾ ਹੋ ਚੁੱਕਾ ਸੀ।",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "ਉਪਭੋਗਤਾ ਖਾਤੇ ਮੌਜੂਦ ਹਨ ਪਰ ਦੁਕਾਨ ਦੀ ਸ਼ਾਖਾ ਗਾਇਬ ਹੈ; ਸੈੱਟਅੱਪ ਮੁੜ-ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕਦਾ। ",
+  "Your shop is ready.": "ਤੁਹਾਡੀ ਦੁਕਾਨ ਤਿਆਰ ਹੈ।"
 }

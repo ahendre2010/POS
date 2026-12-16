@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Rolul dumneavoastră nu poate schimba intrarea mărfurilor.",
   "That item was not found in this branch.": "Acest articol nu a fost găsit în această ramură.",
   "A row key can appear only once in one identifier generation call.": "O cheie de rând poate apărea o singură dată într-un apel de generare a identificatorului.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Fiecare solicitare de identificare are nevoie de o cheie de rând și un cod de bare sau un cod de tip tip."
+  "Each identifier request needs a row key and kind barcode or sku.": "Fiecare solicitare de identificare are nevoie de o cheie de rând și un cod de bare sau un cod de tip tip.",
+  "Another installation is already in progress on this server. ": "O altă instalare este deja în curs de desfășurare pe acest server. ",
+  "Setup credentials are only available on this machine before setup completes": "Acreditările de configurare sunt disponibile numai pe această mașină înainte de finalizarea configurării",
+  "Setup is already complete on this server. Sign in instead.": "Configurarea este deja finalizată pe acest server. Conectați-vă în schimb.",
+  "The SKU schemes could not be saved: ": "Schemele SKU nu au putut fi salvate: ",
+  "The catalog could not be seeded: ": "Catalogul nu a putut fi însămânțat: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Magazinul a fost creat, dar filiala sa nu a putut fi citită înapoi; configurarea este incompletă.",
+  "This setup was already completed.": "Această configurare a fost deja finalizată.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Conturi de utilizator există, dar filiala magazinului lipsește; configurarea nu poate fi reluată. ",
+  "Your shop is ready.": "Magazinul tău este gata."
 }

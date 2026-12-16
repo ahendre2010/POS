@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Jukumu lako haliwezi kubadilisha risiti za bidhaa.",
   "That item was not found in this branch.": "Kipengee hicho hakikupatikana katika tawi hili.",
   "A row key can appear only once in one identifier generation call.": "Ufunguo wa safu mlalo unaweza kuonekana mara moja tu katika simu moja ya kuzalisha kitambulisho.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Kila ombi la kitambulisho linahitaji ufunguo wa safu mlalo na aina ya msimbopau au sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Kila ombi la kitambulisho linahitaji ufunguo wa safu mlalo na aina ya msimbopau au sku.",
+  "Another installation is already in progress on this server. ": "Usakinishaji mwingine tayari unaendelea kwenye seva hii. ",
+  "Setup credentials are only available on this machine before setup completes": "Kitambulisho cha usanidi kinapatikana kwenye mashine hii pekee kabla ya kukamilisha usanidi",
+  "Setup is already complete on this server. Sign in instead.": "Usanidi tayari umekamilika kwenye seva hii. Ingia badala yake.",
+  "The SKU schemes could not be saved: ": "Mipango ya SKU haikuweza kuhifadhiwa: ",
+  "The catalog could not be seeded: ": "Katalogi haikuweza kuorodheshwa: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Duka liliundwa lakini tawi lake halikuweza kusomeka tena; usanidi haujakamilika.",
+  "This setup was already completed.": "Usanidi huu ulikuwa tayari umekamilika.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Akaunti za watumiaji zipo lakini tawi la duka halipo; usanidi hauwezi kuendelea. ",
+  "Your shop is ready.": "Duka lako liko tayari."
 }

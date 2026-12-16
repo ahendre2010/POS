@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "บทบาทของคุณไม่สามารถเปลี่ยนการรับสินค้าได้",
   "That item was not found in this branch.": "ไม่พบรายการนั้นในสาขานี้",
   "A row key can appear only once in one identifier generation call.": "คีย์แถวสามารถปรากฏได้เพียงครั้งเดียวในการเรียกการสร้างตัวระบุครั้งเดียว",
-  "Each identifier request needs a row key and kind barcode or sku.": "คำขอตัวระบุแต่ละรายการจำเป็นต้องมีคีย์แถวและบาร์โค้ดหรือ SKU"
+  "Each identifier request needs a row key and kind barcode or sku.": "คำขอตัวระบุแต่ละรายการจำเป็นต้องมีคีย์แถวและบาร์โค้ดหรือ SKU",
+  "Another installation is already in progress on this server. ": "กำลังดำเนินการติดตั้งอื่นบนเซิร์ฟเวอร์นี้แล้ว ",
+  "Setup credentials are only available on this machine before setup completes": "ข้อมูลรับรองการตั้งค่ามีเฉพาะในเครื่องนี้ก่อนที่การตั้งค่าจะเสร็จสิ้น",
+  "Setup is already complete on this server. Sign in instead.": "การตั้งค่าเสร็จสมบูรณ์แล้วบนเซิร์ฟเวอร์นี้ ลงชื่อเข้าใช้แทน",
+  "The SKU schemes could not be saved: ": "ไม่สามารถบันทึกโครงร่าง SKU ได้: ",
+  "The catalog could not be seeded: ": "ไม่สามารถเริ่มต้นแค็ตตาล็อกได้: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "ร้านค้าถูกสร้างขึ้นแต่ไม่สามารถอ่านสาขากลับได้ การตั้งค่าไม่สมบูรณ์",
+  "This setup was already completed.": "การตั้งค่านี้เสร็จสมบูรณ์แล้ว",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "มีบัญชีผู้ใช้อยู่แต่สาขาร้านค้าหายไป การตั้งค่าไม่สามารถดำเนินการต่อได้ ",
+  "Your shop is ready.": "ร้านค้าของคุณพร้อมแล้ว"
 }

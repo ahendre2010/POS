@@ -7,7 +7,7 @@ This document is the inventory of upstream files modified by the posnic-customiz
 - Upstream base: posnic release `a59ade053` (the commit `feature/posnic-customization` starts from).
 - Inventory command: `git diff --name-status a59ade053..HEAD`, filtered to status `M`.
 - Files newly added by the fork (services, controllers, route modules, tests, this document and the other fork docs) are not listed because they do not create upstream rebase conflicts.
-- The business-catalog and sku-schemes/internal-identifiers slices have landed; later port PRs append their own entries here in the same commit that touches the upstream file.
+- The business-catalog, sku-schemes/internal-identifiers and startup-wizard slices have landed; later port PRs append their own entries here in the same commit that touches the upstream file.
 - `frontend/public` is ignored upstream and has zero tracked files on this branch, matching upstream exactly; no hashed build artifact is part of the divergence.
 
 A one-line reason is intentionally terse. It answers "why does the fork need to touch this upstream file?", not the whole design; feature documentation and tests carry the detail.
@@ -45,6 +45,24 @@ Business-default SKU templates, explicit overrides, installation-local sequence 
 - `frontend/static/script/js/modules/js/item-settings-report.js` — Add settings behavior for consent persistence, live blank/compression examples, business-default and subcategory/item-type override management, and explicit repair.
 - `frontend/static/script/js/core/command-palette.js` — Index eligible settings action buttons and reveal nested Inventory Settings tabs so the new identifier/SKU controls are discoverable at their exact controls.
 - `languages/_english.json`, shipped frontend language packs and server language packs — Add the SKU scheme, consent, repair and validation wording keys.
+- `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
+
+
+## First-run setup wizard
+
+Self-hosted first run: status discovery, idempotent wizard submission, catalog seeding, business-level SKU scheme setup and loopback-only bootstrap handling. Specification: [specs/startup-wizard.md](specs/startup-wizard.md) (`SW-###`).
+
+- `api/src/controllers/install.controller.js` — Add pre-setup status/catalog/bootstrap endpoints and orchestrate the idempotent first-run wizard install.
+- `api/src/middleware/install.validation.js` — Map wizard-shaped shop/admin input onto the existing install contract and validate wizard-only fields (setup id, categories, SKU templates, print design, GSTIN shape).
+- `api/src/repositories/install.repository.js` — Add user counting, first-branch lookup, the setup_submissions idempotency ledger and the atomic install_state lease.
+- `api/src/routes/install.routes.js` — Expose the bounded pre-setup status/catalog/bootstrap routes and the protected wizard POST.
+- `api/src/services/install.service.js` — Serialize concurrent first-run installs through the install_state lease and tolerate absent optional country/state values instead of throwing while normalizing installation input.
+- `frontend/login.html` — Offer setup.html only when install/status says no user exists, and prefill the wizard-created username.
+- `frontend/modals/feature_intro.html` and `frontend/static/script/js/modules/js/settings.js` — Make sample data in the first-run welcome a strict opt-in: nothing preselected, and close/skip/install paths install nothing unless chosen.
+- `frontend/pages_html_map.json` and `frontend/pages_css_js_map.json` — Register setup.html and its script/style bundle in the frontend build maps.
+- `api/src/sync/collections.json` — Classify `setup_submissions` and `install_state` as installation-local bookkeeping.
+- `tests/public-routes.test.js` — Document and allowlist the three intentionally unauthenticated pre-setup install routes.
+- `languages/_english.json` and the shipped language packs — Add the wizard wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
 
 ## Commit-hygiene rules going forward

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Ir-rwol tiegħek ma jistax ibiddel l-irċevuti tal-merkanzija.",
   "That item was not found in this branch.": "Dak l-oġġett ma nstabx f'din il-fergħa.",
   "A row key can appear only once in one identifier generation call.": "Ċavetta ta' ringiela tista' tidher darba biss f'sejħa waħda ta' ġenerazzjoni ta' identifikatur.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Kull talba ta' identifikatur teħtieġ ċavetta ta' ringiela u barcode jew sku tat-tip."
+  "Each identifier request needs a row key and kind barcode or sku.": "Kull talba ta' identifikatur teħtieġ ċavetta ta' ringiela u barcode jew sku tat-tip.",
+  "Another installation is already in progress on this server. ": "Installazzjoni oħra diġà għaddejja fuq dan is-server. ",
+  "Setup credentials are only available on this machine before setup completes": "Il-kredenzjali tas-setup huma disponibbli biss fuq din il-magna qabel ma titlesta s-setup",
+  "Setup is already complete on this server. Sign in instead.": "Is-setup diġà tlesta fuq dan is-server. Idħol minflok.",
+  "The SKU schemes could not be saved: ": "L-iskemi SKU ma setgħux jiġu salvati: ",
+  "The catalog could not be seeded: ": "Il-katalgu ma setax jiġi żerriegħa: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Il-ħanut inħoloq iżda l-fergħa tiegħu ma setgħetx tinqara lura; is-setup mhix kompluta.",
+  "This setup was already completed.": "Din is-setup kienet diġà tlestiet.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Kontijiet tal-utenti jeżistu iżda l-fergħa tal-ħanut hija nieqsa; setup ma jistax jerġa' jibda. ",
+  "Your shop is ready.": "Il-ħanut tiegħek lest."
 }

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "نقش شما نمی تواند رسید کالا را تغییر دهد.",
   "That item was not found in this branch.": "آن مورد در این شعبه یافت نشد.",
   "A row key can appear only once in one identifier generation call.": "یک کلید ردیف فقط یک بار در یک تماس تولید شناسه ظاهر می شود.",
-  "Each identifier request needs a row key and kind barcode or sku.": "هر درخواست شناسه به یک کلید ردیف و بارکد نوع یا sku نیاز دارد."
+  "Each identifier request needs a row key and kind barcode or sku.": "هر درخواست شناسه به یک کلید ردیف و بارکد نوع یا sku نیاز دارد.",
+  "Another installation is already in progress on this server. ": "نصب دیگری در حال حاضر در این سرور در حال انجام است. ",
+  "Setup credentials are only available on this machine before setup completes": "اعتبار راه‌اندازی فقط قبل از تکمیل راه‌اندازی در این دستگاه موجود است",
+  "Setup is already complete on this server. Sign in instead.": "راه اندازی در حال حاضر در این سرور کامل شده است. به جای آن وارد سیستم شوید.",
+  "The SKU schemes could not be saved: ": "طرح های SKU را نمی توان ذخیره کرد: ",
+  "The catalog could not be seeded: ": "کاتالوگ را نمی توان بذر کرد: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "مغازه ایجاد شد اما شعبه آن قابل خواندن نبود. راه اندازی ناقص است",
+  "This setup was already completed.": "این تنظیم قبلاً تکمیل شده بود.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "حساب های کاربری وجود دارد اما شعبه فروشگاه وجود ندارد. راه اندازی نمی تواند از سر گرفته شود. ",
+  "Your shop is ready.": "مغازه شما آماده است"
 }

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Hlutverk þitt getur ekki breytt vörumóttöku.",
   "That item was not found in this branch.": "Sá hlutur fannst ekki í þessu útibúi.",
   "A row key can appear only once in one identifier generation call.": "Línulykill getur aðeins birst einu sinni í einu símtali auðkennisframleiðslu.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Hver auðkennisbeiðni þarf línulykil og tegund strikamerkis eða sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Hver auðkennisbeiðni þarf línulykil og tegund strikamerkis eða sku.",
+  "Another installation is already in progress on this server. ": "Önnur uppsetning er þegar í gangi á þessum þjóni. ",
+  "Setup credentials are only available on this machine before setup completes": "Uppsetningarskilríki eru aðeins fáanleg á þessari vél áður en uppsetningu lýkur",
+  "Setup is already complete on this server. Sign in instead.": "Uppsetningu er þegar lokið á þessum þjóni. Skráðu þig inn í staðinn.",
+  "The SKU schemes could not be saved: ": "Ekki var hægt að vista SKU kerfin: ",
+  "The catalog could not be seeded: ": "Ekki var hægt að sjá vörulistanum: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Verslunin varð til en útibú hennar var ekki hægt að lesa aftur; uppsetningu er ófullnægjandi.",
+  "This setup was already completed.": "Þessari uppsetningu var þegar lokið.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Notendareikningar eru til en útibúið vantar; uppsetning getur ekki haldið áfram. ",
+  "Your shop is ready.": "Verslunin þín er tilbúin."
 }

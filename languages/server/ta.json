@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "உங்கள் பங்கு பொருட்கள் ரசீதுகளை மாற்ற முடியாது.",
   "That item was not found in this branch.": "இந்தக் கிளையில் அந்தப் பொருள் கிடைக்கவில்லை.",
   "A row key can appear only once in one identifier generation call.": "ஒரு அடையாளங்காட்டி தலைமுறை அழைப்பில் ஒரு முறை மட்டுமே வரிசை விசை தோன்றும்.",
-  "Each identifier request needs a row key and kind barcode or sku.": "ஒவ்வொரு அடையாளங்காட்டி கோரிக்கைக்கும் ஒரு வரிசை விசை மற்றும் வகையான பார்கோடு அல்லது sku தேவை."
+  "Each identifier request needs a row key and kind barcode or sku.": "ஒவ்வொரு அடையாளங்காட்டி கோரிக்கைக்கும் ஒரு வரிசை விசை மற்றும் வகையான பார்கோடு அல்லது sku தேவை.",
+  "Another installation is already in progress on this server. ": "இந்த சர்வரில் ஏற்கனவே மற்றொரு நிறுவல் செயலில் உள்ளது. ",
+  "Setup credentials are only available on this machine before setup completes": "அமைவு முடிவதற்குள் இந்த கணினியில் மட்டுமே அமைவுச் சான்றுகள் கிடைக்கும்",
+  "Setup is already complete on this server. Sign in instead.": "இந்த சர்வரில் ஏற்கனவே அமைவு முடிந்தது. அதற்கு பதிலாக உள்நுழையவும்.",
+  "The SKU schemes could not be saved: ": "SKU திட்டங்களைச் சேமிக்க முடியவில்லை: ",
+  "The catalog could not be seeded: ": "பட்டியலை விதைக்க முடியவில்லை: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "கடை உருவாக்கப்பட்டது ஆனால் அதன் கிளையை மீண்டும் படிக்க முடியவில்லை; அமைப்பு முழுமையடையவில்லை.",
+  "This setup was already completed.": "இந்த அமைப்பு ஏற்கனவே முடிந்தது.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "பயனர் கணக்குகள் உள்ளன ஆனால் கடை கிளை இல்லை; அமைப்பை மீண்டும் தொடங்க முடியாது. ",
+  "Your shop is ready.": "உங்கள் கடை தயாராக உள்ளது."
 }

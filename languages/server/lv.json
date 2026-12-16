@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Jūsu loma nevar mainīt preču kvītis.",
   "That item was not found in this branch.": "Šī prece netika atrasta šajā filiālē.",
   "A row key can appear only once in one identifier generation call.": "Rindas taustiņš var parādīties tikai vienu reizi vienā identifikatora ģenerēšanas izsaukumā.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Katram identifikatora pieprasījumam ir nepieciešama rindas atslēga un veida svītrkods vai SKU."
+  "Each identifier request needs a row key and kind barcode or sku.": "Katram identifikatora pieprasījumam ir nepieciešama rindas atslēga un veida svītrkods vai SKU.",
+  "Another installation is already in progress on this server. ": "Šajā serverī jau notiek cita instalēšana. ",
+  "Setup credentials are only available on this machine before setup completes": "Iestatīšanas akreditācijas dati šajā ierīcē ir pieejami tikai pirms iestatīšanas pabeigšanas",
+  "Setup is already complete on this server. Sign in instead.": "Iestatīšana šajā serverī jau ir pabeigta. Tā vietā pierakstieties.",
+  "The SKU schemes could not be saved: ": "SKU shēmas nevarēja saglabāt: ",
+  "The catalog could not be seeded: ": "Katalogu nevarēja ievietot: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Veikals tika izveidots, bet tā filiāli nevarēja nolasīt atpakaļ; iestatīšana ir nepilnīga.",
+  "This setup was already completed.": "Šī iestatīšana jau ir pabeigta.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Lietotāju konti pastāv, bet nav veikala filiāles; iestatīšanu nevar atsākt. ",
+  "Your shop is ready.": "Jūsu veikals ir gatavs."
 }

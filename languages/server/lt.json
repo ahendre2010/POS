@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Jūsų vaidmuo negali pakeisti prekių kvitų.",
   "That item was not found in this branch.": "Šios prekės šiame skyriuje nerasta.",
   "A row key can appear only once in one identifier generation call.": "A row key can appear only once in one identifier generation call.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Each identifier request needs a row key and kind barcode or sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Each identifier request needs a row key and kind barcode or sku.",
+  "Another installation is already in progress on this server. ": "Šiame serveryje jau vykdomas kitas diegimas. ",
+  "Setup credentials are only available on this machine before setup completes": "Sąrankos kredencialai pasiekiami tik šiame įrenginyje prieš baigiant sąranką",
+  "Setup is already complete on this server. Sign in instead.": "Šiame serveryje sąranka jau baigta. Vietoj to prisijunkite.",
+  "The SKU schemes could not be saved: ": "SKU schemų nepavyko išsaugoti: ",
+  "The catalog could not be seeded: ": "Katalogo nepavyko pateikti: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Parduotuvė buvo sukurta, bet jos filialo nepavyko perskaityti; sąranka nebaigta.",
+  "This setup was already completed.": "Ši sąranka jau buvo baigta.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Vartotojų paskyros yra, bet nėra parduotuvės filialo; sąranka negali būti atnaujinta. ",
+  "Your shop is ready.": "Jūsų parduotuvė paruošta."
 }

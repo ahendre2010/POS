@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Hindi mababago ng iyong tungkulin ang mga resibo ng mga kalakal.",
   "That item was not found in this branch.": "Hindi nakita ang item na iyon sa branch na ito.",
   "A row key can appear only once in one identifier generation call.": "Ang isang row key ay maaaring lumabas nang isang beses lamang sa isang identifier generation call.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Ang bawat kahilingan ng identifier ay nangangailangan ng row key at uri ng barcode o sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Ang bawat kahilingan ng identifier ay nangangailangan ng row key at uri ng barcode o sku.",
+  "Another installation is already in progress on this server. ": "Ang isa pang pag-install ay isinasagawa na sa server na ito. ",
+  "Setup credentials are only available on this machine before setup completes": "Available lang ang mga kredensyal sa pag-setup sa machine na ito bago makumpleto ang pag-setup",
+  "Setup is already complete on this server. Sign in instead.": "Kumpleto na ang pag-setup sa server na ito. Mag-sign in na lang.",
+  "The SKU schemes could not be saved: ": "Hindi ma-save ang mga scheme ng SKU: ",
+  "The catalog could not be seeded: ": "Hindi ma-seed ang catalog: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Ang tindahan ay nilikha ngunit ang sangay nito ay hindi mababasa pabalik; hindi kumpleto ang setup.",
+  "This setup was already completed.": "Nakumpleto na ang setup na ito.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Umiiral ang mga user account ngunit nawawala ang sangay ng tindahan; hindi maipagpatuloy ang pag-setup. ",
+  "Your shop is ready.": "Handa na ang iyong tindahan."
 }

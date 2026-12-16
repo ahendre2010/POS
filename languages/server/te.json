@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "మీ పాత్ర వస్తువుల రసీదులను మార్చదు.",
   "That item was not found in this branch.": "ఈ శాఖలో ఆ అంశం కనుగొనబడలేదు.",
   "A row key can appear only once in one identifier generation call.": "ఒక ఐడెంటిఫైయర్ జనరేషన్ కాల్‌లో అడ్డు వరుస కీ ఒక్కసారి మాత్రమే కనిపిస్తుంది.",
-  "Each identifier request needs a row key and kind barcode or sku.": "ప్రతి ఐడెంటిఫైయర్ అభ్యర్థనకు అడ్డు వరుస కీ మరియు రకమైన బార్‌కోడ్ లేదా sku అవసరం."
+  "Each identifier request needs a row key and kind barcode or sku.": "ప్రతి ఐడెంటిఫైయర్ అభ్యర్థనకు అడ్డు వరుస కీ మరియు రకమైన బార్‌కోడ్ లేదా sku అవసరం.",
+  "Another installation is already in progress on this server. ": "ఈ సర్వర్‌లో ఇప్పటికే మరొక ఇన్‌స్టాలేషన్ ప్రోగ్రెస్‌లో ఉంది. ",
+  "Setup credentials are only available on this machine before setup completes": "సెటప్ పూర్తయ్యేలోపు ఈ మెషీన్‌లో సెటప్ ఆధారాలు మాత్రమే అందుబాటులో ఉంటాయి",
+  "Setup is already complete on this server. Sign in instead.": "ఈ సర్వర్‌లో సెటప్ ఇప్పటికే పూర్తయింది. బదులుగా సైన్ ఇన్ చేయండి.",
+  "The SKU schemes could not be saved: ": "SKU పథకాలు సేవ్ చేయబడలేదు: ",
+  "The catalog could not be seeded: ": "కేటలాగ్‌ను సీడ్ చేయడం సాధ్యపడలేదు: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "దుకాణం సృష్టించబడింది కానీ దాని శాఖ తిరిగి చదవబడలేదు; సెటప్ అసంపూర్తిగా ఉంది.",
+  "This setup was already completed.": "ఈ సెటప్ ఇప్పటికే పూర్తయింది.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "వినియోగదారు ఖాతాలు ఉన్నాయి కానీ దుకాణ శాఖ లేదు; సెటప్ పునఃప్రారంభించబడదు. ",
+  "Your shop is ready.": "మీ దుకాణం సిద్ధంగా ఉంది."
 }

@@ -323,13 +323,39 @@ test('the welcome is a step-by-step assistant, not one crowded settings wall', (
     assert.match(cssCode, /\.first-run-step\.is-active\s*\{\s*display: block;/);
 });
 
-test('sample data is selected by default and starts in the background on Next', () => {
-    assert.match(modalCode, /id="fi_module_demo_data_enable"[\s\S]{0,90}checked/);
+test('sample data is a strict opt-in - clean start by default, close or skip installs nothing', () => {
+    /*
+     * QA round-5 finding: the old logic preselected the samples and a shop
+     * that simply closed the welcome got thirty demo products in its real
+     * inventory. The fixed contract is: nothing sample-related is
+     * preselected, and only an explicit opt-in ever installs anything.
+     */
+    const input = modalCode.match(/<input type="checkbox" class="feature-intro-toggle" id="fi_module_demo_data_enable"[\s\S]{0,150}?\/?>/);
+    assert.ok(input, 'the sample-data switch markup exists');
+    assert.ok(!/\bchecked\b/.test(input[0]), 'the shipped markup never preselects sample data');
+    /* Rendering prechecks only on an explicit true - a shop that already
+       asked for samples. Absent, false and every other value start clean. */
+    assert.match(settingsCode, /module_demo_data_enable === true \|\| blob\.module_demo_data_enable === 'true'/);
+    assert.ok(!/module_demo_data_enable === false \|\| blob\.module_demo_data_enable === 'false'[\s\S]{0,30}\? true/.test(settingsCode),
+        'the inverted reading that preselected samples is gone');
     assert.match(modalCode, /Use sample data/);
+    /* Next still KICKS OFF the background install - but only when the box
+       is actually checked; the clean path posts nothing. */
     assert.match(settingsCode, /beginIntroDemoInstall: function/);
     assert.match(settingsCode, /if \(index === 0\) \{ PosnicPro\.features\.beginIntroDemoInstall\(\); \}/);
+    const begin = block(settingsCode, 'beginIntroDemoInstall: function', 'showIntroStep:');
+    assert.match(begin, /var selected = \$\('#fi_module_demo_data_enable'\)\.is\(':checked'\)/);
+    assert.match(begin, /if \(!selected\) \{/,
+        'an unchecked box short-circuits before any install');
+    const cleanBranch = begin.slice(begin.indexOf('if (!selected) {'), begin.indexOf('PosnicPro.settings.installIntroSamples'));
+    assert.ok(!/installIntroSamples/.test(cleanBranch), 'the clean path never installs');
+    /* The opt-in install is still the quiet background one inside the
+       welcome, not the old blocking modal. */
     assert.match(settingsCode, /inlineTarget: '#feature_intro_demo_bg_status'/);
     assert.match(settingsCode, /installIntroSamples\(\{/);
+    /* And the decision paths: saving (which close, skip and both save
+       buttons share) installs only on wantedDemo === true. */
+    assert.match(settingsCode, /if \(wantedDemo === true && PosnicPro\.features\._introDemoStarted !== true\) \{/);
 });
 
 test('choosing a clean start arms the sample-data removal path', () => {

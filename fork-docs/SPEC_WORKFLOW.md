@@ -19,6 +19,7 @@ Each feature spec owns a short uppercase prefix followed by a three-digit zero-p
 | --- | --- | --- |
 | `BC-###` | [specs/business-catalog.md](specs/business-catalog.md) | Business catalog taxonomy, seeding, and item types |
 | `SKU-###` | [specs/sku-schemes.md](specs/sku-schemes.md) | SKU schemes and internal identifiers |
+| `SW-###` | [specs/startup-wizard.md](specs/startup-wizard.md) | First-run install wizard and install lock |
 
 Further prefixes are minted in this table as new feature specs land.
 

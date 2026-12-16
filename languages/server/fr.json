@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Votre rôle ne peut pas modifier les entrées de marchandises.",
   "That item was not found in this branch.": "Cet élément n'a pas été trouvé dans cette branche.",
   "A row key can appear only once in one identifier generation call.": "Une clé de ligne ne peut apparaître qu'une seule fois dans un appel de génération d'identifiant.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Chaque demande d'identifiant nécessite une clé de ligne et un type de code-barres ou sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Chaque demande d'identifiant nécessite une clé de ligne et un type de code-barres ou sku.",
+  "Another installation is already in progress on this server. ": "Une autre installation est déjà en cours sur ce serveur. ",
+  "Setup credentials are only available on this machine before setup completes": "Les informations d'identification de configuration ne sont disponibles sur cette machine qu'avant la fin de la configuration.",
+  "Setup is already complete on this server. Sign in instead.": "L'installation est déjà terminée sur ce serveur. Connectez-vous plutôt.",
+  "The SKU schemes could not be saved: ": "Les schémas SKU n'ont pas pu être enregistrés : ",
+  "The catalog could not be seeded: ": "Le catalogue n'a pas pu être généré : ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "La boutique a été créée mais sa succursale n'a pas pu être relue ; la configuration est incomplète.",
+  "This setup was already completed.": "Cette configuration était déjà terminée.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Des comptes utilisateurs existent mais la branche boutique est manquante ; l'installation ne peut pas reprendre. ",
+  "Your shop is ready.": "Votre boutique est prête."
 }

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Vai trò của bạn không thể thay đổi biên lai hàng hóa.",
   "That item was not found in this branch.": "Mục đó không được tìm thấy trong chi nhánh này.",
   "A row key can appear only once in one identifier generation call.": "Khóa hàng chỉ có thể xuất hiện một lần trong một cuộc gọi tạo mã định danh.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Mỗi yêu cầu số nhận dạng cần có khóa hàng và loại mã vạch hoặc sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Mỗi yêu cầu số nhận dạng cần có khóa hàng và loại mã vạch hoặc sku.",
+  "Another installation is already in progress on this server. ": "Một cài đặt khác đang được tiến hành trên máy chủ này. ",
+  "Setup credentials are only available on this machine before setup completes": "Thông tin xác thực thiết lập chỉ khả dụng trên máy này trước khi quá trình thiết lập hoàn tất",
+  "Setup is already complete on this server. Sign in instead.": "Quá trình thiết lập đã hoàn tất trên máy chủ này. Thay vào đó hãy đăng nhập.",
+  "The SKU schemes could not be saved: ": "Không thể lưu các lược đồ SKU: ",
+  "The catalog could not be seeded: ": "Danh mục không thể được gieo hạt: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Cửa hàng đã được tạo ra nhưng chi nhánh của nó không thể đọc lại được; thiết lập chưa đầy đủ.",
+  "This setup was already completed.": "Thiết lập này đã được hoàn thành.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Tài khoản người dùng tồn tại nhưng thiếu chi nhánh cửa hàng; thiết lập không thể tiếp tục. ",
+  "Your shop is ready.": "Cửa hàng của bạn đã sẵn sàng."
 }

@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "Roli juaj nuk mund të ndryshojë faturat e mallrave.",
   "That item was not found in this branch.": "Ky artikull nuk u gjet në këtë degë.",
   "A row key can appear only once in one identifier generation call.": "Një çelës rresht mund të shfaqet vetëm një herë në një thirrje gjenerimi të identifikuesit.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Çdo kërkesë identifikuese ka nevojë për një çelës rreshti dhe një barkod ose sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Çdo kërkesë identifikuese ka nevojë për një çelës rreshti dhe një barkod ose sku.",
+  "Another installation is already in progress on this server. ": "Një instalim tjetër është tashmë në proces në këtë server. ",
+  "Setup credentials are only available on this machine before setup completes": "Kredencialet e konfigurimit disponohen vetëm në këtë makinë përpara se të përfundojë konfigurimi",
+  "Setup is already complete on this server. Sign in instead.": "Konfigurimi ka përfunduar tashmë në këtë server. Identifikohu në vend të kësaj.",
+  "The SKU schemes could not be saved: ": "Skemat SKU nuk mund të ruheshin: ",
+  "The catalog could not be seeded: ": "Katalogu nuk mund të vendoset: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Dyqani u krijua por dega e tij nuk mund të lexohej; konfigurimi është i paplotë.",
+  "This setup was already completed.": "Ky konfigurim ishte përfunduar tashmë.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "Llogaritë e përdoruesve ekzistojnë por dega e dyqanit mungon; konfigurimi nuk mund të rifillojë. ",
+  "Your shop is ready.": "Dyqani juaj është gati."
 }

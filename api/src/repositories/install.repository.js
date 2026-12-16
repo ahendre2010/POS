@@ -33,6 +33,131 @@ class InstallRepository extends BaseModel {
   }
 
   /**
+   * How many user accounts this database holds.
+   *
+   * The first-run wizard's one question: zero means the shop has never been
+   * set up and setup.html may run; anything more means setup is finished and
+   * every setup endpoint refuses. Deliberately separate from
+   * countExistingBranches: a cloud-provisioned shop can have a branch before
+   * its first user signs in, but the wizard is about accounts.
+   *
+   * @returns {Promise<number>}
+   */
+  async countUsers() {
+    const users = await this.getCollection('users');
+    return users.countDocuments({});
+  }
+
+  /**
+   * The first branch of a license, for the wizard's post-install steps
+   * (catalog seeding and print design need the branch the install just made).
+   */
+  async findBranchByLicense(licenseId) {
+    const branches = await this.getCollection('branches');
+    return branches.findOne({ license: licenseId });
+  }
+
+  /**
+   * Idempotency ledger for the first-run wizard.
+   *
+   * A wizard submit carries a client-generated setup_id; the finished result
+   * is recorded here under it. A repeated submit - double-click, retry after
+   * a dropped connection, browser refresh on the finish step - finds the
+   * record and returns the original result instead of installing twice.
+   */
+  async findSetupSubmission(setupId) {
+    const col = await this.getCollection('setup_submissions');
+    return col.findOne({ setup_id: String(setupId) });
+  }
+
+  /**
+   * The atomic install lock.
+   *
+   * Install is a once-ever operation for a database, but the check that
+   * guards it - count the branches, then write - is two separate reads and
+   * a long write in between. Two submits arriving together (a double-clicked
+   * wizard, or the wizard racing a provisioner's /install/add) both read
+   * "empty" and both installed. The lock is a single document in
+   * `install_state` whose _id is a constant; MongoDB's unique _id index
+   * makes the insert itself atomic, so exactly one racer ever acquires it.
+   *
+   * Acquired before processInstallation writes anything and released when
+   * it ends - the permanent protection of an installed shop is the branch
+   * guard, not this document. The lease is for the crash in between: a
+   * process that dies mid-install never releases, and without an expiry
+   * the debris would lock the empty database out of installing forever.
+   * An install takes minutes at most, so a holder older than the lease is
+   * debris and is replaced - atomically, by deleting only the exact
+   * document that was read, so two racers cannot both reclaim it.
+   *
+   * @returns {Promise<{acquired: boolean}>}
+   */
+  async acquireInstallLock(ttlMs = 15 * 60 * 1000) {
+    const col = await this.getCollection('install_state');
+    try {
+      await col.insertOne({ _id: 'install-lock', acquired_at: new Date() });
+      return { acquired: true };
+    } catch (error) {
+      if (!error || error.code !== 11000) throw error;
+      const existing = await col.findOne({ _id: 'install-lock' });
+      if (!existing) return { acquired: false };
+      const age = Date.now() - new Date(existing.acquired_at).getTime();
+      if (!(age > ttlMs)) return { acquired: false };
+      /* Stale: a crashed installer's debris. Reclaim it - but only the exact
+         document read, so a live racer that beat us to the reclaim keeps it. */
+      await col.deleteOne({ _id: 'install-lock', acquired_at: existing.acquired_at });
+      try {
+        await col.insertOne({ _id: 'install-lock', acquired_at: new Date() });
+        return { acquired: true };
+      } catch (retry) {
+        if (retry && retry.code === 11000) return { acquired: false };
+        throw retry;
+      }
+    }
+  }
+
+  async releaseInstallLock() {
+    const col = await this.getCollection('install_state');
+    await col.deleteOne({ _id: 'install-lock' });
+  }
+
+  /**
+   * Any completed wizard submission - the ledger's answer to "did setup
+   * ever finish here?". The first-run wizard's recovery path keys on this:
+   * user accounts without a completed submission are a half-finished
+   * install the wizard must be allowed to resume, not a finished shop it
+   * must refuse.
+   */
+  async hasCompletedSetup() {
+    const col = await this.getCollection('setup_submissions');
+    const doc = await col.findOne({}, { projection: { _id: 1 } });
+    return Boolean(doc);
+  }
+
+  /**
+   * The first branch in the database, whatever license it carries. The
+   * wizard's resume path needs the branch the interrupted install created;
+   * the submit's own register_license is a fresh random id that matches
+   * nothing.
+   */
+  async findFirstBranch() {
+    const branches = await this.getCollection('branches');
+    return branches.findOne({});
+  }
+
+  async recordSetupSubmission(setupId, record) {
+    const col = await this.getCollection('setup_submissions');
+    await col.createIndex({ setup_id: 1 }, { unique: true });
+    try {
+      await col.insertOne({ setup_id: String(setupId), created_date: new Date(), ...record });
+      return { inserted: true };
+    } catch (error) {
+      if (error && error.code === 11000) return { inserted: false };
+      throw error;
+    }
+  }
+
+  /**
    * Check if user already exists by username, email, or license
    * @param {Object} params
    * @param {string} params.username

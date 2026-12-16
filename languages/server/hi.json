@@ -1005,5 +1005,14 @@
   "Your role cannot change goods receipts.": "आपकी भूमिका माल रसीदों को नहीं बदल सकती.",
   "That item was not found in this branch.": "वह वस्तु इस शाखा में नहीं मिली.",
   "A row key can appear only once in one identifier generation call.": "एक पंक्ति कुंजी एक पहचानकर्ता जनरेशन कॉल में केवल एक बार दिखाई दे सकती है।",
-  "Each identifier request needs a row key and kind barcode or sku.": "प्रत्येक पहचानकर्ता अनुरोध को एक पंक्ति कुंजी और प्रकार बारकोड या SKU की आवश्यकता होती है।"
+  "Each identifier request needs a row key and kind barcode or sku.": "प्रत्येक पहचानकर्ता अनुरोध को एक पंक्ति कुंजी और प्रकार बारकोड या SKU की आवश्यकता होती है।",
+  "Another installation is already in progress on this server. ": "इस सर्वर पर एक अन्य इंस्टॉलेशन पहले से ही प्रगति पर है. ",
+  "Setup credentials are only available on this machine before setup completes": "सेटअप क्रेडेंशियल केवल सेटअप पूर्ण होने से पहले इस मशीन पर उपलब्ध हैं",
+  "Setup is already complete on this server. Sign in instead.": "इस सर्वर पर सेटअप पहले ही पूरा हो चुका है. इसके बजाय साइन इन करें.",
+  "The SKU schemes could not be saved: ": "SKU योजनाएं सहेजी नहीं जा सकीं: ",
+  "The catalog could not be seeded: ": "कैटलॉग को सीड नहीं किया जा सका: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "दुकान तो बन गई लेकिन उसकी शाखा वापस नहीं पढ़ी जा सकी; सेटअप अधूरा है.",
+  "This setup was already completed.": "यह सेटअप पहले ही पूरा हो चुका था.",
+  "User accounts exist but the shop branch is missing; setup cannot resume. ": "उपयोगकर्ता खाते मौजूद हैं लेकिन दुकान शाखा गायब है; सेटअप फिर से शुरू नहीं हो सकता. ",
+  "Your shop is ready.": "आपकी दुकान तैयार है."
 }
