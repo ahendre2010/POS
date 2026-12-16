@@ -5866,5 +5866,18 @@
   "lang_bulk_no_response": "कुनै प्रतिक्रिया छैन",
   "lang_bulk_not_written": "लेखिएको छैन",
   "lang_bulk_unsaved_cleared": "सुरक्षित नगरिएका पङ्क्तिहरू खाली गरियो। पहिले नै सुरक्षित गरिएका वस्तुहरू छुटेका छैनन्।",
-  "lang_fewer_columns": "थोरै स्तम्भहरू"
+  "lang_fewer_columns": "थोरै स्तम्भहरू",
+  "lang_gst_rate_depends_on_price": "GST दर बिक्री मूल्य मा निर्भर गर्दछ",
+  "lang_gst_rate_suggestion": "सुझाव गरिएको GST दर",
+  "lang_gst_threshold_crossed_hint": "यो मूल्य रु.को GST थ्रेसहोल्ड पार गर्दछ।",
+  "lang_hsn_rate_above": "यसको माथि",
+  "lang_hsn_rate_above_threshold": "को थ्रेसहोल्ड माथि",
+  "lang_hsn_rate_at_or_below": "को थ्रेसहोल्ड मा वा तल",
+  "lang_hsn_rate_enter_price": "दर पिन गर्नको लागि बिक्री मूल्य वा MRP प्रविष्ट गर्नुहोस्",
+  "lang_hsn_rate_not_in_curated_table": "कुनै पनि क्युरेट गरिएको GST दरले यो अध्यायलाई समेटेको छैन - कर आफैं छान्नुहोस्।",
+  "lang_hsn_rate_threshold_outcome": "बिक्री मूल्य छ",
+  "lang_hsn_rate_uncertain": "यो म्यापिङ अनिश्चित छ - हेडिङ डबल-जाँच गर्नुहोस्।",
+  "lang_hsn_rate_upto": "सम्म",
+  "lang_no_tax_group_at_this_rate": "यस दरमा कुनै पनि कर समूह अवस्थित छैन - यसलाई पहिले कर सेटिङहरूमा सिर्जना गर्नुहोस्।",
+  "lang_use_this_rate": "यो दर प्रयोग गर्नुहोस्"
 }

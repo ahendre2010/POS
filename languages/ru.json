@@ -5816,5 +5816,18 @@
   "lang_bulk_no_response": "нет ответа",
   "lang_bulk_not_written": "не написано",
   "lang_bulk_unsaved_cleared": "Несохраненные строки удалены. Уже сохраненные элементы остаются нетронутыми.",
-  "lang_fewer_columns": "Меньше столбцов"
+  "lang_fewer_columns": "Меньше столбцов",
+  "lang_gst_rate_depends_on_price": "Ставка GST зависит от стоимости продажи",
+  "lang_gst_rate_suggestion": "Рекомендуемая ставка налога на товары и услуги",
+  "lang_gst_threshold_crossed_hint": "Эта цена пересекает порог GST в размере рупий.",
+  "lang_hsn_rate_above": "над этим",
+  "lang_hsn_rate_above_threshold": "выше порога",
+  "lang_hsn_rate_at_or_below": "на уровне или ниже порога",
+  "lang_hsn_rate_enter_price": "Введите цену продажи или MRP, чтобы зафиксировать цену.",
+  "lang_hsn_rate_not_in_curated_table": "В этой главе пока нет рекомендованной ставки GST — выберите налог самостоятельно.",
+  "lang_hsn_rate_threshold_outcome": "Стоимость продажи",
+  "lang_hsn_rate_uncertain": "Это сопоставление является неопределенным — еще раз проверьте заголовок.",
+  "lang_hsn_rate_upto": "до",
+  "lang_no_tax_group_at_this_rate": "По этой ставке не существует налоговой группы. Сначала создайте ее в настройках налогов.",
+  "lang_use_this_rate": "Используйте этот тариф"
 }

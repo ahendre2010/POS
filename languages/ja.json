@@ -5816,5 +5816,18 @@
   "lang_bulk_no_response": "応答なし",
   "lang_bulk_not_written": "書かれていない",
   "lang_bulk_unsaved_cleared": "保存されていない行はクリアされました。すでに保存されている項目はそのまま残ります。",
-  "lang_fewer_columns": "列が少なくなる"
+  "lang_fewer_columns": "列が少なくなる",
+  "lang_gst_rate_depends_on_price": "GST 税率は販売額によって異なります",
+  "lang_gst_rate_suggestion": "推奨される GST 税率",
+  "lang_gst_threshold_crossed_hint": "この価格は GST の基準値である Rs を超えています。",
+  "lang_hsn_rate_above": "その上に",
+  "lang_hsn_rate_above_threshold": "のしきい値を超える",
+  "lang_hsn_rate_at_or_below": "しきい値以下",
+  "lang_hsn_rate_enter_price": "販売価格または MRP を入力してレートを固定します",
+  "lang_hsn_rate_not_in_curated_table": "この章をカバーする厳選された GST 税率はまだありません。税金は自分で選択してください。",
+  "lang_hsn_rate_threshold_outcome": "売却額は",
+  "lang_hsn_rate_uncertain": "このマッピングは不確実です。見出しを再確認してください。",
+  "lang_hsn_rate_upto": "まで",
+  "lang_no_tax_group_at_this_rate": "このレートでは税グループが存在しません。最初に税設定で作成してください。",
+  "lang_use_this_rate": "このレートを使用してください"
 }

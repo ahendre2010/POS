@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "ei mingit vastust",
   "lang_bulk_not_written": "pole kirjutatud",
   "lang_bulk_unsaved_cleared": "Salvestamata read on kustutatud. Juba salvestatud üksused on puutumata.",
-  "lang_fewer_columns": "Vähem veerge"
+  "lang_fewer_columns": "Vähem veerge",
+  "lang_gst_rate_depends_on_price": "GST määr sõltub müügiväärtusest",
+  "lang_gst_rate_suggestion": "GST soovituslik määr",
+  "lang_gst_threshold_crossed_hint": "See hind ületab GST läve Rs.",
+  "lang_hsn_rate_above": "selle kohal",
+  "lang_hsn_rate_above_threshold": "üle läve",
+  "lang_hsn_rate_at_or_below": "künnisel või alla selle",
+  "lang_hsn_rate_enter_price": "Kursi kinnitamiseks sisestage müügihind või MRP",
+  "lang_hsn_rate_not_in_curated_table": "Ükski kureeritud GST-määr seda peatükki veel ei hõlma – valige maks ise.",
+  "lang_hsn_rate_threshold_outcome": "Müügiväärtus on",
+  "lang_hsn_rate_uncertain": "See vastendamine on ebakindel – kontrollige pealkirja üle.",
+  "lang_hsn_rate_upto": "kuni",
+  "lang_no_tax_group_at_this_rate": "Selle määraga maksugruppi pole olemas – esmalt looge see jaotises Maksuseaded.",
+  "lang_use_this_rate": "Kasutage seda määra"
 }

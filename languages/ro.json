@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "nici un raspuns",
   "lang_bulk_not_written": "nu scris",
   "lang_bulk_unsaved_cleared": "Rândurile nesalvate au fost șterse. Elementele deja salvate nu sunt atinse.",
-  "lang_fewer_columns": "Mai puține coloane"
+  "lang_fewer_columns": "Mai puține coloane",
+  "lang_gst_rate_depends_on_price": "Rata GST depinde de valoarea vânzării",
+  "lang_gst_rate_suggestion": "Rata GST sugerată",
+  "lang_gst_threshold_crossed_hint": "Acest preț depășește pragul GST de Rs.",
+  "lang_hsn_rate_above": "deasupra lui",
+  "lang_hsn_rate_above_threshold": "peste pragul de",
+  "lang_hsn_rate_at_or_below": "la sau sub pragul de",
+  "lang_hsn_rate_enter_price": "Introduceți un preț de vânzare sau MRP pentru a fixa rata",
+  "lang_hsn_rate_not_in_curated_table": "Nicio rată GST curată nu acoperă încă acest capitol - alegeți singur taxa.",
+  "lang_hsn_rate_threshold_outcome": "Valoarea de vânzare este",
+  "lang_hsn_rate_uncertain": "Această mapare este incertă - verificați de două ori titlul.",
+  "lang_hsn_rate_upto": "până la",
+  "lang_no_tax_group_at_this_rate": "Nu există niciun grup fiscal la această rată - creați-l mai întâi în Setări fiscale.",
+  "lang_use_this_rate": "Folosiți această rată"
 }

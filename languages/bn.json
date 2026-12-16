@@ -5816,5 +5816,18 @@
   "lang_bulk_no_response": "কোন প্রতিক্রিয়া",
   "lang_bulk_not_written": "লিখিত না",
   "lang_bulk_unsaved_cleared": "অসংরক্ষিত সারি সাফ করা হয়েছে৷ ইতিমধ্যে সংরক্ষিত আইটেম অস্পর্শ.",
-  "lang_fewer_columns": "কম কলাম"
+  "lang_fewer_columns": "কম কলাম",
+  "lang_gst_rate_depends_on_price": "GST হার বিক্রয় মূল্যের উপর নির্ভর করে",
+  "lang_gst_rate_suggestion": "প্রস্তাবিত জিএসটি হার",
+  "lang_gst_threshold_crossed_hint": "এই দাম জিএসটি থ্রেশহোল্ড রুপি অতিক্রম করে।",
+  "lang_hsn_rate_above": "এর উপরে",
+  "lang_hsn_rate_above_threshold": "এর প্রান্তিকের উপরে",
+  "lang_hsn_rate_at_or_below": "এর থ্রেশহোল্ডে বা নীচে",
+  "lang_hsn_rate_enter_price": "রেট পিন করতে একটি বিক্রয় মূল্য বা MRP লিখুন",
+  "lang_hsn_rate_not_in_curated_table": "কোন কিউরেটেড GST হার এখনও এই অধ্যায়টি কভার করে না - ট্যাক্স নিজেই বেছে নিন।",
+  "lang_hsn_rate_threshold_outcome": "বিক্রয় মূল্য হল",
+  "lang_hsn_rate_uncertain": "এই ম্যাপিংটি অনিশ্চিত - শিরোনামটি দুবার চেক করুন।",
+  "lang_hsn_rate_upto": "পর্যন্ত",
+  "lang_no_tax_group_at_this_rate": "এই হারে কোনো ট্যাক্স গ্রুপ বিদ্যমান নেই - প্রথমে ট্যাক্স সেটিংসে এটি তৈরি করুন।",
+  "lang_use_this_rate": "এই হার ব্যবহার করুন"
 }

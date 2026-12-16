@@ -5816,5 +5816,18 @@
   "lang_bulk_no_response": "không có phản hồi",
   "lang_bulk_not_written": "không được viết",
   "lang_bulk_unsaved_cleared": "Đã xóa các hàng chưa lưu. Các mục đã được lưu sẽ không bị ảnh hưởng.",
-  "lang_fewer_columns": "Ít cột hơn"
+  "lang_fewer_columns": "Ít cột hơn",
+  "lang_gst_rate_depends_on_price": "Thuế suất GST phụ thuộc vào giá trị bán",
+  "lang_gst_rate_suggestion": "Thuế suất GST được đề xuất",
+  "lang_gst_threshold_crossed_hint": "Giá này vượt qua ngưỡng GST là Rs.",
+  "lang_hsn_rate_above": "phía trên nó",
+  "lang_hsn_rate_above_threshold": "trên ngưỡng của",
+  "lang_hsn_rate_at_or_below": "ở hoặc dưới ngưỡng của",
+  "lang_hsn_rate_enter_price": "Nhập giá bán hoặc MRP để xác định tỷ giá",
+  "lang_hsn_rate_not_in_curated_table": "Chưa có thuế suất GST được quản lý nào bao gồm chương này - hãy tự chọn thuế.",
+  "lang_hsn_rate_threshold_outcome": "Giá trị bán là",
+  "lang_hsn_rate_uncertain": "Ánh xạ này không chắc chắn - hãy kiểm tra kỹ tiêu đề.",
+  "lang_hsn_rate_upto": "lên đến",
+  "lang_no_tax_group_at_this_rate": "Không có nhóm thuế nào tồn tại ở mức thuế suất này - trước tiên hãy tạo nhóm thuế trong cài đặt Thuế.",
+  "lang_use_this_rate": "Sử dụng tỷ lệ này"
 }

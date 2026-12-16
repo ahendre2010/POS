@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "asnjë përgjigje",
   "lang_bulk_not_written": "jo i shkruar",
   "lang_bulk_unsaved_cleared": "Rreshtat e paruajtura u pastruan. Artikujt e ruajtur tashmë janë të paprekur.",
-  "lang_fewer_columns": "Më pak kolona"
+  "lang_fewer_columns": "Më pak kolona",
+  "lang_gst_rate_depends_on_price": "Norma e GST varet nga vlera e shitjes",
+  "lang_gst_rate_suggestion": "Norma e sugjeruar e GST",
+  "lang_gst_threshold_crossed_hint": "Ky çmim e kalon pragun GST prej Rs.",
+  "lang_hsn_rate_above": "mbi të",
+  "lang_hsn_rate_above_threshold": "mbi pragun e",
+  "lang_hsn_rate_at_or_below": "në ose nën pragun e",
+  "lang_hsn_rate_enter_price": "Fut një çmim shitjeje ose MRP për të vendosur tarifën",
+  "lang_hsn_rate_not_in_curated_table": "Asnjë normë e kuruar GST nuk e mbulon ende këtë kapitull - zgjidhni vetë taksën.",
+  "lang_hsn_rate_threshold_outcome": "Vlera e shitjes është",
+  "lang_hsn_rate_uncertain": "Ky hartë është i pasigurt - kontrolloni dy herë titullin.",
+  "lang_hsn_rate_upto": "deri në",
+  "lang_no_tax_group_at_this_rate": "Asnjë grup tatimor nuk ekziston me këtë normë - krijoni atë fillimisht te cilësimet e taksave.",
+  "lang_use_this_rate": "Përdorni këtë normë"
 }

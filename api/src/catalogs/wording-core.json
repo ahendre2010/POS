@@ -5683,6 +5683,19 @@
     "lang_suggested_retail": "Suggested",
     "lang_suggestion_is_prefill": "Suggestions prefill the selling price - nothing writes until you save, and untouched lines keep their prices.",
     "lang_use_this_suggestion": "Use this suggestion",
-    "lang_will_be_saved": "Will be saved"
+    "lang_will_be_saved": "Will be saved",
+    "lang_gst_rate_depends_on_price": "The GST rate depends on the sale value",
+    "lang_gst_rate_suggestion": "Suggested GST rate",
+    "lang_gst_threshold_crossed_hint": "This price crosses the GST threshold of Rs.",
+    "lang_hsn_rate_above": "above it",
+    "lang_hsn_rate_above_threshold": "above the threshold of",
+    "lang_hsn_rate_at_or_below": "at or below the threshold of",
+    "lang_hsn_rate_enter_price": "Enter a selling price or MRP to pin the rate",
+    "lang_hsn_rate_not_in_curated_table": "No curated GST rate covers this chapter yet - choose the tax yourself.",
+    "lang_hsn_rate_threshold_outcome": "Sale value is",
+    "lang_hsn_rate_uncertain": "This mapping is uncertain - double-check the heading.",
+    "lang_hsn_rate_upto": "up to",
+    "lang_no_tax_group_at_this_rate": "No tax group exists at this rate - create it in Tax settings first.",
+    "lang_use_this_rate": "Use this rate"
   }
 }

@@ -5894,5 +5894,18 @@
   "lang_bulk_no_response": "ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ಇಲ್ಲ",
   "lang_bulk_not_written": "ಬರೆದಿಲ್ಲ",
   "lang_bulk_unsaved_cleared": "ಉಳಿಸದ ಸಾಲುಗಳನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ. ಈಗಾಗಲೇ ಉಳಿಸಿದ ಐಟಂಗಳನ್ನು ಮುಟ್ಟಲಾಗುವುದಿಲ್ಲ.",
-  "lang_fewer_columns": "ಕಡಿಮೆ ಕಾಲಮ್‌ಗಳು"
+  "lang_fewer_columns": "ಕಡಿಮೆ ಕಾಲಮ್‌ಗಳು",
+  "lang_gst_rate_depends_on_price": "GST ದರವು ಮಾರಾಟದ ಮೌಲ್ಯವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ",
+  "lang_gst_rate_suggestion": "ಸೂಚಿಸಲಾದ GST ದರ",
+  "lang_gst_threshold_crossed_hint": "ಈ ಬೆಲೆಯು ಜಿಎಸ್‌ಟಿ ಮಿತಿ ರೂ.",
+  "lang_hsn_rate_above": "ಅದರ ಮೇಲೆ",
+  "lang_hsn_rate_above_threshold": "ಮಿತಿ ಮೇಲೆ",
+  "lang_hsn_rate_at_or_below": "ಮಿತಿಯಲ್ಲಿ ಅಥವಾ ಕೆಳಗೆ",
+  "lang_hsn_rate_enter_price": "ದರವನ್ನು ಪಿನ್ ಮಾಡಲು ಮಾರಾಟ ಬೆಲೆ ಅಥವಾ MRP ಅನ್ನು ನಮೂದಿಸಿ",
+  "lang_hsn_rate_not_in_curated_table": "ಯಾವುದೇ ಕ್ಯುರೇಟೆಡ್ GST ದರವು ಈ ಅಧ್ಯಾಯವನ್ನು ಇನ್ನೂ ಒಳಗೊಂಡಿಲ್ಲ - ತೆರಿಗೆಯನ್ನು ನೀವೇ ಆರಿಸಿಕೊಳ್ಳಿ.",
+  "lang_hsn_rate_threshold_outcome": "ಮಾರಾಟದ ಮೌಲ್ಯ",
+  "lang_hsn_rate_uncertain": "ಈ ಮ್ಯಾಪಿಂಗ್ ಅನಿಶ್ಚಿತವಾಗಿದೆ - ಶೀರ್ಷಿಕೆಯನ್ನು ಎರಡು ಬಾರಿ ಪರಿಶೀಲಿಸಿ.",
+  "lang_hsn_rate_upto": "ವರೆಗೆ",
+  "lang_no_tax_group_at_this_rate": "ಈ ದರದಲ್ಲಿ ಯಾವುದೇ ತೆರಿಗೆ ಗುಂಪು ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ - ಅದನ್ನು ಮೊದಲು ತೆರಿಗೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ರಚಿಸಿ.",
+  "lang_use_this_rate": "ಈ ದರವನ್ನು ಬಳಸಿ"
 }

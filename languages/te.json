@@ -5894,5 +5894,18 @@
   "lang_bulk_no_response": "స్పందన లేదు",
   "lang_bulk_not_written": "వ్రాయబడలేదు",
   "lang_bulk_unsaved_cleared": "సేవ్ చేయని అడ్డు వరుసలు క్లియర్ చేయబడ్డాయి. ఇప్పటికే సేవ్ చేయబడిన అంశాలు తాకబడవు.",
-  "lang_fewer_columns": "తక్కువ నిలువు వరుసలు"
+  "lang_fewer_columns": "తక్కువ నిలువు వరుసలు",
+  "lang_gst_rate_depends_on_price": "GST రేటు విక్రయ విలువపై ఆధారపడి ఉంటుంది",
+  "lang_gst_rate_suggestion": "సూచించబడిన GST రేటు",
+  "lang_gst_threshold_crossed_hint": "ఈ ధర GST థ్రెషోల్డ్ రూ.",
+  "lang_hsn_rate_above": "దాని పైన",
+  "lang_hsn_rate_above_threshold": "యొక్క థ్రెషోల్డ్ పైన",
+  "lang_hsn_rate_at_or_below": "థ్రెషోల్డ్ వద్ద లేదా దిగువన",
+  "lang_hsn_rate_enter_price": "ధరను పిన్ చేయడానికి విక్రయ ధర లేదా MRPని నమోదు చేయండి",
+  "lang_hsn_rate_not_in_curated_table": "క్యూరేటెడ్ GST రేట్ ఇంకా ఈ అధ్యాయాన్ని కవర్ చేయలేదు - మీరే పన్నును ఎంచుకోండి.",
+  "lang_hsn_rate_threshold_outcome": "అమ్మకపు విలువ ఉంది",
+  "lang_hsn_rate_uncertain": "ఈ మ్యాపింగ్ అనిశ్చితంగా ఉంది - హెడ్డింగ్‌ని ఒకటికి రెండుసార్లు తనిఖీ చేయండి.",
+  "lang_hsn_rate_upto": "వరకు",
+  "lang_no_tax_group_at_this_rate": "ఈ రేటులో పన్ను సమూహం లేదు - ముందుగా పన్ను సెట్టింగ్‌లలో దీన్ని సృష్టించండి.",
+  "lang_use_this_rate": "ఈ రేటు ఉపయోగించండి"
 }

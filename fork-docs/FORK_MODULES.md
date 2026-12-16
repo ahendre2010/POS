@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard, purchase-intake, receiving-pricing and bulk-item-add slices; later port PRs append their own sections in the same format.
+Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard, purchase-intake, receiving-pricing, bulk-item-add and HSN/GST slices; later port PRs append their own sections in the same format.
 
 ## How to read the grades
 
@@ -127,7 +127,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `items` (`existing branch lane`): rows with `create-item` decisions, carrying `intake_batch_id`, `intake_row_key` and `identifier_provenance` through the catalog batch service.
   - `purchase_orders` (`branch`): reclassified from upstream `undecided` by this slice - the intake order is shared business data other authorized installations must see. Carries `intake_batch_id`, line `intake_row_key`, item/barcode/cost snapshots, totals and lifecycle fields; deletion goes through the `recycle_bin` lane like other synchronized collections.
   - `price_history` (`existing branch lane`) only if normal item writes log price changes; intake itself never writes physical stock or receiving documents.
-- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types.
+- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types. The cost-to-selling margin prefill reads the `receiving_default_margin`/`receiving_margin_mode` branch settings when they are set; blank means no suggestion.
 - **Permissions and routes:** `POST /api/purchaseOrders/intake/preview` and `/commit` require receiving write (including the granular `pos.purchase_receive`/`purchase_order_write` gates) **and** item write. `POST /api/items/intake-batches` requires item write. Frontend destination `#/purchaseorders/new` is registered in universal search with intake wording; `#/bulkitems` is registered as Bulk add items.
 - **External dependencies:** MongoDB and Node `crypto` server-side; browser/jQuery and the shelf-label module client-side. No external network dependency.
 - **Upstream files touched:** purchase-order controller/repository/routes/page; item controller/routes/model/repository for the batch write funnel, intake identity and the numeric sanity guard; receiving page script for labels, quick-create and the PO receive overlay; items page and shelf-label core for injected ordered-basis label printing; quick items page/script; command palette; build maps; sync collection manifest; translation catalogs; the vendored jQuery runtime (3.3.1 -> the maintained 3.7.1 dependency copy) on which the shelf-label selection behavior depends.
@@ -164,13 +164,13 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Permissions and routes:** normal receiving create/update requires receiving write; a non-empty `price_updates` array additionally requires item write (HTTP 403 otherwise). No new route is introduced.
 - **External dependencies:** no new runtime dependency. The same CommonJS helper is served into the frontend bundle through `frontend/pages_css_js_map.json` so server and browser arithmetic cannot drift.
 - **Upstream files touched:** receiving controller/model/page/script/css, item repository, settings model/page/script, PO receive bridge, server translation catalog and frontend/server language packs.
-- **Test coverage pointers:** `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`, `tests/receiving-pricing.test.js`, `tests/intake-ux-integration.test.js`.
+- **Test coverage pointers:** `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`, `tests/receiving-pricing.test.js`, `tests/receiving-pricing-threshold.test.js`, `tests/intake-ux-integration.test.js`.
 - **Known limitations / maintenance notes:**
   - Validation happens before the receiving write and application after it; a late price failure can leave stock written and pricing partially applied even though validation rejects known violations first. `price_results` must remain honest about those rows.
   - Legacy items with missing/empty `branch_access` bypass the service's branch availability check; the item repository write itself is license-scoped but not branch-scoped (`RP-006` remains `implemented`, not `verified`).
   - The browser can issue one item lookup per receiving line plus a family lookup for variants; large receipts need batching.
   - Blank MRP is deliberately never written, so the panel cannot clear an existing MRP.
-  - The HSN/GST threshold warning half of `RP-008` is deferred in this port because the HSN directory and rate-suggestion endpoint are explicitly outside this slice; no HSN code is carried here.
+  - The HSN/GST threshold warning is deliberately a hint only: it never blocks receiving, never changes tax, and stays quiet when the item has no HSN or the edit remains on the same side of the threshold.
 
 ## 6. Bulk item intake grid and internal identifiers
 
@@ -198,3 +198,31 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Legacy fallback row-at-a-time behavior is only for servers without the batch endpoint; it cannot provide batch idempotency and must stay visibly a fallback.
   - In-grid duplicate detection is a UX precheck, not the authority; server validation must remain the authority.
   - Internal identifiers are random non-sequential values in reserved leading-digit ranges. They are not a continuous sequence and must not be exposed as one.
+
+## 7. HSN/SAC directory and conservative GST suggestions
+
+- **Architecture grade: B** - lookup and rate selection are concentrated in one small offline service with explicit data files, while UI integration is necessarily spread across the legacy and current item editors and the receiving pricing seam.
+- **Purpose:** give Indian shops an offline CBIC HSN/SAC lookup and a conservative, effective-dated GST rate suggestion that names its source and caveat, understands sale-value thresholds, and is applied only by explicit operator consent.
+- **Files owned:**
+  - specification: [specs/hsn-gst.md](specs/hsn-gst.md) (`HSN-###`)
+  - `api/src/services/hsn-codes.js`
+  - `api/src/controllers/hsn.controller.js`
+  - `api/src/routes/hsn.routes.js`
+  - `api/src/data/hsn-master.json`
+  - `api/src/data/gst-rate-table.json` (already introduced data-only with business-catalog hints; verified unchanged here)
+  - `scripts/import-hsn-master.js`
+  - HSN portions of `frontend/static/script/js/modules/js/items.js`, `frontend/static/script/js/modules/js/items-v2-details.js`, `frontend/modules/items_write.html`, and `frontend/static/script/js/modules/js/receiving_add.js`
+- **Data written and sync classification:**
+  - `hsn-master.json` and `gst-rate-table.json` are `static` application reference data, not Mongo collections and not tenant synchronization lanes.
+  - `items` (`existing branch lane`): only the final saved `hsncode`, `hsndescription`, tax method/rate/group fields synchronize as ordinary item data.
+  - No new collection or sync lane is introduced. `api/src/sync/collections.json` therefore needs no HSN entry beyond the already verified `items` lane.
+- **Settings introduced:** none. The HSN section follows the existing tax module gate and appears only for an Indian business country.
+- **Permissions and routes:** authenticated `GET /api/hsn/search` and `GET /api/hsn/rate-suggestion` behind the ordinary `protect` middleware; no narrower permission is imposed because these are read-only public reference data. These are internal API endpoints, not navigable universal-search destinations.
+- **External dependencies:** none at runtime. `scripts/import-hsn-master.js` is a maintainer tool for converting a reviewed official CBIC CSV/XLSX export into the committed JSON.
+- **Upstream files touched:** `api/src/routes/index.js` router mount, `api/src/repositories/item.repository.js` HSN fields in receiving/item read projections, legacy/current item editor scripts and markup, receiving script, API reference generation output, wording catalog and language packs.
+- **Test coverage pointers:** `api/tests/hsn-codes.integration.cjs`, `tests/item-hsn-typeahead.test.js`, `tests/hsn-embed.test.js`, `tests/receiving-pricing-threshold.test.js`; browser verification recorded in the spec.
+- **Known limitations / maintenance notes:**
+  - The curated table covers selected retail chapters only and must never invent fallback rates for uncovered chapters.
+  - GST notifications change; the committed table is offline reference data and requires a reviewed application data release.
+  - SAC rows are searchable, but curated rate matching is goods-chapter oriented.
+  - The upstream/new default item editor already existed on this port line. The port therefore reapplies the fork seam there (`items-v2-details.js`) rather than copying the reference fork's older item-only integration wholesale; the legacy editor integration remains covered for the legacy surface.

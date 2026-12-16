@@ -12,7 +12,7 @@ test('HSN selection requires exact origin, iframe, nonce and valid code; never c
   const start = source.indexOf('    function openHsnSearch()');
   const end = source.indexOf('\n    function ', start + 12);
   const ctx = { caps: { hsn: true }, window, document: window.document, location: window.location, URLSearchParams, crypto: { randomUUID: () => 'request-test' },
-    el: id => window.document.getElementById(id), notify: () => {},
+    el: id => window.document.getElementById(id), notify: () => {}, hsnSuggestions: () => {},
     button: (text, fn) => { const b = window.document.createElement('button'); b.textContent = text; b.onclick = fn; return b; } };
   vm.runInNewContext(source.slice(start, end) + '\nopenHsnSearch();', ctx);
   const frame = window.document.querySelector('iframe');
@@ -61,6 +61,21 @@ test('normal item save needs no HSN and tax section starts hidden', () => {
   const html=fs.readFileSync('frontend/modules/items_v2.html','utf8');
   assert.match(html,/id="iv2-tax-extra" hidden/);
   assert.doesNotMatch(html.match(/<input id="iv2-hsn"[^>]*>/)[0],/required/);
+});
+
+test('item editor uses the tenant-local HSN directory and only explicit consent applies a rate', () => {
+  const source = fs.readFileSync('frontend/static/script/js/modules/js/items-v2-details.js', 'utf8');
+  assert.match(source, /url: 'hsn\/search\?q='/);
+  assert.match(source, /url: 'hsn\/rate-suggestion\?'/);
+  assert.match(source, /saleValue=' \+ encodeURIComponent\(sale\)/);
+  assert.match(source, /data\.source/);
+  assert.match(source, /data\.caveat/);
+  assert.match(source, /apply\.classList\.add\('hsn-rate-apply'\)/);
+  assert.match(source, /el\('hsn-rate'\)\.value = String\(data\.rate\)/);
+  assert.match(source, /function hsnSuggestionChips\(\)/);
+  assert.match(source, /chip\.classList\.add\('hsn-chip'\)/);
+  assert.match(source, /'&limit=12'/);
+  assert.doesNotMatch(source, /items\/getJSONhsncode/);
 });
 
 test('legacy item form also limits HSN to the business country', () => {

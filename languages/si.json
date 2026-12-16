@@ -5894,5 +5894,18 @@
   "lang_bulk_no_response": "ප්‍රතිචාරයක් නැත",
   "lang_bulk_not_written": "ලියා නැත",
   "lang_bulk_unsaved_cleared": "නොසුරකින ලද පේළි හිස් කරන ලදී. දැනටමත් සුරකින ලද අයිතම ස්පර්ශ නොවේ.",
-  "lang_fewer_columns": "තීරු අඩුයි"
+  "lang_fewer_columns": "තීරු අඩුයි",
+  "lang_gst_rate_depends_on_price": "GST අනුපාතය විකුණුම් වටිනාකම මත රඳා පවතී",
+  "lang_gst_rate_suggestion": "යෝජිත GST අනුපාතය",
+  "lang_gst_threshold_crossed_hint": "මෙම මිල GST සීමාව වන රු.",
+  "lang_hsn_rate_above": "ඊට ඉහලින්",
+  "lang_hsn_rate_above_threshold": "එළිපත්තට ඉහළින්",
+  "lang_hsn_rate_at_or_below": "එළිපත්තෙහි හෝ පහළින්",
+  "lang_hsn_rate_enter_price": "මිල නියම කිරීමට විකුණුම් මිලක් හෝ MRP ඇතුළත් කරන්න",
+  "lang_hsn_rate_not_in_curated_table": "මෙම පරිච්ෙඡ්දය තවම ආවරණය කරන ලද GST අනුපාතයක් නොමැත - ඔබම බද්ද තෝරන්න.",
+  "lang_hsn_rate_threshold_outcome": "විකුණුම් වටිනාකම වේ",
+  "lang_hsn_rate_uncertain": "මෙම සිතියම්කරණය අවිනිශ්චිතයි - ශීර්ෂය දෙවරක් පරීක්ෂා කරන්න.",
+  "lang_hsn_rate_upto": "දක්වා",
+  "lang_no_tax_group_at_this_rate": "මෙම අනුපාතයට කිසිදු බදු කණ්ඩායමක් නොපවතී - පළමුව එය බදු සැකසීම් තුළ සාදන්න.",
+  "lang_use_this_rate": "මෙම අනුපාතය භාවිතා කරන්න"
 }

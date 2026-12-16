@@ -5816,5 +5816,18 @@
   "lang_bulk_no_response": "tiada respon",
   "lang_bulk_not_written": "tidak ditulis",
   "lang_bulk_unsaved_cleared": "Baris yang tidak disimpan dikosongkan. Item yang telah disimpan tidak disentuh.",
-  "lang_fewer_columns": "Kurang lajur"
+  "lang_fewer_columns": "Kurang lajur",
+  "lang_gst_rate_depends_on_price": "Kadar GST bergantung kepada nilai jualan",
+  "lang_gst_rate_suggestion": "Kadar GST yang dicadangkan",
+  "lang_gst_threshold_crossed_hint": "Harga ini melepasi ambang GST sebanyak Rs.",
+  "lang_hsn_rate_above": "di atasnya",
+  "lang_hsn_rate_above_threshold": "di atas ambang",
+  "lang_hsn_rate_at_or_below": "pada atau di bawah ambang",
+  "lang_hsn_rate_enter_price": "Masukkan harga jualan atau MRP untuk menyematkan kadar",
+  "lang_hsn_rate_not_in_curated_table": "Tiada kadar GST dipilih susun lagi meliputi bab ini - pilih cukai sendiri.",
+  "lang_hsn_rate_threshold_outcome": "Nilai jualan ialah",
+  "lang_hsn_rate_uncertain": "Pemetaan ini tidak pasti - semak semula tajuk.",
+  "lang_hsn_rate_upto": "sehingga",
+  "lang_no_tax_group_at_this_rate": "Tiada kumpulan cukai wujud pada kadar ini - buatnya dalam tetapan Cukai dahulu.",
+  "lang_use_this_rate": "Gunakan kadar ini"
 }

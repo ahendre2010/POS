@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "אין תגובה",
   "lang_bulk_not_written": "לא כתוב",
   "lang_bulk_unsaved_cleared": "שורות שלא נשמרו נוקו. פריטים שכבר נשמרו לא נגעו.",
-  "lang_fewer_columns": "פחות עמודות"
+  "lang_fewer_columns": "פחות עמודות",
+  "lang_gst_rate_depends_on_price": "שיעור ה-GST תלוי בערך המכירה",
+  "lang_gst_rate_suggestion": "תעריף GST מומלץ",
+  "lang_gst_threshold_crossed_hint": "מחיר זה חוצה את סף GST של Rs.",
+  "lang_hsn_rate_above": "מעליו",
+  "lang_hsn_rate_above_threshold": "מעל הסף של",
+  "lang_hsn_rate_at_or_below": "בסף או מתחת לסף של",
+  "lang_hsn_rate_enter_price": "הזן מחיר מכירה או MRP כדי להצמיד את התעריף",
+  "lang_hsn_rate_not_in_curated_table": "עדיין לא תעריף GST מכסה את הפרק הזה - בחר את המס בעצמך.",
+  "lang_hsn_rate_threshold_outcome": "שווי המכירה הוא",
+  "lang_hsn_rate_uncertain": "מיפוי זה אינו ודאי - בדוק שוב את הכותרת.",
+  "lang_hsn_rate_upto": "עד",
+  "lang_no_tax_group_at_this_rate": "לא קיימת קבוצת מס בשיעור זה - תחילה צור אותה בהגדרות מס.",
+  "lang_use_this_rate": "השתמש בתעריף זה"
 }

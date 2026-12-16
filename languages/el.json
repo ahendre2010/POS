@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "καμία απάντηση",
   "lang_bulk_not_written": "δεν γράφτηκε",
   "lang_bulk_unsaved_cleared": "Οι μη αποθηκευμένες σειρές διαγράφηκαν. Τα στοιχεία που έχουν ήδη αποθηκευτεί είναι ανέγγιχτα.",
-  "lang_fewer_columns": "Λιγότερες στήλες"
+  "lang_fewer_columns": "Λιγότερες στήλες",
+  "lang_gst_rate_depends_on_price": "Η τιμή GST εξαρτάται από την αξία πώλησης",
+  "lang_gst_rate_suggestion": "Προτεινόμενο ποσοστό GST",
+  "lang_gst_threshold_crossed_hint": "Αυτή η τιμή υπερβαίνει το όριο GST των Rs.",
+  "lang_hsn_rate_above": "πάνω από αυτό",
+  "lang_hsn_rate_above_threshold": "πάνω από το όριο του",
+  "lang_hsn_rate_at_or_below": "στο ή κάτω από το όριο του",
+  "lang_hsn_rate_enter_price": "Εισαγάγετε μια τιμή πώλησης ή MRP για να καρφιτσώσετε την τιμή",
+  "lang_hsn_rate_not_in_curated_table": "Κανένας επιμελημένος συντελεστής ΦΠΑ δεν καλύπτει ακόμη αυτό το κεφάλαιο - επιλέξτε τον φόρο μόνοι σας.",
+  "lang_hsn_rate_threshold_outcome": "Η εκπτωτική αξία είναι",
+  "lang_hsn_rate_uncertain": "Αυτή η αντιστοίχιση είναι αβέβαιη - ελέγξτε ξανά την επικεφαλίδα.",
+  "lang_hsn_rate_upto": "μέχρι και",
+  "lang_no_tax_group_at_this_rate": "Δεν υπάρχει ομάδα φόρου με αυτόν τον συντελεστή - δημιουργήστε την πρώτα στις Ρυθμίσεις φόρου.",
+  "lang_use_this_rate": "Χρησιμοποιήστε αυτό το ποσοστό"
 }

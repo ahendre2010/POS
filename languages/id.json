@@ -5894,5 +5894,18 @@
   "lang_bulk_no_response": "tidak ada tanggapan",
   "lang_bulk_not_written": "tidak tertulis",
   "lang_bulk_unsaved_cleared": "Baris yang belum disimpan dihapus. Item yang sudah disimpan tidak tersentuh.",
-  "lang_fewer_columns": "Lebih sedikit kolom"
+  "lang_fewer_columns": "Lebih sedikit kolom",
+  "lang_gst_rate_depends_on_price": "Tarif GST tergantung pada nilai jual",
+  "lang_gst_rate_suggestion": "Tarif GST yang disarankan",
+  "lang_gst_threshold_crossed_hint": "Harga ini melewati ambang batas GST sebesar Rs.",
+  "lang_hsn_rate_above": "di atasnya",
+  "lang_hsn_rate_above_threshold": "di atas ambang batas",
+  "lang_hsn_rate_at_or_below": "pada atau di bawah ambang batas",
+  "lang_hsn_rate_enter_price": "Masukkan harga jual atau MRP untuk menyematkan tarif",
+  "lang_hsn_rate_not_in_curated_table": "Belum ada tarif GST yang dikurasi yang mencakup bab ini - pilih sendiri pajaknya.",
+  "lang_hsn_rate_threshold_outcome": "Nilai jual adalah",
+  "lang_hsn_rate_uncertain": "Pemetaan ini tidak pasti - periksa kembali judulnya.",
+  "lang_hsn_rate_upto": "hingga",
+  "lang_no_tax_group_at_this_rate": "Tidak ada grup pajak dengan tarif ini - buat grup tersebut di setelan Pajak terlebih dahulu.",
+  "lang_use_this_rate": "Gunakan tarif ini"
 }

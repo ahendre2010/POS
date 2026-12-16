@@ -1966,6 +1966,7 @@ PosnicPro.items = {
                     $('#hsn_tax').hide();
                     $('#default_tax').show();
                 }
+                PosnicPro.items.refreshHsnRateSuggestion();
                 $('#item_upload_image_status').val('no');
                 (data.tax_type === 'inclusive') ? $('#item_tax_inclusive').prop('checked', true) : $('#item_tax_exclusive').prop("checked", true);
                 $.each(data.multi_image, function (key, val) {
@@ -2861,6 +2862,7 @@ PosnicPro.items = {
                     $('#hsn_tax').hide();
                     $('#default_tax').show();
                 }
+                PosnicPro.items.refreshHsnRateSuggestion();
                 (data.track_inventory === true) ? $('#item_track_inventory').prop('checked', true) : $('#item_track_inventory').prop("checked", false);
                 (data.ecommerce === true) ? $('#item_ecommerce').prop('checked', true) : $('#item_ecommerce').prop("checked", false);
                 /* Absent means shown: an item saved before this field existed
@@ -4789,12 +4791,10 @@ $(document).ready(function () {
                 expiryGreaterThanCurrentDate: true
             },
             // Validated only when HSN tax mode shows it (hidden fields are
-            // ignored) - it is the tax source in that mode, so it must be a
-            // real HSN: 4-8 digits.
+            // ignored). Blank and the legacy `0` default pass - only a typed
+            // value must be a real HSN: 4-8 digits.
             items_hsncode: {
-                digits: true,
-                minlength: 4,
-                maxlength: 8
+                hsnCodeOrEmpty: true
             }
 
         },
@@ -4858,9 +4858,7 @@ $(document).ready(function () {
                 maxlength: "This field should not be more than 10000 characters"
             },
             items_hsncode: {
-                digits: "HSN code is digits only",
-                minlength: "HSN code is 4 to 8 digits",
-                maxlength: "HSN code is 4 to 8 digits"
+                hsnCodeOrEmpty: "HSN code is 4 to 8 digits"
             },
             items_mfg_date: {
                 dateISO: "Use the date format YYYY-MM-DD",
@@ -4871,6 +4869,11 @@ $(document).ready(function () {
             }
         }
     });
+    $.validator.addMethod("hsnCodeOrEmpty", function (value) {
+        /* Blank and the legacy `0` default both pass - only a typed value is
+           checked, and a real HSN is 4 to 8 digits. */
+        return PosnicPro.items.hsnCodeValid(value);
+    }, "HSN code is 4 to 8 digits");
     $.validator.addMethod("expiryGreaterThanCurrentDate", function (value, element) {
         if (!value)
             return true;
@@ -5284,111 +5287,239 @@ $('#bar-fontSize').change(function () {
 
 
 /*
- * HSN lookup (owner ask): search by text as well as code - "electron"
- * finds electronics rows - and suggest codes from the item and category
- * names. The 8,924-row list loads once on demand and stays in memory;
- * every keystroke filters locally, nothing blocks typing.
+ * HSN typeahead and GST rate suggestion.
+ *
+ * The typeahead searches the server's HSN master (the official CBIC
+ * directory, 21,935 rows) through /api/hsn/search - debounced, code prefix
+ * and description word both match. Picking a row fills the hidden description;
+ * typing a code freehand stays possible throughout, because plenty of small
+ * shops know their four-digit heading by heart and the directory is a
+ * reference, not a gate.
+ *
+ * The rate suggestion is a SUGGESTION and never more. The server answers
+ * (heading, sale value, date) because since 22 Sep 2025 apparel and footwear
+ * rates depend on the per-piece sale value, not the HSN alone. Whatever it
+ * says - a rate, "the rate depends on the price", or "this chapter is not
+ * covered" - is rendered as it arrived, source citation and the
+ * shop-confirms-with-its-CA caveat verbatim. Nothing is ever applied
+ * silently: the owner presses the button, and the button only chooses a tax
+ * group that already exists at that rate (or fills the HSN-mode rate field).
  */
-PosnicPro.items._hsnRows = null;
-PosnicPro.items._hsnLoad = function (done) {
+PosnicPro.items.hsnSearch = function (query, done) {
     if (!itemHsnAvailable()) { done([]); return; }
-    if (PosnicPro.items._hsnRows) { done(PosnicPro.items._hsnRows); return; }
-    PosnicPro.get({ url: 'items/getJSONhsncode' }, function (data) {
-        var rows = (data && data.data && data.data.hsn) || [];
-        rows.forEach(function (r) { r._d = (r.description || '').toLowerCase(); });
-        PosnicPro.items._hsnRows = rows;
-        done(rows);
+    var q = $.trim(String(query == null ? '' : query));
+    if (!q) { done([]); return; }
+    PosnicPro.get({ url: 'hsn/search?q=' + encodeURIComponent(q) }, function (res) {
+        done((res && res.data) || []);
     }, function () { done([]); });
 };
-PosnicPro.items._hsnRate = function (r) {
-    var n = parseFloat(String(r.taxrate || '').replace('%', ''));
-    return isFinite(n) ? n : 0;
-};
-/* GST 2.0 (CBIC Notif. 9/2025, eff. 22 Sep 2025) retired the 12% and 28%
-   slabs. Rows still carrying them are pre-2025 data: never auto-fill a
-   dead slab - name it and make the owner pick the current one. */
-PosnicPro.items._hsnDeadSlab = function (r) {
-    var n = PosnicPro.items._hsnRate(r);
-    return n === 12 || n === 28;
-};
-PosnicPro.items._hsnApply = function (r) {
-    $('#items_hsncode').val(r.value);
-    $('#items_hsndescription').val(r.description);
-    if (PosnicPro.items._hsnDeadSlab(r)) {
-        $('#hsn_tax').val('');
-        PosnicPro.alert('info', 'This code\'s stored rate (' + PosnicPro.items._hsnRate(r)
-            + '%) predates GST 2.0 - most such goods moved to '
-            + (PosnicPro.items._hsnRate(r) === 12 ? '5% or 18%' : '18% or 40%')
-            + '. Set the current slab (Notif. 9/2025, eff. 22 Sep 2025).');
-    } else {
-        $('#hsn_tax').val(PosnicPro.items._hsnRate(r));
-    }
+/* A picked directory row: fill code and description, then re-ask the rate
+   question because the answer depends on the heading. */
+PosnicPro.items._hsnPick = function (row) {
+    if (!row) { return; }
+    $('#items_hsncode').val(row.code || row.value || '');
+    $('#items_hsndescription').val(row.description || '');
     $('#hsn_suggest_row').hide();
+    PosnicPro.items.refreshHsnRateSuggestion();
 };
-/* Top matches for the item + category words - the "right tax" nudge. */
+/*
+ * `0` is the legacy blank default older items carry. It is not a code -
+ * neither it nor an empty field may block saving; only a value the operator
+ * actually typed is checked, and a real HSN is 4 to 8 digits.
+ */
+PosnicPro.items.hsnCodeValid = function (value) {
+    var v = $.trim(String(value == null ? '' : value));
+    if (!v || v === '0') { return true; }
+    return /^\d{4,8}$/.test(v);
+};
+/* The sale value the rate rule is a function of: the selling price first,
+   the MRP when there is no selling price yet. NaN when neither exists - the
+   server answers sale-value-required for the threshold chapters, and the
+   form renders exactly that. */
+PosnicPro.items.hsnSaleValue = function () {
+    var v = parseFloat($('#items_selling_price').val());
+    if (!isFinite(v)) { v = parseFloat($('#items_mrp_price').val()); }
+    return v;
+};
+PosnicPro.items._hsnRateSeq = 0;
+PosnicPro.items._hsnRateTimer = null;
+PosnicPro.items.refreshHsnRateSuggestion = function () {
+    var panel = $('#hsn_rate_suggestion');
+    if (!panel.length) { return; }
+    var hsn = $.trim(String($('#items_hsncode').val() || ''));
+    if (!itemHsnAvailable() || !/^\d{4,8}$/.test(hsn)) {
+        panel.hide().empty();
+        return;
+    }
+    var params = 'hsn=' + encodeURIComponent(hsn);
+    var sale = PosnicPro.items.hsnSaleValue();
+    if (isFinite(sale)) { params += '&saleValue=' + encodeURIComponent(sale); }
+    var seq = ++PosnicPro.items._hsnRateSeq;
+    PosnicPro.get({ url: 'hsn/rate-suggestion?' + params }, function (res) {
+        /* A slower earlier answer must never overwrite a newer one. */
+        if (seq !== PosnicPro.items._hsnRateSeq) { return; }
+        PosnicPro.items.renderHsnRateSuggestion((res && res.data) || { found: false });
+    }, function () {
+        if (seq !== PosnicPro.items._hsnRateSeq) { return; }
+        panel.hide().empty();
+    });
+};
+PosnicPro.items.renderHsnRateSuggestion = function (data) {
+    var panel = $('#hsn_rate_suggestion');
+    if (!panel.length) { return; }
+    var t = PosnicPro.i18n && PosnicPro.i18n.t ? PosnicPro.i18n.t : function (k, v) { return v; };
+    var esc = function (v) { return $('<i>').text(v == null ? '' : String(v)).html(); };
+    panel.empty();
+    if (!data || !data.found) {
+        if (data && data.reason === 'uncovered-chapter') {
+            panel.append(
+                $('<div class="small text-muted"></div>')
+                    .text(t('lang_hsn_rate_not_in_curated_table', 'No curated GST rate covers this chapter yet - choose the tax yourself.'))
+            );
+            if (data.caveat) {
+                panel.append($('<div class="small text-muted hsn-rate-caveat"></div>').text(data.caveat));
+            }
+            panel.show();
+        } else {
+            panel.hide();
+        }
+        return;
+    }
+    var head = $('<div class="small"></div>');
+    if (data.rate != null) {
+        head.append($('<span class="font-weight-bold"></span>').text(t('lang_gst_rate_suggestion', 'Suggested GST rate') + ': ' + data.rate + '%'));
+    } else {
+        head.append($('<span class="font-weight-bold"></span>').text(t('lang_gst_rate_depends_on_price', 'The GST rate depends on the sale value')));
+    }
+    panel.append(head);
+    if (data.reason === 'sale-value-required') {
+        panel.append($('<div class="small text-muted hsn-rate-threshold"></div>').text(
+            t('lang_hsn_rate_enter_price', 'Enter a selling price or MRP to pin the rate') + ': '
+            + data.lowRate + '% ' + t('lang_hsn_rate_upto', 'up to') + ' ' + data.thresholdSaleValue + ' '
+            + (data.thresholdBasis || '') + ', ' + data.highRate + '% ' + t('lang_hsn_rate_above', 'above it')
+        ));
+    } else if (data.rateBasis && data.thresholdSaleValue != null) {
+        var basis = data.rateBasis === 'at-or-below-threshold'
+            ? t('lang_hsn_rate_at_or_below', 'at or below the threshold of') + ' ' + data.thresholdSaleValue
+            : t('lang_hsn_rate_above_threshold', 'above the threshold of') + ' ' + data.thresholdSaleValue;
+        panel.append($('<div class="small text-muted hsn-rate-threshold"></div>').text(
+            t('lang_hsn_rate_threshold_outcome', 'Sale value is') + ' ' + basis + ' '
+            + (data.thresholdBasis || '') + ' - ' + data.lowRate + '% / ' + data.highRate + '%'
+        ));
+    }
+    if (data.description) {
+        panel.append($('<div class="small text-muted"></div>').text(data.description));
+    }
+    if (data.source) {
+        panel.append($('<div class="small text-muted hsn-rate-source"></div>').text(data.source));
+    }
+    if (data.uncertain) {
+        panel.append($('<div class="small text-warning"></div>').text(t('lang_hsn_rate_uncertain', 'This mapping is uncertain - double-check the heading.')));
+    }
+    /* The caveat is part of the answer, verbatim - the shop confirms the rate
+       with its CA, and saying so is not optional decoration. */
+    if (data.caveat) {
+        panel.append($('<div class="small text-muted hsn-rate-caveat"></div>').text(data.caveat));
+    }
+    if (data.rate != null) {
+        panel.append(
+            $('<button type="button" class="btn btn-sm btn-outline-primary mt-1 hsn-rate-apply"></button>')
+                .attr('data-rate', data.rate)
+                .text(t('lang_use_this_rate', 'Use this rate'))
+        );
+    }
+    panel.show();
+};
+/*
+ * The button is the only thing that applies anything. A matching tax group -
+ * one the shop already keeps at exactly this rate - is selected when it
+ * exists; in HSN mode the rate field is the item's tax, so it is filled. When
+ * neither exists the answer is said out loud instead of pretending.
+ */
+PosnicPro.items.applyHsnRate = function (rate) {
+    var t = PosnicPro.i18n && PosnicPro.i18n.t ? PosnicPro.i18n.t : function (k, v) { return v; };
+    rate = parseFloat(rate);
+    if (!isFinite(rate)) { return; }
+    var hsnMode = $("input[name='hsntax_radio_value']:checked").val() === 'hsncode';
+    if (hsnMode) {
+        $('#hsn_tax').val(rate);
+        return;
+    }
+    var match = null;
+    $('#items_tax option').each(function () {
+        if (!match && parseFloat($(this).attr('data-tax-value')) === rate) { match = $(this); }
+    });
+    if (match) {
+        $('#items_tax').val(match.attr('value')).trigger('change');
+    } else {
+        PosnicPro.alert('info', t('lang_no_tax_group_at_this_rate', 'No tax group exists at this rate - create it in Tax settings first.'));
+    }
+};
+/* Top matches for the item + category words - the "right tax" nudge, now
+   against the same server directory the typeahead searches. */
 PosnicPro.items.hsnSuggest = function () {
     if ($("input[name='hsntax_radio_value']:checked").val() !== 'hsncode') { return; }
     if ($.trim($('#items_hsncode').val())) { return; }
     var words = ($('#items_name').val() + ' ' + ($('.items_category option:selected').text() || ''))
         .toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 3; });
     if (!words.length) { $('#hsn_suggest_row').hide(); return; }
-    PosnicPro.items._hsnLoad(function (rows) {
-        var scored = [];
-        for (var i = 0; i < rows.length; i++) {
-            var hit = 0;
-            for (var j = 0; j < words.length; j++) {
-                if (rows[i]._d.indexOf(words[j]) !== -1) { hit++; }
-            }
-            if (hit) { scored.push([hit, rows[i]]); }
-        }
-        scored.sort(function (a, b) { return b[0] - a[0]; });
-        var top = scored.slice(0, 3).map(function (x) { return x[1]; });
+    var word = words.sort(function (a, b) { return b.length - a.length; })[0];
+    PosnicPro.items.hsnSearch(word, function (rows) {
+        if ($.trim($('#items_hsncode').val())) { $('#hsn_suggest_row').hide(); return; }
+        var top = rows.slice(0, 3);
         if (!top.length) { $('#hsn_suggest_row').hide(); return; }
-        var esc = function (v) { return $('<i>').text(v == null ? '' : v).html(); };
+        var esc = function (v) { return $('<i>').text(v == null ? '' : String(v)).html(); };
         $('#hsn_suggest_row').html('<small class="text-muted mr-1"><lang class="lang_suggested">Suggested:</lang></small>' + top.map(function (r, i) {
-            var rate = String(r.taxrate || '').replace('%', '') || '0';
-            var rateLabel = PosnicPro.items._hsnDeadSlab(r) ? rate + '% (pre-2025)' : rate + '%';
             return '<a href="javascript:void(0)" class="badge badge-light border mr-1 hsn-chip" data-i="' + i + '">'
-                + esc(r.value) + ' &middot; ' + esc((r.description || '').slice(0, 34))
-                + ' &middot; ' + esc(rateLabel) + '</a>';
+                + esc(r.code) + ' &middot; ' + esc((r.description || '').slice(0, 40)) + '</a>';
         }).join('')).show().data('rows', top);
     });
 };
 $(document).on('click', '.hsn-chip', function () {
     var rows = $('#hsn_suggest_row').data('rows') || [];
     var r = rows[$(this).data('i')];
-    if (r) { PosnicPro.items._hsnApply(r); }
+    if (r) { PosnicPro.items._hsnPick(r); }
+});
+$(document).on('click', '.hsn-rate-apply', function () {
+    PosnicPro.items.applyHsnRate($(this).attr('data-rate'));
 });
 $(document).on('change', "input[name='hsntax_radio_value']", function () {
     setTimeout(PosnicPro.items.hsnSuggest, 50);
+    setTimeout(PosnicPro.items.refreshHsnRateSuggestion, 50);
+});
+/* Free entry stays possible: the typeahead only ever suggests, nothing the
+   operator types is corrected or overridden. The rate question is re-asked
+   (debounced) as the code and the prices change. */
+$(document).on('input change', '#items_hsncode, #items_selling_price, #items_mrp_price', function () {
+    clearTimeout(PosnicPro.items._hsnRateTimer);
+    PosnicPro.items._hsnRateTimer = setTimeout(PosnicPro.items.refreshHsnRateSuggestion, 350);
 });
 $('.hsnCode').one({
     click: function () {
-        PosnicPro.items._hsnLoad(function (rows) {
-            $('.hsnCode').autocomplete({
-                lookup: rows,
-                autoSelectFirst: false,
-                minChars: 1,
-                deferRequestBy: 80,
-                lookupLimit: 8,
-                onSelect: function (suggestion) {
-                    PosnicPro.items._hsnApply(suggestion);
-                },
-                lookupFilter: function (suggestion, query, queryLowerCase) {
-                    return suggestion.value.indexOf(queryLowerCase) === 0
-                        || suggestion._d.indexOf(queryLowerCase) !== -1;
-                },
-                formatResult: function (suggestion, currentValue) {
-                    var rate = String(suggestion.taxrate || '').replace('%', '') || '0';
-                    var dead = PosnicPro.items._hsnDeadSlab(suggestion);
-                    return '<div class="sug-row">'
-                        + '<div class="sug-main"><div class="sug-name">'
-                        + $.Autocomplete.formatResult(suggestion, currentValue)
-                        + '</div><div class="sug-meta">' + $('<i>').text(suggestion.description || '').html()
-                        + '</div></div><div class="sug-side"><span class="sug-stock ' + (dead ? 'low' : 'in') + '">GST '
-                        + rate + '%' + (dead ? ' pre-2025' : '') + '</span></div></div>';
-                }
-            });
+        $('.hsnCode').autocomplete({
+            lookup: function (query, doneFn) {
+                PosnicPro.items.hsnSearch(query, function (rows) {
+                    doneFn({ suggestions: rows.map(function (r) {
+                        return { value: r.code, data: r };
+                    }) });
+                });
+            },
+            autoSelectFirst: false,
+            triggerSelectOnValidInput: false,
+            minChars: 1,
+            deferRequestBy: 250,
+            lookupLimit: 12,
+            onSelect: function (suggestion) {
+                PosnicPro.items._hsnPick(suggestion.data || suggestion);
+            },
+            formatResult: function (suggestion, currentValue) {
+                var row = suggestion.data || {};
+                return '<div class="sug-row">'
+                    + '<div class="sug-main"><div class="sug-name">'
+                    + $.Autocomplete.formatResult(suggestion, currentValue)
+                    + '</div><div class="sug-meta">' + $('<i>').text(row.description || '').html()
+                    + '</div></div></div>';
+            }
         });
     }
 });

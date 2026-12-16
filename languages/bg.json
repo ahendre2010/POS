@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "няма отговор",
   "lang_bulk_not_written": "не е написано",
   "lang_bulk_unsaved_cleared": "Незапазените редове са изчистени. Вече запазените елементи са недокоснати.",
-  "lang_fewer_columns": "По-малко колони"
+  "lang_fewer_columns": "По-малко колони",
+  "lang_gst_rate_depends_on_price": "Ставката на GST зависи от продажната стойност",
+  "lang_gst_rate_suggestion": "Препоръчителна ставка на GST",
+  "lang_gst_threshold_crossed_hint": "Тази цена преминава прага на GST от Rs.",
+  "lang_hsn_rate_above": "над него",
+  "lang_hsn_rate_above_threshold": "над прага на",
+  "lang_hsn_rate_at_or_below": "на или под прага на",
+  "lang_hsn_rate_enter_price": "Въведете продажна цена или MRP, за да фиксирате курса",
+  "lang_hsn_rate_not_in_curated_table": "Все още няма подбрана ставка на GST, която да покрива тази глава – изберете данъка сами.",
+  "lang_hsn_rate_threshold_outcome": "Продажната стойност е",
+  "lang_hsn_rate_uncertain": "Това съпоставяне е несигурно - проверете отново заглавието.",
+  "lang_hsn_rate_upto": "до",
+  "lang_no_tax_group_at_this_rate": "Не съществува данъчна група с тази ставка - първо я създайте в Данъчни настройки.",
+  "lang_use_this_rate": "Използвайте тази ставка"
 }

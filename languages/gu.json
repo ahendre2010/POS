@@ -5816,5 +5816,18 @@
   "lang_bulk_no_response": "કોઈ જવાબ નથી",
   "lang_bulk_not_written": "લખાયેલ નથી",
   "lang_bulk_unsaved_cleared": "ન સાચવેલી પંક્તિઓ સાફ કરી. પહેલેથી સાચવેલી વસ્તુઓ અસ્પૃશ્ય છે.",
-  "lang_fewer_columns": "ઓછી કૉલમ"
+  "lang_fewer_columns": "ઓછી કૉલમ",
+  "lang_gst_rate_depends_on_price": "GST દર વેચાણ મૂલ્ય પર આધારિત છે",
+  "lang_gst_rate_suggestion": "સૂચિત GST દર",
+  "lang_gst_threshold_crossed_hint": "આ કિંમત રૂ.ની GST થ્રેશોલ્ડને પાર કરે છે.",
+  "lang_hsn_rate_above": "તેની ઉપર",
+  "lang_hsn_rate_above_threshold": "ની થ્રેશોલ્ડ ઉપર",
+  "lang_hsn_rate_at_or_below": "ની થ્રેશોલ્ડ પર અથવા નીચે",
+  "lang_hsn_rate_enter_price": "દર પિન કરવા માટે વેચાણ કિંમત અથવા MRP દાખલ કરો",
+  "lang_hsn_rate_not_in_curated_table": "આ પ્રકરણને હજી સુધી કોઈ ક્યુરેટેડ GST દર આવરી લેતું નથી - ટેક્સ જાતે પસંદ કરો.",
+  "lang_hsn_rate_threshold_outcome": "વેચાણ મૂલ્ય છે",
+  "lang_hsn_rate_uncertain": "આ મેપિંગ અનિશ્ચિત છે - મથાળાને બે વાર તપાસો.",
+  "lang_hsn_rate_upto": "સુધી",
+  "lang_no_tax_group_at_this_rate": "આ દરે કોઈ ટેક્સ જૂથ અસ્તિત્વમાં નથી - તેને પહેલા ટેક્સ સેટિંગ્સમાં બનાવો.",
+  "lang_use_this_rate": "આ દરનો ઉપયોગ કરો"
 }

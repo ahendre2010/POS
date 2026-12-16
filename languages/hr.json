@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "nema odgovora",
   "lang_bulk_not_written": "nije napisano",
   "lang_bulk_unsaved_cleared": "Nespremljeni redovi su izbrisani. Stavke koje su već spremljene nisu dirane.",
-  "lang_fewer_columns": "Manje stupaca"
+  "lang_fewer_columns": "Manje stupaca",
+  "lang_gst_rate_depends_on_price": "Stopa GST-a ovisi o prodajnoj vrijednosti",
+  "lang_gst_rate_suggestion": "Predložena stopa GST-a",
+  "lang_gst_threshold_crossed_hint": "Ova cijena prelazi prag GST-a od Rs.",
+  "lang_hsn_rate_above": "iznad njega",
+  "lang_hsn_rate_above_threshold": "iznad praga",
+  "lang_hsn_rate_at_or_below": "na ili ispod praga",
+  "lang_hsn_rate_enter_price": "Unesite prodajnu cijenu ili MRP da biste odredili tečaj",
+  "lang_hsn_rate_not_in_curated_table": "Ovo poglavlje još nije pokriveno odabranom stopom GST-a - sami odaberite porez.",
+  "lang_hsn_rate_threshold_outcome": "Prodajna vrijednost je",
+  "lang_hsn_rate_uncertain": "Ovo preslikavanje je nesigurno - još jednom provjerite naslov.",
+  "lang_hsn_rate_upto": "do",
+  "lang_no_tax_group_at_this_rate": "Ne postoji porezna grupa po ovoj stopi - prvo je stvorite u Poreznim postavkama.",
+  "lang_use_this_rate": "Koristite ovu stopu"
 }

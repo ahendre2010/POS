@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "ekkert svar",
   "lang_bulk_not_written": "ekki skrifað",
   "lang_bulk_unsaved_cleared": "Óvistaðar línur hreinsaðar. Atriði sem þegar hafa verið vistuð eru ósnert.",
-  "lang_fewer_columns": "Færri dálkar"
+  "lang_fewer_columns": "Færri dálkar",
+  "lang_gst_rate_depends_on_price": "GST hlutfallið fer eftir söluverðmæti",
+  "lang_gst_rate_suggestion": "Ráðlagður GST hlutfall",
+  "lang_gst_threshold_crossed_hint": "Þetta verð fer yfir GST þröskuldinn Rs.",
+  "lang_hsn_rate_above": "fyrir ofan það",
+  "lang_hsn_rate_above_threshold": "fyrir ofan þröskuldinn á",
+  "lang_hsn_rate_at_or_below": "við eða undir viðmiðunarmörkum",
+  "lang_hsn_rate_enter_price": "Sláðu inn söluverð eða MRP til að festa verðið",
+  "lang_hsn_rate_not_in_curated_table": "Ekkert samsett GST hlutfall nær yfir þennan kafla ennþá - veldu skattinn sjálfur.",
+  "lang_hsn_rate_threshold_outcome": "Söluverðmæti er",
+  "lang_hsn_rate_uncertain": "Þessi kortlagning er óviss - athugaðu fyrirsögnina.",
+  "lang_hsn_rate_upto": "upp í",
+  "lang_no_tax_group_at_this_rate": "Enginn skattaflokkur er til á þessu hlutfalli - búðu til hann í Skattastillingum fyrst.",
+  "lang_use_this_rate": "Notaðu þetta gengi"
 }

@@ -5813,5 +5813,18 @@
   "lang_bulk_no_response": "нема одговора",
   "lang_bulk_not_written": "није написано",
   "lang_bulk_unsaved_cleared": "Несачувани редови су обрисани. Ставке које су већ сачуване су нетакнуте.",
-  "lang_fewer_columns": "Мање колона"
+  "lang_fewer_columns": "Мање колона",
+  "lang_gst_rate_depends_on_price": "Стопа ПДВ-а зависи од продајне вредности",
+  "lang_gst_rate_suggestion": "Предложена стопа ГСТ",
+  "lang_gst_threshold_crossed_hint": "Ова цена прелази праг ГСТ-а од Рс.",
+  "lang_hsn_rate_above": "изнад њега",
+  "lang_hsn_rate_above_threshold": "изнад прага од",
+  "lang_hsn_rate_at_or_below": "на или испод прага од",
+  "lang_hsn_rate_enter_price": "Унесите продајну цену или МРП да бисте одредили курс",
+  "lang_hsn_rate_not_in_curated_table": "Још увек ниједна курирана стопа ГСТ-а не покрива ово поглавље – сами изаберите порез.",
+  "lang_hsn_rate_threshold_outcome": "Продајна вредност је",
+  "lang_hsn_rate_uncertain": "Ово мапирање је несигурно - проверите још једном наслов.",
+  "lang_hsn_rate_upto": "до",
+  "lang_no_tax_group_at_this_rate": "Не постоји пореска група по овој стопи – прво је креирајте у подешавањима пореза.",
+  "lang_use_this_rate": "Користите ову стопу"
 }

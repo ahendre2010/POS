@@ -5894,5 +5894,18 @@
   "lang_bulk_no_response": "कोई जबाव नहीं",
   "lang_bulk_not_written": "नहीं लिखा",
   "lang_bulk_unsaved_cleared": "सहेजी न गई पंक्तियाँ साफ़ की गईं. पहले से सहेजे गए आइटम अछूते हैं।",
-  "lang_fewer_columns": "कम कॉलम"
+  "lang_fewer_columns": "कम कॉलम",
+  "lang_gst_rate_depends_on_price": "जीएसटी दर बिक्री मूल्य पर निर्भर करती है",
+  "lang_gst_rate_suggestion": "सुझाई गई जीएसटी दर",
+  "lang_gst_threshold_crossed_hint": "यह कीमत रुपये की जीएसटी सीमा को पार कर गई है।",
+  "lang_hsn_rate_above": "इसके ऊपर",
+  "lang_hsn_rate_above_threshold": "की सीमा से ऊपर",
+  "lang_hsn_rate_at_or_below": "की दहलीज पर या उससे नीचे",
+  "lang_hsn_rate_enter_price": "दर पिन करने के लिए विक्रय मूल्य या एमआरपी दर्ज करें",
+  "lang_hsn_rate_not_in_curated_table": "अभी तक कोई क्यूरेटेड जीएसटी दर इस अध्याय को कवर नहीं करती है - कर स्वयं चुनें।",
+  "lang_hsn_rate_threshold_outcome": "विक्रय मूल्य है",
+  "lang_hsn_rate_uncertain": "यह मैपिंग अनिश्चित है - शीर्षक को दोबारा जांचें।",
+  "lang_hsn_rate_upto": "तक",
+  "lang_no_tax_group_at_this_rate": "इस दर पर कोई कर समूह मौजूद नहीं है - इसे पहले कर सेटिंग में बनाएं।",
+  "lang_use_this_rate": "इस दर का प्रयोग करें"
 }
