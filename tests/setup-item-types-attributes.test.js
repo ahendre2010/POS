@@ -25,6 +25,7 @@ test('setup item types expose scheme attribute segments even when variant_fields
   const typeId = new ObjectId();
   const collections = {
     item_types: cursor([{ _id: typeId, name: 'Mobile Cover', variant_fields: ['model'], sku_scheme: '{type}-{seq:4}' }]),
+    sku_schemes: cursor([]),
     items: cursor([]),
   };
   const res = {
@@ -52,6 +53,7 @@ test('setup item types present the business fallback without writing schemes on 
     item_types: cursor([{ _id: typeId, name: 'Rice', code: 'RIC', variant_fields: [], subcategory_id: 'grocery-staples' }]),
     /* Deliberately no write methods: the old lazy seeding path would throw
        here, proving this GET is presentation-only. */
+    sku_schemes: cursor([]),
     items: cursor([]),
   };
   const res = {

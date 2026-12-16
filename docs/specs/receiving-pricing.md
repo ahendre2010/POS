@@ -99,7 +99,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
   - Over-receiving a PO line fails before write naming the attempted quantity, item name, and allowed outstanding quantity.
 - **Verification:** `api/tests/qa-round5-guards.integration.cjs`
 
-### `RP-008`: Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults
+### `RP-008`: Inventory Settings margin/mode defaults feeding the price suggestion
 
 - **Status:** `verified`
 - **Requirement:** Crossing a curated HSN price threshold shows a non-blocking tax-review warning (never changing tax), and default margin/mode live in Inventory Settings (not a Features card).
@@ -113,7 +113,6 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 
 - Stock receiving and price updates are **not** wrapped in a single multi-collection database transaction; validation runs before write and apply runs after write with explicit `price_results`.
 - Receiving pricing does **not** clear an existing MRP when MRP is left blank.
-- Receiving pricing does **not** automatically alter item tax rates when an HSN threshold is crossed.
 - The margin helper does **not** implement tax-inclusive price cascades, psychological rounding, or supplier-specific pricing rules.
 
 ## 4. Open questions

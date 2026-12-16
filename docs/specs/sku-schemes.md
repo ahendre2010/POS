@@ -169,7 +169,7 @@ Generation is always an **editable suggestion for a blank field**. It never over
 
 1. **Compression strategy (`SKU-012`):** Resolved in round 7 — adaptive render passes: natural caps first, then compressed caps (brand 3 with interior-vowel stripping, colour 2, size 3), then the compressed fragments without dash separators; first pass inside 16 characters wins. See `## 5.2`.
 2. **Sale search brand indexing (`SKU-012`):** Resolved in round 7 — the sale search matches `name` (and `translations.name`), `itemid`/`item_code`, `barcode_id`/`barcodes` and quick codes by default (`api/src/helpers/sales-search-fields.js`); the default `name` search now covers the structured `brand` field as well as item name text, so typing the brand matches even when the operator did not repeat it in the name. Multi-token queries AND across name tokens, so `amanté 32` narrows correctly.
-3. **Migration numbering:** Resolved for this stacked branch — upstream migrations present on the base end at `004`, so the slice occupies contiguous `005`–`007` and never reuses an existing upstream number. A future upstream migration with one of those numbers is a rebase conflict to rename then, not a reason to leave a numbering gap now.
+3. **Migration numbering:** Resolved — upstream migrations present on the base end at `004`, so this specification occupies contiguous `005`–`007` and never reuses an existing upstream number. A future upstream migration with one of those numbers is a rebase conflict to rename then, not a reason to leave a numbering gap now.
 
 ---
 

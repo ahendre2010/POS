@@ -212,7 +212,7 @@ async function itemTypes(req, res) {
   /* The usage count is what the operator reads before choosing Delete:
      zero means safe, anything else is the reason the row stays. */
   const usageCounts = await usageCountsByType(db, wall, rows);
-  /* A scheme segment is an intake question even when the field is not a
+  /* A scheme segment is a data-entry question even when the field is not a
      controlled variant master. Resolution is the generator's own order:
      item-type override, subcategory override, business default. The old
      embedded per-type catalog hint is deliberately not consulted here -

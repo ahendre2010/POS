@@ -203,12 +203,12 @@ class InstallWizardService {
     /* 2b. SKU ownership is business-level: write the one default the wizard
           shows, plus only the explicit subcategory exceptions the operator
           added. Enabling generation is part of the same consent flow -
-          without it the schemes exist but intake never offers the per-batch
-          generation choice. Barcode generation is enabled with it: a shop
+          without it the schemes exist but no item ever receives a generated
+          identifier from them. Barcode generation is enabled with it: a shop
           that chose scheme-owned internal identifiers expects the whole
-          chain - SKU AND barcode - to be printable, and an item reaching the
-          label designer without a barcode is exactly the dead-end this
-          consent exists to prevent. The settings page can still switch either
+          chain - SKU AND barcode - to be printable, and an item without a
+          barcode cannot print a label, exactly the dead-end this consent
+          exists to prevent. The settings page can still switch either
           half off deliberately. */
     try {
       const chosen = new Set((body.businessCategories || []).map((id) => String(id)));

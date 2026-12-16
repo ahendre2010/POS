@@ -231,8 +231,9 @@ PosnicPro.purchaseIntake = (function () {
     function quickFields(rowEl) {
         /* The rapid path asks for the commercial minimum first: type and
            attributes, what the piece is called, how many arrived, and what
-           they cost. Selling is visible because it is suggested, SKU and
-           barcode stay out of the way while the system generates them. */
+           they cost. Selling and MRP are visible because they are the
+           commercial prices the operator already expects beside cost; SKU
+           and barcode stay out of the way while the system generates them. */
         var fields = [];
         var type = $(rowEl).find('select[data-col="item_type"]');
         if (type.length) fields.push(type[0]);
@@ -420,31 +421,6 @@ PosnicPro.purchaseIntake = (function () {
         var suggestion = signal ? typeNameAndAttributes(rowEl) : '';
         if (suggestion && input.val() !== suggestion) {
             input.val(suggestion).attr('data-generated', '1');
-            invalidateReview(); // a programmatic fill still changes the reviewed payload
-        }
-    }
-
-    function branchMarginDefault() {
-        var settings = {};
-        try { settings = JSON.parse(PosnicPro.local.get('general_settings') || '{}') || {}; } catch (e) { settings = {}; }
-        return {
-            margin: settings.receiving_default_margin,
-            mode: settings.receiving_margin_mode === 'markup' ? 'markup' : 'margin'
-        };
-    }
-
-    /* Cost is part of the physical receipt, selling usually is not. The
-       branch's receiving margin default pre-suggests the sale price with the
-       exact shared server arithmetic; a typed price is never overwritten. */
-    function refreshSellingSuggestion(rowEl) {
-        var input = $(rowEl).find('input[data-col="selling_price"]');
-        var costInput = $(rowEl).find('input[data-col="cost_price"]');
-        if (!input.length || !generatedEditable(input) || !window.PosnicMarginPricing) return;
-        var defaults = branchMarginDefault();
-        if (defaults.margin === undefined || defaults.margin === null || defaults.margin === '') return;
-        var suggested = window.PosnicMarginPricing.suggest(defaults.mode, defaults.margin, Number(costInput.val()));
-        if (suggested != null && Number(input.val()) !== Number(suggested)) {
-            input.val(suggested).attr('data-generated', '1');
             invalidateReview(); // a programmatic fill still changes the reviewed payload
         }
     }
@@ -1535,7 +1511,6 @@ PosnicPro.purchaseIntake = (function () {
     $(document).on('input', '#po_intake_rows input[data-col="quantity"], #po_intake_rows input[data-col="cost_price"]', function () {
         var rowEl = $(this).closest('tr');
         refreshNameSuggestion(rowEl);
-        refreshSellingSuggestion(rowEl);
         /* Typed quantities are not scheme inputs, so a generated SKU never
            regenerates for them - but a typeless row typed after consent was
            given has no other trigger, and its first real content is what

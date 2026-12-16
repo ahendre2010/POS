@@ -119,7 +119,6 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `api/src/services/purchase-intake.js`
   - `api/src/services/item-intake-batches.js` (the reviewed catalog batch boundary intake commits through; also serves the quick-items bulk grid)
   - `api/src/services/intake-references.js` (shared exact reference resolution)
-  - `api/src/helpers/margin-pricing.js` (the shared pure margin/markup arithmetic the browser bundle ships verbatim; intake uses it only for the cost-to-selling prefill suggestion)
   - `frontend/static/script/js/modules/js/purchase_intake.js`
   - `frontend/static/script/js/modules/js/intake_type_engine.js` (shared type/attribute/typeahead engine)
   - `frontend/static/script/js/core/identifier-settings.js` (browser consent cache for the generation checkboxes)
