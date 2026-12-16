@@ -115,7 +115,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 - **Architecture grade: C** - `api/src/services/purchase-intake.js` enforces the right product invariants but is a ~980-line orchestration module mixing canonicalization, validation, matching, review-token calculation, reference resolution, item creation and order recovery; `frontend/static/script/js/modules/js/purchase_intake.js` mirrors that breadth in the browser.
 - **Purpose:** paste, type or scan supplier rows, preview what is new/existing/conflicting without writing anything, require operator decisions, then commit catalog rows and exactly one purchase order without writing stock.
 - **Files owned:**
-  - specification: [specs/purchase-intake.md](specs/purchase-intake.md) (`PI-###`); legacy contract note: `docs/PURCHASE_INTAKE.md`
+  - specification: [specs/purchase-intake.md](specs/purchase-intake.md) (`PI-###`); legacy contract note: `fork-docs/PURCHASE_INTAKE.md`
   - `api/src/services/purchase-intake.js`
   - `api/src/services/item-intake-batches.js` (the reviewed catalog batch boundary intake commits through; also serves the quick-items bulk grid)
   - `api/src/services/intake-references.js` (shared exact reference resolution)

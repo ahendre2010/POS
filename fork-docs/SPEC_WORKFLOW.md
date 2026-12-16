@@ -15,9 +15,9 @@ This fork follows spec-driven development. Specifications in [specs/](specs/) ar
 
 Each feature spec owns a short uppercase prefix followed by a three-digit zero-padded number:
 
-| Prefix    | Spec file                                                | Feature area                                                   |
-| --------- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md)   | Business catalog taxonomy, seeding, and item types             |
+| Prefix   | Spec file                                              | Feature area                                       |
+| -------- | ------------------------------------------------------ | -------------------------------------------------- |
+| `BC-###` | [specs/business-catalog.md](specs/business-catalog.md) | Business catalog taxonomy, seeding, and item types |
 
 Further prefixes are minted in this table as new feature specs land.
 
@@ -43,7 +43,7 @@ Status honesty rules:
 
 ## 4. Standard spec layout
 
-Every file in `docs/specs/` follows the same five-section layout:
+Every file in `fork-docs/specs/` follows the same five-section layout:
 
 1. **Header** — spec ID prefix, audience, primary implementation files, and links to related docs.
 2. **`## 1. Purpose and problem statement`** — what problem the feature solves, core invariants, and user value.
@@ -60,7 +60,7 @@ Every file in `docs/specs/` follows the same five-section layout:
 
 Before opening or merging a feature or bug-fix branch:
 
-1. **Before coding:** add or update the requirement(s) in `docs/specs/<feature>.md` with status `open` and clear acceptance criteria.
+1. **Before coding:** add or update the requirement(s) in `fork-docs/specs/<feature>.md` with status `open` and clear acceptance criteria.
 2. **During coding:** reference the requirement ID(s) in commit messages.
 3. **With the implementation commit:**
    - move completed requirements to `implemented` (or `verified` if automated tests cover every acceptance criterion);
