@@ -192,6 +192,9 @@ test('variant family stores independent prices, stock and identity', async () =>
     category_id: '',
     unit_id: '',
     selling_price: 200 + i * 50,
+    /* The write-time MRP cap refuses a selling price above the MRP, so a
+       family priced at 200/250 cannot ride on the fixture's 120. */
+    mrp_price: 300,
     available_quantity: i + 2,
   }));
   const r = await service.createItemFamily({
