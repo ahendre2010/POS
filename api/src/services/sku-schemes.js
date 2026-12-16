@@ -50,7 +50,13 @@
 const { ObjectId } = require('mongodb');
 const itemBarcodes = require('../utils/item-barcodes');
 const internalIdentifiers = require('./internal-identifiers');
-const { parseTemplate, validateTemplate, fragment, render, lengthWarning } = require('./sku-template');
+const {
+  parseTemplate,
+  validateTemplate,
+  fragment,
+  render,
+  lengthWarning,
+} = require('./sku-template');
 const { COUNTERS_COLLECTION, allocateSequence, laneValues } = require('./sku-sequence-lanes');
 const { stableSchemeId } = require('./sku-scheme-identity');
 const { allowed, fail } = require('../utils/branch-access');
@@ -99,7 +105,10 @@ const normalizeTemplate = (template) => String(template || '').trim();
  * seeding and allocation.
  */
 async function seedSchemes(db, context) {
-  const normalized = { licenseId: context.licenseId || context.license, branchId: context.branchId };
+  const normalized = {
+    licenseId: context.licenseId || context.license,
+    branchId: context.branchId,
+  };
   return itemBarcodes.withWriteLock(normalized, () => seedSchemesUnlocked(db, normalized));
 }
 
@@ -151,7 +160,10 @@ async function resolveScheme(db, context, itemType, schemes) {
   let scheme = rows.find((s) => s.item_type && String(s.item_type) === key && activeScheme(s));
   if (!scheme && typeDoc && typeDoc.subcategory_id) {
     scheme = rows.find(
-      (s) => !s.item_type && String(s.subcategory_id || '') === String(typeDoc.subcategory_id) && activeScheme(s)
+      (s) =>
+        !s.item_type &&
+        String(s.subcategory_id || '') === String(typeDoc.subcategory_id) &&
+        activeScheme(s)
     );
   }
   if (!scheme) scheme = rows.find((s) => isDefaultScheme(s) && activeScheme(s));
@@ -170,15 +182,16 @@ function effectiveTemplates(types, schemes) {
     else if (scheme.subcategory_id) bySubcategory.set(String(scheme.subcategory_id), scheme);
     else branchDefault = scheme;
   }
-  return new Map((types || []).map((type) => {
-    const scheme =
-      byType.get(String(type._id)) ||
-      bySubcategory.get(String(type.subcategory_id || '')) ||
-      branchDefault;
-    return [String(type._id), scheme || null];
-  }));
+  return new Map(
+    (types || []).map((type) => {
+      const scheme =
+        byType.get(String(type._id)) ||
+        bySubcategory.get(String(type.subcategory_id || '')) ||
+        branchDefault;
+      return [String(type._id), scheme || null];
+    })
+  );
 }
-
 
 /* ------------------------------------------------------------ generation */
 
@@ -224,7 +237,9 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
      invalid override must not win over a valid default, and an invalid
      default is a hard error rather than a colliding render. */
   if (!validateTemplate(scheme.template).ok) {
-    const fallback = schemes.find((s) => isDefaultScheme(s) && activeScheme(s) && validateTemplate(s.template).ok);
+    const fallback = schemes.find(
+      (s) => isDefaultScheme(s) && activeScheme(s) && validateTemplate(s.template).ok
+    );
     if (fallback && String(fallback._id) !== String(scheme._id)) {
       scheme = fallback;
     } else {
@@ -240,7 +255,8 @@ async function generateSku(db, context, { itemType, attributes } = {}) {
      business default or a wider subcategory override is what renders: a rice
      type without its own scheme still earns its RIC prefix. */
   const typeDoc = resolved.typeDoc;
-  const typeCode = (typeDoc && typeDoc.code) || (scheme.item_type === key ? scheme.item_type_code : '') || '';
+  const typeCode =
+    (typeDoc && typeDoc.code) || (scheme.item_type === key ? scheme.item_type_code : '') || '';
   const collection = db.collection('items');
 
   return itemBarcodes.withWriteLock(context, async () => {
@@ -297,7 +313,11 @@ function subcategoryCatalogLabel(id) {
 
 async function upsertSubcategoryOverrideUnlocked(db, wall, subcategoryId, template, seededBy) {
   const schemes = db.collection(COLLECTION);
-  const existing = await schemes.findOne({ ...wall, item_type: null, subcategory_id: subcategoryId });
+  const existing = await schemes.findOne({
+    ...wall,
+    item_type: null,
+    subcategory_id: subcategoryId,
+  });
   if (existing) {
     await schemes.updateOne(
       { _id: existing._id },
@@ -317,7 +337,9 @@ async function upsertSubcategoryOverrideUnlocked(db, wall, subcategoryId, templa
     item_type_name: '',
     item_type_code: '',
     subcategory_id: subcategoryId,
-    subcategory_label: (type && (type.subcategory_label || type.subcategory_id)) || subcategoryCatalogLabel(subcategoryId),
+    subcategory_label:
+      (type && (type.subcategory_label || type.subcategory_id)) ||
+      subcategoryCatalogLabel(subcategoryId),
     template,
     next_seq: 1,
     active: true,
@@ -334,18 +356,27 @@ async function upsertSubcategoryOverrideUnlocked(db, wall, subcategoryId, templa
  * precisely what the default owns. The function is idempotent so a settings
  * save can replay safely.
  */
-async function configureBusinessSchemes(db, context, { defaultTemplate: template, overrides } = {}) {
-  const normalized = { licenseId: context.licenseId || context.license, branchId: context.branchId };
+async function configureBusinessSchemes(
+  db,
+  context,
+  { defaultTemplate: template, overrides } = {}
+) {
+  const normalized = {
+    licenseId: context.licenseId || context.license,
+    branchId: context.branchId,
+  };
   return itemBarcodes.withWriteLock(normalized, async () => {
     const wall = schemeWall(normalized);
     const cleanDefault = template ? validatedTemplateOrFail(template).clean : '';
     const rows = await seedSchemesUnlocked(db, normalized, cleanDefault);
     let branchDefault = rows.find(isDefaultScheme);
     if (cleanDefault && normalizeTemplate(branchDefault.template) !== cleanDefault) {
-      await db.collection(COLLECTION).updateOne(
-        { _id: branchDefault._id },
-        { $set: { template: cleanDefault, active: true, updated_date: new Date() } }
-      );
+      await db
+        .collection(COLLECTION)
+        .updateOne(
+          { _id: branchDefault._id },
+          { $set: { template: cleanDefault, active: true, updated_date: new Date() } }
+        );
       branchDefault = { ...branchDefault, template: cleanDefault, active: true };
     }
     const written = [];
@@ -354,7 +385,15 @@ async function configureBusinessSchemes(db, context, { defaultTemplate: template
       if (!clean) continue;
       validatedTemplateOrFail(clean);
       if (clean === normalizeTemplate(branchDefault.template)) continue;
-      written.push(await upsertSubcategoryOverrideUnlocked(db, wall, String(subcategoryId), clean, 'settings-override'));
+      written.push(
+        await upsertSubcategoryOverrideUnlocked(
+          db,
+          wall,
+          String(subcategoryId),
+          clean,
+          'settings-override'
+        )
+      );
     }
     return { defaultScheme: branchDefault, overrides: written };
   });
@@ -382,7 +421,12 @@ async function list(req) {
     .map((s) => presentScheme(s, lanes.get(String(s._id))))
     .sort((a, b) => {
       const rank = (s) => (s.scope === 'default' ? 0 : s.scope === 'subcategory' ? 1 : 2);
-      return rank(a) - rank(b) || String(a.subcategory_label || a.item_type_name).localeCompare(String(b.subcategory_label || b.item_type_name));
+      return (
+        rank(a) - rank(b) ||
+        String(a.subcategory_label || a.item_type_name).localeCompare(
+          String(b.subcategory_label || b.item_type_name)
+        )
+      );
     });
   const itemTypes = await req.db
     .collection('item_types')
@@ -457,7 +501,11 @@ async function create(req) {
         del_status: { $nin: [1, '1', true] },
       });
       if (!type) fail('The subcategory was not found in this branch.', 404);
-      const duplicate = await schemes.findOne({ ...wall, item_type: null, subcategory_id: subcategoryId });
+      const duplicate = await schemes.findOne({
+        ...wall,
+        item_type: null,
+        subcategory_id: subcategoryId,
+      });
       if (duplicate) fail('This subcategory already has a SKU scheme override.', 409);
       insert = {
         ...wall,
@@ -509,9 +557,16 @@ async function update(req) {
     const existing = await schemes.findOne({ _id: id, ...wall });
     if (!existing || !existing._id) fail('The SKU scheme was not found in this branch.', 404);
     if (!isDefaultScheme(existing)) {
-      const branchDefault = await schemes.findOne({ ...wall, item_type: null, subcategory_id: null });
+      const branchDefault = await schemes.findOne({
+        ...wall,
+        item_type: null,
+        subcategory_id: null,
+      });
       if (branchDefault && normalizeTemplate(branchDefault.template) === template) {
-        fail('This template is already the business default - deactivate the override instead of duplicating the default.', 409);
+        fail(
+          'This template is already the business default - deactivate the override instead of duplicating the default.',
+          409
+        );
       }
     }
     const result = await schemes.findOneAndUpdate(
@@ -567,7 +622,11 @@ async function remove(req) {
         Number(doomedLane && doomedLane.next_seq) || 0,
         Number(existing.next_seq) || 1
       );
-      const defaultKey = { license: wall.license, branch_id: wall.branch_id, scheme_id: branchDefault._id };
+      const defaultKey = {
+        license: wall.license,
+        branch_id: wall.branch_id,
+        scheme_id: branchDefault._id,
+      };
       const defaultLane = await counters.findOne(defaultKey);
       if (!defaultLane) {
         await counters.insertOne({
@@ -577,7 +636,9 @@ async function remove(req) {
           created_date: new Date(),
         });
       } else if ((Number(defaultLane.next_seq) || 1) < highWater) {
-        await counters.updateOne(defaultKey, { $set: { next_seq: highWater, updated_date: new Date() } });
+        await counters.updateOne(defaultKey, {
+          $set: { next_seq: highWater, updated_date: new Date() },
+        });
       }
       await counters.deleteMany(laneKey);
     }
@@ -596,7 +657,10 @@ async function generate(req) {
   const attributes =
     input.attributes && typeof input.attributes === 'object' && !Array.isArray(input.attributes)
       ? Object.fromEntries(
-          Object.entries(input.attributes).map(([k, v]) => [String(k).toLowerCase(), String(v == null ? '' : v).slice(0, 60)])
+          Object.entries(input.attributes).map(([k, v]) => [
+            String(k).toLowerCase(),
+            String(v == null ? '' : v).slice(0, 60),
+          ])
         )
       : {};
   /* Never overwrite: a caller who already has a SKU has nothing to ask. */

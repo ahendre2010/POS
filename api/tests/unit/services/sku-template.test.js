@@ -1,13 +1,22 @@
 'use strict';
 
-const { validateTemplate, render, lengthWarning, LENGTH_GUIDANCE } = require('../../../src/services/sku-template');
+const {
+  validateTemplate,
+  render,
+  lengthWarning,
+  LENGTH_GUIDANCE,
+} = require('../../../src/services/sku-template');
 
 describe('sku-template', () => {
   test('validates exactly one bounded sequence segment and known tokens', () => {
     expect(validateTemplate('{type}-{brand}-{seq:3}').ok).toBe(true);
     expect(validateTemplate('{type}-{brand}').errors.join(' ')).toContain('exactly one {seq:n}');
-    expect(validateTemplate('{type}-{seq:3}-{seq:2}').errors.join(' ')).toContain('exactly one {seq:n}');
-    expect(validateTemplate('{type}-{material}-{seq:3}').errors.join(' ')).toContain('Unknown segment');
+    expect(validateTemplate('{type}-{seq:3}-{seq:2}').errors.join(' ')).toContain(
+      'exactly one {seq:n}'
+    );
+    expect(validateTemplate('{type}-{material}-{seq:3}').errors.join(' ')).toContain(
+      'Unknown segment'
+    );
     expect(validateTemplate('{type}-BAD CODE-{seq:3}').errors.join(' ')).toContain('Constant text');
   });
 
