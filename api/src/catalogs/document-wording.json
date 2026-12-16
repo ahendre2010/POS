@@ -66,8 +66,10 @@
       "lang_open_hardware_manager": "فتح مدير الأجهزة",
       "lang_ordertype_title": "نوع الطلب",
       "lang_paid": "مدفوعة",
+      "lang_partially_paid": "مدفوعة جزئيًا :",
       "lang_payment": "الدفع",
       "lang_payment_method": "طريقة الدفع",
+      "lang_payment_status": "حالة الدفع :",
       "lang_phone_title": "الهاتف",
       "lang_preparing": "جارٍ التحضير...",
       "lang_price_title": "السعر",
@@ -229,7 +231,8 @@
       "lang_total": "الإجمالي",
       "lang_totals": "الإجماليات",
       "lang_type": "النوع",
-      "lang_unit_price": "سعر الوحدة"
+      "lang_unit_price": "سعر الوحدة",
+      "lang_unpaid": "غير مدفوع"
     },
     "bg": {
       "lang_address_title": "Адрес",
@@ -296,8 +299,10 @@
       "lang_open_hardware_manager": "Отворете хардуерен менидж",
       "lang_ordertype_title": "Тип поръчка",
       "lang_paid": "Платени",
+      "lang_partially_paid": "Частично платени:",
       "lang_payment": "ПЛАЩАНЕ",
       "lang_payment_method": "Начин на плащане",
+      "lang_payment_status": "Статус на плащане:",
       "lang_phone_title": "Телефон",
       "lang_preparing": "Подготовка...",
       "lang_price_title": "Цена",
@@ -459,7 +464,8 @@
       "lang_total": "Общо",
       "lang_totals": "Общи суми",
       "lang_type": "Тип",
-      "lang_unit_price": "Единична цена"
+      "lang_unit_price": "Единична цена",
+      "lang_unpaid": "Неплатено"
     },
     "bn": {
       "lang_address_title": "ঠিকানা",
@@ -526,8 +532,10 @@
       "lang_open_hardware_manager": "ওপেন হার্ডওয়্যার",
       "lang_ordertype_title": "অর্ডার টাইপ",
       "lang_paid": "প্রদত্ত",
+      "lang_partially_paid": "আংশিকভাবে প্রদত্ত",
       "lang_payment": "অর্থ প্রদান",
       "lang_payment_method": "পেমেন্ট পদ্ধতি",
+      "lang_payment_status": "পেমেন্ট স্ট্যাটাস:",
       "lang_phone_title": "ফোন",
       "lang_preparing": "প্রস্তুতি...",
       "lang_price_title": "মূল্য",
@@ -689,7 +697,8 @@
       "lang_total": "মোট",
       "lang_totals": "মোট",
       "lang_type": "টাইপ",
-      "lang_unit_price": "ইউনিট মূল্য"
+      "lang_unit_price": "ইউনিট মূল্য",
+      "lang_unpaid": "অপরিবেদিত"
     },
     "bs": {
       "lang_address_title": "Adresa",
@@ -756,8 +765,10 @@
       "lang_open_hardware_manager": "Otvorite Upravitelj hardvera",
       "lang_ordertype_title": "Vrsta narudžbe",
       "lang_paid": "Plaćeno",
+      "lang_partially_paid": "Djelomično plaćeno:",
       "lang_payment": "PLAĆANJE",
       "lang_payment_method": "Način plaćanja",
+      "lang_payment_status": "Status plaćanja:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Priprema...",
       "lang_price_title": "Cijena",
@@ -919,7 +930,8 @@
       "lang_total": "Ukupno",
       "lang_totals": "Ukupni iznos",
       "lang_type": "Tip",
-      "lang_unit_price": "Jedinična cijena"
+      "lang_unit_price": "Jedinična cijena",
+      "lang_unpaid": "Neplaćeno"
     },
     "cs": {
       "lang_address_title": "Adresa",
@@ -986,8 +998,10 @@
       "lang_open_hardware_manager": "Otevřete Správce hardwaru",
       "lang_ordertype_title": "Typ objednávky",
       "lang_paid": "Zaplaceno",
+      "lang_partially_paid": "Částečně zaplaceno:",
       "lang_payment": "PLATBA",
       "lang_payment_method": "Způsob platby",
+      "lang_payment_status": "Stav platby:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Připravujeme...",
       "lang_price_title": "Cena",
@@ -1149,7 +1163,8 @@
       "lang_total": "Celkem",
       "lang_totals": "Součty",
       "lang_type": "Typ",
-      "lang_unit_price": "Jednotková cena"
+      "lang_unit_price": "Jednotková cena",
+      "lang_unpaid": "Neplacené"
     },
     "da": {
       "lang_address_title": "Adresse",
@@ -1216,8 +1231,10 @@
       "lang_open_hardware_manager": "Åbn Hardware Manager",
       "lang_ordertype_title": "Bestillingstype",
       "lang_paid": "Betalt",
+      "lang_partially_paid": "Delvist betalt:",
       "lang_payment": "BETALING",
       "lang_payment_method": "Betalingsmetode",
+      "lang_payment_status": "Betalingsstatus:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Forbereder...",
       "lang_price_title": "Pris",
@@ -1379,7 +1396,8 @@
       "lang_total": "I alt",
       "lang_totals": "Totaler",
       "lang_type": "Type",
-      "lang_unit_price": "Enhedspris"
+      "lang_unit_price": "Enhedspris",
+      "lang_unpaid": "Ubetalt"
     },
     "de": {
       "lang_address_title": "Adresse",
@@ -1446,8 +1464,10 @@
       "lang_open_hardware_manager": "Hardware-Manager öffnen",
       "lang_ordertype_title": "Bestellart",
       "lang_paid": "Bezahlt",
+      "lang_partially_paid": "Teilweise bezahlt :",
       "lang_payment": "ZAHLUNG",
       "lang_payment_method": "Zahlungsart",
+      "lang_payment_status": "Zahlungsstatus :",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Wird vorbereitet...",
       "lang_price_title": "Preis",
@@ -1609,7 +1629,8 @@
       "lang_total": "GESAMT",
       "lang_totals": "Summen",
       "lang_type": "Typ",
-      "lang_unit_price": "Einzelpreis"
+      "lang_unit_price": "Einzelpreis",
+      "lang_unpaid": "Unbezahlt"
     },
     "el": {
       "lang_address_title": "Διεύθυνση",
@@ -1676,8 +1697,10 @@
       "lang_open_hardware_manager": "Ανοίξτε τη Διαχείριση υλικού",
       "lang_ordertype_title": "Τύπος Παραγγελίας",
       "lang_paid": "Πληρώθηκε",
+      "lang_partially_paid": "Μερικώς πληρωμένο:",
       "lang_payment": "ΠΛΗΡΩΜΉ",
       "lang_payment_method": "Τρόπος πληρωμής",
+      "lang_payment_status": "Κατάσταση πληρωμής:",
       "lang_phone_title": "Τηλέφωνο",
       "lang_preparing": "Προετοιμασία...",
       "lang_price_title": "Τιμή",
@@ -1839,7 +1862,8 @@
       "lang_total": "Σύνολο",
       "lang_totals": "Σύνολα",
       "lang_type": "Τύπος",
-      "lang_unit_price": "Τιμή μονάδας"
+      "lang_unit_price": "Τιμή μονάδας",
+      "lang_unpaid": "Μη αμειβόμενη"
     },
     "en": {
       "lang_address_title": "Address",
@@ -1906,8 +1930,10 @@
       "lang_open_hardware_manager": "Open Hardware Manager",
       "lang_ordertype_title": "Order Type",
       "lang_paid": "Paid",
+      "lang_partially_paid": "Partially Paid :",
       "lang_payment": "PAYMENT",
       "lang_payment_method": "Payment method",
+      "lang_payment_status": "Payment Status :",
       "lang_phone_title": "Phone",
       "lang_preparing": "Preparing...",
       "lang_price_title": "Price",
@@ -2069,7 +2095,8 @@
       "lang_total": "TOTAL",
       "lang_totals": "Totals",
       "lang_type": "Type",
-      "lang_unit_price": "Unit price"
+      "lang_unit_price": "Unit price",
+      "lang_unpaid": "Unpaid"
     },
     "es": {
       "lang_address_title": "Dirección",
@@ -2136,8 +2163,10 @@
       "lang_open_hardware_manager": "Abrir el gestor de hardware",
       "lang_ordertype_title": "Tipo de pedido",
       "lang_paid": "Pagado",
+      "lang_partially_paid": "Pagado parcialmente :",
       "lang_payment": "PAGO",
       "lang_payment_method": "Método de pago",
+      "lang_payment_status": "Estado del pago :",
       "lang_phone_title": "Teléfono",
       "lang_preparing": "Preparando...",
       "lang_price_title": "Precio",
@@ -2299,7 +2328,8 @@
       "lang_total": "TOTAL",
       "lang_totals": "Totales",
       "lang_type": "Tipo",
-      "lang_unit_price": "Precio unitario"
+      "lang_unit_price": "Precio unitario",
+      "lang_unpaid": "Sin pagar"
     },
     "et": {
       "lang_address_title": "Aadress",
@@ -2366,8 +2396,10 @@
       "lang_open_hardware_manager": "Avage riistvara haldur",
       "lang_ordertype_title": "Tellimuse tüüp",
       "lang_paid": "Tasuline",
+      "lang_partially_paid": "Osaliselt tasutud:",
       "lang_payment": "MAKSE",
       "lang_payment_method": "Makseviis",
+      "lang_payment_status": "Makse staatus:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Ettevalmistus...",
       "lang_price_title": "Hind",
@@ -2529,7 +2561,8 @@
       "lang_total": "Kokku",
       "lang_totals": "Summad",
       "lang_type": "Tüüp",
-      "lang_unit_price": "Ühikuhind"
+      "lang_unit_price": "Ühikuhind",
+      "lang_unpaid": "Tasumata"
     },
     "fa": {
       "lang_address_title": "نشانی",
@@ -2596,8 +2629,10 @@
       "lang_open_hardware_manager": "باز کردن مدیر سخت افزار",
       "lang_ordertype_title": "نوع سفارش",
       "lang_paid": "پرداخت شده",
+      "lang_partially_paid": "تا حدودی پرداخت شده:",
       "lang_payment": "پرداخت",
       "lang_payment_method": "روش پرداخت",
+      "lang_payment_status": "وضعیت پرداخت:",
       "lang_phone_title": "تلفن",
       "lang_preparing": "آماده سازی...",
       "lang_price_title": "قیمت",
@@ -2759,7 +2794,8 @@
       "lang_total": "جمع کل",
       "lang_totals": "مجموع",
       "lang_type": "نوع",
-      "lang_unit_price": "قیمت واحد"
+      "lang_unit_price": "قیمت واحد",
+      "lang_unpaid": "پرداخت نشده"
     },
     "fi": {
       "lang_address_title": "Osoite",
@@ -2826,8 +2862,10 @@
       "lang_open_hardware_manager": "Avaa laitteistohallinta",
       "lang_ordertype_title": "Tilaustyyppi",
       "lang_paid": "Maksettu",
+      "lang_partially_paid": "Osittain maksettu:",
       "lang_payment": "MAKSAMINEN",
       "lang_payment_method": "Maksutapa",
+      "lang_payment_status": "Maksun tila:",
       "lang_phone_title": "Puhelin",
       "lang_preparing": "Valmistellaan...",
       "lang_price_title": "Hinta",
@@ -2989,7 +3027,8 @@
       "lang_total": "Yhteensä",
       "lang_totals": "Yhteensä",
       "lang_type": "Tyyppi",
-      "lang_unit_price": "Yksikköhinta"
+      "lang_unit_price": "Yksikköhinta",
+      "lang_unpaid": "Maksamaton"
     },
     "fr": {
       "lang_address_title": "Adresse",
@@ -3056,8 +3095,10 @@
       "lang_open_hardware_manager": "Ouvrir le gestionnaire de matériel",
       "lang_ordertype_title": "Type de commande",
       "lang_paid": "Payé",
+      "lang_partially_paid": "Partiellement payé :",
       "lang_payment": "PAIEMENT",
       "lang_payment_method": "Mode de paiement",
+      "lang_payment_status": "Statut du paiement :",
       "lang_phone_title": "Téléphone",
       "lang_preparing": "Préparation...",
       "lang_price_title": "Prix",
@@ -3219,7 +3260,8 @@
       "lang_total": "TOTAL",
       "lang_totals": "Totaux",
       "lang_type": "Type",
-      "lang_unit_price": "Prix unitaire"
+      "lang_unit_price": "Prix unitaire",
+      "lang_unpaid": "Impayé"
     },
     "ga": {
       "lang_address_title": "Seoladh",
@@ -3286,8 +3328,10 @@
       "lang_open_hardware_manager": "Bainisteoir Crua-earraí O",
       "lang_ordertype_title": "Cineál Ordaithe",
       "lang_paid": "Íoctha",
+      "lang_partially_paid": "Íoctha go páirteach:",
       "lang_payment": "ÍOCAÍOCHT",
       "lang_payment_method": "Modh íocaíochta",
+      "lang_payment_status": "Stádas Íocaíochta:",
       "lang_phone_title": "Teileafón",
       "lang_preparing": "Ag ullmhú...",
       "lang_price_title": "Praghas",
@@ -3449,7 +3493,8 @@
       "lang_total": "Iomlán",
       "lang_totals": "Iomlána",
       "lang_type": "Cineál",
-      "lang_unit_price": "Praghas aonaid"
+      "lang_unit_price": "Praghas aonaid",
+      "lang_unpaid": "Neamhíoctha"
     },
     "gu": {
       "lang_address_title": "સરનામું",
@@ -3516,8 +3561,10 @@
       "lang_open_hardware_manager": "હાર્ડવેર મેનેજર ખોલો",
       "lang_ordertype_title": "ઓર્ડર પ્રકાર",
       "lang_paid": "ચૂકવણી",
+      "lang_partially_paid": "આંશિક રીતે ચૂકવણી:",
       "lang_payment": "ચુકવણી",
       "lang_payment_method": "ચુકવણી પદ્ધતિ",
+      "lang_payment_status": "ચુકવણીની સ્થિતિ:",
       "lang_phone_title": "ફોન",
       "lang_preparing": "તૈયારી કરી રહ્યું છે...",
       "lang_price_title": "કિંમત",
@@ -3679,7 +3726,8 @@
       "lang_total": "કુલ",
       "lang_totals": "કુલ",
       "lang_type": "પ્રકાર",
-      "lang_unit_price": "એકમ ભાવ"
+      "lang_unit_price": "એકમ ભાવ",
+      "lang_unpaid": "અવેતન"
     },
     "he": {
       "lang_address_title": "כתובת",
@@ -3746,8 +3794,10 @@
       "lang_open_hardware_manager": "פתח את מנהל החומרה",
       "lang_ordertype_title": "סוג הזמנה",
       "lang_paid": "בתשלום",
+      "lang_partially_paid": "בתשלום חלקי:",
       "lang_payment": "תשלום",
       "lang_payment_method": "אמצעי תשלום",
+      "lang_payment_status": "סטטוס תשלום:",
       "lang_phone_title": "טלפון",
       "lang_preparing": "מתכוננים...",
       "lang_price_title": "מחיר",
@@ -3909,7 +3959,8 @@
       "lang_total": "סך הכול",
       "lang_totals": "סיכומים",
       "lang_type": "סוג",
-      "lang_unit_price": "מחיר יחידה"
+      "lang_unit_price": "מחיר יחידה",
+      "lang_unpaid": "ללא תשלום"
     },
     "hi": {
       "lang_address_title": "पता",
@@ -3976,8 +4027,10 @@
       "lang_open_hardware_manager": "हार्डवेयर मैनेजर खोलें",
       "lang_ordertype_title": "ऑर्डर प्रकार",
       "lang_paid": "भुगतान हुआ",
+      "lang_partially_paid": "आंशिक भुगतान :",
       "lang_payment": "भुगतान",
       "lang_payment_method": "भुगतान का तरीका",
+      "lang_payment_status": "भुगतान स्थिति :",
       "lang_phone_title": "फ़ोन",
       "lang_preparing": "तैयार हो रहा है...",
       "lang_price_title": "कीमत",
@@ -4139,7 +4192,8 @@
       "lang_total": "कुल",
       "lang_totals": "कुल योग",
       "lang_type": "प्रकार",
-      "lang_unit_price": "प्रति इकाई कीमत"
+      "lang_unit_price": "प्रति इकाई कीमत",
+      "lang_unpaid": "बकाया"
     },
     "hr": {
       "lang_address_title": "Adresa",
@@ -4206,8 +4260,10 @@
       "lang_open_hardware_manager": "Otvorite Upravitelj hardvera",
       "lang_ordertype_title": "Vrsta narudžbe",
       "lang_paid": "Plaćeno",
+      "lang_partially_paid": "Djelomično plaćeno:",
       "lang_payment": "PLAĆANJE",
       "lang_payment_method": "Način plaćanja",
+      "lang_payment_status": "Status plaćanja:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Priprema...",
       "lang_price_title": "Cijena",
@@ -4369,7 +4425,8 @@
       "lang_total": "Ukupno",
       "lang_totals": "Ukupni",
       "lang_type": "Vrsta",
-      "lang_unit_price": "Jedinična cijena"
+      "lang_unit_price": "Jedinična cijena",
+      "lang_unpaid": "Neplaćeno"
     },
     "hu": {
       "lang_address_title": "Cím",
@@ -4436,8 +4493,10 @@
       "lang_open_hardware_manager": "Nyissa meg a Hardverkezelőt",
       "lang_ordertype_title": "Megrendelés típusa",
       "lang_paid": "Fizetett",
+      "lang_partially_paid": "Részben fizetett:",
       "lang_payment": "FIZETÉS",
       "lang_payment_method": "Fizetési mód",
+      "lang_payment_status": "Fizetési állapot:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Felkészülés...",
       "lang_price_title": "Ár",
@@ -4599,7 +4658,8 @@
       "lang_total": "Összesen",
       "lang_totals": "Összesített összeg",
       "lang_type": "Típus",
-      "lang_unit_price": "Egységár"
+      "lang_unit_price": "Egységár",
+      "lang_unpaid": "Kifizetetlen"
     },
     "id": {
       "lang_address_title": "Alamat",
@@ -4666,8 +4726,10 @@
       "lang_open_hardware_manager": "Buka Pengelola Perangkat Keras",
       "lang_ordertype_title": "Tipe pesanan",
       "lang_paid": "Lunas",
+      "lang_partially_paid": "Dibayar sebagian :",
       "lang_payment": "PEMBAYARAN",
       "lang_payment_method": "Metode pembayaran",
+      "lang_payment_status": "Status pembayaran :",
       "lang_phone_title": "Telepon",
       "lang_preparing": "Menyiapkan...",
       "lang_price_title": "Harga",
@@ -4829,7 +4891,8 @@
       "lang_total": "TOTAL",
       "lang_totals": "Total",
       "lang_type": "Tipe",
-      "lang_unit_price": "Harga satuan"
+      "lang_unit_price": "Harga satuan",
+      "lang_unpaid": "Belum dibayar"
     },
     "is": {
       "lang_address_title": "Heimilisfang",
@@ -4896,8 +4959,10 @@
       "lang_open_hardware_manager": "Opnaðu vélbúnaðarstjóra",
       "lang_ordertype_title": "Gerð pöntunar",
       "lang_paid": "Greitt",
+      "lang_partially_paid": "Greitt að hluta:",
       "lang_payment": "GREIÐSLA",
       "lang_payment_method": "Greiðslumáti",
+      "lang_payment_status": "Greiðslustaða:",
       "lang_phone_title": "Sími",
       "lang_preparing": "Undirbúningur...",
       "lang_price_title": "Verð",
@@ -5059,7 +5124,8 @@
       "lang_total": "Samtals",
       "lang_totals": "Heildartölur",
       "lang_type": "Tegund",
-      "lang_unit_price": "Einingarverð"
+      "lang_unit_price": "Einingarverð",
+      "lang_unpaid": "Ógreitt"
     },
     "it": {
       "lang_address_title": "Indirizzo",
@@ -5126,8 +5192,10 @@
       "lang_open_hardware_manager": "Apri Hardware Manager",
       "lang_ordertype_title": "Tipo di ordine",
       "lang_paid": "Pagato",
+      "lang_partially_paid": "Pagato parzialmente :",
       "lang_payment": "PAGAMENTO",
       "lang_payment_method": "Metodo di pagamento",
+      "lang_payment_status": "Stato pagamento :",
       "lang_phone_title": "Telefono",
       "lang_preparing": "Preparazione...",
       "lang_price_title": "Prezzo",
@@ -5289,7 +5357,8 @@
       "lang_total": "TOTALE",
       "lang_totals": "Totali",
       "lang_type": "Tipo",
-      "lang_unit_price": "Prezzo unitario"
+      "lang_unit_price": "Prezzo unitario",
+      "lang_unpaid": "Non pagato"
     },
     "ja": {
       "lang_address_title": "住所",
@@ -5356,8 +5425,10 @@
       "lang_open_hardware_manager": "[ハードウェアマネージャー] を開きます。",
       "lang_ordertype_title": "注文タイプ",
       "lang_paid": "有料版",
+      "lang_partially_paid": "一部支払済:",
       "lang_payment": "支払い",
       "lang_payment_method": "支払い方法",
+      "lang_payment_status": "支払い状況:",
       "lang_phone_title": "電話番号",
       "lang_preparing": "準備中...",
       "lang_price_title": "価格",
@@ -5519,7 +5590,8 @@
       "lang_total": "合計",
       "lang_totals": "合計",
       "lang_type": "次のように入力します。",
-      "lang_unit_price": "単価"
+      "lang_unit_price": "単価",
+      "lang_unpaid": "未払い"
     },
     "kn": {
       "lang_address_title": "ವಿಳಾಸ",
@@ -5586,8 +5658,10 @@
       "lang_open_hardware_manager": "ಹಾರ್ಡ್‌ವೇರ್ ಮ್ಯಾನೇಜರ್ ತೆರೆಯಿರಿ",
       "lang_ordertype_title": "ಆರ್ಡರ್ ಪ್ರಕಾರ",
       "lang_paid": "ಪಾವತಿಸಲಾಗಿದೆ",
+      "lang_partially_paid": "ಭಾಗಶಃ ಪಾವತಿ :",
       "lang_payment": "ಪಾವತಿ",
       "lang_payment_method": "ಪಾವತಿ ವಿಧಾನ",
+      "lang_payment_status": "ಪಾವತಿ ಸ್ಥಿತಿ :",
       "lang_phone_title": "ದೂರವಾಣಿ",
       "lang_preparing": "ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ...",
       "lang_price_title": "ಬೆಲೆ",
@@ -5749,7 +5823,8 @@
       "lang_total": "ಒಟ್ಟು",
       "lang_totals": "ಒಟ್ಟುಗಳು",
       "lang_type": "ಪ್ರಕಾರ",
-      "lang_unit_price": "ಘಟಕ ಬೆಲೆ"
+      "lang_unit_price": "ಘಟಕ ಬೆಲೆ",
+      "lang_unpaid": "ಪಾವತಿಯಾಗಿಲ್ಲ"
     },
     "ko": {
       "lang_address_title": "주소",
@@ -5816,8 +5891,10 @@
       "lang_open_hardware_manager": "하드웨어 관리자를 엽니다.",
       "lang_ordertype_title": "주문 유형",
       "lang_paid": "유료",
+      "lang_partially_paid": "부분 유료:",
       "lang_payment": "결제",
       "lang_payment_method": "결제 방법",
+      "lang_payment_status": "결제 상태:",
       "lang_phone_title": "전화번호",
       "lang_preparing": "준비 중...",
       "lang_price_title": "가격",
@@ -5979,7 +6056,8 @@
       "lang_total": "합계",
       "lang_totals": "총계",
       "lang_type": "를 입력합니다.",
-      "lang_unit_price": "단가"
+      "lang_unit_price": "단가",
+      "lang_unpaid": "미결제"
     },
     "lt": {
       "lang_address_title": "Adresas",
@@ -6046,8 +6124,10 @@
       "lang_open_hardware_manager": "Atidarykite aparatūros tvarkyklę",
       "lang_ordertype_title": "Užsakymo tipas",
       "lang_paid": "Mokama",
+      "lang_partially_paid": "Iš dalies apmokėta:",
       "lang_payment": "MOKĖJIMAS",
       "lang_payment_method": "Mokėjimo būdas",
+      "lang_payment_status": "Mokėjimo būsena:",
       "lang_phone_title": "Telefonas",
       "lang_preparing": "Pasiruošimas...",
       "lang_price_title": "Kaina",
@@ -6209,7 +6289,8 @@
       "lang_total": "Iš viso",
       "lang_totals": "Iš viso",
       "lang_type": "Tipas",
-      "lang_unit_price": "Vieneto kaina"
+      "lang_unit_price": "Vieneto kaina",
+      "lang_unpaid": "Neapmokėta"
     },
     "lv": {
       "lang_address_title": "Adrese",
@@ -6276,8 +6357,10 @@
       "lang_open_hardware_manager": "Atveriet aparatūras pārvaldnieku",
       "lang_ordertype_title": "Pasūtījuma veids",
       "lang_paid": "Samaksāts",
+      "lang_partially_paid": "Daļēji samaksāts:",
       "lang_payment": "MAKSĀJUMS",
       "lang_payment_method": "Maksājuma veids",
+      "lang_payment_status": "Maksājuma statuss:",
       "lang_phone_title": "Tālrunis",
       "lang_preparing": "Sagatavošanās...",
       "lang_price_title": "Cena",
@@ -6439,7 +6522,8 @@
       "lang_total": "Kopā",
       "lang_totals": "Kopējās summas",
       "lang_type": "Veids",
-      "lang_unit_price": "Vienības cena"
+      "lang_unit_price": "Vienības cena",
+      "lang_unpaid": "Neapmaksāts"
     },
     "mk": {
       "lang_address_title": "Адреса",
@@ -6506,8 +6590,10 @@
       "lang_open_hardware_manager": "Отворете менаџер за хардвер",
       "lang_ordertype_title": "Тип на нарачка",
       "lang_paid": "Платено",
+      "lang_partially_paid": "Делумно платени:",
       "lang_payment": "ПЛАЌАЊЕ",
       "lang_payment_method": "Начин на плаќање",
+      "lang_payment_status": "Статус на плаќање:",
       "lang_phone_title": "Телефон",
       "lang_preparing": "Подготовка...",
       "lang_price_title": "Цена",
@@ -6669,7 +6755,8 @@
       "lang_total": "Вкупно",
       "lang_totals": "Вкупно",
       "lang_type": "Тип",
-      "lang_unit_price": "Единечна цена"
+      "lang_unit_price": "Единечна цена",
+      "lang_unpaid": "Неплатено"
     },
     "ml": {
       "lang_address_title": "വിലാസം",
@@ -6736,8 +6823,10 @@
       "lang_open_hardware_manager": "ഹാർഡ്‌വെയർ മാനേജർ തുറക്കുക",
       "lang_ordertype_title": "ഓർഡർ തരം",
       "lang_paid": "അടച്ചു",
+      "lang_partially_paid": "ഭാഗികമായി അടച്ചു :",
       "lang_payment": "പേയ്‌മെന്റ്",
       "lang_payment_method": "പേയ്‌മെന്റ് രീതി",
+      "lang_payment_status": "പേയ്‌മെന്റ് നില :",
       "lang_phone_title": "ഫോൺ",
       "lang_preparing": "തയ്യാറാക്കുന്നു...",
       "lang_price_title": "വില",
@@ -6899,7 +6988,8 @@
       "lang_total": "ആകെ",
       "lang_totals": "ആകെത്തുകകൾ",
       "lang_type": "തരം",
-      "lang_unit_price": "യൂണിറ്റ് വില"
+      "lang_unit_price": "യൂണിറ്റ് വില",
+      "lang_unpaid": "അടയ്ക്കാത്തത്"
     },
     "mr": {
       "lang_address_title": "पत्ता",
@@ -6966,8 +7056,10 @@
       "lang_open_hardware_manager": "ओपन हार्डवेअर",
       "lang_ordertype_title": "ऑर्डर प्रकार",
       "lang_paid": "भरलेले",
+      "lang_partially_paid": "अंशतः भरले:",
       "lang_payment": "पेमेंट",
       "lang_payment_method": "देय पद्धत",
+      "lang_payment_status": "पेमेंट स्थिती:",
       "lang_phone_title": "फोन",
       "lang_preparing": "तयारी करत आहे...",
       "lang_price_title": "किंमत",
@@ -7129,7 +7221,8 @@
       "lang_total": "एकूण",
       "lang_totals": "एकूण",
       "lang_type": "प्रकार",
-      "lang_unit_price": "युनिट किंमत"
+      "lang_unit_price": "युनिट किंमत",
+      "lang_unpaid": "पैसे न"
     },
     "ms": {
       "lang_address_title": "Alamat",
@@ -7196,8 +7289,10 @@
       "lang_open_hardware_manager": "Buka Pengurus Perkakasan",
       "lang_ordertype_title": "Jenis Pesanan",
       "lang_paid": "Dibayar",
+      "lang_partially_paid": "Sebahagiannya dibayar:",
       "lang_payment": "PEMBAYARAN",
       "lang_payment_method": "Kaedah pembayaran",
+      "lang_payment_status": "Status Pembayaran:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Menyediakan...",
       "lang_price_title": "Harga",
@@ -7359,7 +7454,8 @@
       "lang_total": "Jumlah",
       "lang_totals": "Jumlah",
       "lang_type": "Taipkan",
-      "lang_unit_price": "Harga seunit"
+      "lang_unit_price": "Harga seunit",
+      "lang_unpaid": "Tidak dibayar"
     },
     "mt": {
       "lang_address_title": "Indirizz",
@@ -7426,8 +7522,10 @@
       "lang_open_hardware_manager": "Maniġer tal-Ħardwer Mif",
       "lang_ordertype_title": "Tip ta' Ordni",
       "lang_paid": "Imħallas",
+      "lang_partially_paid": "Parzjalment Imħallas:",
       "lang_payment": "ĦLAS",
       "lang_payment_method": "Metodu ta' ħlas",
+      "lang_payment_status": "Status tal-Ħlas:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Tħejjija...",
       "lang_price_title": "Prezz",
@@ -7589,7 +7687,8 @@
       "lang_total": "Total",
       "lang_totals": "Totali",
       "lang_type": "Tip",
-      "lang_unit_price": "Prezz unitarju"
+      "lang_unit_price": "Prezz unitarju",
+      "lang_unpaid": "Mhux ħlas"
     },
     "nb": {
       "lang_address_title": "Adresse",
@@ -7656,8 +7755,10 @@
       "lang_open_hardware_manager": "Åpne Maskinvarebehandling",
       "lang_ordertype_title": "Bestillingstype",
       "lang_paid": "Betalt",
+      "lang_partially_paid": "Delvis betalt:",
       "lang_payment": "BETALING",
       "lang_payment_method": "Betalingsmåte",
+      "lang_payment_status": "Betalingsstatus:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Forbereder...",
       "lang_price_title": "Pris",
@@ -7819,7 +7920,8 @@
       "lang_total": "Totalt",
       "lang_totals": "Totaler",
       "lang_type": "Type",
-      "lang_unit_price": "Enhetspris"
+      "lang_unit_price": "Enhetspris",
+      "lang_unpaid": "Ubetalt"
     },
     "ne": {
       "lang_address_title": "ठेगाना",
@@ -7886,8 +7988,10 @@
       "lang_open_hardware_manager": "हार्डवेयर म्यानेजर खोल्नुहोस्",
       "lang_ordertype_title": "अर्डर प्रकार",
       "lang_paid": "तिरिएको",
+      "lang_partially_paid": "आंशिक तिरिएको :",
       "lang_payment": "भुक्तानी",
       "lang_payment_method": "भुक्तानी विधि",
+      "lang_payment_status": "भुक्तानी स्थिति :",
       "lang_phone_title": "फोन",
       "lang_preparing": "तयार गर्दै...",
       "lang_price_title": "मूल्य",
@@ -8049,7 +8153,8 @@
       "lang_total": "जम्मा",
       "lang_totals": "जम्मा",
       "lang_type": "प्रकार",
-      "lang_unit_price": "प्रति एकाइ मूल्य"
+      "lang_unit_price": "प्रति एकाइ मूल्य",
+      "lang_unpaid": "नतिरेको"
     },
     "nl": {
       "lang_address_title": "Adres",
@@ -8116,8 +8221,10 @@
       "lang_open_hardware_manager": "Hardwarebeheer openen",
       "lang_ordertype_title": "Ordersoort",
       "lang_paid": "Betaald",
+      "lang_partially_paid": "Gedeeltelijk betaald :",
       "lang_payment": "BETALING",
       "lang_payment_method": "Betaalmethode",
+      "lang_payment_status": "Betaalstatus :",
       "lang_phone_title": "Telefoon",
       "lang_preparing": "Bezig met voorbereiden...",
       "lang_price_title": "Prijs",
@@ -8279,7 +8386,8 @@
       "lang_total": "TOTAAL",
       "lang_totals": "Totalen",
       "lang_type": "Type",
-      "lang_unit_price": "Stuksprijs"
+      "lang_unit_price": "Stuksprijs",
+      "lang_unpaid": "Onbetaald"
     },
     "pa": {
       "lang_address_title": "ਪਤਾ",
@@ -8346,8 +8454,10 @@
       "lang_open_hardware_manager": "ਹਾਰਡਵੇਅਰ ਮੈਨੇਜਰ ਨੂੰ",
       "lang_ordertype_title": "ਆਰਡਰ ਦੀ ਕਿਸਮ",
       "lang_paid": "ਭੁਗਤਾਨ",
+      "lang_partially_paid": "ਅੰਸ਼ਕ ਤੌਰ ਤੇ ਅਦਾ ਕੀਤਾ ਗਿਆ",
       "lang_payment": "ਭੁਗਤਾਨ",
       "lang_payment_method": "ਭੁਗਤਾਨ ਵਿਧੀ",
+      "lang_payment_status": "ਭੁਗਤਾਨ ਸਥਿਤੀ:",
       "lang_phone_title": "ਫ਼ੋਨ",
       "lang_preparing": "ਤਿਆਰੀ ਕਰ ਰਿਹਾ ਹੈ...",
       "lang_price_title": "ਕੀਮਤ",
@@ -8509,7 +8619,8 @@
       "lang_total": "ਕੁੱਲ",
       "lang_totals": "ਕੁੱਲ",
       "lang_type": "ਕਿਸਮ",
-      "lang_unit_price": "ਯੂਨਿਟ ਕੀਮਤ"
+      "lang_unit_price": "ਯੂਨਿਟ ਕੀਮਤ",
+      "lang_unpaid": "ਅਦਾਇਗੀ"
     },
     "pl": {
       "lang_address_title": "Adres",
@@ -8576,8 +8687,10 @@
       "lang_open_hardware_manager": "Otwórz Menedżera sprzętu",
       "lang_ordertype_title": "Rodzaj zamówienia",
       "lang_paid": "Płatne",
+      "lang_partially_paid": "Częściowo opłacone:",
       "lang_payment": "PŁATNOŚĆ",
       "lang_payment_method": "Metoda płatności",
+      "lang_payment_status": "Status płatności:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Przygotowanie...",
       "lang_price_title": "Cena",
@@ -8739,7 +8852,8 @@
       "lang_total": "Razem",
       "lang_totals": "Suma",
       "lang_type": "Typ",
-      "lang_unit_price": "Cena jednostkowa"
+      "lang_unit_price": "Cena jednostkowa",
+      "lang_unpaid": "Nieopłacone"
     },
     "pt": {
       "lang_address_title": "Endereço",
@@ -8806,8 +8920,10 @@
       "lang_open_hardware_manager": "Abrir o Gerenciador de Hardware",
       "lang_ordertype_title": "Tipo de pedido",
       "lang_paid": "Pago",
+      "lang_partially_paid": "Pago parcialmente :",
       "lang_payment": "PAGAMENTO",
       "lang_payment_method": "Forma de pagamento",
+      "lang_payment_status": "Status do pagamento :",
       "lang_phone_title": "Telefone",
       "lang_preparing": "Preparando...",
       "lang_price_title": "Preço",
@@ -8969,7 +9085,8 @@
       "lang_total": "TOTAL",
       "lang_totals": "Totais",
       "lang_type": "Tipo",
-      "lang_unit_price": "Preço unitário"
+      "lang_unit_price": "Preço unitário",
+      "lang_unpaid": "Não pago"
     },
     "ro": {
       "lang_address_title": "Adresă",
@@ -9036,8 +9153,10 @@
       "lang_open_hardware_manager": "Deschideți Hardware Manager",
       "lang_ordertype_title": "Tipul comenzii",
       "lang_paid": "Plătit",
+      "lang_partially_paid": "Plătit parțial:",
       "lang_payment": "PLATA",
       "lang_payment_method": "Metoda de plată",
+      "lang_payment_status": "Starea plății:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Pregătirea...",
       "lang_price_title": "Preț",
@@ -9199,7 +9318,8 @@
       "lang_total": "Total",
       "lang_totals": "Totaluri",
       "lang_type": "Tip",
-      "lang_unit_price": "Preț unitar"
+      "lang_unit_price": "Preț unitar",
+      "lang_unpaid": "Neplătit"
     },
     "ru": {
       "lang_address_title": "Адрес",
@@ -9266,8 +9386,10 @@
       "lang_open_hardware_manager": "Откройте диспетчер оборудования",
       "lang_ordertype_title": "тип ордера",
       "lang_paid": "Оплаченные",
+      "lang_partially_paid": "Частично оплачено:",
       "lang_payment": "ПЛАТЕЖ",
       "lang_payment_method": "Способ оплаты",
+      "lang_payment_status": "Статус платежа:",
       "lang_phone_title": "Телефон",
       "lang_preparing": "Подготовка...",
       "lang_price_title": "Цена",
@@ -9429,7 +9551,8 @@
       "lang_total": "Итого",
       "lang_totals": "Всего",
       "lang_type": "Введите",
-      "lang_unit_price": "Цена за единицу"
+      "lang_unit_price": "Цена за единицу",
+      "lang_unpaid": "Неоплаченные"
     },
     "si": {
       "lang_address_title": "ලිපිනය",
@@ -9496,8 +9619,10 @@
       "lang_open_hardware_manager": "දෘඩාංග කළමනාකරු විවෘත කරන්න",
       "lang_ordertype_title": "ඇණවුම් වර්ගය",
       "lang_paid": "ගෙවා ඇත",
+      "lang_partially_paid": "අර්ධ වශයෙන් ගෙවා ඇත :",
       "lang_payment": "ගෙවීම",
       "lang_payment_method": "ගෙවීමේ ක්‍රමය",
+      "lang_payment_status": "ගෙවීමේ තත්ත්වය :",
       "lang_phone_title": "දුරකථනය",
       "lang_preparing": "සූදානම් වෙමින්...",
       "lang_price_title": "මිල",
@@ -9659,7 +9784,8 @@
       "lang_total": "එකතුව",
       "lang_totals": "එකතුව",
       "lang_type": "වර්ගය",
-      "lang_unit_price": "ඒකක මිල"
+      "lang_unit_price": "ඒකක මිල",
+      "lang_unpaid": "නොගෙවූ"
     },
     "sk": {
       "lang_address_title": "Adresa",
@@ -9726,8 +9852,10 @@
       "lang_open_hardware_manager": "Otvorte Správcu hardvéru",
       "lang_ordertype_title": "Typ objednávky",
       "lang_paid": "Platené",
+      "lang_partially_paid": "Čiastočne zaplatené:",
       "lang_payment": "PLATBA",
       "lang_payment_method": "Spôsob platby",
+      "lang_payment_status": "Stav platby:",
       "lang_phone_title": "Telefón",
       "lang_preparing": "Príprava...",
       "lang_price_title": "Cena",
@@ -9889,7 +10017,8 @@
       "lang_total": "Spolu",
       "lang_totals": "Súčty",
       "lang_type": "Typ",
-      "lang_unit_price": "Jednotková cena"
+      "lang_unit_price": "Jednotková cena",
+      "lang_unpaid": "Neplatené"
     },
     "sl": {
       "lang_address_title": "Naslov",
@@ -9956,8 +10085,10 @@
       "lang_open_hardware_manager": "Odprite upravitelja strojne opreme",
       "lang_ordertype_title": "Vrsta naročila",
       "lang_paid": "Plačano",
+      "lang_partially_paid": "Delno plačano:",
       "lang_payment": "PLAČILO",
       "lang_payment_method": "Način plačila",
+      "lang_payment_status": "Status plačila:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Priprava...",
       "lang_price_title": "Cena",
@@ -10119,7 +10250,8 @@
       "lang_total": "Skupaj",
       "lang_totals": "Vsote",
       "lang_type": "Vrsta",
-      "lang_unit_price": "Cena na enoto"
+      "lang_unit_price": "Cena na enoto",
+      "lang_unpaid": "Neplačano"
     },
     "sq": {
       "lang_address_title": "Adresa",
@@ -10186,8 +10318,10 @@
       "lang_open_hardware_manager": "Menaxheri i Hardware-it",
       "lang_ordertype_title": "Lloji i porosisë",
       "lang_paid": "Paguar",
+      "lang_partially_paid": "Pjesërisht paguar:",
       "lang_payment": "PAGESA",
       "lang_payment_method": "Metoda e pagesës",
+      "lang_payment_status": "Statusi i pagesës:",
       "lang_phone_title": "Telefoni",
       "lang_preparing": "Përgatitja...",
       "lang_price_title": "Çmimi",
@@ -10349,7 +10483,8 @@
       "lang_total": "Gjithsej",
       "lang_totals": "Totalet",
       "lang_type": "Lloji",
-      "lang_unit_price": "Çmimi i njësisë"
+      "lang_unit_price": "Çmimi i njësisë",
+      "lang_unpaid": "Pa paguar"
     },
     "sr": {
       "lang_address_title": "Адреса",
@@ -10416,8 +10551,10 @@
       "lang_open_hardware_manager": "Otvorite Menadžer hardvera",
       "lang_ordertype_title": "Tip porudžbine",
       "lang_paid": "Plaćeno",
+      "lang_partially_paid": "Delimično plaćeno:",
       "lang_payment": "PLAĆANJE",
       "lang_payment_method": "Način plaćanja",
+      "lang_payment_status": "Status plaćanja:",
       "lang_phone_title": "Телефон",
       "lang_preparing": "Priprema...",
       "lang_price_title": "Цена",
@@ -10579,7 +10716,8 @@
       "lang_total": "Укупно",
       "lang_totals": "Ukupni",
       "lang_type": "Tip",
-      "lang_unit_price": "Jedinična cena"
+      "lang_unit_price": "Jedinična cena",
+      "lang_unpaid": "Neplaćeno"
     },
     "sv": {
       "lang_address_title": "Adress",
@@ -10646,8 +10784,10 @@
       "lang_open_hardware_manager": "Öppna Maskinvaruhanteraren",
       "lang_ordertype_title": "Beställningstyp",
       "lang_paid": "Betald",
+      "lang_partially_paid": "Delvis betald:",
       "lang_payment": "BETALNING",
       "lang_payment_method": "Betalningsmetod",
+      "lang_payment_status": "Betalningsstatus:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Förbereder...",
       "lang_price_title": "Pris",
@@ -10809,7 +10949,8 @@
       "lang_total": "Totalt",
       "lang_totals": "Totalsummor",
       "lang_type": "Typ",
-      "lang_unit_price": "Enhetspris"
+      "lang_unit_price": "Enhetspris",
+      "lang_unpaid": "Obetalda"
     },
     "sw": {
       "lang_address_title": "Anwani",
@@ -10876,8 +11017,10 @@
       "lang_open_hardware_manager": "Fungua Kidhibiti cha Vifaa",
       "lang_ordertype_title": "Aina ya agizo",
       "lang_paid": "Imelipwa",
+      "lang_partially_paid": "Imelipwa kwa sehemu :",
       "lang_payment": "MALIPO",
       "lang_payment_method": "Njia ya malipo",
+      "lang_payment_status": "Hali ya malipo :",
       "lang_phone_title": "Simu",
       "lang_preparing": "Inaandaa...",
       "lang_price_title": "Bei",
@@ -11039,7 +11182,8 @@
       "lang_total": "JUMLA",
       "lang_totals": "Majumla",
       "lang_type": "Aina",
-      "lang_unit_price": "Bei kwa kipimo"
+      "lang_unit_price": "Bei kwa kipimo",
+      "lang_unpaid": "Haijalipwa"
     },
     "ta": {
       "lang_address_title": "முகவரி",
@@ -11106,8 +11250,10 @@
       "lang_open_hardware_manager": "ஹார்ட்வேர் மேலாளரைத் திற",
       "lang_ordertype_title": "ஆர்டர் வகை",
       "lang_paid": "செலுத்தப்பட்டது",
+      "lang_partially_paid": "பகுதியாகச் செலுத்தப்பட்டது :",
       "lang_payment": "கட்டணம்",
       "lang_payment_method": "பணம் செலுத்தும் முறை",
+      "lang_payment_status": "கட்டண நிலை :",
       "lang_phone_title": "டெலிபோன்",
       "lang_preparing": "தயாராகிறது...",
       "lang_price_title": "விலை",
@@ -11269,7 +11415,8 @@
       "lang_total": "மொத்தம்",
       "lang_totals": "மொத்தங்கள்",
       "lang_type": "வகை",
-      "lang_unit_price": "ஓர் அலகு விலை"
+      "lang_unit_price": "ஓர் அலகு விலை",
+      "lang_unpaid": "செலுத்தப்படாதது"
     },
     "te": {
       "lang_address_title": "చిరునామా",
@@ -11336,8 +11483,10 @@
       "lang_open_hardware_manager": "హార్డ్‌వేర్ మేనేజర్ తెరువు",
       "lang_ordertype_title": "ఆర్డర్ రకం",
       "lang_paid": "చెల్లించబడింది",
+      "lang_partially_paid": "పాక్షికంగా చెల్లించబడింది :",
       "lang_payment": "చెల్లింపు",
       "lang_payment_method": "చెల్లింపు విధానం",
+      "lang_payment_status": "చెల్లింపు స్థితి :",
       "lang_phone_title": "ఫోన్",
       "lang_preparing": "సిద్ధం చేస్తోంది...",
       "lang_price_title": "ధర",
@@ -11499,7 +11648,8 @@
       "lang_total": "మొత్తం",
       "lang_totals": "మొత్తాలు",
       "lang_type": "రకం",
-      "lang_unit_price": "యూనిట్ ధర"
+      "lang_unit_price": "యూనిట్ ధర",
+      "lang_unpaid": "చెల్లించనిది"
     },
     "th": {
       "lang_address_title": "ที่อยู่",
@@ -11566,8 +11716,10 @@
       "lang_open_hardware_manager": "เปิดตัวจัดการฮาร์ดแวร์",
       "lang_ordertype_title": "ประเภทออร์เดอร์",
       "lang_paid": "ชำระแล้ว",
+      "lang_partially_paid": "ชำระบางส่วน :",
       "lang_payment": "การชำระเงิน",
       "lang_payment_method": "วิธีการชำระเงิน",
+      "lang_payment_status": "สถานะการชำระเงิน :",
       "lang_phone_title": "โทรศัพท์",
       "lang_preparing": "กำลังเตรียม...",
       "lang_price_title": "ราคา",
@@ -11729,7 +11881,8 @@
       "lang_total": "รวมทั้งสิ้น",
       "lang_totals": "ยอดรวม",
       "lang_type": "ประเภท",
-      "lang_unit_price": "ราคาต่อหน่วย"
+      "lang_unit_price": "ราคาต่อหน่วย",
+      "lang_unpaid": "ยังไม่ชำระ"
     },
     "tl": {
       "lang_address_title": "Address",
@@ -11796,8 +11949,10 @@
       "lang_open_hardware_manager": "Buksan ang Hardware Manager",
       "lang_ordertype_title": "Uri ng Order",
       "lang_paid": "Binayaran",
+      "lang_partially_paid": "Bahagyang Binayaran:",
       "lang_payment": "PAGBABAYAD",
       "lang_payment_method": "Paraan ng pagbabayad",
+      "lang_payment_status": "Katayuan ng Pagbabayad:",
       "lang_phone_title": "Telepono",
       "lang_preparing": "Paghahanda...",
       "lang_price_title": "Presyo",
@@ -11959,7 +12114,8 @@
       "lang_total": "Kabuuan",
       "lang_totals": "Kabuuan",
       "lang_type": "Uri",
-      "lang_unit_price": "Presyo ng yunit"
+      "lang_unit_price": "Presyo ng yunit",
+      "lang_unpaid": "Hindi bayad"
     },
     "tr": {
       "lang_address_title": "Adres",
@@ -12026,8 +12182,10 @@
       "lang_open_hardware_manager": "Donanım Yöneticisi'ni açın",
       "lang_ordertype_title": "Sipariş Türü",
       "lang_paid": "Ücretli",
+      "lang_partially_paid": "Kısmen Ödenmiş:",
       "lang_payment": "ÖDEME",
       "lang_payment_method": "Ödeme yöntemi",
+      "lang_payment_status": "Ödeme Durumu:",
       "lang_phone_title": "Telefon",
       "lang_preparing": "Hazırlanıyor...",
       "lang_price_title": "Fiyat",
@@ -12189,7 +12347,8 @@
       "lang_total": "Toplam",
       "lang_totals": "Toplamlar",
       "lang_type": "Tür",
-      "lang_unit_price": "Birim fiyatı"
+      "lang_unit_price": "Birim fiyatı",
+      "lang_unpaid": "Ödenmemiş"
     },
     "uk": {
       "lang_address_title": "Адреса",
@@ -12256,8 +12415,10 @@
       "lang_open_hardware_manager": "Відкрийте диспетчер обладнання",
       "lang_ordertype_title": "Тип замовлення",
       "lang_paid": "Оплачений",
+      "lang_partially_paid": "Частково оплачено:",
       "lang_payment": "ОПЛАТА",
       "lang_payment_method": "Спосіб оплати",
+      "lang_payment_status": "Статус платежу:",
       "lang_phone_title": "Телефон",
       "lang_preparing": "Готуємо...",
       "lang_price_title": "Ціна",
@@ -12419,7 +12580,8 @@
       "lang_total": "Усього",
       "lang_totals": "Підсумки",
       "lang_type": "Тип",
-      "lang_unit_price": "Ціна за одиницю"
+      "lang_unit_price": "Ціна за одиницю",
+      "lang_unpaid": "Неоплачені"
     },
     "ur": {
       "lang_address_title": "پتہ",
@@ -12486,8 +12648,10 @@
       "lang_open_hardware_manager": "کھولیں ہارڈ ویئر",
       "lang_ordertype_title": "آرڈر کی قسم",
       "lang_paid": "ادائیگی",
+      "lang_partially_paid": "جزوی طور پر ادائیگی:",
       "lang_payment": "ادائیگی",
       "lang_payment_method": "ادائیگی کا طریقہ",
+      "lang_payment_status": "ادائیگی کی حیثیت:",
       "lang_phone_title": "فون",
       "lang_preparing": "تیاری...",
       "lang_price_title": "قیمت",
@@ -12649,7 +12813,8 @@
       "lang_total": "کل",
       "lang_totals": "مجموعی",
       "lang_type": "قسم",
-      "lang_unit_price": "یونٹ کی قیمت"
+      "lang_unit_price": "یونٹ کی قیمت",
+      "lang_unpaid": "غیر معاوضہ"
     },
     "vi": {
       "lang_address_title": "Địa chỉ",
@@ -12716,8 +12881,10 @@
       "lang_open_hardware_manager": "Mở Trình quản lý phần cứng",
       "lang_ordertype_title": "Loại đơn hàng",
       "lang_paid": "Đã trả tiền",
+      "lang_partially_paid": "Trả tiền một phần:",
       "lang_payment": "THANH TOÁN",
       "lang_payment_method": "Phương thức thanh toán",
+      "lang_payment_status": "Trạng thái thanh toán:",
       "lang_phone_title": "Điện thoại",
       "lang_preparing": "Chuẩn bị...",
       "lang_price_title": "Giá",
@@ -12879,7 +13046,8 @@
       "lang_total": "Tổng cộng",
       "lang_totals": "Tổng số",
       "lang_type": "Kiểu",
-      "lang_unit_price": "Đơn giá"
+      "lang_unit_price": "Đơn giá",
+      "lang_unpaid": "Không thanh toán"
     },
     "zh-CN": {
       "lang_address_title": "地址",
@@ -12946,8 +13114,10 @@
       "lang_open_hardware_manager": "打开硬件管理器",
       "lang_ordertype_title": "订单类型",
       "lang_paid": "已付费",
+      "lang_partially_paid": "已部分付款：",
       "lang_payment": "付款",
       "lang_payment_method": "付款方式",
+      "lang_payment_status": "付款状态：",
       "lang_phone_title": "电话",
       "lang_preparing": "正在准备...",
       "lang_price_title": "价格",
@@ -13109,7 +13279,8 @@
       "lang_total": "合计",
       "lang_totals": "总计",
       "lang_type": "类型",
-      "lang_unit_price": "单价"
+      "lang_unit_price": "单价",
+      "lang_unpaid": "未付款"
     },
     "zh-TW": {
       "lang_address_title": "地址",
@@ -13176,8 +13347,10 @@
       "lang_open_hardware_manager": "開啟硬體管理員",
       "lang_ordertype_title": "訂單類型",
       "lang_paid": "付費",
+      "lang_partially_paid": "部分支付：",
       "lang_payment": "付款",
       "lang_payment_method": "付款方式",
+      "lang_payment_status": "付款狀態：",
       "lang_phone_title": "電話",
       "lang_preparing": "準備...",
       "lang_price_title": "價格",
@@ -13339,7 +13512,8 @@
       "lang_total": "合計",
       "lang_totals": "總計",
       "lang_type": "類型",
-      "lang_unit_price": "單位價格"
+      "lang_unit_price": "單位價格",
+      "lang_unpaid": "未付"
     }
   }
 }

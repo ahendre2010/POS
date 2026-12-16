@@ -4397,7 +4397,6 @@
   "lang_sale_redirect_help": "0 = immediately. Applies after a successful sale. Receipt printing continues. Click the completion panel to pause a countdown.",
   "lang_sale_redirect_seconds": "Return to New Sale after (seconds)",
   "lang_sale_summary": "&nbsp;Denomination",
-  "lang_sale_summary_2": "SALE SUMMARY",
   "lang_sale_time_newest": "Sale date & time: newest first",
   "lang_sale_time_oldest": "Sale date & time: oldest first",
   "lang_sale_total": "Sale total",

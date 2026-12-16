@@ -976,7 +976,7 @@ PosnicPro.sales.view = {
             done();
         }, function () { done(); /* print what we have rather than nothing */ });
     },
-    printSale: function (id, name, isKotHistoryPrint, layoutOverride) {
+    printSale: function (id, name, isKotHistoryPrint, layoutOverride, printOptions) {
         PosnicPro.sales.view._layoutOverride =
             (layoutOverride === 'a4' || layoutOverride === 'standard') ? layoutOverride : null;
         /* The PAPER has to follow the same choice. printView resolves the page
@@ -1008,7 +1008,7 @@ PosnicPro.sales.view = {
                 // The designer renders directly from sale data. Legacy templates
                 // and their barcode canvas may not exist on a fresh offline till.
                 if (name === 'sale' && PosnicPro.receiptDesigner && !/Return/.test(data.sale_process || '')) {
-                    PosnicPro.receiptDesigner.printSale(data, PosnicPro.sales.view._layoutOverride, !!isKotHistoryPrint);
+                    PosnicPro.receiptDesigner.printSale(data, PosnicPro.sales.view._layoutOverride, !!isKotHistoryPrint, printOptions);
                     PosnicPro._printTypeOverride = null;
                     PosnicPro.sales.view._layoutOverride = null;
                     return;
@@ -1066,6 +1066,16 @@ PosnicPro.sales.view = {
                 tax: transferredBill.taxes.reduce(function (sum, row) { return sum + Number(row.amount || 0); }, 0),
                 round_off: transferredBill.roundOff
             });
+        }
+        /* The API answers partial_check as a boolean; the legacy comparisons
+           below were written for the string. Normalize once so a partially
+           paid sale's Payments/Credits and Balance Due rows fill at all -
+           with the boolean they never matched and a partial receipt printed
+           without its balance. */
+        if (data.partial_check === true || data.partial_check === 'true') {
+            if (data.partial_check !== 'true') {
+                data = jQuery.extend({}, data, { partial_check: 'true' });
+            }
         }
         var isA4Layout = layout ? layout === 'a4' : PosnicPro.sales.view._isA4();
         var $printContainer = isA4Layout ? $('.print-modal-a4-body') : $('.print-modal-body');
@@ -1369,7 +1379,7 @@ PosnicPro.sales.view = {
                 var tableNumber = (data.table_number || '').toString().trim();
                 var orderType = (data.dine_type || '').toString().trim();
                 var paymentStatus = (typeof (data.payment_status) === 'undefined' || data.payment_status === null)
-                    ? 'Paid'
+                    ? ''
                     : data.payment_status.toString().trim();
                 var paymentMode = (data.payment_mode || '').toString().trim();
 
@@ -1384,13 +1394,57 @@ PosnicPro.sales.view = {
                 $('.thermal-payment-type-row').remove();
                 $('.thermal-payment-status-row').remove();
 
-                // Resolve status text once and keep underlying span updated for all layouts
-                var statusText = paymentStatus || 'Paid';
+                /* A stored status is the legacy spelling the sale was saved
+                   with - "Partialy Paid" among them. The customer-facing word
+                   comes from the language pack instead, with the label's
+                   trailing colon dropped: it reads as a value here, not a
+                   label. */
+                var storedKey = {
+                    'paid': 'lang_paid',
+                    'unpaid': 'lang_unpaid',
+                    'partially paid': 'lang_partially_paid',
+                    'partialy paid': 'lang_partially_paid'
+                }[paymentStatus.toLowerCase()];
+                if (storedKey) {
+                    var canonicalStatus = { lang_paid: 'Paid', lang_unpaid: 'Unpaid', lang_partially_paid: 'Partially Paid' }[storedKey];
+                    paymentStatus = PosnicPro.i18n.t(storedKey, canonicalStatus).replace(/[\s:]+$/, '');
+                }
+
+                // Resolve status text once and keep underlying span updated for all layouts.
+                // When the server sends no status, the figures answer - a sale
+                // with money still pending is not Paid, and must never say so.
+                var statusText = paymentStatus;
+                if (!statusText) {
+                    var pendingAmount = Number(data.payment_pending || 0);
+                    var tenderedAmount = Number(data.partial_balance || 0);
+                    statusText = pendingAmount <= 0.004
+                        ? PosnicPro.i18n.t('lang_paid', 'Paid')
+                        : (data.partial_check === 'true' || tenderedAmount > 0.004
+                            ? PosnicPro.i18n.t('lang_partially_paid', 'Partially Paid :')
+                            : PosnicPro.i18n.t('lang_unpaid', 'Unpaid'));
+                }
+                /* The pack spells the partial label with a trailing colon -
+                   it is a form label there. As a payment-status VALUE the
+                   colon is wrong, and every language's spelling loses it
+                   here. */
+                if (statusText) {
+                    statusText = statusText.replace(/[\s:]+$/, '');
+                }
                 if (isKotPrint) {
                     // Do not show inline payment status for KOT prints
                     $('.print-payment-status').html('');
                 } else {
                     $('.print-payment-status').html(statusText);
+                    /* The A4 template hides its payment rows behind
+                       print-payment-status-hide, a class the partial-payment
+                       block alone used to lift - so a fully paid invoice
+                       carried no payment status at all. The customer is owed
+                       the answer on every completed sale: show the status row
+                       (and only that row - the Payments/Credits and Balance
+                       Due rows still belong to partial sales). */
+                    if (statusText) {
+                        $('.print-payment-status').closest('tr').show();
+                    }
                 }
                 if (!isA4Print) {
                     // ===== THERMAL / STANDARD LAYOUT =====

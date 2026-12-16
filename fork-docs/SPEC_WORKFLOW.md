@@ -15,15 +15,16 @@ This fork follows spec-driven development. Specifications in [specs/](specs/) ar
 
 Each feature spec owns a short uppercase prefix followed by a three-digit zero-padded number:
 
-| Prefix    | Spec file                                                | Feature area                                                   |
-| --------- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md)   | Business catalog taxonomy, seeding, and item types             |
-| `SKU-###` | [specs/sku-schemes.md](specs/sku-schemes.md)             | SKU schemes and internal identifiers                           |
-| `SW-###`  | [specs/startup-wizard.md](specs/startup-wizard.md)       | First-run install wizard and install lock                      |
-| `PI-###`  | [specs/purchase-intake.md](specs/purchase-intake.md)     | Purchase intake and supplier-line review                       |
+| Prefix    | Spec file                                                | Feature area                                                     |
+| --------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md)   | Business catalog taxonomy, seeding, and item types               |
+| `SKU-###` | [specs/sku-schemes.md](specs/sku-schemes.md)             | SKU schemes and internal identifiers                             |
+| `SW-###`  | [specs/startup-wizard.md](specs/startup-wizard.md)       | First-run install wizard and install lock                        |
+| `PI-###`  | [specs/purchase-intake.md](specs/purchase-intake.md)     | Purchase intake and supplier-line review                         |
 | `RP-###`  | [specs/receiving-pricing.md](specs/receiving-pricing.md) | Receiving pricing, margin helper, MRP cap and GST threshold hint |
-| `BA-###`  | [specs/bulk-item-add.md](specs/bulk-item-add.md)         | Bulk item intake grid and internal identifiers                 |
-| `HSN-###` | [specs/hsn-gst.md](specs/hsn-gst.md)                     | Offline HSN/SAC directory and conservative GST suggestions     |
+| `BA-###`  | [specs/bulk-item-add.md](specs/bulk-item-add.md)         | Bulk item intake grid and internal identifiers                   |
+| `HSN-###` | [specs/hsn-gst.md](specs/hsn-gst.md)                     | Offline HSN/SAC directory and conservative GST suggestions       |
+| `RCP-###` | [specs/receipt-print.md](specs/receipt-print.md)         | Sale-completion receipt truthfulness and print actions           |
 
 Further prefixes are minted in this table as new feature specs land.
 
