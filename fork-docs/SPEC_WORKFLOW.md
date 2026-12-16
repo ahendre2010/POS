@@ -15,9 +15,12 @@ This fork follows spec-driven development. Specifications in [specs/](specs/) ar
 
 Each feature spec owns a short uppercase prefix followed by a three-digit zero-padded number:
 
-| Prefix   | Spec file                                              | Feature area                                       |
-| -------- | ------------------------------------------------------ | -------------------------------------------------- |
-| `BC-###` | [specs/business-catalog.md](specs/business-catalog.md) | Business catalog taxonomy, seeding, and item types |
+| Prefix    | Spec file                                              | Feature area                                       |
+| --------- | ------------------------------------------------------ | -------------------------------------------------- |
+| `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md) | Business catalog taxonomy, seeding, and item types |
+| `SKU-###` | [specs/sku-schemes.md](specs/sku-schemes.md)           | SKU schemes and internal identifiers               |
+| `SW-###`  | [specs/startup-wizard.md](specs/startup-wizard.md)     | First-run install wizard and install lock          |
+| `PI-###`  | [specs/purchase-intake.md](specs/purchase-intake.md)   | Purchase intake and supplier-line review           |
 
 Further prefixes are minted in this table as new feature specs land.
 
