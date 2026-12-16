@@ -1,9 +1,9 @@
 # Purchase-driven inventory onboarding (purchase intake)
 
 Implementation of the contract in
-[docs/research/inventory-onboarding-design.md](research/inventory-onboarding-design.md),
+[fork-docs/research/inventory-onboarding-design.md](research/inventory-onboarding-design.md),
 derived from the benchmark in
-[docs/research/inventory-onboarding-benchmark.md](research/inventory-onboarding-benchmark.md).
+[fork-docs/research/inventory-onboarding-benchmark.md](research/inventory-onboarding-benchmark.md).
 
 ## What it is
 

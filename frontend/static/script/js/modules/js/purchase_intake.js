@@ -1,5 +1,5 @@
 /*
- * Purchase intake (docs/research/inventory-onboarding-design.md): the
+ * Purchase intake (fork-docs/research/inventory-onboarding-design.md): the
  * purchase-driven inventory onboarding workflow. A supplier invoice or
  * packing list is pasted or scanned into a spreadsheet-like grid, reviewed
  * server-side WITHOUT writing anything, and committed as one idempotent
