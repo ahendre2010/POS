@@ -70,7 +70,9 @@ const MAX_RESULTS = 25;
  */
 function search(query, { limit = MAX_RESULTS } = {}) {
   const { hsn, sac } = load();
-  const q = String(query || '').trim().toLowerCase();
+  const q = String(query || '')
+    .trim()
+    .toLowerCase();
   if (!q) return [];
   const cap = Math.min(Math.max(Number(limit) || MAX_RESULTS, 1), 50);
   const codePrefix = [];
@@ -87,11 +89,12 @@ function search(query, { limit = MAX_RESULTS } = {}) {
     else if (row.lower.includes(q)) sacDesc.push(row);
     if (sacPrefix.length >= cap && sacDesc.length >= cap) break;
   }
-  const strip = (row) => ({ code: row.code, description: row.description, ...(row.kind ? { kind: row.kind } : {}) });
-  return codePrefix
-    .concat(descHits, sacPrefix, sacDesc)
-    .slice(0, cap)
-    .map(strip);
+  const strip = (row) => ({
+    code: row.code,
+    description: row.description,
+    ...(row.kind ? { kind: row.kind } : {}),
+  });
+  return codePrefix.concat(descHits, sacPrefix, sacDesc).slice(0, cap).map(strip);
 }
 
 function asDate(value) {
@@ -109,7 +112,8 @@ function ruleMatches(rule, code) {
     return false;
   }
   if (m.headings && (m.headings.includes(heading4) || m.headings.includes(heading6))) return true;
-  if (m.extraHeadings && (m.extraHeadings.includes(heading6) || m.extraHeadings.includes(heading4))) return true;
+  if (m.extraHeadings && (m.extraHeadings.includes(heading6) || m.extraHeadings.includes(heading4)))
+    return true;
   if (m.chapters && m.chapters.includes(chapter)) return true;
   return false;
 }
@@ -155,9 +159,10 @@ function suggestRate(code, saleValue, at) {
     effectiveFrom: rule.effectiveFrom,
   };
   if (rule.thresholdSaleValue != null) {
-    const threshold = usePrior && rule.priorThresholdSaleValue != null
-      ? rule.priorThresholdSaleValue
-      : rule.thresholdSaleValue;
+    const threshold =
+      usePrior && rule.priorThresholdSaleValue != null
+        ? rule.priorThresholdSaleValue
+        : rule.thresholdSaleValue;
     const low = usePrior && rule.priorLowRate != null ? rule.priorLowRate : rule.lowRate;
     const high = usePrior && rule.priorHighRate != null ? rule.priorHighRate : rule.highRate;
     if (!Number.isFinite(value)) {

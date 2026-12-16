@@ -10,11 +10,7 @@ async function search(req, res) {
 }
 
 async function rateSuggestion(req, res) {
-  const suggestion = hsnCodes.suggestRate(
-    req.query.hsn,
-    req.query.saleValue,
-    req.query.at
-  );
+  const suggestion = hsnCodes.suggestRate(req.query.hsn, req.query.saleValue, req.query.at);
   return res.json({ type: 'success', message: 'OK', data: suggestion });
 }
 
