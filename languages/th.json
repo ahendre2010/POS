@@ -5896,5 +5896,18 @@
   "lang_bulk_no_response": "ไม่มีการตอบสนอง",
   "lang_bulk_not_written": "ไม่ได้เขียน",
   "lang_bulk_unsaved_cleared": "ล้างแถวที่ไม่ได้บันทึกแล้ว รายการที่บันทึกไว้แล้วจะไม่ถูกแตะต้อง",
-  "lang_fewer_columns": "คอลัมน์น้อยลง"
+  "lang_fewer_columns": "คอลัมน์น้อยลง",
+  "lang_gst_rate_depends_on_price": "อัตรา GST ขึ้นอยู่กับมูลค่าการขาย",
+  "lang_gst_rate_suggestion": "อัตรา GST ที่แนะนำ",
+  "lang_gst_threshold_crossed_hint": "ราคานี้เกินเกณฑ์ GST ที่ Rs.",
+  "lang_hsn_rate_above": "เหนือมัน",
+  "lang_hsn_rate_above_threshold": "เหนือเกณฑ์ของ",
+  "lang_hsn_rate_at_or_below": "ที่หรือต่ำกว่าเกณฑ์ของ",
+  "lang_hsn_rate_enter_price": "ป้อนราคาขายหรือ MRP เพื่อปักหมุดอัตรา",
+  "lang_hsn_rate_not_in_curated_table": "ยังไม่มีอัตรา GST ที่ดูแลครอบคลุมบทนี้ - เลือกภาษีด้วยตัวเอง",
+  "lang_hsn_rate_threshold_outcome": "มูลค่าการขายคือ",
+  "lang_hsn_rate_uncertain": "การแมปนี้ไม่แน่นอน - ตรวจสอบส่วนหัวอีกครั้ง",
+  "lang_hsn_rate_upto": "ขึ้นไป",
+  "lang_no_tax_group_at_this_rate": "ไม่มีกลุ่มภาษีในอัตรานี้ - ให้สร้างกลุ่มภาษีในการตั้งค่าภาษีก่อน",
+  "lang_use_this_rate": "ใช้อัตรานี้"
 }

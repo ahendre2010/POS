@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "немає відповіді",
   "lang_bulk_not_written": "не написаний",
   "lang_bulk_unsaved_cleared": "Незбережені рядки видалено. Уже збережені елементи залишаються недоторканими.",
-  "lang_fewer_columns": "Менше колонок"
+  "lang_fewer_columns": "Менше колонок",
+  "lang_gst_rate_depends_on_price": "Ставка податку на товари та послуги залежить від вартості продажу",
+  "lang_gst_rate_suggestion": "Рекомендована ставка податку на товари і послуги",
+  "lang_gst_threshold_crossed_hint": "Ця ціна перевищує поріг GST у рупіях.",
+  "lang_hsn_rate_above": "над ним",
+  "lang_hsn_rate_above_threshold": "вище порогу",
+  "lang_hsn_rate_at_or_below": "на рівні або нижче порогу",
+  "lang_hsn_rate_enter_price": "Введіть ціну продажу або MRP, щоб закріпити курс",
+  "lang_hsn_rate_not_in_curated_table": "У цьому розділі поки що немає спеціальної ставки податку на товари й послуги – виберіть податок самостійно.",
+  "lang_hsn_rate_threshold_outcome": "Продажна вартість становить",
+  "lang_hsn_rate_uncertain": "Це зіставлення є невизначеним - ще раз перевірте заголовок.",
+  "lang_hsn_rate_upto": "до",
+  "lang_no_tax_group_at_this_rate": "Для цієї ставки не існує податкової групи – спочатку створіть її в налаштуваннях податку.",
+  "lang_use_this_rate": "Використовуйте цю ставку"
 }

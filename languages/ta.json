@@ -5900,5 +5900,18 @@
   "lang_bulk_no_response": "பதில் இல்லை",
   "lang_bulk_not_written": "எழுதப்படவில்லை",
   "lang_bulk_unsaved_cleared": "சேமிக்கப்படாத வரிசைகள் அழிக்கப்பட்டன. ஏற்கனவே சேமித்த உருப்படிகள் தொடப்படவில்லை.",
-  "lang_fewer_columns": "குறைவான நெடுவரிசைகள்"
+  "lang_fewer_columns": "குறைவான நெடுவரிசைகள்",
+  "lang_gst_rate_depends_on_price": "ஜிஎஸ்டி விகிதம் விற்பனை மதிப்பைப் பொறுத்தது",
+  "lang_gst_rate_suggestion": "பரிந்துரைக்கப்பட்ட ஜிஎஸ்டி விகிதம்",
+  "lang_gst_threshold_crossed_hint": "இந்த விலை ஜிஎஸ்டி வரம்பு ரூ.",
+  "lang_hsn_rate_above": "அதற்கு மேல்",
+  "lang_hsn_rate_above_threshold": "வாசலுக்கு மேலே",
+  "lang_hsn_rate_at_or_below": "வாசலில் அல்லது கீழே",
+  "lang_hsn_rate_enter_price": "விகிதத்தைப் பின் செய்ய விற்பனை விலை அல்லது MRP ஐ உள்ளிடவும்",
+  "lang_hsn_rate_not_in_curated_table": "இதுவரை இந்த அத்தியாயத்தை உள்ளடக்கிய GST விகிதம் எதுவும் இல்லை - வரியை நீங்களே தேர்வு செய்யவும்.",
+  "lang_hsn_rate_threshold_outcome": "விற்பனை மதிப்பு உள்ளது",
+  "lang_hsn_rate_uncertain": "இந்த மேப்பிங் நிச்சயமற்றது - தலைப்பை இருமுறை சரிபார்க்கவும்.",
+  "lang_hsn_rate_upto": "வரை",
+  "lang_no_tax_group_at_this_rate": "இந்த விகிதத்தில் எந்த வரிக் குழுவும் இல்லை - முதலில் அதை வரி அமைப்புகளில் உருவாக்கவும்.",
+  "lang_use_this_rate": "இந்த விகிதத்தைப் பயன்படுத்தவும்"
 }

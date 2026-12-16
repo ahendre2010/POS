@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "нема одговор",
   "lang_bulk_not_written": "не е напишано",
   "lang_bulk_unsaved_cleared": "Незачуваните редови се избришани. Веќе зачуваните ставки се недопрени.",
-  "lang_fewer_columns": "Помалку колони"
+  "lang_fewer_columns": "Помалку колони",
+  "lang_gst_rate_depends_on_price": "Стапката на GST зависи од продажната вредност",
+  "lang_gst_rate_suggestion": "Предложена стапка на GST",
+  "lang_gst_threshold_crossed_hint": "Оваа цена го надминува прагот на GST од РС.",
+  "lang_hsn_rate_above": "над него",
+  "lang_hsn_rate_above_threshold": "над прагот на",
+  "lang_hsn_rate_at_or_below": "на или под прагот на",
+  "lang_hsn_rate_enter_price": "Внесете продажна цена или MRP за да ја закачите стапката",
+  "lang_hsn_rate_not_in_curated_table": "Сè уште нема подредена стапка на GST што го покрива ова поглавје - сами изберете го данокот.",
+  "lang_hsn_rate_threshold_outcome": "Продажната вредност е",
+  "lang_hsn_rate_uncertain": "Ова мапирање е неизвесно - проверете го насловот двапати.",
+  "lang_hsn_rate_upto": "до",
+  "lang_no_tax_group_at_this_rate": "Не постои даночна група со оваа стапка - прво креирајте ја во поставките за данок.",
+  "lang_use_this_rate": "Користете ја оваа стапка"
 }

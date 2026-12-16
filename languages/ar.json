@@ -5896,5 +5896,18 @@
   "lang_bulk_no_response": "لا يوجد رد",
   "lang_bulk_not_written": "غير مكتوب",
   "lang_bulk_unsaved_cleared": "تم مسح الصفوف غير المحفوظة. العناصر المحفوظة بالفعل لم تمس.",
-  "lang_fewer_columns": "أعمدة أقل"
+  "lang_fewer_columns": "أعمدة أقل",
+  "lang_gst_rate_depends_on_price": "يعتمد معدل ضريبة السلع والخدمات على قيمة البيع",
+  "lang_gst_rate_suggestion": "معدل ضريبة السلع والخدمات المقترح",
+  "lang_gst_threshold_crossed_hint": "هذا السعر يتجاوز عتبة ضريبة السلع والخدمات من روبية.",
+  "lang_hsn_rate_above": "فوقه",
+  "lang_hsn_rate_above_threshold": "فوق عتبة",
+  "lang_hsn_rate_at_or_below": "عند أو تحت عتبة",
+  "lang_hsn_rate_enter_price": "أدخل سعر البيع أو MRP لتثبيت السعر",
+  "lang_hsn_rate_not_in_curated_table": "لا يوجد معدل محدد لضريبة السلع والخدمات يغطي هذا الفصل حتى الآن - اختر الضريبة بنفسك.",
+  "lang_hsn_rate_threshold_outcome": "قيمة البيع هي",
+  "lang_hsn_rate_uncertain": "هذا التعيين غير مؤكد - تحقق مرة أخرى من العنوان.",
+  "lang_hsn_rate_upto": "ما يصل الى",
+  "lang_no_tax_group_at_this_rate": "لا توجد مجموعة ضريبية بهذا المعدل - قم بإنشائها في إعدادات الضريبة أولاً.",
+  "lang_use_this_rate": "استخدم هذا المعدل"
 }

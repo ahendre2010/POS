@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "intet svar",
   "lang_bulk_not_written": "ikke skrevet",
   "lang_bulk_unsaved_cleared": "Ikke-gemte rækker ryddet. Elementer, der allerede er gemt, er uberørte.",
-  "lang_fewer_columns": "Færre kolonner"
+  "lang_fewer_columns": "Færre kolonner",
+  "lang_gst_rate_depends_on_price": "GST-satsen afhænger af salgsværdien",
+  "lang_gst_rate_suggestion": "Foreslået GST-sats",
+  "lang_gst_threshold_crossed_hint": "Denne pris krydser GST-grænsen på Rs.",
+  "lang_hsn_rate_above": "over det",
+  "lang_hsn_rate_above_threshold": "over tærsklen til",
+  "lang_hsn_rate_at_or_below": "på eller under tærsklen for",
+  "lang_hsn_rate_enter_price": "Indtast en salgspris eller MRP for at fastgøre prisen",
+  "lang_hsn_rate_not_in_curated_table": "Ingen sammensat GST-sats dækker dette kapitel endnu - vælg selv skatten.",
+  "lang_hsn_rate_threshold_outcome": "Salgsværdi er",
+  "lang_hsn_rate_uncertain": "Denne kortlægning er usikker - dobbelttjek overskriften.",
+  "lang_hsn_rate_upto": "op til",
+  "lang_no_tax_group_at_this_rate": "Der eksisterer ingen skattegruppe ved denne sats - opret den i Skatteindstillinger først.",
+  "lang_use_this_rate": "Brug denne sats"
 }

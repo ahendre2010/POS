@@ -5896,5 +5896,18 @@
   "lang_bulk_no_response": "പ്രതികരണമില്ല",
   "lang_bulk_not_written": "എഴുതിയിട്ടില്ല",
   "lang_bulk_unsaved_cleared": "സംരക്ഷിക്കാത്ത വരികൾ മായ്‌ച്ചു. ഇതിനകം സംരക്ഷിച്ചിട്ടുള്ള ഇനങ്ങൾ സ്പർശിച്ചിട്ടില്ല.",
-  "lang_fewer_columns": "കുറച്ച് നിരകൾ"
+  "lang_fewer_columns": "കുറച്ച് നിരകൾ",
+  "lang_gst_rate_depends_on_price": "ജിഎസ്ടി നിരക്ക് വിൽപ്പന മൂല്യത്തെ ആശ്രയിച്ചിരിക്കുന്നു",
+  "lang_gst_rate_suggestion": "നിർദ്ദേശിച്ച GST നിരക്ക്",
+  "lang_gst_threshold_crossed_hint": "ഈ വില ജിഎസ്ടി പരിധി കടന്നു.",
+  "lang_hsn_rate_above": "അതിനു മുകളിൽ",
+  "lang_hsn_rate_above_threshold": "പരിധിക്ക് മുകളിൽ",
+  "lang_hsn_rate_at_or_below": "പരിധിയിലോ താഴെയോ",
+  "lang_hsn_rate_enter_price": "നിരക്ക് പിൻ ചെയ്യാൻ ഒരു വിൽപ്പന വില അല്ലെങ്കിൽ MRP നൽകുക",
+  "lang_hsn_rate_not_in_curated_table": "ക്യൂറേറ്റ് ചെയ്‌ത ജിഎസ്‌ടി നിരക്ക് ഇതുവരെ ഈ അധ്യായത്തിൽ ഉൾപ്പെടുന്നില്ല - നികുതി സ്വയം തിരഞ്ഞെടുക്കുക.",
+  "lang_hsn_rate_threshold_outcome": "ആണ് വിൽപ്പന മൂല്യം",
+  "lang_hsn_rate_uncertain": "ഈ മാപ്പിംഗ് അനിശ്ചിതത്വത്തിലാണ് - തലക്കെട്ട് രണ്ടുതവണ പരിശോധിക്കുക.",
+  "lang_hsn_rate_upto": "വരെ",
+  "lang_no_tax_group_at_this_rate": "ഈ നിരക്കിൽ ഒരു നികുതി ഗ്രൂപ്പും നിലവിലില്ല - ആദ്യം നികുതി ക്രമീകരണങ്ങളിൽ ഇത് സൃഷ്ടിക്കുക.",
+  "lang_use_this_rate": "ഈ നിരക്ക് ഉപയോഗിക്കുക"
 }

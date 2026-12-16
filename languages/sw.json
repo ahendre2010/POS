@@ -5896,5 +5896,18 @@
   "lang_bulk_no_response": "hakuna majibu",
   "lang_bulk_not_written": "haijaandikwa",
   "lang_bulk_unsaved_cleared": "Safu mlalo ambazo hazijahifadhiwa zimefutwa. Vipengee vilivyohifadhiwa tayari havijaguswa.",
-  "lang_fewer_columns": "Safu wima chache"
+  "lang_fewer_columns": "Safu wima chache",
+  "lang_gst_rate_depends_on_price": "Kiwango cha GST kinategemea thamani ya mauzo",
+  "lang_gst_rate_suggestion": "Kiwango kilichopendekezwa cha GST",
+  "lang_gst_threshold_crossed_hint": "Bei hii inavuka kiwango cha GST cha Sh.",
+  "lang_hsn_rate_above": "juu yake",
+  "lang_hsn_rate_above_threshold": "juu ya kizingiti cha",
+  "lang_hsn_rate_at_or_below": "katika au chini ya kizingiti cha",
+  "lang_hsn_rate_enter_price": "Weka bei ya kuuza au MRP ili kubandika bei",
+  "lang_hsn_rate_not_in_curated_table": "Bado hakuna kiwango cha GST kilichoratibiwa kinachoshughulikia sura hii - chagua kodi mwenyewe.",
+  "lang_hsn_rate_threshold_outcome": "Thamani ya mauzo ni",
+  "lang_hsn_rate_uncertain": "Upangaji huu wa ramani hauna uhakika - angalia mara mbili kichwa.",
+  "lang_hsn_rate_upto": "hadi",
+  "lang_no_tax_group_at_this_rate": "Hakuna kikundi cha ushuru kilichopo kwa kiwango hiki - kitengeneze katika mipangilio ya Kodi kwanza.",
+  "lang_use_this_rate": "Tumia kiwango hiki"
 }

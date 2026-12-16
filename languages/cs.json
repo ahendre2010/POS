@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "žádná odezva",
   "lang_bulk_not_written": "není napsáno",
   "lang_bulk_unsaved_cleared": "Neuložené řádky byly vymazány. Již uložené položky zůstávají nedotčené.",
-  "lang_fewer_columns": "Méně sloupců"
+  "lang_fewer_columns": "Méně sloupců",
+  "lang_gst_rate_depends_on_price": "Sazba GST závisí na hodnotě prodeje",
+  "lang_gst_rate_suggestion": "Navrhovaná sazba GST",
+  "lang_gst_threshold_crossed_hint": "Tato cena překračuje hranici GST Rs.",
+  "lang_hsn_rate_above": "nad ním",
+  "lang_hsn_rate_above_threshold": "nad prahem",
+  "lang_hsn_rate_at_or_below": "na nebo pod prahem",
+  "lang_hsn_rate_enter_price": "Chcete-li připnout sazbu, zadejte prodejní cenu nebo MRP",
+  "lang_hsn_rate_not_in_curated_table": "Tuto kapitolu zatím nepokrývá žádná upravená sazba GST – daň si vyberte sami.",
+  "lang_hsn_rate_threshold_outcome": "Hodnota prodeje je",
+  "lang_hsn_rate_uncertain": "Toto mapování je nejisté - znovu zkontrolujte nadpis.",
+  "lang_hsn_rate_upto": "až do",
+  "lang_no_tax_group_at_this_rate": "V této sazbě neexistuje žádná daňová skupina – nejprve ji vytvořte v Nastavení daně.",
+  "lang_use_this_rate": "Použijte tuto sazbu"
 }

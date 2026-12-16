@@ -28,35 +28,184 @@
     function report(message) { el('error').textContent = message; el('error').hidden = false; }
     function number(id) { return val(id) === '' ? undefined : Number(val(id)); }
     function notify() { el('form').dispatchEvent(new Event('input', { bubbles: true })); }
-    var hsnRows = null, hsnLoading = false;
-    function hsnSuggestions() {
-        if (!caps.hsn) return;
-        if (hsnRows === null) {
-            if (hsnLoading) return;
-            hsnLoading = true;
-            P.get({ url: 'items/getJSONhsncode' }, function (r) {
-                hsnLoading = false;
-                if (!r || !r.data || !Array.isArray(r.data.hsn)) return;
-                hsnRows = r.data.hsn;
-                hsnSuggestions();
-            }, function () {
-                hsnLoading = false;
-                el('hsn-hint').textContent = P.i18n.t('lang_iv2_hsn_load_failed', 'Could not load suggestions. Enter a known HSN code or focus this field to retry.');
-            });
+    var hsnLookupTimer = null, hsnSearchSeq = 0, hsnRateSeq = 0;
+    function hsnSaleValue() {
+        var raw = val('price'), price = raw === '' ? NaN : Number(raw);
+        if (!Number.isFinite(price)) {
+            raw = val('mrp'); price = raw === '' ? NaN : Number(raw);
+        }
+        return price;
+    }
+    function hsnRatePanel() {
+        var panel = document.getElementById('iv2-hsn-rate-suggestion');
+        if (!panel) {
+            panel = document.createElement('div');
+            panel.id = 'iv2-hsn-rate-suggestion';
+            panel.className = 'iv2-note hsn-rate-suggestion';
+            panel.style.gridColumn = '1 / -1';
+            panel.hidden = true;
+            el('hsn-rate').parentElement.insertAdjacentElement('afterend', panel);
+        }
+        return panel;
+    }
+    function noteLine(textValue, className) {
+        var line = document.createElement('div');
+        if (className) line.className = className;
+        line.textContent = textValue;
+        return line;
+    }
+    function renderHsnRateSuggestion(data) {
+        var panel = hsnRatePanel();
+        panel.replaceChildren();
+        if (!data || !data.found) {
+            if (data && data.reason === 'uncovered-chapter') {
+                panel.appendChild(noteLine(label('lang_hsn_rate_not_in_curated_table', 'No curated GST rate covers this chapter yet - choose the tax yourself.'), 'iv2-muted'));
+                if (data.caveat) panel.appendChild(noteLine(data.caveat, 'hsn-rate-caveat'));
+                panel.hidden = false;
+            } else {
+                panel.hidden = true;
+            }
             return;
         }
-        var query = val('hsn').toLowerCase();
-        var matches = hsnRows.filter(function (r) {
-            return query && (String(r.value).indexOf(query) === 0 || String(r.description || '').toLowerCase().indexOf(query) !== -1);
-        }).slice(0, 20);
-        el('hsn-options').replaceChildren();
-        matches.forEach(function (r) {
-            var o = document.createElement('option'); o.value = String(r.value); o.label = String(r.description || ''); el('hsn-options').appendChild(o);
+        panel.appendChild(noteLine(data.rate != null
+            ? label('lang_gst_rate_suggestion', 'Suggested GST rate') + ': ' + data.rate + '%'
+            : label('lang_gst_rate_depends_on_price', 'The GST rate depends on the sale value'), 'iv2-strong'));
+        if (data.reason === 'sale-value-required') {
+            panel.appendChild(noteLine(label('lang_hsn_rate_enter_price', 'Enter a selling price or MRP to pin the rate') + ': '
+                + data.lowRate + '% ' + label('lang_hsn_rate_upto', 'up to') + ' ' + data.thresholdSaleValue + ' '
+                + (data.thresholdBasis || '') + ', ' + data.highRate + '% ' + label('lang_hsn_rate_above', 'above it'), 'hsn-rate-threshold'));
+        } else if (data.rateBasis && data.thresholdSaleValue != null) {
+            var basis = data.rateBasis === 'at-or-below-threshold'
+                ? label('lang_hsn_rate_at_or_below', 'at or below the threshold of') + ' ' + data.thresholdSaleValue
+                : label('lang_hsn_rate_above_threshold', 'above the threshold of') + ' ' + data.thresholdSaleValue;
+            panel.appendChild(noteLine(label('lang_hsn_rate_threshold_outcome', 'Sale value is') + ' ' + basis + ' '
+                + (data.thresholdBasis || '') + ' - ' + data.lowRate + '% / ' + data.highRate + '%', 'hsn-rate-threshold'));
+        }
+        if (data.description) panel.appendChild(noteLine(data.description, 'iv2-muted'));
+        if (data.source) panel.appendChild(noteLine(data.source, 'hsn-rate-source'));
+        if (data.uncertain) panel.appendChild(noteLine(label('lang_hsn_rate_uncertain', 'This mapping is uncertain - double-check the heading.'), 'iv2-warning'));
+        if (data.caveat) panel.appendChild(noteLine(data.caveat, 'hsn-rate-caveat'));
+        if (data.rate != null) {
+            var apply = button(label('lang_use_this_rate', 'Use this rate'), function () {
+                /* Explicit consent is the whole contract: the suggestion never
+                   writes the rate by itself. */
+                el('hsn-rate').value = String(data.rate);
+                notify();
+            });
+            apply.classList.add('hsn-rate-apply');
+            apply.dataset.rate = data.rate;
+            panel.appendChild(apply);
+        }
+        panel.hidden = false;
+    }
+    function refreshHsnRateSuggestion() {
+        if (!caps.hsn) return;
+        var code = val('hsn'), panel = hsnRatePanel();
+        if (!/^\d{4,8}$/.test(code)) {
+            panel.hidden = true;
+            panel.replaceChildren();
+            return;
+        }
+        var params = 'hsn=' + encodeURIComponent(code), sale = hsnSaleValue();
+        if (Number.isFinite(sale)) params += '&saleValue=' + encodeURIComponent(sale);
+        var seq = ++hsnRateSeq;
+        P.get({ url: 'hsn/rate-suggestion?' + params }, function (response) {
+            if (seq !== hsnRateSeq) return;
+            renderHsnRateSuggestion(response && response.data || { found: false });
+        }, function () {
+            if (seq !== hsnRateSeq) return;
+            panel.hidden = true;
+            panel.replaceChildren();
         });
-        var match = hsnRows.find(function (r) { return String(r.value) === query; });
-        if (match) el('hsn-description').value = match.description || '';
-        // This catalogue can contain historic tax slabs. Suggest codes only;
-        // never silently replace the rate the shopkeeper selected.
+    }
+    function searchHsnCodes(query) {
+        var seq = ++hsnSearchSeq, box = el('hsn-options');
+        box.replaceChildren();
+        if (!query) return;
+        P.get({ url: 'hsn/search?q=' + encodeURIComponent(query) + '&limit=12' }, function (r) {
+            if (seq !== hsnSearchSeq) return;
+            var rows = r && Array.isArray(r.data) ? r.data : [];
+            rows.forEach(function (row) {
+                var optionNode = document.createElement('option');
+                optionNode.value = String(row.code || '');
+                optionNode.label = String(row.description || '');
+                box.appendChild(optionNode);
+            });
+            var exact = rows.find(function (row) { return String(row.code) === query; });
+            if (exact) el('hsn-description').value = exact.description || '';
+            el('hsn-hint').textContent = P.i18n.t('lang_iv2_hsn_confirm', 'Choose a matching code, then confirm the applicable tax rate.');
+        }, function () {
+            if (seq !== hsnSearchSeq) return;
+            el('hsn-hint').textContent = P.i18n.t('lang_iv2_hsn_load_failed', 'Could not load suggestions. Enter a known HSN code or focus this field to retry.');
+        });
+    }
+    function hsnChipRow() {
+        var row = document.getElementById('iv2-hsn-suggest-row');
+        if (!row) {
+            row = document.createElement('div');
+            row.id = 'iv2-hsn-suggest-row';
+            row.className = 'iv2-note hsn-suggest-row';
+            row.style.gridColumn = '1 / -1';
+            row.hidden = true;
+            el('hsn-hint').insertAdjacentElement('afterend', row);
+        }
+        return row;
+    }
+    function hsnSuggestionChips() {
+        if (!caps.hsn) return;
+        var row = hsnChipRow();
+        if (val('hsn')) {
+            row.hidden = true;
+            row.replaceChildren();
+            return;
+        }
+        var category = option('category');
+        var categoryText = category && category.value ? category.textContent : '';
+        var words = (val('name') + ' ' + categoryText).toLowerCase().split(/[^a-z]+/).filter(function (word) { return word.length > 3; });
+        if (!words.length) {
+            row.hidden = true;
+            row.replaceChildren();
+            return;
+        }
+        var word = words.sort(function (a, b) { return b.length - a.length; })[0];
+        P.get({ url: 'hsn/search?q=' + encodeURIComponent(word) + '&limit=3' }, function (r) {
+            if (val('hsn')) return;
+            var rows = r && Array.isArray(r.data) ? r.data.slice(0, 3) : [];
+            row.replaceChildren();
+            if (!rows.length) {
+                row.hidden = true;
+                return;
+            }
+            row.appendChild(noteLine(label('lang_suggested', 'Suggested:'), 'iv2-muted'));
+            rows.forEach(function (match) {
+                var chip = button(String(match.code) + ' · ' + String(match.description || '').slice(0, 40), function () {
+                    /* A chip is a suggestion, not a write. The operator's click
+                       is the consent that fills code and description. */
+                    el('hsn').value = String(match.code || '');
+                    el('hsn-description').value = String(match.description || '');
+                    row.hidden = true;
+                    row.replaceChildren();
+                    notify();
+                    hsnSuggestions();
+                });
+                chip.classList.add('hsn-chip');
+                row.appendChild(chip);
+            });
+            row.hidden = false;
+        }, function () {
+            row.hidden = true;
+            row.replaceChildren();
+        });
+    }
+    function hsnSuggestions() {
+        if (!caps.hsn) return;
+        clearTimeout(hsnLookupTimer);
+        hsnLookupTimer = setTimeout(function () {
+            var query = val('hsn');
+            searchHsnCodes(query);
+            refreshHsnRateSuggestion();
+            hsnSuggestionChips();
+        }, 250);
     }
     function openHsnSearch() {
         if (!caps.hsn) return;
@@ -76,7 +225,7 @@
             el('hsn').value = row.code;
             el('hsn-description').value = [row.context, row.description].filter(Boolean).join(' — ').slice(0, 1000);
             el('hsn-hint').textContent = 'Code selected. Confirm the applicable tax rate below.';
-            notify(); close(); el('hsn').focus();
+            notify(); hsnSuggestions(); close(); el('hsn').focus();
         }
         dialog.append(button('Close search', close), frame);
         dialog.addEventListener('cancel', function(event) { event.preventDefault(); close(); });
@@ -313,6 +462,8 @@
         if(initialized)return;initialized=true;
         el('hsn').addEventListener('focus', hsnSuggestions);
         el('hsn').addEventListener('input', hsnSuggestions);
+        el('price').addEventListener('input', refreshHsnRateSuggestion);
+        el('mrp').addEventListener('input', refreshHsnRateSuggestion);
         el('photos').addEventListener('change',readPhotos);
         var palette=document.createElement('div');palette.className='iv2-icon-palette';
         ['📦','👕','👟','👜','📱','📚','🧴','✂️','🔧','☕','🍵','🍛','🍜','🍕','🥪','🥗','🍰','🍨','🥤','💧'].forEach(function(icon){var pick=button(icon,function(){el('icon').value=icon;notify();});pick.setAttribute('aria-label',icon);palette.appendChild(pick);});el('icon').after(palette);

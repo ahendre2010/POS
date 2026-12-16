@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "nekādas atbildes",
   "lang_bulk_not_written": "nav rakstīts",
   "lang_bulk_unsaved_cleared": "Nesaglabātās rindas ir notīrītas. Jau saglabātie vienumi ir neskarti.",
-  "lang_fewer_columns": "Mazāk kolonnu"
+  "lang_fewer_columns": "Mazāk kolonnu",
+  "lang_gst_rate_depends_on_price": "GST likme ir atkarīga no pārdošanas vērtības",
+  "lang_gst_rate_suggestion": "Ieteicamā GST likme",
+  "lang_gst_threshold_crossed_hint": "Šī cena pārsniedz GST slieksni Rs.",
+  "lang_hsn_rate_above": "virs tā",
+  "lang_hsn_rate_above_threshold": "virs sliekšņa",
+  "lang_hsn_rate_at_or_below": "pie vai zem sliekšņa",
+  "lang_hsn_rate_enter_price": "Ievadiet pārdošanas cenu vai MRP, lai piespraustu likmi",
+  "lang_hsn_rate_not_in_curated_table": "Uz šo nodaļu vēl neattiecas neviena atlasītā GST likme — izvēlieties nodokli pats.",
+  "lang_hsn_rate_threshold_outcome": "Pārdošanas vērtība ir",
+  "lang_hsn_rate_uncertain": "Šī kartēšana ir neskaidra — vēlreiz pārbaudiet virsrakstu.",
+  "lang_hsn_rate_upto": "līdz",
+  "lang_no_tax_group_at_this_rate": "Ar šo likmi nepastāv neviena nodokļu grupa — vispirms izveidojiet to nodokļu iestatījumos.",
+  "lang_use_this_rate": "Izmantojiet šo likmi"
 }

@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "walang tugon",
   "lang_bulk_not_written": "hindi nakasulat",
   "lang_bulk_unsaved_cleared": "Na-clear ang mga hindi na-save na row. Ang mga bagay na na-save na ay hindi nagalaw.",
-  "lang_fewer_columns": "Mas kaunting column"
+  "lang_fewer_columns": "Mas kaunting column",
+  "lang_gst_rate_depends_on_price": "Ang halaga ng GST ay depende sa halaga ng pagbebenta",
+  "lang_gst_rate_suggestion": "Iminungkahing GST rate",
+  "lang_gst_threshold_crossed_hint": "Ang presyong ito ay lumampas sa GST threshold na Rs.",
+  "lang_hsn_rate_above": "sa itaas nito",
+  "lang_hsn_rate_above_threshold": "sa itaas ng threshold ng",
+  "lang_hsn_rate_at_or_below": "sa o mas mababa sa threshold ng",
+  "lang_hsn_rate_enter_price": "Maglagay ng presyo ng pagbebenta o MRP para i-pin ang rate",
+  "lang_hsn_rate_not_in_curated_table": "Wala pang na-curate na rate ng GST ang sumasaklaw sa kabanatang ito - ikaw mismo ang pumili ng buwis.",
+  "lang_hsn_rate_threshold_outcome": "Ang halaga ng pagbebenta ay",
+  "lang_hsn_rate_uncertain": "Ang pagmamapa na ito ay hindi sigurado - i-double check ang heading.",
+  "lang_hsn_rate_upto": "hanggang sa",
+  "lang_no_tax_group_at_this_rate": "Walang grupo ng buwis ang umiiral sa rate na ito - gawin muna ito sa mga setting ng Buwis.",
+  "lang_use_this_rate": "Gamitin ang rate na ito"
 }

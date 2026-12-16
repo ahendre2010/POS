@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "gan freagra",
   "lang_bulk_not_written": "nach bhfuil scríofa",
   "lang_bulk_unsaved_cleared": "Glanadh na sraitheanna gan sábháil. Níl baint ag na hearraí atá sábháilte cheana féin.",
-  "lang_fewer_columns": "Níos lú colúin"
+  "lang_fewer_columns": "Níos lú colúin",
+  "lang_gst_rate_depends_on_price": "Braitheann an ráta GST ar an luach díola",
+  "lang_gst_rate_suggestion": "Ráta GST molta",
+  "lang_gst_threshold_crossed_hint": "Trasnaíonn an praghas seo an tairseach GST de Rs.",
+  "lang_hsn_rate_above": "os a chionn",
+  "lang_hsn_rate_above_threshold": "os cionn tairsí na",
+  "lang_hsn_rate_at_or_below": "ag nó faoi thairseach na",
+  "lang_hsn_rate_enter_price": "Cuir isteach praghas díola nó MRP chun an ráta a phionnáil",
+  "lang_hsn_rate_not_in_curated_table": "Ní chlúdaíonn aon ráta coimeádaithe GST an chaibidil seo go fóill - roghnaigh an cháin tú féin.",
+  "lang_hsn_rate_threshold_outcome": "Tá luach díola",
+  "lang_hsn_rate_uncertain": "Níl an léarscáiliú seo cinnte - seiceáil an ceannteideal faoi dhó.",
+  "lang_hsn_rate_upto": "suas go dtí",
+  "lang_no_tax_group_at_this_rate": "Níl aon ghrúpa cánach ag an ráta seo - cruthaigh i socruithe Cánach ar dtús é.",
+  "lang_use_this_rate": "Bain úsáid as an ráta seo"
 }

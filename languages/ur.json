@@ -5818,5 +5818,18 @@
   "lang_bulk_no_response": "کوئی جواب نہیں",
   "lang_bulk_not_written": "نہیں لکھا",
   "lang_bulk_unsaved_cleared": "غیر محفوظ شدہ قطاریں صاف کر دی گئیں۔ پہلے سے محفوظ کردہ آئٹمز اچھوتے ہیں۔",
-  "lang_fewer_columns": "کم کالم"
+  "lang_fewer_columns": "کم کالم",
+  "lang_gst_rate_depends_on_price": "جی ایس ٹی کی شرح فروخت کی قیمت پر منحصر ہے۔",
+  "lang_gst_rate_suggestion": "جی ایس ٹی کی تجویز کردہ شرح",
+  "lang_gst_threshold_crossed_hint": "یہ قیمت روپے کی جی ایس ٹی کی حد کو عبور کرتی ہے۔",
+  "lang_hsn_rate_above": "اس کے اوپر",
+  "lang_hsn_rate_above_threshold": "کی حد سے اوپر",
+  "lang_hsn_rate_at_or_below": "کی دہلیز پر یا اس سے نیچے",
+  "lang_hsn_rate_enter_price": "شرح کو پن کرنے کے لیے فروخت کی قیمت یا MRP درج کریں۔",
+  "lang_hsn_rate_not_in_curated_table": "ابھی تک کوئی کیوریٹڈ GST ریٹ اس باب کا احاطہ نہیں کرتا ہے - ٹیکس خود منتخب کریں۔",
+  "lang_hsn_rate_threshold_outcome": "فروخت کی قیمت ہے۔",
+  "lang_hsn_rate_uncertain": "یہ نقشہ سازی غیر یقینی ہے - سرخی کو دو بار چیک کریں۔",
+  "lang_hsn_rate_upto": "تک",
+  "lang_no_tax_group_at_this_rate": "اس شرح پر کوئی ٹیکس گروپ موجود نہیں ہے - اسے پہلے ٹیکس کی ترتیبات میں بنائیں۔",
+  "lang_use_this_rate": "اس شرح کو استعمال کریں۔"
 }

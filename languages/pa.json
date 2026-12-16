@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "ਕੋਈ ਜਵਾਬ ਨਹੀਂ",
   "lang_bulk_not_written": "ਲਿਖਿਆ ਨਹੀਂ",
   "lang_bulk_unsaved_cleared": "ਅਣਰੱਖਿਅਤ ਕਤਾਰਾਂ ਸਾਫ਼ ਕੀਤੀਆਂ ਗਈਆਂ। ਪਹਿਲਾਂ ਹੀ ਸੁਰੱਖਿਅਤ ਕੀਤੀਆਂ ਆਈਟਮਾਂ ਅਣਛੂਹੀਆਂ ਹਨ।",
-  "lang_fewer_columns": "ਘੱਟ ਕਾਲਮ"
+  "lang_fewer_columns": "ਘੱਟ ਕਾਲਮ",
+  "lang_gst_rate_depends_on_price": "ਜੀਐਸਟੀ ਦੀ ਦਰ ਵਿਕਰੀ ਮੁੱਲ 'ਤੇ ਨਿਰਭਰ ਕਰਦੀ ਹੈ",
+  "lang_gst_rate_suggestion": "ਸੁਝਾਈ ਗਈ ਜੀਐਸਟੀ ਦਰ",
+  "lang_gst_threshold_crossed_hint": "ਇਹ ਕੀਮਤ ਰੁਪਏ ਦੀ ਜੀਐਸਟੀ ਥ੍ਰੈਸ਼ਹੋਲਡ ਨੂੰ ਪਾਰ ਕਰਦੀ ਹੈ।",
+  "lang_hsn_rate_above": "ਇਸ ਦੇ ਉੱਪਰ",
+  "lang_hsn_rate_above_threshold": "ਦੀ ਥਰੈਸ਼ਹੋਲਡ ਤੋਂ ਉੱਪਰ",
+  "lang_hsn_rate_at_or_below": "ਦੀ ਥ੍ਰੈਸ਼ਹੋਲਡ 'ਤੇ ਜਾਂ ਹੇਠਾਂ",
+  "lang_hsn_rate_enter_price": "ਦਰ ਨੂੰ ਪਿੰਨ ਕਰਨ ਲਈ ਵਿਕਰੀ ਮੁੱਲ ਜਾਂ MRP ਦਾਖਲ ਕਰੋ",
+  "lang_hsn_rate_not_in_curated_table": "ਅਜੇ ਤੱਕ ਇਸ ਅਧਿਆਏ ਨੂੰ ਕਵਰ ਕੀਤੇ GST ਦਰ ਵਿੱਚ ਨਹੀਂ ਹੈ - ਟੈਕਸ ਖੁਦ ਚੁਣੋ।",
+  "lang_hsn_rate_threshold_outcome": "ਵਿਕਰੀ ਮੁੱਲ ਹੈ",
+  "lang_hsn_rate_uncertain": "ਇਹ ਮੈਪਿੰਗ ਅਨਿਸ਼ਚਿਤ ਹੈ - ਸਿਰਲੇਖ ਦੀ ਦੋ ਵਾਰ ਜਾਂਚ ਕਰੋ।",
+  "lang_hsn_rate_upto": "ਤੱਕ",
+  "lang_no_tax_group_at_this_rate": "ਇਸ ਦਰ 'ਤੇ ਕੋਈ ਟੈਕਸ ਸਮੂਹ ਮੌਜੂਦ ਨਹੀਂ ਹੈ - ਇਸਨੂੰ ਪਹਿਲਾਂ ਟੈਕਸ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਣਾਓ।",
+  "lang_use_this_rate": "ਇਸ ਦਰ ਦੀ ਵਰਤੋਂ ਕਰੋ"
 }

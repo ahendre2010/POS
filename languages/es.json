@@ -5892,5 +5892,18 @@
   "lang_bulk_no_response": "sin respuesta",
   "lang_bulk_not_written": "no escrito",
   "lang_bulk_unsaved_cleared": "Se borraron las filas no guardadas. Los elementos ya guardados no se modifican.",
-  "lang_fewer_columns": "Menos columnas"
+  "lang_fewer_columns": "Menos columnas",
+  "lang_gst_rate_depends_on_price": "La tasa de GST depende del valor de venta.",
+  "lang_gst_rate_suggestion": "Tasa GST sugerida",
+  "lang_gst_threshold_crossed_hint": "Este precio cruza el umbral del GST de Rs.",
+  "lang_hsn_rate_above": "encima de eso",
+  "lang_hsn_rate_above_threshold": "por encima del umbral de",
+  "lang_hsn_rate_at_or_below": "en o por debajo del umbral de",
+  "lang_hsn_rate_enter_price": "Ingrese un precio de venta o MRP para fijar la tarifa",
+  "lang_hsn_rate_not_in_curated_table": "Ninguna tasa de GST seleccionada cubre este capítulo todavía; elija el impuesto usted mismo.",
+  "lang_hsn_rate_threshold_outcome": "El valor de venta es",
+  "lang_hsn_rate_uncertain": "Este mapeo es incierto; vuelva a verificar el encabezado.",
+  "lang_hsn_rate_upto": "arriba a",
+  "lang_no_tax_group_at_this_rate": "No existe ningún grupo de impuestos con esta tasa; créelo primero en la configuración de Impuestos.",
+  "lang_use_this_rate": "Utilice esta tarifa"
 }

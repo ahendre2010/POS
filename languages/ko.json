@@ -5818,5 +5818,18 @@
   "lang_bulk_no_response": "응답 없음",
   "lang_bulk_not_written": "쓰지 않은",
   "lang_bulk_unsaved_cleared": "저장되지 않은 행이 지워졌습니다. 이미 저장된 항목은 그대로 유지됩니다.",
-  "lang_fewer_columns": "열 수가 적음"
+  "lang_fewer_columns": "열 수가 적음",
+  "lang_gst_rate_depends_on_price": "GST 세율은 판매 가치에 따라 달라집니다.",
+  "lang_gst_rate_suggestion": "권장 GST 세율",
+  "lang_gst_threshold_crossed_hint": "이 가격은 GST 기준인 Rs를 초과합니다.",
+  "lang_hsn_rate_above": "그 위에",
+  "lang_hsn_rate_above_threshold": "임계값 이상",
+  "lang_hsn_rate_at_or_below": "임계값 이하",
+  "lang_hsn_rate_enter_price": "판매 가격이나 MRP를 입력하여 요율을 고정하세요.",
+  "lang_hsn_rate_not_in_curated_table": "이 장에는 아직 선별된 GST 세율이 없습니다. 세금을 직접 선택하세요.",
+  "lang_hsn_rate_threshold_outcome": "판매가는",
+  "lang_hsn_rate_uncertain": "이 매핑은 확실하지 않습니다. 제목을 다시 확인하세요.",
+  "lang_hsn_rate_upto": "최대",
+  "lang_no_tax_group_at_this_rate": "이 세율에는 세금 그룹이 없습니다. 먼저 세금 설정에서 생성하세요.",
+  "lang_use_this_rate": "이 환율을 사용하세요"
 }

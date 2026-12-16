@@ -5896,5 +5896,18 @@
   "lang_bulk_no_response": "pas de réponse",
   "lang_bulk_not_written": "pas écrit",
   "lang_bulk_unsaved_cleared": "Lignes non enregistrées effacées. Les éléments déjà enregistrés ne sont pas modifiés.",
-  "lang_fewer_columns": "Moins de colonnes"
+  "lang_fewer_columns": "Moins de colonnes",
+  "lang_gst_rate_depends_on_price": "The GST rate depends on the sale value",
+  "lang_gst_rate_suggestion": "Taux de TPS suggéré",
+  "lang_gst_threshold_crossed_hint": "This price crosses the GST threshold of Rs.",
+  "lang_hsn_rate_above": "au-dessus",
+  "lang_hsn_rate_above_threshold": "au-dessus du seuil de",
+  "lang_hsn_rate_at_or_below": "at or below the threshold of",
+  "lang_hsn_rate_enter_price": "Enter a selling price or MRP to pin the rate",
+  "lang_hsn_rate_not_in_curated_table": "No curated GST rate covers this chapter yet - choose the tax yourself.",
+  "lang_hsn_rate_threshold_outcome": "La valeur de vente est",
+  "lang_hsn_rate_uncertain": "This mapping is uncertain - double-check the heading.",
+  "lang_hsn_rate_upto": "jusqu'à",
+  "lang_no_tax_group_at_this_rate": "Aucun groupe de taxes n'existe à ce taux : créez-le d'abord dans les paramètres de taxe.",
+  "lang_use_this_rate": "Utilisez ce tarif"
 }

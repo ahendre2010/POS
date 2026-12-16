@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "nincs válasz",
   "lang_bulk_not_written": "nincs írva",
   "lang_bulk_unsaved_cleared": "A nem mentett sorok törölve. A már mentett elemek érintetlenek.",
-  "lang_fewer_columns": "Kevesebb oszlop"
+  "lang_fewer_columns": "Kevesebb oszlop",
+  "lang_gst_rate_depends_on_price": "A GST mértéke az eladási értéktől függ",
+  "lang_gst_rate_suggestion": "Javasolt GST-díj",
+  "lang_gst_threshold_crossed_hint": "Ez az ár átlépi az Rs-os GST-küszöböt.",
+  "lang_hsn_rate_above": "felette",
+  "lang_hsn_rate_above_threshold": "küszöbe felett",
+  "lang_hsn_rate_at_or_below": "küszöbén vagy alatta",
+  "lang_hsn_rate_enter_price": "Adja meg az eladási árat vagy az MRP-t az árfolyam rögzítéséhez",
+  "lang_hsn_rate_not_in_curated_table": "Erre a fejezetre még nem vonatkozik a kiválasztott GST-kulcs – válassza ki az adót maga.",
+  "lang_hsn_rate_threshold_outcome": "Az eladási érték",
+  "lang_hsn_rate_uncertain": "Ez a leképezés bizonytalan – ellenőrizze még egyszer a címsort.",
+  "lang_hsn_rate_upto": "ig",
+  "lang_no_tax_group_at_this_rate": "Ezen a kulcson nem létezik adócsoport – először hozza létre az Adóbeállításokban.",
+  "lang_use_this_rate": "Használja ezt az arányt"
 }

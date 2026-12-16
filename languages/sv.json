@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "inget svar",
   "lang_bulk_not_written": "inte skriven",
   "lang_bulk_unsaved_cleared": "Osparade rader rensades. Objekt som redan sparats är orörda.",
-  "lang_fewer_columns": "Färre kolumner"
+  "lang_fewer_columns": "Färre kolumner",
+  "lang_gst_rate_depends_on_price": "GST-satsen beror på försäljningsvärdet",
+  "lang_gst_rate_suggestion": "Föreslagen momssats",
+  "lang_gst_threshold_crossed_hint": "Detta pris passerar GST-tröskeln på Rs.",
+  "lang_hsn_rate_above": "däröver",
+  "lang_hsn_rate_above_threshold": "över tröskeln till",
+  "lang_hsn_rate_at_or_below": "vid eller under tröskeln för",
+  "lang_hsn_rate_enter_price": "Ange ett försäljningspris eller MRP för att fästa kursen",
+  "lang_hsn_rate_not_in_curated_table": "Ingen kurerad momssats täcker detta kapitel ännu - välj skatten själv.",
+  "lang_hsn_rate_threshold_outcome": "Försäljningsvärdet är",
+  "lang_hsn_rate_uncertain": "Denna mappning är osäker - dubbelkolla rubriken.",
+  "lang_hsn_rate_upto": "fram till",
+  "lang_no_tax_group_at_this_rate": "Det finns ingen skattegrupp med den här skattesatsen - skapa den i Skatteinställningar först.",
+  "lang_use_this_rate": "Använd denna kurs"
 }

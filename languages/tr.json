@@ -5818,5 +5818,18 @@
   "lang_bulk_no_response": "yanıt yok",
   "lang_bulk_not_written": "yazılı değil",
   "lang_bulk_unsaved_cleared": "Kaydedilmemiş satırlar temizlendi. Zaten kaydedilmiş öğelere dokunulmaz.",
-  "lang_fewer_columns": "Daha az sütun"
+  "lang_fewer_columns": "Daha az sütun",
+  "lang_gst_rate_depends_on_price": "GST oranı satış değerine bağlıdır",
+  "lang_gst_rate_suggestion": "Önerilen GST oranı",
+  "lang_gst_threshold_crossed_hint": "Bu fiyat Rs'lik GST eşiğini geçiyor.",
+  "lang_hsn_rate_above": "onun üstünde",
+  "lang_hsn_rate_above_threshold": "eşiğinin üzerinde",
+  "lang_hsn_rate_at_or_below": "eşiğinde veya altında",
+  "lang_hsn_rate_enter_price": "Oranı sabitlemek için bir satış fiyatı veya MİP girin",
+  "lang_hsn_rate_not_in_curated_table": "Henüz bu bölümü kapsayan özel bir GST oranı yok; vergiyi kendiniz seçin.",
+  "lang_hsn_rate_threshold_outcome": "Satış değeri:",
+  "lang_hsn_rate_uncertain": "Bu eşleme kesin değil; başlığı bir kez daha kontrol edin.",
+  "lang_hsn_rate_upto": "kadar",
+  "lang_no_tax_group_at_this_rate": "Bu oranda vergi grubu mevcut değil; önce bunu Vergi ayarlarında oluşturun.",
+  "lang_use_this_rate": "Bu oranı kullan"
 }

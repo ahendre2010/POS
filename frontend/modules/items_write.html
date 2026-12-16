@@ -566,6 +566,13 @@
                             </select>
                         </div>
 
+                        <!-- The GST rate suggestion the server derives from
+                             (HSN, sale value, date). Rendered as it answers -
+                             rate, price-dependent, or not covered - with its
+                             source and caveat; it is applied only when the
+                             owner presses its button, never silently. -->
+                        <div class="col-md-12" id="hsn_rate_suggestion" style="display:none;" aria-live="polite"></div>
+
                         <div class="col-md-12 m-t-10 m-b-10">
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input type="radio" id="item_tax_inclusive" name="tax_radio_value"

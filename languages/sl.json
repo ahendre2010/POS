@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "brez odgovora",
   "lang_bulk_not_written": "ni napisano",
   "lang_bulk_unsaved_cleared": "Neshranjene vrstice so počiščene. Že shranjeni elementi so nedotaknjeni.",
-  "lang_fewer_columns": "Manj stolpcev"
+  "lang_fewer_columns": "Manj stolpcev",
+  "lang_gst_rate_depends_on_price": "Stopnja DDV je odvisna od prodajne vrednosti",
+  "lang_gst_rate_suggestion": "Predlagana stopnja GST",
+  "lang_gst_threshold_crossed_hint": "Ta cena presega prag GST Rs.",
+  "lang_hsn_rate_above": "nad njim",
+  "lang_hsn_rate_above_threshold": "nad pragom",
+  "lang_hsn_rate_at_or_below": "na ali pod pragom",
+  "lang_hsn_rate_enter_price": "Vnesite prodajno ceno ali MRP, da pripnete tečaj",
+  "lang_hsn_rate_not_in_curated_table": "Nobena izbrana stopnja GST še ne pokriva tega poglavja – davek izberite sami.",
+  "lang_hsn_rate_threshold_outcome": "Prodajna vrednost je",
+  "lang_hsn_rate_uncertain": "Ta preslikava je negotova - dvakrat preverite naslov.",
+  "lang_hsn_rate_upto": "do",
+  "lang_no_tax_group_at_this_rate": "Pri tej stopnji ne obstaja nobena davčna skupina – najprej jo ustvarite v nastavitvah davka.",
+  "lang_use_this_rate": "Uporabite to stopnjo"
 }

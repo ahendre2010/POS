@@ -5815,5 +5815,18 @@
   "lang_bulk_no_response": "ei vastausta",
   "lang_bulk_not_written": "ei kirjoitettu",
   "lang_bulk_unsaved_cleared": "Tallentamattomat rivit tyhjennettiin. Jo tallennetut kohteet ovat koskemattomia.",
-  "lang_fewer_columns": "Vähemmän sarakkeita"
+  "lang_fewer_columns": "Vähemmän sarakkeita",
+  "lang_gst_rate_depends_on_price": "GST-hinta riippuu myyntihinnasta",
+  "lang_gst_rate_suggestion": "Suositeltu GST-hinta",
+  "lang_gst_threshold_crossed_hint": "Tämä hinta ylittää Rs:n GST-kynnyksen.",
+  "lang_hsn_rate_above": "sen yläpuolella",
+  "lang_hsn_rate_above_threshold": "kynnyksen yläpuolella",
+  "lang_hsn_rate_at_or_below": "kynnyksellä tai sen alapuolella",
+  "lang_hsn_rate_enter_price": "Anna myyntihinta tai MRP kiinnittääksesi hinnan",
+  "lang_hsn_rate_not_in_curated_table": "Yksikään kuratoitu GST-hinta ei vielä kata tätä lukua – valitse vero itse.",
+  "lang_hsn_rate_threshold_outcome": "Myyntiarvo on",
+  "lang_hsn_rate_uncertain": "Tämä kartoitus on epävarma - tarkista otsikko uudelleen.",
+  "lang_hsn_rate_upto": "asti",
+  "lang_no_tax_group_at_this_rate": "Tällä veroasteella ei ole veroryhmää – luo se ensin Veroasetuksissa.",
+  "lang_use_this_rate": "Käytä tätä kurssia"
 }

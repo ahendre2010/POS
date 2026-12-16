@@ -5818,5 +5818,18 @@
   "lang_bulk_no_response": "没有回应",
   "lang_bulk_not_written": "没写",
   "lang_bulk_unsaved_cleared": "未保存的行被清除。已保存的项目保持不变。",
-  "lang_fewer_columns": "更少的列"
+  "lang_fewer_columns": "更少的列",
+  "lang_gst_rate_depends_on_price": "GST 税率取决于销售价值",
+  "lang_gst_rate_suggestion": "建议的商品及服务税税率",
+  "lang_gst_threshold_crossed_hint": "这个价格超过了卢比的商品及服务税门槛。",
+  "lang_hsn_rate_above": "在它上面",
+  "lang_hsn_rate_above_threshold": "高于阈值",
+  "lang_hsn_rate_at_or_below": "等于或低于阈值",
+  "lang_hsn_rate_enter_price": "输入销售价格或 MRP 以固定费率",
+  "lang_hsn_rate_not_in_curated_table": "本章尚未涵盖 GST 税率 - 请自行选择税种。",
+  "lang_hsn_rate_threshold_outcome": "销售价值为",
+  "lang_hsn_rate_uncertain": "该映射是不确定的 - 请仔细检查标题。",
+  "lang_hsn_rate_upto": "最多",
+  "lang_no_tax_group_at_this_rate": "此税率不存在税收组 - 首先在税收设置中创建它。",
+  "lang_use_this_rate": "使用此费率"
 }
