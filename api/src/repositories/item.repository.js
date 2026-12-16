@@ -1824,7 +1824,9 @@ class ItemRepository extends BaseModel {
           const explicit = types.find(
             (type) =>
               String(type._id) === itemType ||
-              String(type.name || '').trim().toLowerCase() === itemType.toLowerCase()
+              String(type.name || '')
+                .trim()
+                .toLowerCase() === itemType.toLowerCase()
           );
           if (explicit) itemType = String(explicit._id);
         } else {
@@ -1836,10 +1838,18 @@ class ItemRepository extends BaseModel {
             ? { ...data.attributes }
             : {};
         if (!attributes.brand && data.brand) attributes.brand = data.brand;
-        if (!attributes.size && data.variant_value && /size/i.test(String(data.variant_axis || ''))) {
+        if (
+          !attributes.size &&
+          data.variant_value &&
+          /size/i.test(String(data.variant_axis || ''))
+        ) {
           attributes.size = data.variant_value;
         }
-        if (!attributes.colour && data.variant_value && /colou?r/i.test(String(data.variant_axis || ''))) {
+        if (
+          !attributes.colour &&
+          data.variant_value &&
+          /colou?r/i.test(String(data.variant_axis || ''))
+        ) {
           attributes.colour = data.variant_value;
         }
         const rendered = await skuSchemes.generateSku(
