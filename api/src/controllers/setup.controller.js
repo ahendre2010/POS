@@ -17,7 +17,7 @@ const matrix = new BaseController();
  * effective template resolution, sequence lanes) arrives with the later
  * sku-schemes port. Until it lands, every type presents the catalog default
  * template virtually as the business default - read-only, exactly like the
- * full endpoint's fallback path. See docs/specs/business-catalog.md open
+ * full endpoint's fallback path. See fork-docs/specs/business-catalog.md open
  * questions.
  */
 let skuSchemesService = null;

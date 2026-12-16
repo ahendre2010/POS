@@ -26,13 +26,13 @@ Upstream has no spec-driven workflow, so our requirements documentation does not
 
 | Path | Content |
 |---|---|
-| `docs/specs/<feature>.md` | Requirement specs — the source of truth, one per feature area, layout per SPEC_WORKFLOW.md §4 |
-| `docs/SPEC_WORKFLOW.md` | The spec-driven process itself |
-| `docs/FORK_MODULES.md` | Module registry — what the fork adds, per module |
-| `docs/FORK_DIVERGENCE.md` | Every upstream-owned file the fork modifies, and why |
-| `docs/FORK_STRUCTURE.md` | This document |
+| `fork-docs/specs/<feature>.md` | Requirement specs — the source of truth, one per feature area, layout per SPEC_WORKFLOW.md §4 |
+| `fork-docs/SPEC_WORKFLOW.md` | The spec-driven process itself |
+| `fork-docs/FORK_MODULES.md` | Module registry — what the fork adds, per module |
+| `fork-docs/FORK_DIVERGENCE.md` | Every upstream-owned file the fork modifies, and why |
+| `fork-docs/FORK_STRUCTURE.md` | This document |
 | `docs/ARCHITECTURE.md` | Module map and flow diagrams of the added features |
-| `docs/research/` | Benchmark and design research that informed requirements |
+| `fork-docs/research/` | Benchmark and design research that informed requirements |
 
 Feature documentation that documents behavior for operators (e.g. PURCHASE_INTAKE.md) stays in `docs/` with the upstream docs, since upstream uses `docs/` for exactly that.
 
