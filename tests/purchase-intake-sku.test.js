@@ -97,7 +97,6 @@ function boot(options = {}) {
   };
 
   dom.window.PosnicPro = PosnicPro;
-  dom.window.PosnicMarginPricing = require('../api/src/helpers/margin-pricing');
   /* The generation consent stack: the branch setting exists and is on, so
      the batch checkbox is the only remaining decision. */
   dom.window.PosnicIdentifierSettings = {
@@ -405,8 +404,8 @@ test('generation waits only for attributes the scheme itself encodes', async () 
   }
 });
 
-test('typed rapid rows suggest name from type attributes and selling from the branch margin', () => {
-  const { dom, $ } = boot({ settings: { receiving_default_margin: 40, receiving_margin_mode: 'markup' } });
+test('typed rapid rows suggest a name from type attributes, never imposing it', () => {
+  const { dom, $ } = boot();
   try {
     openPanel({ $, dom });
     const row = firstRow($);
@@ -415,13 +414,10 @@ test('typed rapid rows suggest name from type attributes and selling from the br
     assert.equal(row.find('input[data-col="name"]').val(), '');
     row.find('.po-intake-attr[data-attr="brand"]').val('Amante').trigger('input');
     assert.equal(row.find('input[data-col="name"]').val(), 'Bra Amante');
-    row.find('input[data-col="cost_price"]').val('200').trigger('input');
-    assert.equal(row.find('input[data-col="selling_price"]').val(), '280',
-      '40% markup on cost 200 is the same server arithmetic receiving uses');
-    /* The operator's own selling price is never overwritten by later cost edits. */
-    row.find('input[data-col="selling_price"]').val('299').trigger('input');
-    row.find('input[data-col="cost_price"]').val('250').trigger('input');
-    assert.equal(row.find('input[data-col="selling_price"]').val(), '299');
+    /* The operator's own name is never overwritten by later attribute edits. */
+    row.find('input[data-col="name"]').val('Amante 34B').trigger('input');
+    row.find('.po-intake-attr[data-attr="brand"]').val('AmanteLux').trigger('input');
+    assert.equal(row.find('input[data-col="name"]').val(), 'Amante 34B');
   } finally { dom.window.close(); }
 });
 

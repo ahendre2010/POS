@@ -20,9 +20,8 @@ const { JSDOM } = require('jsdom');
  *  - "more columns does not generate SKU or barcode": live generation
  *    reaches typeless rows through the branch default scheme, in both
  *    column modes, and barcode consent is honestly mirrored before save.
- *  - "receive stock screen isn't aligned properly": compact capped inputs
- *    in the pricing panel and the PO receive margin field, with a grid
- *    whose second row shares the first row's columns.
+ *  - "receive stock screen isn't aligned properly": the PO receive header
+ *    keeps a tidy grid whose second row shares the first row's columns.
  */
 
 const ROOT = path.join(__dirname, '..');
@@ -31,7 +30,6 @@ const QUICK_MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/quick
 const PO_PAGE = path.join(ROOT, 'frontend/modules/purchaseOrders.html');
 const INTAKE_MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/purchase_intake.js');
 const ENGINE = path.join(ROOT, 'frontend/static/script/js/modules/js/intake_type_engine.js');
-const RECEIVING_PAGE = path.join(ROOT, 'frontend/modules/receivings_write.html');
 
 const TYPES = [
   { _id: 'type-bra', name: 'Bra', code: 'BRA', variant_fields: [], sizes: [], sku_scheme: '{type}-{brand}-{seq:3}' },
@@ -263,32 +261,20 @@ test('intake: a typeless supplier row generates through the default scheme', asy
 
 /* ------------------------------------------------------ receiving layout */
 
-/* The receiving screen's pricing-panel layout regression (the first half of
-   the fork's round-6 layout pair) is NOT ported here: the pricing panel in
-   receivings_write.html is receiving-pricing slice surface, which is a later
-   port of its own. The PO receive margin regression below stays because the
-   purchase-order receive overlay is intake's manual-receiving handoff. */
-
-test('PO receive: the margin field is compact, its label short, and the second row shares the grid', () => {
+test('PO receive: the overlay header keeps its compact two-row grid', () => {
   const html = fs.readFileSync(PO_PAGE, 'utf8');
   const dom = new JSDOM('<!doctype html><html><body>' + html + '</body></html>');
   try {
     const doc = dom.window.document;
-    const margin = doc.getElementById('po_receive_margin');
-    assert.ok(margin, 'margin input exists');
-    assert.match(margin.getAttribute('style') || '', /max-width/, 'the percentage input is capped');
-    const group = margin.closest('.form-group');
-    assert.match(group.className, /col-md-3/, 'the margin column aligns with the row above');
-    const label = group.querySelector('label[for="po_receive_margin"]');
-    const text = (label.textContent || '').replace(/\s+/g, ' ').trim();
-    assert.ok(text.length < 30, 'the label is short - the explanation moved to the tooltip, got: ' + text);
-    assert.match(label.getAttribute('title') || '', /suggests selling prices/i, 'the tooltip carries the explanation');
-
-    /* Row two of the receive header shares row one's columns: 6 + 3 + 3
-       over the four 3-wide columns above it. */
+    /* Row two of the receive header shares row one's columns: the note
+       spans two of the 3-wide columns above it and the tax switch keeps
+       one, so the row does not wrap. */
     const note = doc.getElementById('po_receive_note').closest('.form-group');
     const excl = doc.getElementById('po_receive_excl').closest('.form-group');
     assert.match(note.className, /col-md-6/);
     assert.match(excl.className, /col-md-3/);
+    /* Receiving counts physical stock and cost; it is not a catalogue
+       repricing surface, so no selling/MRP inputs ride the rows. */
+    assert.ok(!doc.getElementById('po_receive_margin'), 'no margin input on a stock-counting screen');
   } finally { dom.window.close(); }
 });

@@ -101,7 +101,6 @@ Indian retail item entry often requires an HSN/SAC code and a plausible GST rate
 ## 4. Open questions
 
 1. **Date-aware item-form queries:** The API supports `at=<date>`, while the item form currently relies on the server default "now". Is there any need for an operator-supplied effective date on the item form?
-2. **`lookup()` helper semantics:** `hsn-codes.js` exports `lookup()` as exact-code only while its comment mentions longest-prefix; align the comment or helper on the next touch.
 
 ---
 
