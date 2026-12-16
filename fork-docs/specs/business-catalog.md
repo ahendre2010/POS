@@ -19,16 +19,16 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 
 ### Status summary
 
-| ID       | Requirement                                                                       | Status     | Verification                                                               |
-| -------- | --------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
-| `BC-001` | Data-only versioned retail taxonomy served to inventory settings                        | `verified` | `api/tests/business-catalog.integration.cjs`                                  |
-| `BC-002` | Additive, never-overwrite seeding for categories, variant masters, and item types | `verified` | `api/tests/business-catalog.integration.cjs`                               |
-| `BC-003` | Branch-wide seeded and new-types-available status annotation on catalog menu      | `verified` | `tests/catalog-seeding-settings.test.js`, commit `7dc743e3`                |
-| `BC-004` | Read-only item-types endpoint with catalog-scheme/attribute presentation        | `verified` | `tests/setup-item-types-attributes.test.js`                                |
-| `BC-005` | Controlled Size/Colour variant masters while keeping Brand free-text              | `verified` | `api/tests/business-catalog.integration.cjs`                               |
-| `BC-006` | Inventory Settings catalog tree with honest seeded/new-types state              | `verified` | `tests/catalog-seeding-settings.test.js`                                   |
-| `BC-007` | Branch-write authorization and serialized seeding writes                          | `verified` | `api/tests/business-catalog.integration.cjs`                               |
-| `BC-008` | Delete unused item types (and catalog-seeded rows) with usage-count guard         | `verified` | `tests/item-type-delete.test.js`, round-7 browser QA                       |
+| ID       | Requirement                                                                       | Status     | Verification                                                |
+| -------- | --------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
+| `BC-001` | Data-only versioned retail taxonomy served to inventory settings                  | `verified` | `api/tests/business-catalog.integration.cjs`                |
+| `BC-002` | Additive, never-overwrite seeding for categories, variant masters, and item types | `verified` | `api/tests/business-catalog.integration.cjs`                |
+| `BC-003` | Branch-wide seeded and new-types-available status annotation on catalog menu      | `verified` | `tests/catalog-seeding-settings.test.js`, commit `7dc743e3` |
+| `BC-004` | Read-only item-types endpoint with catalog-scheme/attribute presentation          | `verified` | `tests/setup-item-types-attributes.test.js`                 |
+| `BC-005` | Controlled Size/Colour variant masters while keeping Brand free-text              | `verified` | `api/tests/business-catalog.integration.cjs`                |
+| `BC-006` | Inventory Settings catalog tree with honest seeded/new-types state                | `verified` | `tests/catalog-seeding-settings.test.js`                    |
+| `BC-007` | Branch-write authorization and serialized seeding writes                          | `verified` | `api/tests/business-catalog.integration.cjs`                |
+| `BC-008` | Delete unused item types (and catalog-seeded rows) with usage-count guard         | `verified` | `tests/item-type-delete.test.js`, round-7 browser QA        |
 
 ---
 

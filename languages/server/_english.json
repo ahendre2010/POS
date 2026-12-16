@@ -176,6 +176,9 @@
   "An item name is needed first": [
     "src/services/ai-item-description.js"
   ],
+  "An item with this exact name exists - confirm it is the same product.": [
+    "src/services/purchase-intake.js"
+  ],
   "Another branch is already using this store address": [
     "src/models/setting.model.js"
   ],
@@ -246,6 +249,9 @@
   ],
   "Backup records retrieved successfully": [
     "src/controllers/settings.controller.js"
+  ],
+  "Batch id required": [
+    "src/repositories/purchase-order.repository.js"
   ],
   "Below referral minimum spend": [
     "src/services/loyalty.service.js"
@@ -482,6 +488,9 @@
   "Choose discount or markup quotation pricing.": [
     "src/repositories/quote.repository.js",
     "src/repositories/settings.repository.js"
+  ],
+  "Choose the existing item first.": [
+    "src/services/purchase-intake.js"
   ],
   "Claim failed": [
     "app.js"
@@ -828,6 +837,9 @@
   ],
   "Enter a valid email address": [
     "app.js"
+  ],
+  "Enter a valid non-negative ": [
+    "src/repositories/item.repository.js"
   ],
   "Enter a valid non-negative purchase rate.": [
     "src/models/receiving.model.js"
@@ -1309,6 +1321,9 @@
   "Loyalty summary": [
     "src/services/loyalty.service.js"
   ],
+  "MRP must be zero or more.": [
+    "src/services/purchase-intake.js"
+  ],
   "Mail sent successfully": [
     "src/models/sale.model.js"
   ],
@@ -1342,6 +1357,12 @@
   ],
   "Module is required": [
     "src/services/base.service.js"
+  ],
+  "More than one active ": [
+    "src/services/purchase-intake.js"
+  ],
+  "More than one item matches - choose the right one.": [
+    "src/services/purchase-intake.js"
   ],
   "New password and confirmation are required": [
     "src/controllers/users.controller.js"
@@ -1453,6 +1474,9 @@
   ],
   "No points earned": [
     "src/services/loyalty.service.js"
+  ],
+  "No purchase order for this batch": [
+    "src/repositories/purchase-order.repository.js"
   ],
   "No referral points configured": [
     "src/services/loyalty.service.js"
@@ -1591,6 +1615,9 @@
   ],
   "Nothing to apply": [
     "src/services/coupon.service.js"
+  ],
+  "Nothing to attach - scan a barcode first.": [
+    "src/services/purchase-intake.js"
   ],
   "Nothing to connect": [
     "src/services/ai.service.js",
@@ -2343,6 +2370,9 @@
   "That Ask Posnic action is disabled.": [
     "src/controllers/ask-posnic.controller.js"
   ],
+  "That barcode is already on this item.": [
+    "src/services/purchase-intake.js"
+  ],
   "That branch already has items - nothing was copied": [
     "src/services/catalogue-copy.js"
   ],
@@ -2369,6 +2399,9 @@
   ],
   "That item was not found in this branch.": [
     "src/services/identifier-repair.js"
+  ],
+  "That item was not found.": [
+    "src/services/purchase-intake.js"
   ],
   "That key does not belong to an API user.": [
     "src/middleware/api-key.js"
@@ -2409,6 +2442,9 @@
   "The Google Analytics id should look like G-XXXXXXXXXX": [
     "src/repositories/settings.repository.js"
   ],
+  "The SKU matches an existing item, but this barcode is not on it - confirm the same product to attach the barcode, or create a new item.": [
+    "src/services/purchase-intake.js"
+  ],
   "The SKU schemes could not be saved: ": [
     "src/services/install-wizard.service.js"
   ],
@@ -2423,6 +2459,9 @@
   ],
   "The audio could not be read": [
     "src/services/transcribe.service.js"
+  ],
+  "The barcode belongs to \"": [
+    "src/services/purchase-intake.js"
   ],
   "The bill PDF could not be prepared. Nothing was sent.": [
     "src/services/whatsapp.service.js"
@@ -2444,6 +2483,9 @@
   ],
   "The outlet total differs from the displayed bill. Review prices and charges before saving.": [
     "src/services/sale.service.js"
+  ],
+  "The quantity ": [
+    "src/services/purchase-intake.js"
   ],
   "The sale behind this invoice was not found": [
     "src/services/invoice-sync.js"
@@ -2494,6 +2536,9 @@
   "This Branch details already exist in our system": [
     "src/models/branch.model.js"
   ],
+  "This SKU appears on more than one pasted row.": [
+    "src/services/purchase-intake.js"
+  ],
   "This account is disabled.": [
     "src/middleware/auth.js"
   ],
@@ -2502,6 +2547,15 @@
   ],
   "This action is not enabled for your account. Ask an owner to review Ask Posnic Access & actions and your normal module permissions.": [
     "src/controllers/ask-posnic.controller.js"
+  ],
+  "This barcode already belongs to \"": [
+    "src/services/purchase-intake.js"
+  ],
+  "This barcode appears on more than one pasted row.": [
+    "src/services/purchase-intake.js"
+  ],
+  "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": [
+    "src/services/purchase-intake.js"
   ],
   "This category details already exist in our system": [
     "src/models/customer-category.model.js",
@@ -2568,6 +2622,9 @@
     "src/models/receiving.model.js",
     "src/models/sale.model.js",
     "src/repositories/sale.repository.js"
+  ],
+  "This product name appears on more than one pasted row - combine the rows or rename one.": [
+    "src/services/purchase-intake.js"
   ],
   "This purchase is already fully received": [
     "src/models/receiving.model.js"

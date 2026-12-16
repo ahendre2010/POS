@@ -85,6 +85,144 @@
                             <input type="text" class="form-control" id="po_notes" maxlength="500" autocomplete="off">
                         </div>
                     </div>
+                    <!-- Purchase intake (docs/research/inventory-onboarding-design.md):
+                         the fast door for a supplier invoice or packing list. Paste or
+                         scan many lines, review what is new versus existing, and write
+                         catalog plus exactly one order in a single reviewed batch. -->
+                    <div class="mb-3" id="po_intake_panel_wrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="po_intake_toggle"
+                            onclick="PosnicPro.purchaseIntake.toggle();">
+                            <i class="feather icon-edit-3 mr-1" aria-hidden="true"></i><lang class="lang_intake_enter_stock_rows">Enter supplier stock rows</lang>
+                        </button>
+                        <div id="po_intake_panel" style="display:none;" class="mt-2 border rounded p-3">
+                            <div class="d-flex align-items-center flex-wrap mb-2" style="gap:10px;">
+                                <strong><lang class="lang_intake_title">Supplier line intake</lang></strong>
+                                <small class="text-muted"><lang class="lang_intake_hint">Type each physical row as you count it. Enter moves to the next field or row. Pasting spreadsheet rows is still available. Nothing is written until you review and commit.</lang></small>
+                                <span class="ml-auto"></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="po_intake_mode_btn" onclick="PosnicPro.purchaseIntake.toggleMode();"><lang class="lang_intake_paste_mode">Paste spreadsheet rows</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="po_intake_mc_btn" onclick="PosnicPro.purchaseIntake.toggleMultiColour();"><lang class="lang_intake_multicolour_entry">Multi-colour entry</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.addRow();">+ <lang class="lang_intake_add_row">Row</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.clearRows();"><lang class="lang_intake_clear">Clear</lang></button>
+                            </div>
+                            <div id="po_intake_batch_warning" class="alert alert-warning py-2 px-3" style="display:none;" aria-live="polite"></div>
+                            <!-- PI-016: a deliberately small inline drawer rather than
+                                 an always-visible variant matrix. It only expands rows into
+                                 the ordinary intake grid; review and commit stay the only
+                                 write path. -->
+                            <div id="po_intake_multicolour" class="border rounded p-2 mb-2" style="display:none;background:#f8f9fc;">
+                                <div class="d-flex align-items-center flex-wrap mb-2" style="gap:8px;">
+                                    <strong><lang class="lang_intake_multicolour_title">One item, several colours</lang></strong>
+                                    <small class="text-muted"><lang class="lang_intake_multicolour_hint">Enter the shared details once, then a quantity for each colour. Rows are added below for the normal review.</lang></small>
+                                    <span class="ml-auto"></span>
+                                    <button type="button" class="btn btn-sm btn-link" onclick="PosnicPro.purchaseIntake.toggleMultiColour(false);"><lang class="lang_close_title">Close</lang></button>
+                                </div>
+                                <div class="form-row align-items-end">
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_type"><small><lang class="lang_intake_item_type">Item type</lang></small></label>
+                                        <select class="form-control form-control-sm" id="po_mc_type"></select>
+                                    </div>
+                                    <div class="form-group col-md-4 mb-2">
+                                        <label><small><lang class="lang_intake_shared_attributes">Shared attributes</lang></small></label>
+                                        <span id="po_mc_attrs"></span>
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_cost"><small><lang class="lang_intake_cost">Cost</lang></small></label>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm" id="po_mc_cost" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_selling"><small><lang class="lang_intake_selling">Selling</lang> <span class="text-danger">*</span></small></label>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm" id="po_mc_selling" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_mrp"><small><lang class="lang_intake_mrp">MRP</lang></small></label>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm" id="po_mc_mrp" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-row align-items-end">
+                                    <div class="form-group col-md-3 mb-2">
+                                        <label for="po_mc_category"><small><lang class="lang_category_title">Category</lang></small></label>
+                                        <input type="text" class="form-control form-control-sm" id="po_mc_category" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_unit"><small><lang class="lang_unit_title">Unit</lang></small></label>
+                                        <input type="text" class="form-control form-control-sm" id="po_mc_unit" autocomplete="off">
+                                    </div>
+                                    <div class="form-group col-md-2 mb-2">
+                                        <label for="po_mc_tax"><small><lang class="lang_module_tax">Tax</lang></small></label>
+                                        <input type="text" class="form-control form-control-sm" id="po_mc_tax" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered mb-2" id="po_mc_table">
+                                        <thead><tr><th style="min-width:150px;"><lang class="lang_intake_attr_colour">Colour</lang></th><th style="width:110px;"><lang class="lang_intake_qty">Qty</lang></th><th style="width:34px;"></th></tr></thead>
+                                        <tbody id="po_mc_rows"></tbody>
+                                    </table>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap" style="gap:8px;">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseIntake.addMultiColourLine();">+ <lang class="lang_intake_add_colour">Colour</lang></button>
+                                    <span class="badge badge-light border" id="po_mc_total">0</span>
+                                    <small class="text-danger" id="po_mc_error" role="alert"></small>
+                                    <span class="ml-auto"></span>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="PosnicPro.purchaseIntake.expandMultiColour();"><lang class="lang_intake_expand_colours">Add colour rows</lang></button>
+                                </div>
+                            </div>
+                            <div style="overflow-x:auto;" id="po_intake_grid_wrap">
+                                <table class="table table-sm table-bordered mb-2 po-intake-quick-mode" id="po_intake_grid">
+                                    <thead>
+                                        <tr>
+                                            <th class="po-intake-row-no" style="width:42px;"><lang class="lang_intake_row_no">Row</lang></th>
+                                            <th data-quick-optional="1" style="min-width:130px;"><lang class="lang_barcode_title">Barcode</lang></th>
+                                            <th data-quick-optional="1" style="min-width:100px;"><lang class="lang_intake_sku">SKU</lang></th>
+                                            <th style="min-width:180px;"><lang class="lang_intake_product_name">Product name</lang></th>
+                                            <th style="min-width:70px;"><lang class="lang_intake_qty">Qty</lang></th>
+                                            <th style="min-width:90px;"><lang class="lang_intake_cost">Cost</lang></th>
+                                            <th style="min-width:90px;"><lang class="lang_intake_selling">Selling</lang></th>
+                                            <th style="min-width:80px;"><lang class="lang_intake_mrp">MRP</lang></th>
+                                            <th data-quick-optional="1" style="min-width:110px;"><lang class="lang_category_title">Category</lang></th>
+                                            <th data-quick-optional="1" style="min-width:80px;"><lang class="lang_unit_title">Unit</lang></th>
+                                            <th data-quick-optional="1" style="min-width:90px;"><lang class="lang_module_tax">Tax</lang></th>
+                                            <th data-column="item_type" style="min-width:150px;"><lang class="lang_intake_item_type">Item type</lang></th>
+                                            <th style="width:30px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="po_intake_rows"></tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap" style="gap:10px;">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="po_intake_receive_now">
+                                    <label class="custom-control-label" for="po_intake_receive_now"><small><lang class="lang_intake_receive_now">Open receiving right after commit</lang></small></label>
+                                </div>
+                                <!-- Generation is a shop setting plus a per-batch opt-out. The
+                                     boxes exist only when an administrator enabled the policy in
+                                     Inventory settings, and start TICKED because that policy is
+                                     the consent: a shop running scheme-owned internal identifiers
+                                     expects every blank code filled by default, never a silent
+                                     integer fallback. The boxes stay visible next to the rows so
+                                     the state is obvious, and an operator can untick either one
+                                     for a batch that genuinely types or scans its own. Only blank
+                                     codes are ever filled - a scanned manufacturer barcode is
+                                     never handed back as a generated one. -->
+                                <span id="po_intake_generate_box" style="display:none;">
+                                    <span class="custom-control custom-checkbox custom-control-inline" id="po_intake_gen_barcode_wrap" style="display:none;">
+                                        <input type="checkbox" class="custom-control-input" id="po_intake_gen_barcode" checked>
+                                        <label class="custom-control-label" for="po_intake_gen_barcode"><small><lang class="lang_generate_missing_barcodes">Generate missing barcodes</lang></small></label>
+                                    </span>
+                                    <span class="custom-control custom-checkbox custom-control-inline ml-2" id="po_intake_gen_sku_wrap" style="display:none;">
+                                        <input type="checkbox" class="custom-control-input" id="po_intake_gen_sku" checked>
+                                        <label class="custom-control-label" for="po_intake_gen_sku"><small><lang class="lang_generate_missing_skus">Generate missing SKUs</lang></small></label>
+                                    </span>
+                                </span>
+                                <span class="ml-auto"></span>
+                                <button type="button" class="btn btn-sm btn-primary-rgba" id="po_intake_review_btn"
+                                    onclick="PosnicPro.purchaseIntake.review();"><lang class="lang_intake_review">Review</lang></button>
+                                <button type="button" class="btn btn-sm btn-primary" id="po_intake_commit_btn" disabled
+                                    onclick="PosnicPro.purchaseIntake.commit();"><lang class="lang_intake_commit">Commit batch</lang></button>
+                            </div>
+                            <div id="po_intake_review" class="mt-3" aria-live="polite"></div>
+                            <div id="po_intake_done" class="mt-3" style="display:none;"></div>
+                        </div>
+                    </div>
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <input type="text" class="form-control" id="po_item_search"
@@ -215,11 +353,13 @@
                             <label for="po_receive_payment" class="mb-1"><small class="text-muted"><lang class="lang_paymentmode">Payment Mode</lang></small></label>
                             <select class="form-control form-control-sm" id="po_receive_payment"></select>
                         </div>
-                        <div class="form-group col-md-4 col-8">
+                        <!-- The second row shares the first row's grid: the
+                             note spans the width of two columns above it. -->
+                        <div class="form-group col-md-6 col-12">
                             <label for="po_receive_note" class="mb-1"><small class="text-muted"><lang class="lang_paymentnote_title">Payment Note</lang></small></label>
                             <input type="text" class="form-control form-control-sm" id="po_receive_note" maxlength="500" autocomplete="off">
                         </div>
-                        <div class="form-group col-md-2 col-4 d-flex align-items-end">
+                        <div class="form-group col-md-3 col-6 d-flex align-items-end">
                             <div class="custom-control custom-switch mb-1">
                                 <input type="checkbox" class="custom-control-input" id="po_receive_excl" onchange="PosnicPro.purchaseorders.renderReceiveRows();">
                                 <label class="custom-control-label" for="po_receive_excl"><small><lang class="lang_po_receive_excl">Add tax on top</lang></small></label>

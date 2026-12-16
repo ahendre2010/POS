@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers and startup-wizard slices; later port PRs append their own sections in the same format.
+Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices; append each module's section in the same commit that lands it.
 
 ## How to read the grades
 
@@ -109,3 +109,36 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - The install lease is atomic but release is not ownership-checked; see the spec's findings.
   - Account creation and catalog seeding are intentionally sequenced rather than transactionally atomic because they span legacy install behavior. The completion ledger is the truth marker.
   - Recovery codes are deliberately not replayed in the ledger response.
+
+## 4. Purchase intake and supplier-line review
+
+- **Architecture grade: C** - `api/src/services/purchase-intake.js` enforces the right product invariants but is a ~980-line orchestration module mixing canonicalization, validation, matching, review-token calculation, reference resolution, item creation and order recovery; `frontend/static/script/js/modules/js/purchase_intake.js` mirrors that breadth in the browser.
+- **Purpose:** paste, type or scan supplier rows, preview what is new/existing/conflicting without writing anything, require operator decisions, then commit catalog rows and exactly one purchase order without writing stock.
+- **Files owned:**
+  - specification: [specs/purchase-intake.md](specs/purchase-intake.md) (`PI-###`); legacy contract note: `fork-docs/PURCHASE_INTAKE.md`
+  - `api/src/services/purchase-intake.js`
+  - `api/src/services/item-intake-batches.js` (the reviewed catalog batch boundary intake commits through; also serves the quick-items bulk grid)
+  - `api/src/services/intake-references.js` (shared exact reference resolution)
+  - `frontend/static/script/js/modules/js/purchase_intake.js`
+  - `frontend/static/script/js/modules/js/intake_type_engine.js` (shared type/attribute/typeahead engine)
+  - `frontend/static/script/js/core/identifier-settings.js` (browser consent cache for the generation checkboxes)
+  - fork parts of `api/src/controllers/purchase-orders.controller.js`, `api/src/repositories/purchase-order.repository.js`, `api/src/routes/purchase-orders.routes.js`, `api/src/controllers/items.controller.js`, `api/src/routes/items.routes.js`, `api/src/repositories/item.repository.js`, `api/src/models/item.model.js`, `frontend/modules/purchaseOrders.html`, `frontend/modules/items.html`, `frontend/modules/quick_items.html`, `frontend/static/script/js/modules/js/quick_items.js`, `frontend/static/script/js/modules/js/receiving_add.js`, `frontend/static/script/js/core/shelf-labels.js` and `frontend/static/script/js/core/command-palette.js`
+- **Data written and sync classification:**
+  - `items` (`existing branch lane`): rows with `create-item` decisions, carrying `intake_batch_id`, `intake_row_key` and `identifier_provenance` through the catalog batch service.
+  - `purchase_orders` (`branch`): reclassified from upstream `undecided` by this slice - the intake order is shared business data other authorized installations must see. Carries `intake_batch_id`, line `intake_row_key`, item/barcode/cost snapshots, totals and lifecycle fields; deletion goes through the `recycle_bin` lane like other synchronized collections.
+  - `price_history` (`existing branch lane`) only if normal item writes log price changes; intake itself never writes physical stock or receiving documents.
+- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types.
+- **Permissions and routes:** `POST /api/purchaseOrders/intake/preview` and `/commit` require receiving write (including the granular `pos.purchase_receive`/`purchase_order_write` gates) **and** item write. `POST /api/items/intake-batches` requires item write. Frontend destination `#/purchaseorders/new` is registered in universal search with intake wording; `#/bulkitems` is registered as Bulk add items.
+- **External dependencies:** MongoDB and Node `crypto` server-side; browser/jQuery and the shelf-label module client-side. No external network dependency.
+- **Upstream files touched:** purchase-order controller/repository/routes/page; item controller/routes/model/repository for the batch write funnel, intake identity and the numeric sanity guard; receiving page script for labels, quick-create and the PO receive overlay; items page and shelf-label core for injected ordered-basis label printing; quick items page/script; command palette; build maps; sync collection manifest; translation catalogs; the vendored jQuery runtime (3.3.1 -> the maintained 3.7.1 dependency copy) on which the shelf-label selection behavior depends.
+- **Test coverage pointers:** `api/tests/purchase-intake.integration.cjs`, `api/tests/item-intake-batches.integration.cjs`, `api/tests/item-intake-route.cjs`, `api/tests/qa-round5-guards.integration.cjs` (item-write numeric funnel and intake quantity realism), `tests/purchase-intake.test.js`, `tests/purchase-intake-sku.test.js`, `tests/intake-ux-integration.test.js`, `tests/generation-chain.test.js`, `tests/purchase-item-quick-create.test.js`, `tests/quick-items.test.js`, `tests/shelf-labels.test.js`, `tests/shelf-labels-dom.test.js`, `tests/jquery-runtime.test.js`, `tests/purchase-order-receive.test.js`, `tests/purchase-one-door.test.js`, `api/tests/unit/repositories/purchase-order.repository.test.js`.
+- **Known limitations / maintenance notes:**
+  - Idempotency is strong inside one Node process but depends on the process-local barcode write lock; there are no database uniqueness backstops for item `(batch,row)` or order `batch` identity.
+  - Commit is intentionally non-transactional and can return a named partial failure. Preserve the honest partial-failure contract when refactoring.
+  - `receive_now` opens the normal receiving flow; it never receives stock itself.
+  - This port's ordinary item-create path generates consented identifiers (sku-schemes slice); the batch service suppresses that policy for its own rows because the batch is the generation authority for them (`suppressCreateIdentifierPolicy`), and ordinary creates record honest `operator` provenance rather than none. Batch contract tests encode the port semantics where they diverge from the fork's.
+  - The PO receive overlay counts physical stock and cost only. It is deliberately not a catalogue repricing surface: a cost corrected at the dock is the receiving's own cost, and selling/MRP decisions stay with the item-editing surfaces that persist them.
+  - `PI-013` remains a known defect carried from the fork: browser-generated SKUs persist as `operator` provenance because the batch payload carries no trusted generated marker.
+  - Port-time fix beyond the fork: a shelf-label selection change no longer re-renders the product rows. The fork re-rendered on every toggle, which emptied the list mid-gesture and stripped the row handlers under the operator's cursor (jQuery `empty()` removes descendant data/events), so a second click on the same row dead-ended; only the selection-dependent missing-barcode notice re-renders now. `tests/shelf-labels-dom.test.js` selection tests pass with this correction.
+  - Review tokens bind branch/license, canonical payload and item-match fingerprint, but not resolved supplier/reference identity. Any change to canonicalization is a breaking API-schema change.
+  - Row/reference lookup is sequential and can become N+1-heavy near the 500-row cap.
