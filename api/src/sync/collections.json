@@ -24,7 +24,6 @@
     "customers": "branch",
     "suppliers": "branch",
     "receivings": "branch",
-    "sku_schemes": "branch",
     "item_types": "branch",
     "expenses": "branch",
     "inventoryitems": "branch",

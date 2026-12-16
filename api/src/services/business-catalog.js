@@ -17,13 +17,12 @@
  * - variant masters   -> the existing `variants` collection ("Size", "Colour",
  *                        "Pack Size" etc. with their value lists)
  * - item types        -> the new branch-scoped `item_types` collection: the
- *                        product-type concept the SKU scheme engine and the
- *                        purchase intake item-type column are keyed on
+ *                        product-type concept the catalog keys its SKU
+ *                        pattern, HSN and GST hints on
  *
  * Item types deliberately do NOT try to be categories: a Bra is a type of
- * product sold, Women's Innerwear is where it is filed. The SKU scheme, HSN
- * hint and GST rule hang off the type because that is what the operator picks
- * when a supplier line arrives.
+ * product sold, Women's Innerwear is where it is filed. The SKU pattern, HSN
+ * hint and GST rule hang off the type because the type is what they describe.
  */
 
 const fs = require('fs');
@@ -49,9 +48,9 @@ function listVerticals() {
     verticals: cat.verticals.map((v) => ({
       id: v.id,
       label: v.label,
-      /* At most one vertical-level suggestion. It is a hint the wizard may
-         offer for an override - not a scheme silently attached to every item
-         type. */
+      /* At most one vertical-level suggestion. It is advisory reference
+         data the tree displays - not a scheme silently attached to every
+         item type. */
       suggestedSkuScheme: v.suggestedSkuScheme || '',
       subcategories: v.subcategories.map((s) => ({
         id: s.id,
@@ -114,8 +113,8 @@ function wallFor(context) {
  * seeding is additive by contract.
  *
  * THE RACE BACKSTOP IS THE LOCK, NOT AN INDEX. The find-then-insert pairs
- * below race when two operators seed at once (or the wizard and the settings
- * page race), so the whole application runs inside the shared license-scoped
+ * below race when two operators seed at once, so the whole application
+ * runs inside the shared license-scoped
  * write lock - the same ordering item imports and SKU generation observe. A
  * case-insensitive unique index on (license, branch, name) was assessed and
  * rejected: MongoDB uniqueness with a collation applies collection-wide, so
@@ -249,10 +248,10 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
     result.variants.names.push({ name: label, status: 'created' });
   }
 
-  /* 3. Item types. Types deliberately carry no SKU template: ownership lives
-        in sku_schemes as one business default plus explicit exceptions. The
-        wizard writes those scheme rows separately after this additive seed,
-        so re-seeding a catalog can never rewrite scheme policy. */
+  /* 3. Item types. Types deliberately carry no embedded SKU template: the
+        catalog default pattern is reference data presented read-only, and
+        copying it onto every seeded row would only duplicate data that can
+        drift. Re-seeding a catalog therefore never rewrites anything. */
   for (const s of subs) {
     for (const t of s.itemTypes || []) {
       const found = await findByName(itemTypesCol, wall, t.name);

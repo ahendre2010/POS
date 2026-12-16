@@ -266,7 +266,7 @@ test('subcategories expand to item types while the vertical carries at most one 
     assert.match(inner.find('.catalog-subcategory-body').text(), /apparel-threshold/);
     assert.equal(inner.find('.catalog-subcategory-scheme').length, 0, 'no per-subcategory scheme ownership');
     assert.match(verticals.first().find('.catalog-vertical-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
-    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
+    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - the tree is a read-only seeding surface');
     /* expansion is presentational: the checkbox selection is unchanged */
     assert.equal($('.catalog-seed-check').length, 4, 'still exactly one checkbox per subcategory');
   } finally { dom.window.close(); }
