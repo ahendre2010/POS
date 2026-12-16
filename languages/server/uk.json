@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Цей штрих-код уже належить \"",
   "This barcode appears on more than one pasted row.": "Цей штрих-код відображається в кількох вставлених рядках.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Цього штрих-коду ще немає на відповідному товарі – підтвердження додає його як альтернативний штрих-код.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ця назва продукту відображається в кількох вставлених рядках – об’єднайте рядки або перейменуйте один."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ця назва продукту відображається в кількох вставлених рядках – об’єднайте рядки або перейменуйте один.",
+  "A pricing row does not name a valid item.": "Рядок ціни не містить назви дійсного товару.",
+  "A pricing row names an item that is not in this shop.": "У рядку цін названо товар, якого немає в цьому магазині.",
+  "Cannot receive ": "Не можу отримати",
+  "Enter a valid non-negative quantity.": "Введіть дійсну невід’ємну кількість.",
+  "Item not found in this branch": "Товар не знайдено в цій гілці",
+  "Not a valid item id": "Недійсний ідентифікатор елемента",
+  "Price updated": "Ціна оновлена",
+  "Price updates can only be saved for purchase-order lines being received now.": "Оновлення цін можна зберегти лише для рядків замовлень на купівлю, які надходять зараз.",
+  "Pricing context unavailable.": "Контекст ціноутворення недоступний.",
+  "Purchase order not found for this receiving.": "Замовлення на купівлю для цього отримання не знайдено.",
+  "price_updates must be a list of reviewed rows.": "price_updates має бути списком перевірених рядків."
 }

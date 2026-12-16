@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Tento čiarový kód už patrí „",
   "This barcode appears on more than one pasted row.": "Tento čiarový kód sa zobrazuje vo viac ako jednom prilepenom riadku.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tento čiarový kód ešte nie je na zhodnej položke – po potvrdení sa pripojí ako alternatívny čiarový kód.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tento názov produktu sa zobrazuje vo viac ako jednom prilepenom riadku – skombinujte riadky alebo jeden premenujte."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tento názov produktu sa zobrazuje vo viac ako jednom prilepenom riadku – skombinujte riadky alebo jeden premenujte.",
+  "A pricing row does not name a valid item.": "Cenový riadok nepomenúva platnú položku.",
+  "A pricing row names an item that is not in this shop.": "Cenový riadok uvádza položku, ktorá sa nenachádza v tomto obchode.",
+  "Cannot receive ": "Nedá sa prijímať",
+  "Enter a valid non-negative quantity.": "Zadajte platné nezáporné množstvo.",
+  "Item not found in this branch": "Tovar sa v tejto pobočke nenašiel",
+  "Not a valid item id": "Neplatné ID položky",
+  "Price updated": "Cena bola aktualizovaná",
+  "Price updates can only be saved for purchase-order lines being received now.": "Aktualizácie cien je možné uložiť len pre riadky nákupných objednávok, ktoré sú teraz prijímané.",
+  "Pricing context unavailable.": "Cenový kontext nie je k dispozícii.",
+  "Purchase order not found for this receiving.": "Objednávka sa pre tento príjem nenašla.",
+  "price_updates must be a list of reviewed rows.": "price_updates musí byť zoznam kontrolovaných riadkov."
 }

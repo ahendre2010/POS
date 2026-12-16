@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "ਇਹ ਬਾਰਕੋਡ ਪਹਿਲਾਂ ਹੀ \" ਦਾ ਹੈ",
   "This barcode appears on more than one pasted row.": "ਇਹ ਬਾਰਕੋਡ ਇੱਕ ਤੋਂ ਵੱਧ ਪੇਸਟ ਕੀਤੀਆਂ ਕਤਾਰਾਂ 'ਤੇ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ।",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ਇਹ ਬਾਰਕੋਡ ਅਜੇ ਮੇਲ ਖਾਂਦੀ ਆਈਟਮ 'ਤੇ ਨਹੀਂ ਹੈ - ਪੁਸ਼ਟੀ ਕਰਨਾ ਇਸਨੂੰ ਇੱਕ ਵਿਕਲਪਿਕ ਬਾਰਕੋਡ ਵਜੋਂ ਨੱਥੀ ਕਰਦਾ ਹੈ।",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "ਇਹ ਉਤਪਾਦ ਦਾ ਨਾਮ ਇੱਕ ਤੋਂ ਵੱਧ ਪੇਸਟ ਕੀਤੀਆਂ ਕਤਾਰਾਂ 'ਤੇ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ - ਕਤਾਰਾਂ ਨੂੰ ਜੋੜੋ ਜਾਂ ਇੱਕ ਦਾ ਨਾਮ ਬਦਲੋ।"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "ਇਹ ਉਤਪਾਦ ਦਾ ਨਾਮ ਇੱਕ ਤੋਂ ਵੱਧ ਪੇਸਟ ਕੀਤੀਆਂ ਕਤਾਰਾਂ 'ਤੇ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ - ਕਤਾਰਾਂ ਨੂੰ ਜੋੜੋ ਜਾਂ ਇੱਕ ਦਾ ਨਾਮ ਬਦਲੋ।",
+  "A pricing row does not name a valid item.": "ਇੱਕ ਕੀਮਤ ਕਤਾਰ ਇੱਕ ਵੈਧ ਆਈਟਮ ਦਾ ਨਾਮ ਨਹੀਂ ਦਿੰਦੀ।",
+  "A pricing row names an item that is not in this shop.": "ਇੱਕ ਕੀਮਤ ਕਤਾਰ ਇੱਕ ਆਈਟਮ ਦਾ ਨਾਮ ਦਿੰਦੀ ਹੈ ਜੋ ਇਸ ਦੁਕਾਨ ਵਿੱਚ ਨਹੀਂ ਹੈ।",
+  "Cannot receive ": "ਪ੍ਰਾਪਤ ਨਹੀਂ ਕਰ ਸਕਦਾ",
+  "Enter a valid non-negative quantity.": "ਇੱਕ ਵੈਧ ਗੈਰ-ਨੈਗੇਟਿਵ ਮਾਤਰਾ ਦਾਖਲ ਕਰੋ।",
+  "Item not found in this branch": "ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਆਈਟਮ ਨਹੀਂ ਮਿਲੀ",
+  "Not a valid item id": "ਵੈਧ ਆਈਟਮ ਆਈਡੀ ਨਹੀਂ ਹੈ",
+  "Price updated": "ਕੀਮਤ ਅੱਪਡੇਟ ਕੀਤੀ ਗਈ",
+  "Price updates can only be saved for purchase-order lines being received now.": "ਕੀਮਤ ਅੱਪਡੇਟ ਹੁਣੇ ਪ੍ਰਾਪਤ ਕੀਤੀਆਂ ਜਾ ਰਹੀਆਂ ਖਰੀਦ-ਆਰਡਰ ਲਾਈਨਾਂ ਲਈ ਹੀ ਸੁਰੱਖਿਅਤ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ।",
+  "Pricing context unavailable.": "ਕੀਮਤ ਸੰਦਰਭ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  "Purchase order not found for this receiving.": "ਇਸ ਪ੍ਰਾਪਤੀ ਲਈ ਖਰੀਦ ਆਰਡਰ ਨਹੀਂ ਮਿਲਿਆ।",
+  "price_updates must be a list of reviewed rows.": "ਕੀਮਤ_ਅੱਪਡੇਟ ਸਮੀਖਿਆ ਕੀਤੀਆਂ ਕਤਾਰਾਂ ਦੀ ਸੂਚੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।"
 }

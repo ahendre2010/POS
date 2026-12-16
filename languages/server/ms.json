@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Kod bar ini sudah menjadi milik \"",
   "This barcode appears on more than one pasted row.": "Kod bar ini muncul pada lebih daripada satu baris yang ditampal.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Kod bar ini belum terdapat pada item yang dipadankan - pengesahan melampirkannya sebagai kod bar alternatif.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Nama produk ini muncul pada lebih daripada satu baris yang ditampal - gabungkan baris atau namakan semula satu."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Nama produk ini muncul pada lebih daripada satu baris yang ditampal - gabungkan baris atau namakan semula satu.",
+  "A pricing row does not name a valid item.": "Baris harga tidak menamakan item yang sah.",
+  "A pricing row names an item that is not in this shop.": "Baris harga menamakan item yang tiada dalam kedai ini.",
+  "Cannot receive ": "Tidak boleh terima",
+  "Enter a valid non-negative quantity.": "Masukkan kuantiti bukan negatif yang sah.",
+  "Item not found in this branch": "Item tidak ditemui di cawangan ini",
+  "Not a valid item id": "Bukan id item yang sah",
+  "Price updated": "Harga dikemas kini",
+  "Price updates can only be saved for purchase-order lines being received now.": "Kemas kini harga hanya boleh disimpan untuk baris pesanan belian yang diterima sekarang.",
+  "Pricing context unavailable.": "Konteks harga tidak tersedia.",
+  "Purchase order not found for this receiving.": "Pesanan belian tidak ditemui untuk penerimaan ini.",
+  "price_updates must be a list of reviewed rows.": "price_updates mestilah senarai baris yang disemak."
 }

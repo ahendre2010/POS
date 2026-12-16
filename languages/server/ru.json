@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Этот штрих-код уже принадлежит \"",
   "This barcode appears on more than one pasted row.": "Этот штрих-код появляется более чем в одной вставленной строке.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Этого штрих-кода еще нет на соответствующем товаре — при подтверждении он прикрепляется как альтернативный штрих-код.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Это название продукта появляется более чем в одной вставленной строке — объедините строки или переименуйте одну."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Это название продукта появляется более чем в одной вставленной строке — объедините строки или переименуйте одну.",
+  "A pricing row does not name a valid item.": "В строке цен не указан действительный товар.",
+  "A pricing row names an item that is not in this shop.": "В строке цены указан товар, которого нет в этом магазине.",
+  "Cannot receive ": "Не могу получить",
+  "Enter a valid non-negative quantity.": "Введите допустимое неотрицательное количество.",
+  "Item not found in this branch": "Товар не найден в этой ветке",
+  "Not a valid item id": "Недействительный идентификатор товара.",
+  "Price updated": "Цена обновлена",
+  "Price updates can only be saved for purchase-order lines being received now.": "Обновления цен можно сохранить только для строк заказа на покупку, полученных сейчас.",
+  "Pricing context unavailable.": "Ценовой контекст недоступен.",
+  "Purchase order not found for this receiving.": "Заказ на поставку не найден для этого получения.",
+  "price_updates must be a list of reviewed rows.": "Price_updates должен представлять собой список проверенных строк."
 }

@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Ky barkod tashmë i përket \"",
   "This barcode appears on more than one pasted row.": "Ky barkod shfaqet në më shumë se një rresht të ngjitur.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ky barkod nuk është ende në artikullin e përputhur - duke konfirmuar e bashkëngjit atë si një barkod alternativ.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ky emër produkti shfaqet në më shumë se një rresht të ngjitur - kombinoni rreshtat ose riemërtoni njërin."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ky emër produkti shfaqet në më shumë se një rresht të ngjitur - kombinoni rreshtat ose riemërtoni njërin.",
+  "A pricing row does not name a valid item.": "Një rresht çmimi nuk emërton një artikull të vlefshëm.",
+  "A pricing row names an item that is not in this shop.": "Një rresht çmimi emërton një artikull që nuk është në këtë dyqan.",
+  "Cannot receive ": "Nuk mund të marrë",
+  "Enter a valid non-negative quantity.": "Fut një sasi të vlefshme jo negative.",
+  "Item not found in this branch": "Artikulli nuk u gjet në këtë degë",
+  "Not a valid item id": "Nuk është një ID e vlefshme e artikullit",
+  "Price updated": "Çmimi u përditësua",
+  "Price updates can only be saved for purchase-order lines being received now.": "Përditësimet e çmimeve mund të ruhen vetëm për linjat e porosive të blerjeve që po merren tani.",
+  "Pricing context unavailable.": "Konteksti i çmimit nuk ofrohet.",
+  "Purchase order not found for this receiving.": "Urdhri i blerjes nuk u gjet për këtë pranim.",
+  "price_updates must be a list of reviewed rows.": "përditësimet e çmimeve duhet të jenë një listë rreshtash të rishikuara."
 }

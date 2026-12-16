@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "இந்த பார்கோடு ஏற்கனவே \"",
   "This barcode appears on more than one pasted row.": "இந்த பார்கோடு ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும்.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "இந்த பார்கோடு இன்னும் பொருந்திய பொருளில் இல்லை - உறுதிசெய்தல் அதை மாற்று பார்கோடாக இணைக்கிறது.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "இந்த தயாரிப்பு பெயர் ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும் - வரிசைகளை இணைக்கவும் அல்லது ஒன்றை மறுபெயரிடவும்."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "இந்த தயாரிப்பு பெயர் ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும் - வரிசைகளை இணைக்கவும் அல்லது ஒன்றை மறுபெயரிடவும்.",
+  "A pricing row does not name a valid item.": "ஒரு விலை வரிசை சரியான பொருளுக்கு பெயரிடவில்லை.",
+  "A pricing row names an item that is not in this shop.": "இந்த கடையில் இல்லாத ஒரு பொருளுக்கு விலை வரிசை பெயரிடுகிறது.",
+  "Cannot receive ": "பெற முடியாது",
+  "Enter a valid non-negative quantity.": "சரியான எதிர்மறை அல்லாத அளவை உள்ளிடவும்.",
+  "Item not found in this branch": "இந்தக் கிளையில் உருப்படி இல்லை",
+  "Not a valid item id": "சரியான உருப்படி ஐடி இல்லை",
+  "Price updated": "விலை புதுப்பிக்கப்பட்டது",
+  "Price updates can only be saved for purchase-order lines being received now.": "இப்போது பெறப்படும் கொள்முதல்-ஆர்டர் வரிகளுக்கு மட்டுமே விலை புதுப்பிப்புகள் சேமிக்கப்படும்.",
+  "Pricing context unavailable.": "விலையிடல் சூழல் கிடைக்கவில்லை.",
+  "Purchase order not found for this receiving.": "இந்த பெறுதலுக்கான கொள்முதல் ஆர்டர் கிடைக்கவில்லை.",
+  "price_updates must be a list of reviewed rows.": "price_updates என்பது மதிப்பாய்வு செய்யப்பட்ட வரிசைகளின் பட்டியலாக இருக்க வேண்டும்."
 }

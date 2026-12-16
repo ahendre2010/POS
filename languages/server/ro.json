@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Acest cod de bare aparține deja „",
   "This barcode appears on more than one pasted row.": "Acest cod de bare apare pe mai multe rânduri lipite.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Acest cod de bare nu este încă pe articolul potrivit - confirmarea îl atașează ca cod de bare alternativ.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Acest nume de produs apare pe mai multe rânduri lipite - combinați rândurile sau redenumiți unul."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Acest nume de produs apare pe mai multe rânduri lipite - combinați rândurile sau redenumiți unul.",
+  "A pricing row does not name a valid item.": "Un rând de preț nu denumește un articol valid.",
+  "A pricing row names an item that is not in this shop.": "Un rând de prețuri denumește un articol care nu se află în acest magazin.",
+  "Cannot receive ": "Nu se poate primi",
+  "Enter a valid non-negative quantity.": "Introduceți o cantitate validă nenegativă.",
+  "Item not found in this branch": "Articol nu a fost găsit în această ramură",
+  "Not a valid item id": "Nu este un ID valid de articol",
+  "Price updated": "Preț actualizat",
+  "Price updates can only be saved for purchase-order lines being received now.": "Actualizările de preț pot fi salvate numai pentru liniile de comandă primite acum.",
+  "Pricing context unavailable.": "Contextul prețurilor nu este disponibil.",
+  "Purchase order not found for this receiving.": "Comanda de achiziție nu a fost găsită pentru această primire.",
+  "price_updates must be a list of reviewed rows.": "price_updates trebuie să fie o listă de rânduri examinate."
 }

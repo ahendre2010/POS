@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "บาร์โค้ดนี้เป็นของ \" แล้ว",
   "This barcode appears on more than one pasted row.": "บาร์โค้ดนี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "บาร์โค้ดนี้ไม่ได้อยู่ในรายการที่ตรงกัน - เป็นการยืนยันว่าแนบเป็นบาร์โค้ดสำรอง",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "ชื่อผลิตภัณฑ์นี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว - รวมแถวหรือเปลี่ยนชื่อหนึ่งแถว"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "ชื่อผลิตภัณฑ์นี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว - รวมแถวหรือเปลี่ยนชื่อหนึ่งแถว",
+  "A pricing row does not name a valid item.": "แถวการกำหนดราคาไม่ได้ตั้งชื่อรายการที่ถูกต้อง",
+  "A pricing row names an item that is not in this shop.": "แถวการกำหนดราคาตั้งชื่อสินค้าที่ไม่ได้อยู่ในร้านนี้",
+  "Cannot receive ": "ไม่สามารถรับได้",
+  "Enter a valid non-negative quantity.": "ป้อนปริมาณที่ไม่เป็นลบที่ถูกต้อง",
+  "Item not found in this branch": "ไม่พบรายการในสาขานี้",
+  "Not a valid item id": "ไม่ใช่รหัสรายการที่ถูกต้อง",
+  "Price updated": "อัพเดทราคาแล้ว",
+  "Price updates can only be saved for purchase-order lines being received now.": "สามารถบันทึกการอัพเดตราคาสำหรับรายการใบสั่งซื้อที่กำลังได้รับในขณะนี้เท่านั้น",
+  "Pricing context unavailable.": "บริบทราคาไม่พร้อมใช้งาน",
+  "Purchase order not found for this receiving.": "ไม่พบใบสั่งซื้อสำหรับการรับนี้",
+  "price_updates must be a list of reviewed rows.": "price_updates ต้องเป็นรายการแถวที่ตรวจสอบแล้ว"
 }

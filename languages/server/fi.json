@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Tämä viivakoodi kuuluu jo \"",
   "This barcode appears on more than one pasted row.": "Tämä viivakoodi näkyy useammalla kuin yhdellä liitetyllä rivillä.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tämä viivakoodi ei ole vielä vastaavassa tuotteessa – vahvistaminen liittää sen vaihtoehtoisena viivakoodina.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tämä tuotteen nimi esiintyy useammalla kuin yhdellä liitetyllä rivillä - yhdistä rivit tai nimeä yksi uudelleen."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tämä tuotteen nimi esiintyy useammalla kuin yhdellä liitetyllä rivillä - yhdistä rivit tai nimeä yksi uudelleen.",
+  "A pricing row does not name a valid item.": "Hintarivi ei nimeä kelvollista tuotetta.",
+  "A pricing row names an item that is not in this shop.": "Hintarivi nimeää tuotteen, jota ei ole tässä kaupassa.",
+  "Cannot receive ": "Ei voi vastaanottaa",
+  "Enter a valid non-negative quantity.": "Anna kelvollinen ei-negatiivinen määrä.",
+  "Item not found in this branch": "Tuotetta ei löydy tästä haarasta",
+  "Not a valid item id": "Ei kelvollinen tuotetunnus",
+  "Price updated": "Hinta päivitetty",
+  "Price updates can only be saved for purchase-order lines being received now.": "Hintapäivitykset voidaan tallentaa vain nyt vastaanotettavien osto-tilausrivien osalta.",
+  "Pricing context unavailable.": "Hinnoittelukonteksti ei ole käytettävissä.",
+  "Purchase order not found for this receiving.": "Ostotilausta ei löytynyt tälle vastaanotolle.",
+  "price_updates must be a list of reviewed rows.": "Price_updates -arvon on oltava luettelo tarkistetuista riveistä."
 }

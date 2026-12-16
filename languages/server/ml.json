@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "ഈ ബാർകോഡ് ഇതിനകം \"",
   "This barcode appears on more than one pasted row.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ബാർകോഡ് ദൃശ്യമാകുന്നു.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ഈ ബാർകോഡ് ഇതുവരെ പൊരുത്തപ്പെടുന്ന ഇനത്തിൽ ഇല്ല - സ്ഥിരീകരിക്കുന്നത് അതിനെ ഒരു ഇതര ബാർകോഡായി അറ്റാച്ചുചെയ്യുന്നു.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ഉൽപ്പന്നത്തിൻ്റെ പേര് ദൃശ്യമാകുന്നു - വരികൾ സംയോജിപ്പിക്കുക അല്ലെങ്കിൽ ഒന്നിൻ്റെ പേര് മാറ്റുക."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ഉൽപ്പന്നത്തിൻ്റെ പേര് ദൃശ്യമാകുന്നു - വരികൾ സംയോജിപ്പിക്കുക അല്ലെങ്കിൽ ഒന്നിൻ്റെ പേര് മാറ്റുക.",
+  "A pricing row does not name a valid item.": "ഒരു വിലനിർണ്ണയ വരി സാധുവായ ഒരു ഇനത്തിന് പേരിടുന്നില്ല.",
+  "A pricing row names an item that is not in this shop.": "ഈ ഷോപ്പിൽ ഇല്ലാത്ത ഒരു ഇനത്തിന് ഒരു വിലനിർണ്ണയ വരി പേരിടുന്നു.",
+  "Cannot receive ": "സ്വീകരിക്കാൻ കഴിയില്ല",
+  "Enter a valid non-negative quantity.": "സാധുവായ നോൺ-നെഗറ്റീവ് അളവ് നൽകുക.",
+  "Item not found in this branch": "ഈ ശാഖയിൽ ഇനം കണ്ടെത്തിയില്ല",
+  "Not a valid item id": "സാധുവായ ഒരു ഇനം ഐഡി അല്ല",
+  "Price updated": "വില പുതുക്കി",
+  "Price updates can only be saved for purchase-order lines being received now.": "ഇപ്പോൾ ലഭിക്കുന്ന വാങ്ങൽ-ഓർഡർ ലൈനുകൾക്ക് മാത്രമേ വില അപ്ഡേറ്റുകൾ സംരക്ഷിക്കാനാകൂ.",
+  "Pricing context unavailable.": "വിലനിർണ്ണയ സന്ദർഭം ലഭ്യമല്ല.",
+  "Purchase order not found for this receiving.": "ഈ സ്വീകരിക്കുന്നതിനുള്ള പർച്ചേസ് ഓർഡർ കണ്ടെത്തിയില്ല.",
+  "price_updates must be a list of reviewed rows.": "price_updates എന്നത് അവലോകനം ചെയ്ത വരികളുടെ ഒരു ലിസ്റ്റ് ആയിരിക്കണം."
 }

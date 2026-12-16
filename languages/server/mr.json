@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "हा बारकोड आधीपासून \"चा आहे",
   "This barcode appears on more than one pasted row.": "हा बारकोड एकापेक्षा जास्त पेस्ट केलेल्या ओळींवर दिसतो.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "हा बारकोड अद्याप जुळलेल्या आयटमवर नाही - पुष्टी करणे पर्यायी बारकोड म्हणून संलग्न करते.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "हे उत्पादन नाव एकापेक्षा जास्त पेस्ट केलेल्या पंक्तींवर दिसते - पंक्ती एकत्र करा किंवा एकाचे नाव बदला."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "हे उत्पादन नाव एकापेक्षा जास्त पेस्ट केलेल्या पंक्तींवर दिसते - पंक्ती एकत्र करा किंवा एकाचे नाव बदला.",
+  "A pricing row does not name a valid item.": "किंमत पंक्ती वैध आयटमचे नाव देत नाही.",
+  "A pricing row names an item that is not in this shop.": "किंमत पंक्ती या दुकानात नसलेल्या वस्तूचे नाव देते.",
+  "Cannot receive ": "प्राप्त करू शकत नाही",
+  "Enter a valid non-negative quantity.": "वैध गैर-ऋणात्मक प्रमाण प्रविष्ट करा.",
+  "Item not found in this branch": "या शाखेत आयटम आढळला नाही",
+  "Not a valid item id": "वैध आयटम आयडी नाही",
+  "Price updated": "किंमत अपडेट केली",
+  "Price updates can only be saved for purchase-order lines being received now.": "किंमत अद्यतने फक्त आता प्राप्त होत असलेल्या खरेदी-ऑर्डर ओळींसाठी जतन केली जाऊ शकतात.",
+  "Pricing context unavailable.": "किंमत संदर्भ अनुपलब्ध.",
+  "Purchase order not found for this receiving.": "या प्राप्तीसाठी खरेदी ऑर्डर आढळली नाही.",
+  "price_updates must be a list of reviewed rows.": "price_updates पुनरावलोकन केलेल्या पंक्तींची सूची असणे आवश्यक आहे."
 }

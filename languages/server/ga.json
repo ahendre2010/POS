@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Is le \"",
   "This barcode appears on more than one pasted row.": "Tá an barrachóid seo le feiceáil ar níos mó ná ró ghreamaithe amháin.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Níl an barrachóid seo ar an mír chomhoiriúnaithe fós - má dheimhnítear go bhfuil sé ceangailte mar bharrachód malartach.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tá an t-ainm táirge seo le feiceáil ar níos mó ná sraith ghreamaithe amháin - cuir na sraitheanna le chéile nó athainmnigh ceann amháin."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tá an t-ainm táirge seo le feiceáil ar níos mó ná sraith ghreamaithe amháin - cuir na sraitheanna le chéile nó athainmnigh ceann amháin.",
+  "A pricing row does not name a valid item.": "Ní ainmníonn ró praghsála mír bhailí.",
+  "A pricing row names an item that is not in this shop.": "Ainmníonn ró praghsála earra nach bhfuil sa siopa seo.",
+  "Cannot receive ": "Ní féidir a fháil",
+  "Enter a valid non-negative quantity.": "Cuir isteach cainníocht bhailí neamhdhiúltach.",
+  "Item not found in this branch": "Ní bhfuarthas an mhír sa bhrainse seo",
+  "Not a valid item id": "Ní aitheantas míre bailí é",
+  "Price updated": "Praghas nuashonraithe",
+  "Price updates can only be saved for purchase-order lines being received now.": "Ní féidir nuashonruithe praghais a shábháil ach amháin má fhaightear línte ordaithe ceannaigh anois.",
+  "Pricing context unavailable.": "Níl an comhthéacs praghsála ar fáil.",
+  "Purchase order not found for this receiving.": "Níor aimsíodh ordú ceannaigh don fháil seo.",
+  "price_updates must be a list of reviewed rows.": "ní mór go mbeadh price_updates ina liosta de na sraitheanna athbhreithnithe."
 }

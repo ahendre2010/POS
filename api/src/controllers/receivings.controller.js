@@ -159,13 +159,24 @@ class ReceivingsController extends BaseController {
         return this.error(res, 'Unauthorized', 403);
       }
 
+      const data = req.body;
+
+      /* Price decisions write item master data through the item update
+         path, so they require item write permission on top of receiving
+         write. A bare receiving stays available to receiving-only staff. */
+      if (
+        Array.isArray(data.price_updates) &&
+        data.price_updates.length &&
+        !this.checkPermission('item', 'write', req.user)
+      ) {
+        return this.error(res, 'Updating item prices requires item write permission', 403);
+      }
+
       // Ensure BaseModel context (branch, license, user) is set so that
       // receivingInsertUpdate can correctly create stock logs and use
       // branch settings (stock_management, stock_management_log),
       // mirroring the behaviour of other modules like sales/items.
       await this.ensureContext(req);
-
-      const data = req.body;
 
       // Validate required fields
       if (!data.supplier_name || data.supplier_name.trim().length < 3) {
@@ -257,13 +268,23 @@ class ReceivingsController extends BaseController {
         return this.error(res, 'Unauthorized', 403);
       }
 
+      const data = req.body;
+
+      /* Same gate as create: price decisions are item-master writes. */
+      if (
+        Array.isArray(data.price_updates) &&
+        data.price_updates.length &&
+        !this.checkPermission('item', 'write', req.user)
+      ) {
+        return this.error(res, 'Updating item prices requires item write permission', 403);
+      }
+
       // Ensure BaseModel context (branch, license, user) is set before
       // delegating to receivingInsertUpdate so that stock logs for
       // Edit Receiving use the correct branch and license values.
       await this.ensureContext(req);
 
       const id = req.params.id;
-      const data = req.body;
 
       if (!id) {
         return this.error(res, 'Receiving ID is required', 400);

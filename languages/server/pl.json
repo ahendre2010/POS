@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Ten kod kreskowy należy już do „",
   "This barcode appears on more than one pasted row.": "Ten kod kreskowy pojawia się w więcej niż jednym wklejonym wierszu.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tego kodu kreskowego nie ma jeszcze na pasującym przedmiocie — potwierdzenie powoduje dołączenie go jako alternatywnego kodu kreskowego.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ta nazwa produktu pojawia się w więcej niż jednym wklejonym wierszu - połącz wiersze lub zmień nazwę jednego."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ta nazwa produktu pojawia się w więcej niż jednym wklejonym wierszu - połącz wiersze lub zmień nazwę jednego.",
+  "A pricing row does not name a valid item.": "Wiersz ceny nie zawiera nazwy prawidłowego produktu.",
+  "A pricing row names an item that is not in this shop.": "Wiersz ceny zawiera nazwę przedmiotu, którego nie ma w tym sklepie.",
+  "Cannot receive ": "Nie można odebrać",
+  "Enter a valid non-negative quantity.": "Wprowadź prawidłową, nieujemną ilość.",
+  "Item not found in this branch": "Nie znaleziono przedmiotu w tej branży",
+  "Not a valid item id": "Nieprawidłowy identyfikator przedmiotu",
+  "Price updated": "Cena zaktualizowana",
+  "Price updates can only be saved for purchase-order lines being received now.": "Aktualizacje cen można zapisać tylko dla aktualnie otrzymywanych wierszy zamówienia zakupu.",
+  "Pricing context unavailable.": "Kontekst cenowy niedostępny.",
+  "Purchase order not found for this receiving.": "Nie znaleziono zamówienia zakupu dla tego odbioru.",
+  "price_updates must be a list of reviewed rows.": "cena_aktualizacji musi być listą sprawdzonych wierszy."
 }

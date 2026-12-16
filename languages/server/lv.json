@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Šis svītrkods jau pieder \"",
   "This barcode appears on more than one pasted row.": "Šis svītrkods parādās vairāk nekā vienā ielīmētajā rindā.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Šis svītrkods vēl nav uz atbilstošās preces — apstiprinot, tas tiek pievienots kā alternatīvs svītrkods.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkta nosaukums parādās vairāk nekā vienā ielīmētajā rindā — apvienojiet rindas vai pārdēvējiet vienu."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkta nosaukums parādās vairāk nekā vienā ielīmētajā rindā — apvienojiet rindas vai pārdēvējiet vienu.",
+  "A pricing row does not name a valid item.": "Cenu rindā nav norādīts derīgas preces nosaukums.",
+  "A pricing row names an item that is not in this shop.": "Cenu rindā tiek nosaukta prece, kuras nav šajā veikalā.",
+  "Cannot receive ": "Nevar saņemt",
+  "Enter a valid non-negative quantity.": "Ievadiet derīgu daudzumu, kas nav negatīvs.",
+  "Item not found in this branch": "Vienums šajā filiālē nav atrasts",
+  "Not a valid item id": "Nav derīgs preces ID",
+  "Price updated": "Cena atjaunināta",
+  "Price updates can only be saved for purchase-order lines being received now.": "Cenu atjauninājumus var saglabāt tikai tām pirkuma-pasūtījumu rindām, kas tiek saņemtas tagad.",
+  "Pricing context unavailable.": "Cenu noteikšanas konteksts nav pieejams.",
+  "Purchase order not found for this receiving.": "Pirkuma pasūtījums šai saņemšanai nav atrasts.",
+  "price_updates must be a list of reviewed rows.": "Price_updates ir jābūt pārskatīto rindu sarakstam."
 }

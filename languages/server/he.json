@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "ברקוד זה כבר שייך ל\"",
   "This barcode appears on more than one pasted row.": "ברקוד זה מופיע ביותר משורה אחת מודבקת.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ברקוד זה עדיין לא נמצא בפריט המותאם - אישור מצרף אותו כברקוד חלופי.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "שם מוצר זה מופיע ביותר משורה מודבקת אחת - שלבו את השורות או שנה שם אחת."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "שם מוצר זה מופיע ביותר משורה מודבקת אחת - שלבו את השורות או שנה שם אחת.",
+  "A pricing row does not name a valid item.": "שורת תמחור אינה נותנת שם של פריט חוקי.",
+  "A pricing row names an item that is not in this shop.": "שורת תמחור נותנת שם לפריט שאינו בחנות זו.",
+  "Cannot receive ": "לא יכול לקבל",
+  "Enter a valid non-negative quantity.": "הזן כמות לא שלילית חוקית.",
+  "Item not found in this branch": "פריט לא נמצא בסניף זה",
+  "Not a valid item id": "לא מזהה פריט חוקי",
+  "Price updated": "המחיר עודכן",
+  "Price updates can only be saved for purchase-order lines being received now.": "ניתן לשמור עדכוני מחירים רק עבור שורות הזמנת רכש המתקבלות כעת.",
+  "Pricing context unavailable.": "הקשר התמחור אינו זמין.",
+  "Purchase order not found for this receiving.": "הזמנת רכש לא נמצאה עבור הקבלה הזו.",
+  "price_updates must be a list of reviewed rows.": "price_updates חייבת להיות רשימה של שורות שנבדקו."
 }

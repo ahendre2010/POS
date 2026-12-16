@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Αυτός ο γραμμωτός κώδικας ανήκει ήδη στο \"",
   "This barcode appears on more than one pasted row.": "Αυτός ο γραμμωτός κώδικας εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Αυτός ο γραμμωτός κώδικας δεν υπάρχει ακόμη στο αντιστοιχισμένο στοιχείο - επιβεβαιώνοντας τον επισυνάπτει ως εναλλακτικό γραμμωτό κώδικα.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Αυτό το όνομα προϊόντος εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές - συνδυάστε τις σειρές ή μετονομάστε μία."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Αυτό το όνομα προϊόντος εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές - συνδυάστε τις σειρές ή μετονομάστε μία.",
+  "A pricing row does not name a valid item.": "Μια σειρά τιμολόγησης δεν ονομάζει ένα έγκυρο στοιχείο.",
+  "A pricing row names an item that is not in this shop.": "Μια σειρά τιμολόγησης ονομάζει ένα προϊόν που δεν βρίσκεται σε αυτό το κατάστημα.",
+  "Cannot receive ": "Δεν είναι δυνατή η λήψη",
+  "Enter a valid non-negative quantity.": "Εισαγάγετε μια έγκυρη μη αρνητική ποσότητα.",
+  "Item not found in this branch": "Το αντικείμενο δεν βρέθηκε σε αυτόν τον κλάδο",
+  "Not a valid item id": "Δεν είναι έγκυρο αναγνωριστικό στοιχείου",
+  "Price updated": "Η τιμή ενημερώθηκε",
+  "Price updates can only be saved for purchase-order lines being received now.": "Οι ενημερώσεις τιμών μπορούν να αποθηκευτούν μόνο για τις γραμμές αγοράς-παραγγελιών που λαμβάνονται τώρα.",
+  "Pricing context unavailable.": "Το πλαίσιο τιμολόγησης δεν είναι διαθέσιμο.",
+  "Purchase order not found for this receiving.": "Η παραγγελία αγοράς δεν βρέθηκε για αυτήν την παραλαβή.",
+  "price_updates must be a list of reviewed rows.": "Οι ενημερώσεις τιμής πρέπει να είναι μια λίστα ελεγμένων σειρών."
 }

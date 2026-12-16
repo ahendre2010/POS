@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Dan il-barcode diġà jappartjeni għal \"",
   "This barcode appears on more than one pasted row.": "Dan il-barcode jidher fuq aktar minn ringiela pasted waħda.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Dan il-barcode għadu mhux fuq l-oġġett imqabbel - il-konferma tehmeż bħala barcode alternattiv.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dan l-isem tal-prodott jidher fuq aktar minn ringiela pasted waħda - għaqqad ir-ringieli jew semmi mill-ġdid waħda."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dan l-isem tal-prodott jidher fuq aktar minn ringiela pasted waħda - għaqqad ir-ringieli jew semmi mill-ġdid waħda.",
+  "A pricing row does not name a valid item.": "Ringiela ta' prezzijiet ma ssemmix oġġett validu.",
+  "A pricing row names an item that is not in this shop.": "Ringiela ta' prezzijiet issemmi oġġett li mhux f'dan il-ħanut.",
+  "Cannot receive ": "Ma jistax jirċievi",
+  "Enter a valid non-negative quantity.": "Daħħal kwantità valida mhux negattiva.",
+  "Item not found in this branch": "Oġġett mhux misjub f'din il-fergħa",
+  "Not a valid item id": "Mhux id-oġġett validu",
+  "Price updated": "Prezz aġġornat",
+  "Price updates can only be saved for purchase-order lines being received now.": "L-aġġornamenti tal-prezzijiet jistgħu jiġu ssejvjati biss għal linji ta' ordni ta' xiri li qed jiġu riċevuti issa.",
+  "Pricing context unavailable.": "Il-kuntest tal-prezzijiet mhux disponibbli.",
+  "Purchase order not found for this receiving.": "Ordni tax-xiri ma nstabx għal dan ir-riċeviment.",
+  "price_updates must be a list of reviewed rows.": "price_updates għandha tkun lista ta' ringieli riveduti."
 }

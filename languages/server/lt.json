@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Šis brūkšninis kodas jau priklauso \"",
   "This barcode appears on more than one pasted row.": "Šis brūkšninis kodas rodomas daugiau nei vienoje įklijuotoje eilutėje.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Šio brūkšninio kodo dar nėra ant atitikusios prekės – patvirtinus jis pridedamas kaip alternatyvus brūkšninis kodas.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkto pavadinimas rodomas daugiau nei vienoje įklijuotoje eilutėje – sujunkite eilutes arba pervardykite vieną."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkto pavadinimas rodomas daugiau nei vienoje įklijuotoje eilutėje – sujunkite eilutes arba pervardykite vieną.",
+  "A pricing row does not name a valid item.": "Kainodaros eilutė neįvardija tinkamos prekės.",
+  "A pricing row names an item that is not in this shop.": "Kainų eilutėje nurodoma prekė, kurios nėra šioje parduotuvėje.",
+  "Cannot receive ": "Negalima gauti",
+  "Enter a valid non-negative quantity.": "Įveskite galiojantį neneigiamą kiekį.",
+  "Item not found in this branch": "Prekė nerasta šioje šakoje",
+  "Not a valid item id": "Netinkamas prekės ID",
+  "Price updated": "Kaina atnaujinta",
+  "Price updates can only be saved for purchase-order lines being received now.": "Kainų atnaujinimus galima išsaugoti tik dabar gaunamoms pirkimo-užsakymo eilutėms.",
+  "Pricing context unavailable.": "Kainodaros kontekstas nepasiekiamas.",
+  "Purchase order not found for this receiving.": "Šio gavimo pirkimo užsakymas nerastas.",
+  "price_updates must be a list of reviewed rows.": "Price_updates turi būti peržiūrėtų eilučių sąrašas."
 }

@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "This barcode already belongs to \"",
   "This barcode appears on more than one pasted row.": "이 바코드는 두 개 이상의 붙여넣은 행에 나타납니다.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "이 바코드는 아직 일치하는 항목에 없습니다. 확인하면 대체 바코드로 첨부됩니다.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "이 제품 이름은 붙여넣은 행 2개 이상에 나타납니다. 행을 결합하거나 이름을 바꾸세요."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "이 제품 이름은 붙여넣은 행 2개 이상에 나타납니다. 행을 결합하거나 이름을 바꾸세요.",
+  "A pricing row does not name a valid item.": "가격 책정 행에 유효한 항목의 이름이 지정되어 있지 않습니다.",
+  "A pricing row names an item that is not in this shop.": "가격 행에는 이 상점에 없는 품목의 이름이 표시됩니다.",
+  "Cannot receive ": "받을 수 없습니다",
+  "Enter a valid non-negative quantity.": "음수가 아닌 유효한 수량을 입력하세요.",
+  "Item not found in this branch": "이 지점에서 항목을 찾을 수 없습니다.",
+  "Not a valid item id": "유효한 항목 ID가 아닙니다.",
+  "Price updated": "가격이 업데이트되었습니다.",
+  "Price updates can only be saved for purchase-order lines being received now.": "가격 업데이트는 현재 수신 중인 구매 주문 라인에 대해서만 저장할 수 있습니다.",
+  "Pricing context unavailable.": "가격 책정 컨텍스트를 사용할 수 없습니다.",
+  "Purchase order not found for this receiving.": "이 입고에 대한 구매 주문을 찾을 수 없습니다.",
+  "price_updates must be a list of reviewed rows.": "가격 업데이트는 검토된 행 목록이어야 합니다."
 }

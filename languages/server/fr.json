@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Ce code-barres appartient déjà à \"",
   "This barcode appears on more than one pasted row.": "Ce code-barres apparaît sur plusieurs lignes collées.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ce code-barres ne figure pas encore sur l'article correspondant. Lors de la confirmation, il sera joint en tant que code-barres alternatif.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ce nom de produit apparaît sur plusieurs lignes collées : combinez les lignes ou renommez-en une."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ce nom de produit apparaît sur plusieurs lignes collées : combinez les lignes ou renommez-en une.",
+  "A pricing row does not name a valid item.": "Une ligne de tarification ne nomme pas un article valide.",
+  "A pricing row names an item that is not in this shop.": "Une ligne de prix nomme un article qui ne se trouve pas dans cette boutique.",
+  "Cannot receive ": "Impossible de recevoir",
+  "Enter a valid non-negative quantity.": "Saisissez une quantité valide et non négative.",
+  "Item not found in this branch": "Article introuvable dans cette branche",
+  "Not a valid item id": "Il ne s'agit pas d'un identifiant d'article valide",
+  "Price updated": "Prix ​​mis à jour",
+  "Price updates can only be saved for purchase-order lines being received now.": "Les mises à jour de prix ne peuvent être enregistrées que pour les lignes de bon de commande en cours de réception.",
+  "Pricing context unavailable.": "Contexte tarifaire indisponible.",
+  "Purchase order not found for this receiving.": "Bon de commande introuvable pour cette réception.",
+  "price_updates must be a list of reviewed rows.": "price_updates doit être une liste de lignes révisées."
 }
