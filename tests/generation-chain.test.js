@@ -26,11 +26,39 @@ const repair = require('../api/src/services/identifier-repair');
 const migration007 = require('../api/src/db/migrations/identifier-generation-repair');
 const BaseModel = require('../api/src/models/base.model');
 
+/*
+ * The services under test construct repositories whose BaseModel opens its
+ * own process-wide MongoClient against whatever MONGODB_URI holds at that
+ * moment. Left pointing at the .env/default URI, every test pays a full
+ * server-selection timeout on a machine with nothing listening there, and
+ * the open client keeps the event loop - and so this test process - alive
+ * forever. Point it at the test's own disposable server and close the
+ * static connection when the test is done.
+ */
+function pointBaseModelAt(t, uri) {
+  const previousUri = process.env.MONGODB_URI;
+  process.env.MONGODB_URI = uri;
+  t.after(async () => {
+    await BaseModel.closeConnection();
+    if (previousUri === undefined) delete process.env.MONGODB_URI;
+    else process.env.MONGODB_URI = previousUri;
+  });
+}
+
+/*
+ * t.after hooks run in registration order, and the memory server must be the
+ * LAST thing torn down. Stop it first and mongoose/driver clients closing
+ * afterwards are closing against a dead server - server selection then burns
+ * the full 30s serverSelectionTimeoutMS inside disconnect(), nondeterministically,
+ * depending on where the topology monitor happens to be in its round.
+ */
 async function memoryDb(t) {
   const server = await MongoMemoryServer.create();
-  t.after(() => server.stop());
-  const client = await MongoClient.connect(server.getUri());
+  const uri = server.getUri('genchaintest');
+  pointBaseModelAt(t, uri);
+  const client = await MongoClient.connect(uri);
   t.after(() => client.close());
+  t.after(() => server.stop());
   return client.db('genchaintest');
 }
 
@@ -56,19 +84,16 @@ test('intake commit generates a scheme SKU and an internal barcode, never an int
      points both the native driver and mongoose at the same disposable
      server rather than mocking the funnel the proof is about. */
   const server = await MongoMemoryServer.create();
-  t.after(() => server.stop());
   const uri = server.getUri('genchaintest');
-  const previousUri = process.env.MONGODB_URI;
-  process.env.MONGODB_URI = uri;
-  t.after(() => {
-    if (previousUri === undefined) delete process.env.MONGODB_URI;
-    else process.env.MONGODB_URI = previousUri;
-  });
+  pointBaseModelAt(t, uri);
   const mongoose = require('../api/node_modules/mongoose');
   await mongoose.connect(uri);
   t.after(() => mongoose.disconnect());
   const client = await MongoClient.connect(uri);
   t.after(() => client.close());
+  /* Registered last because t.after hooks run in registration order: the
+     server must outlive every client closing against it. */
+  t.after(() => server.stop());
   const db = client.db('genchaintest');
   const w = wall();
   await seedBranch(db, w, { enabled: true, generate_sku: true, generate_barcode: true });
