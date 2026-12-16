@@ -5891,5 +5891,10 @@
   "lang_suggested_retail": "Empfohlen",
   "lang_suggestion_is_prefill": "Vorschläge füllen den Verkaufspreis vorab aus – nichts wird geschrieben, bis Sie speichern, und unberührte Zeilen behalten ihre Preise.",
   "lang_use_this_suggestion": "Nutzen Sie diesen Vorschlag",
-  "lang_will_be_saved": "Wird gespeichert"
+  "lang_will_be_saved": "Wird gespeichert",
+  "lang_bulk_no_category_named": "Keine Kategorie „{category}“",
+  "lang_bulk_no_response": "keine Antwort",
+  "lang_bulk_not_written": "nicht geschrieben",
+  "lang_bulk_unsaved_cleared": "Nicht gespeicherte Zeilen gelöscht. Bereits gespeicherte Elemente bleiben davon unberührt.",
+  "lang_fewer_columns": "Weniger Spalten"
 }

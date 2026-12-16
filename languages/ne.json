@@ -5863,5 +5863,10 @@
   "lang_suggested_retail": "सिफारिस गर्नुभयो",
   "lang_suggestion_is_prefill": "सुझावहरूले बिक्री मूल्य पहिले भर्दछ - तपाईंले बचत नगरुन्जेल केहि पनि लेख्दैन, र नछुने लाइनहरूले तिनीहरूको मूल्यहरू राख्छन्।",
   "lang_use_this_suggestion": "यो सुझाव प्रयोग गर्नुहोस्",
-  "lang_will_be_saved": "बचाइनेछ"
+  "lang_will_be_saved": "बचाइनेछ",
+  "lang_bulk_no_category_named": "कुनै वर्ग \"{category}\" छैन",
+  "lang_bulk_no_response": "कुनै प्रतिक्रिया छैन",
+  "lang_bulk_not_written": "लेखिएको छैन",
+  "lang_bulk_unsaved_cleared": "सुरक्षित नगरिएका पङ्क्तिहरू खाली गरियो। पहिले नै सुरक्षित गरिएका वस्तुहरू छुटेका छैनन्।",
+  "lang_fewer_columns": "थोरै स्तम्भहरू"
 }

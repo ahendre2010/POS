@@ -5891,5 +5891,10 @@
   "lang_suggested_retail": "Disarankan",
   "lang_suggestion_is_prefill": "Saran isi harga jual terlebih dahulu - tidak ada yang menulis sampai Anda menghemat, dan garis yang tidak tersentuh mempertahankan harganya.",
   "lang_use_this_suggestion": "Gunakan saran ini",
-  "lang_will_be_saved": "Akan diselamatkan"
+  "lang_will_be_saved": "Akan diselamatkan",
+  "lang_bulk_no_category_named": "tidak ada kategori \"{category}\"",
+  "lang_bulk_no_response": "tidak ada tanggapan",
+  "lang_bulk_not_written": "tidak tertulis",
+  "lang_bulk_unsaved_cleared": "Baris yang belum disimpan dihapus. Item yang sudah disimpan tidak tersentuh.",
+  "lang_fewer_columns": "Lebih sedikit kolom"
 }

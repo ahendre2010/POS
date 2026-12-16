@@ -5813,5 +5813,10 @@
   "lang_suggested_retail": "تجویز کردہ",
   "lang_suggestion_is_prefill": "تجاویز فروخت کی قیمت کو پہلے سے بھرتی ہیں - جب تک آپ بچت نہیں کرتے کچھ نہیں لکھتا، اور اچھوتی لائنیں اپنی قیمتیں برقرار رکھتی ہیں۔",
   "lang_use_this_suggestion": "اس تجویز کو استعمال کریں۔",
-  "lang_will_be_saved": "بچ جائے گا۔"
+  "lang_will_be_saved": "بچ جائے گا۔",
+  "lang_bulk_no_category_named": "کوئی زمرہ نہیں \"{category}\"",
+  "lang_bulk_no_response": "کوئی جواب نہیں",
+  "lang_bulk_not_written": "نہیں لکھا",
+  "lang_bulk_unsaved_cleared": "غیر محفوظ شدہ قطاریں صاف کر دی گئیں۔ پہلے سے محفوظ کردہ آئٹمز اچھوتے ہیں۔",
+  "lang_fewer_columns": "کم کالم"
 }

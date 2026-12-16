@@ -5810,5 +5810,10 @@
   "lang_suggested_retail": "Soovitatud",
   "lang_suggestion_is_prefill": "Soovitused eeltäidetakse müügihinnale – enne salvestamist ei kirjuta midagi ja puutumata read hoiavad oma hindu alles.",
   "lang_use_this_suggestion": "Kasutage seda soovitust",
-  "lang_will_be_saved": "Saab päästetud"
+  "lang_will_be_saved": "Saab päästetud",
+  "lang_bulk_no_category_named": "kategooriat \"{category}\" pole",
+  "lang_bulk_no_response": "ei mingit vastust",
+  "lang_bulk_not_written": "pole kirjutatud",
+  "lang_bulk_unsaved_cleared": "Salvestamata read on kustutatud. Juba salvestatud üksused on puutumata.",
+  "lang_fewer_columns": "Vähem veerge"
 }

@@ -5810,5 +5810,10 @@
   "lang_suggested_retail": "Siūloma",
   "lang_suggestion_is_prefill": "Pasiūlymai iš anksto užpildo pardavimo kainą – niekas neparašo, kol neišsaugosite, o nepaliestos eilutės išlaiko savo kainas.",
   "lang_use_this_suggestion": "Pasinaudokite šiuo pasiūlymu",
-  "lang_will_be_saved": "Bus išgelbėtas"
+  "lang_will_be_saved": "Bus išgelbėtas",
+  "lang_bulk_no_category_named": "nėra kategorijos \"{category}\"",
+  "lang_bulk_no_response": "jokio atsakymo",
+  "lang_bulk_not_written": "neparašyta",
+  "lang_bulk_unsaved_cleared": "Neišsaugotos eilutės išvalytos. Jau išsaugoti elementai yra nepaliesti.",
+  "lang_fewer_columns": "Mažiau stulpelių"
 }

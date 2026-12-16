@@ -5810,5 +5810,10 @@
   "lang_suggested_retail": "Запропоновано",
   "lang_suggestion_is_prefill": "Пропозиції попередньо заповнюють ціну продажу - нічого не пише, поки ви не збережете, а незаймані рядки зберігають свої ціни.",
   "lang_use_this_suggestion": "Скористайтеся цією пропозицією",
-  "lang_will_be_saved": "Буде врятовано"
+  "lang_will_be_saved": "Буде врятовано",
+  "lang_bulk_no_category_named": "немає категорії \"{category}\"",
+  "lang_bulk_no_response": "немає відповіді",
+  "lang_bulk_not_written": "не написаний",
+  "lang_bulk_unsaved_cleared": "Незбережені рядки видалено. Уже збережені елементи залишаються недоторканими.",
+  "lang_fewer_columns": "Менше колонок"
 }

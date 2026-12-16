@@ -5810,5 +5810,10 @@
   "lang_suggested_retail": "Sugerat",
   "lang_suggestion_is_prefill": "Sugestiile completează în prealabil prețul de vânzare - nimic nu scrie până când nu economisiți, iar liniile neatinse își păstrează prețurile.",
   "lang_use_this_suggestion": "Folosiți această sugestie",
-  "lang_will_be_saved": "Va fi salvat"
+  "lang_will_be_saved": "Va fi salvat",
+  "lang_bulk_no_category_named": "nicio categorie \"{category}\"",
+  "lang_bulk_no_response": "nici un raspuns",
+  "lang_bulk_not_written": "nu scris",
+  "lang_bulk_unsaved_cleared": "Rândurile nesalvate au fost șterse. Elementele deja salvate nu sunt atinse.",
+  "lang_fewer_columns": "Mai puține coloane"
 }

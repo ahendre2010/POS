@@ -5813,5 +5813,10 @@
   "lang_suggested_retail": "Dicadangkan",
   "lang_suggestion_is_prefill": "Cadangan praisi harga jualan - tiada apa yang ditulis sehingga anda menyimpan, dan talian yang tidak disentuh mengekalkan harganya.",
   "lang_use_this_suggestion": "Gunakan cadangan ini",
-  "lang_will_be_saved": "Akan diselamatkan"
+  "lang_will_be_saved": "Akan diselamatkan",
+  "lang_bulk_no_category_named": "tiada kategori \"{category}\"",
+  "lang_bulk_no_response": "tiada respon",
+  "lang_bulk_not_written": "tidak ditulis",
+  "lang_bulk_unsaved_cleared": "Baris yang tidak disimpan dikosongkan. Item yang telah disimpan tidak disentuh.",
+  "lang_fewer_columns": "Kurang lajur"
 }

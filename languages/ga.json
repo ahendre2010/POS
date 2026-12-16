@@ -5810,5 +5810,10 @@
   "lang_suggested_retail": "Molta",
   "lang_suggestion_is_prefill": "Moltaí prefill an praghas díola - scríobhann rud ar bith go dtí go shábháil tú, agus línte untouched a gcuid praghsanna a choinneáil.",
   "lang_use_this_suggestion": "Bain úsáid as an moladh seo",
-  "lang_will_be_saved": "Beidh a shábháil"
+  "lang_will_be_saved": "Beidh a shábháil",
+  "lang_bulk_no_category_named": "gan catagóir \"{category}\"",
+  "lang_bulk_no_response": "gan freagra",
+  "lang_bulk_not_written": "nach bhfuil scríofa",
+  "lang_bulk_unsaved_cleared": "Glanadh na sraitheanna gan sábháil. Níl baint ag na hearraí atá sábháilte cheana féin.",
+  "lang_fewer_columns": "Níos lú colúin"
 }

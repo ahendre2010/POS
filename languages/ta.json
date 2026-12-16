@@ -5895,5 +5895,10 @@
   "lang_suggested_retail": "பரிந்துரைக்கப்பட்டது",
   "lang_suggestion_is_prefill": "பரிந்துரைகள் விற்பனை விலையை நிரப்புகின்றன - நீங்கள் சேமிக்கும் வரை எதுவும் எழுதப்படாது, மேலும் தொடாத வரிகள் அவற்றின் விலைகளை வைத்திருக்கும்.",
   "lang_use_this_suggestion": "இந்த பரிந்துரையைப் பயன்படுத்தவும்",
-  "lang_will_be_saved": "காப்பாற்றப்படும்"
+  "lang_will_be_saved": "காப்பாற்றப்படும்",
+  "lang_bulk_no_category_named": "\"{category}\" வகை இல்லை",
+  "lang_bulk_no_response": "பதில் இல்லை",
+  "lang_bulk_not_written": "எழுதப்படவில்லை",
+  "lang_bulk_unsaved_cleared": "சேமிக்கப்படாத வரிசைகள் அழிக்கப்பட்டன. ஏற்கனவே சேமித்த உருப்படிகள் தொடப்படவில்லை.",
+  "lang_fewer_columns": "குறைவான நெடுவரிசைகள்"
 }

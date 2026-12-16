@@ -5813,5 +5813,10 @@
   "lang_suggested_retail": "建議",
   "lang_suggestion_is_prefill": "建議預先填寫售價 - 在您儲存之前不會寫入任何內容，並且未觸及的行會保留其價格。",
   "lang_use_this_suggestion": "使用這個建議",
-  "lang_will_be_saved": "將會被拯救"
+  "lang_will_be_saved": "將會被拯救",
+  "lang_bulk_no_category_named": "沒有類別“{category}”",
+  "lang_bulk_no_response": "沒有回應",
+  "lang_bulk_not_written": "沒寫",
+  "lang_bulk_unsaved_cleared": "未儲存的行被清除。已儲存的項目不變。",
+  "lang_fewer_columns": "更少的列"
 }

@@ -5813,5 +5813,10 @@
   "lang_suggested_retail": "được đề xuất",
   "lang_suggestion_is_prefill": "Các đề xuất điền trước giá bán - không có gì viết cho đến khi bạn lưu và các dòng không được chạm sẽ giữ nguyên giá của chúng.",
   "lang_use_this_suggestion": "Sử dụng đề xuất này",
-  "lang_will_be_saved": "Sẽ được cứu"
+  "lang_will_be_saved": "Sẽ được cứu",
+  "lang_bulk_no_category_named": "không có danh mục \"{category}\"",
+  "lang_bulk_no_response": "không có phản hồi",
+  "lang_bulk_not_written": "không được viết",
+  "lang_bulk_unsaved_cleared": "Đã xóa các hàng chưa lưu. Các mục đã được lưu sẽ không bị ảnh hưởng.",
+  "lang_fewer_columns": "Ít cột hơn"
 }

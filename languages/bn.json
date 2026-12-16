@@ -5813,5 +5813,10 @@
   "lang_suggested_retail": "প্রস্তাবিত",
   "lang_suggestion_is_prefill": "প্রস্তাবনাগুলি বিক্রয় মূল্যের পূর্বে পূরণ করে - আপনি সংরক্ষণ না করা পর্যন্ত কিছুই লেখা হয় না এবং অস্পর্শিত লাইনগুলি তাদের দাম রাখে।",
   "lang_use_this_suggestion": "এই পরামর্শ ব্যবহার করুন",
-  "lang_will_be_saved": "রক্ষা পাবে"
+  "lang_will_be_saved": "রক্ষা পাবে",
+  "lang_bulk_no_category_named": "কোন বিভাগ নেই \"{category}\"",
+  "lang_bulk_no_response": "কোন প্রতিক্রিয়া",
+  "lang_bulk_not_written": "লিখিত না",
+  "lang_bulk_unsaved_cleared": "অসংরক্ষিত সারি সাফ করা হয়েছে৷ ইতিমধ্যে সংরক্ষিত আইটেম অস্পর্শ.",
+  "lang_fewer_columns": "কম কলাম"
 }

@@ -5810,5 +5810,10 @@
   "lang_suggested_retail": "Ieteikts",
   "lang_suggestion_is_prefill": "Ieteikumi iepriekš aizpilda pārdošanas cenu – nekas netiek rakstīts, kamēr neesat saglabājis, un neskartās līnijas saglabā cenas.",
   "lang_use_this_suggestion": "Izmantojiet šo ieteikumu",
-  "lang_will_be_saved": "Tiks izglābti"
+  "lang_will_be_saved": "Tiks izglābti",
+  "lang_bulk_no_category_named": "nav kategorijas \"{category}\"",
+  "lang_bulk_no_response": "nekādas atbildes",
+  "lang_bulk_not_written": "nav rakstīts",
+  "lang_bulk_unsaved_cleared": "Nesaglabātās rindas ir notīrītas. Jau saglabātie vienumi ir neskarti.",
+  "lang_fewer_columns": "Mazāk kolonnu"
 }

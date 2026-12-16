@@ -5810,5 +5810,10 @@
   "lang_suggested_retail": "מוּצָע",
   "lang_suggestion_is_prefill": "הצעות ממלאות מראש את מחיר המכירה - שום דבר לא כותב עד שאתה חוסך, וקווים לא נגעו שומרים על המחירים שלהם.",
   "lang_use_this_suggestion": "השתמש בהצעה זו",
-  "lang_will_be_saved": "יישמר"
+  "lang_will_be_saved": "יישמר",
+  "lang_bulk_no_category_named": "אין קטגוריה \"{category}\"",
+  "lang_bulk_no_response": "אין תגובה",
+  "lang_bulk_not_written": "לא כתוב",
+  "lang_bulk_unsaved_cleared": "שורות שלא נשמרו נוקו. פריטים שכבר נשמרו לא נגעו.",
+  "lang_fewer_columns": "פחות עמודות"
 }

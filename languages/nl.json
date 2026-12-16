@@ -5903,5 +5903,10 @@
   "lang_suggested_retail": "Voorgesteld",
   "lang_suggestion_is_prefill": "Suggesties vullen de verkoopprijs vooraf in - er wordt niets geschreven totdat u opslaat, en onaangeroerde regels behouden hun prijzen.",
   "lang_use_this_suggestion": "Deze suggestie gebruiken",
-  "lang_will_be_saved": "Wordt opgeslagen"
+  "lang_will_be_saved": "Wordt opgeslagen",
+  "lang_bulk_no_category_named": "geen categorie \"{category}\"",
+  "lang_bulk_no_response": "geen reactie",
+  "lang_bulk_not_written": "niet geschreven",
+  "lang_bulk_unsaved_cleared": "Niet-opgeslagen rijen gewist. Reeds opgeslagen items blijven onaangeroerd.",
+  "lang_fewer_columns": "Minder kolommen"
 }

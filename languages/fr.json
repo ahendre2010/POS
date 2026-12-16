@@ -5891,5 +5891,10 @@
   "lang_suggested_retail": "Suggéré",
   "lang_suggestion_is_prefill": "Les suggestions préremplissent le prix de vente : rien n'est écrit tant que vous n'avez pas enregistré, et les lignes intactes conservent leurs prix.",
   "lang_use_this_suggestion": "Utilisez cette suggestion",
-  "lang_will_be_saved": "Sera sauvé"
+  "lang_will_be_saved": "Sera sauvé",
+  "lang_bulk_no_category_named": "pas de catégorie \"{category}\"",
+  "lang_bulk_no_response": "pas de réponse",
+  "lang_bulk_not_written": "pas écrit",
+  "lang_bulk_unsaved_cleared": "Lignes non enregistrées effacées. Les éléments déjà enregistrés ne sont pas modifiés.",
+  "lang_fewer_columns": "Moins de colonnes"
 }

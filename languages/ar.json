@@ -5891,5 +5891,10 @@
   "lang_suggested_retail": "مقترح",
   "lang_suggestion_is_prefill": "الاقتراحات تملأ سعر البيع مسبقًا - لا شيء يكتب حتى تقوم بالحفظ، والخطوط التي لم تمسها تحافظ على أسعارها.",
   "lang_use_this_suggestion": "استخدم هذا الاقتراح",
-  "lang_will_be_saved": "سيتم حفظها"
+  "lang_will_be_saved": "سيتم حفظها",
+  "lang_bulk_no_category_named": "لا يوجد فئة \"{category}\"",
+  "lang_bulk_no_response": "لا يوجد رد",
+  "lang_bulk_not_written": "غير مكتوب",
+  "lang_bulk_unsaved_cleared": "تم مسح الصفوف غير المحفوظة. العناصر المحفوظة بالفعل لم تمس.",
+  "lang_fewer_columns": "أعمدة أقل"
 }

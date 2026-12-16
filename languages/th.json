@@ -5891,5 +5891,10 @@
   "lang_suggested_retail": "แนะนำ",
   "lang_suggestion_is_prefill": "คำแนะนำจะกรอกราคาขายไว้ล่วงหน้า - ไม่มีการเขียนใดๆ จนกว่าคุณจะบันทึก และเส้นที่ไม่มีการแตะต้องจะเก็บราคาไว้",
   "lang_use_this_suggestion": "ใช้คำแนะนำนี้",
-  "lang_will_be_saved": "จะได้รับการบันทึกไว้"
+  "lang_will_be_saved": "จะได้รับการบันทึกไว้",
+  "lang_bulk_no_category_named": "ไม่มีหมวดหมู่ \"{category}\"",
+  "lang_bulk_no_response": "ไม่มีการตอบสนอง",
+  "lang_bulk_not_written": "ไม่ได้เขียน",
+  "lang_bulk_unsaved_cleared": "ล้างแถวที่ไม่ได้บันทึกแล้ว รายการที่บันทึกไว้แล้วจะไม่ถูกแตะต้อง",
+  "lang_fewer_columns": "คอลัมน์น้อยลง"
 }
