@@ -105,6 +105,17 @@ Reviewed price decisions while receiving stock: explicit dirty-row consent, shar
 - `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys. The HSN threshold strings are deliberately excluded with the HSN slice.
 - `languages/server/_english.json` — Regenerate the server message catalog with `node tests/tools/i18n-server-text.js --write` after the new validation/write messages.
 
+## Bulk item intake grid and internal identifiers
+
+Spreadsheet-like catalog-only item creation: the reviewed batch endpoint, internal identifier policy, generation consent, retry-safe batch identity and the legacy row-at-a-time fallback. Specification: [specs/bulk-item-add.md](specs/bulk-item-add.md) (`BA-###`). Most of this surface (the grid, the shared engine, the batch service and the consent stack) already reached this branch inside the purchase-intake slice because the fork couples them; this slice wires what was still missing and documents the module.
+
+- `api/src/routes/sku-schemes.routes.js` — Already carries `GET`/`PUT /internalIdentifierSettings` in this port: the sku-schemes slice placed every fixed `/items` path in this small router, mounted at `/items` immediately before the legacy item router so the parameterised `/:id` route can never claim them. The fork instead registers the pair inside the hot upstream `items.routes.js`; the port placement is deliberate and pinned by `api/tests/item-intake-route.cjs`. Verified in this slice, not re-ported.
+- `api/src/services/internal-identifier-settings.js` — Resolve the fork's open permission question: writes check `branch.write` rather than the nonstandard `setting.write` key, so delegated matrix-only administrators can manage the policy (`BA-008`).
+- `api/src/services/item-intake-batches.js` — Pass `suppressCreateIdentifierPolicy` for batch rows: in this port the ordinary item-create path generates consented identifiers (sku-schemes slice), and a reviewed batch is its own generation authority, so the create-time policy must not second-guess an opted-out row.
+- `api/tests/item-intake-batches.integration.cjs` — Encode the port semantics where they diverge from the fork's: scheme-rendered batch SKUs (zero-padded sequence, never the bare numeric fallback when a scheme can render) and honest `operator` provenance on ordinary creates rather than absent provenance.
+- `tests/bulk-item-intake.test.js` — Port the grid contract test verbatim (the one bulk-add artifact still missing after the earlier slices): batch payloads, consent defaults, mirror behavior, failure retention, legacy fallback, brand/size datalist merging, price carry-forward and paste suppression (`BA-001`..`BA-011`).
+- `frontend/modules/quick_items.html`, `frontend/static/script/js/modules/js/quick_items.js` and `frontend/static/script/js/modules/js/intake_type_engine.js` — Already byte-identical to the fork's round-7 state via the purchase-intake slice; verified in this slice rather than re-ported. No upstream duplication exists to prefer: upstream has no intake batch endpoint, no intake type engine and no internal identifier policy, so the fork's layer is the whole feature on top of the newer upstream quick-item grid.
+
 ## Commit-hygiene rules going forward
 
 - Put new feature behavior in new services, helpers, route modules, frontend modules and tests. Touch upstream files only at a documented integration seam.
