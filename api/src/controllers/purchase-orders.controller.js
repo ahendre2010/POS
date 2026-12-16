@@ -148,7 +148,7 @@ module.exports = {
   },
 
   /*
-   * Purchase intake (docs/research/inventory-onboarding-design.md): paste or
+   * Purchase intake (fork-docs/research/inventory-onboarding-design.md): paste or
    * scan a supplier's lines, review what is new versus existing, then write
    * catalog + exactly one order in a single idempotent batch. Preview never
    * writes; commit demands the preview's review_token back.
