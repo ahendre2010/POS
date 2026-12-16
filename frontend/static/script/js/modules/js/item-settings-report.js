@@ -104,10 +104,9 @@
     });
 
     /* ---------------------------------------------------------------
-       Business catalog seeding (existing installations). The first-run
-       wizard seeds a NEW shop; this tab is how an EXISTING shop seeds the
-       same catalog later - a second vertical, a vertical added after
-       signup. It lives here on the inventory settings page because that is
+       Business catalog seeding. This tab is how a shop seeds the catalog -
+       a first vertical, a second vertical, a vertical added after starting
+       out. It lives here on the inventory settings page because that is
        where item types belong, never in a Features card. The tree is the
        catalog's own verticals and subcategories; a subcategory the branch
        already carries is marked but left unselected and selectable. Catalog
@@ -133,9 +132,8 @@
         (menu.verticals || []).forEach(function (vertical) {
             /* Verticals expand to subcategories; each subcategory expands to
                the item types it would seed - name, HSN hint, GST rule. At
-               most one vertical-level SKU suggestion is shown as advice;
-               scheme ownership and editing arrive with the later sku-schemes
-               port - until then the suggestion is reference text only.
+               most one vertical-level SKU suggestion is shown as advisory
+               reference text.
                Native details/
                summary keeps the disclosure keyboard-operable and
                presentational: the checkbox is still the only thing the seed
@@ -238,12 +236,6 @@
             }
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_catalog_seeded', 'Catalog seeding applied.'));
             renderCatalogResult(response.data);
-            /* The intake surfaces cache the type list for the sitting - a
-               reseed they cannot see makes the new types look lost until a
-               full reload. Forget the cache so the next visit asks again. */
-            if (PosnicPro.intakeTypeEngine && PosnicPro.intakeTypeEngine.invalidate) {
-                PosnicPro.intakeTypeEngine.invalidate();
-            }
             loadCatalogTree();
         }, function () {
             button.prop('disabled', false);
@@ -280,7 +272,7 @@
         });
         if (!host.children().length) {
             host.append($('<tr></tr>').append($('<td colspan="4" class="text-muted"></td>')
-                .text(PosnicPro.i18n.t('lang_no_item_types_yet', 'No item types yet - seed the catalog above or intake creates them.'))));
+                .text(PosnicPro.i18n.t('lang_no_item_types_yet', 'No item types yet - seed the catalog above.'))));
         }
     }
     function loadItemTypes() {
@@ -308,12 +300,6 @@
                 return;
             }
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_item_type_deleted', 'Item type deleted.'));
-            /* Intake dropdowns cache the type list for the sitting - forget
-               it so the deleted type disappears immediately, exactly like a
-               reseed makes new ones appear. */
-            if (PosnicPro.intakeTypeEngine && PosnicPro.intakeTypeEngine.invalidate) {
-                PosnicPro.intakeTypeEngine.invalidate();
-            }
             loadItemTypes();
             loadCatalogTree();
         }, function (xhr) {

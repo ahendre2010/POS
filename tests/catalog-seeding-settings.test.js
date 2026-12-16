@@ -71,23 +71,6 @@ function boot() {
     get: (params, ok) => {
       const url = typeof params === 'string' ? params : params.url;
       if (url === 'setup/catalog') return ok({ type: 'success', data: JSON.parse(JSON.stringify(MENU)) });
-      if (url === 'items/skuSchemes') {
-        return ok({
-          type: 'success',
-          data: {
-            canManage: true,
-            defaultScheme: { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
-            schemes: [
-              { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
-              { id: 'override1', scope: 'subcategory', subcategory_id: 'kids-wear', subcategory_label: 'Kids wear', template: '{type}-{size}-{seq:3}', next_seq: 2, active: true },
-            ],
-            itemTypes: [
-              { id: 'type1', name: 'Bra', code: 'BRA', subcategory_id: 'inner-wear', subcategory_label: 'Innerwear' },
-              { id: 'type2', name: 'Shorts', code: 'SHR', subcategory_id: 'kids-wear', subcategory_label: 'Kids wear' },
-            ],
-          },
-        });
-      }
       return ok({ type: 'success', data: { canManage: true, enabled: false, days: 3, values: {}, schemes: [] } });
     },
     post: (params, ok) => {
@@ -182,7 +165,7 @@ test('subcategories expand to item types while the vertical carries at most one 
     assert.match(inner.find('.catalog-subcategory-body').text(), /apparel-threshold/);
     assert.equal(inner.find('.catalog-subcategory-scheme').length, 0, 'no per-subcategory scheme ownership');
     assert.match(verticals.first().find('.catalog-vertical-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
-    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
+    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - the tree is a read-only seeding surface');
     /* expansion is presentational: the checkbox selection is unchanged */
     assert.equal($('.catalog-seed-check').length, 4, 'still exactly one checkbox per subcategory');
   } finally { dom.window.close(); }

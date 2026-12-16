@@ -2,30 +2,13 @@
 
 /*
  * Business-catalog onboarding endpoints: the vertical menu, the idempotent
- * seed application, and the branch's item types. The first-run wizard uses
- * the same seed application internally - there is one way to seed, whether
- * the caller is a new shop in the wizard or an existing shop adding a
- * vertical from settings.
+ * seed application, and the branch's item types. There is one way to seed:
+ * every caller goes through the same additive application.
  */
 
 const businessCatalog = require('../services/business-catalog');
 const BaseController = require('./base.controller');
 const matrix = new BaseController();
-
-/*
- * SKU-scheme resolution seam. The full scheme engine (explicit overrides,
- * effective template resolution, sequence lanes) arrives with the later
- * sku-schemes port. Until it lands, every type presents the catalog default
- * template virtually as the business default - read-only, exactly like the
- * full endpoint's fallback path. See docs/specs/business-catalog.md open
- * questions.
- */
-let skuSchemesService = null;
-try {
-  skuSchemesService = require('../services/sku-schemes');
-} catch (error) {
-  skuSchemesService = null;
-}
 
 function contextOf(req) {
   const user = req.user || {};
@@ -133,15 +116,15 @@ async function seedCatalog(req, res) {
 }
 
 /*
- * BC-008 usage counting. Items do not carry a stored item-type reference on
- * legacy rows, so a reference is counted two ways, deliberately erring on
- * the over-counting side - a delete guard must never undercount:
+ * BC-008 usage counting. Items do not carry a stored item-type reference,
+ * so a reference is counted two ways, deliberately erring on the
+ * over-counting side - a delete guard must never undercount:
  *
  *   1. an explicit `item_type` / `item_type_id` field matching the type id
- *      or name (rows written by type-aware intake paths);
- *   2. the established leading-name-token inference the legacy SKU repair
- *      already uses: intake names items "<Type> <brand> <attributes>", so a
- *      name starting with the type name plus a word boundary references it.
+ *      or name, where a row carries one;
+ *   2. a leading-name-token inference: operators commonly name items
+ *      "<Type> <brand> <attributes>", so a name starting with the type name
+ *      plus a word boundary is counted as referencing it.
  *
  * Matching is case-insensitive exact-prefix with a [\s-/] boundary, so
  * "Bralette X" never counts against "Bra".
@@ -224,44 +207,18 @@ async function itemTypes(req, res) {
   /* The usage count is what the operator reads before choosing Delete:
      zero means safe, anything else is the reason the row stays. */
   const usageCounts = await usageCountsByType(db, wall, rows);
-  /* A scheme segment is an intake question even when the field is not a
-     controlled variant master. Resolution is the generator's own order:
-     item-type override, subcategory override, business default. The old
-     embedded per-type catalog hint is deliberately not consulted here -
-     migration 006 either promoted a genuinely different one into an explicit
-     override or discarded it as a duplicate of the default. */
-  let effective;
-  if (skuSchemesService) {
-    const schemes = await db
-      .collection('sku_schemes')
-      .find(wall, { projection: { item_type: 1, subcategory_id: 1, template: 1, active: 1 } })
-      .limit(1000)
-      .toArray();
-    /* A read endpoint must not lazily write configuration. Before the wizard
-       or migration has materialized the default row, present the catalog
-       fallback virtually; the first actual generation still owns creating the
-       persistent scheme under its write lock. */
-    if (!schemes.some((scheme) => !scheme.item_type && !scheme.subcategory_id)) {
-      schemes.push({
-        item_type: null,
-        subcategory_id: null,
-        template: skuSchemesService.defaultTemplate(),
-        active: true,
-      });
-    }
-    effective = skuSchemesService.effectiveTemplates(rows, schemes);
-  } else {
-    /* Catalog-only seam: no scheme engine on this installation yet, so every
-       type presents the catalog default template virtually as the business
-       default. Nothing is written. */
-    const fallback = businessCatalog.catalog().defaultSkuScheme || '';
-    effective = new Map(
-      rows.map((row) => [
-        String(row._id),
-        { item_type: null, subcategory_id: null, template: fallback, active: true },
-      ])
-    );
-  }
+  /* The presentation is read-only reference: every type carries the
+     catalog default SKU pattern virtually, and nothing is written. The
+     pattern's attribute segments are reported even when the field is not a
+     controlled variant master, because they describe what the catalog
+     pattern asks of a type. */
+  const fallback = businessCatalog.catalog().defaultSkuScheme || '';
+  const effective = new Map(
+    rows.map((row) => [
+      String(row._id),
+      { item_type: null, subcategory_id: null, template: fallback, active: true },
+    ])
+  );
   const fieldsInScheme = (template) => {
     const fields = [];
     for (const match of String(template || '').matchAll(/\{([a-z]+)(?::\d+)?\}/g)) {
@@ -299,9 +256,7 @@ async function itemTypes(req, res) {
  * count is re-checked inside the shared write lock - the same ordering item
  * writes observe - so a type cannot vanish under a row being committed at
  * the same moment. Deletion is the established tombstone (`del_status: 1`)
- * so sync propagates it cleanly, and a type-specific SKU override is
- * deactivated rather than deleted: the lane high-water mark it minted SKUs
- * from must never rewind, and a re-added type can reactivate cleanly.
+ * so sync propagates it cleanly.
  */
 async function deleteItemType(req, res) {
   if (!matrix.checkPermission('branch', 'write', req.user)) {
@@ -345,16 +300,9 @@ async function deleteItemType(req, res) {
           { _id: id },
           { $set: { del_status: 1, deleted_date: new Date(), deleted_by: ctx.userName || '' } }
         );
-      const override = await db
-        .collection('sku_schemes')
-        .updateMany(
-          { ...wall, item_type: String(id), active: { $ne: false } },
-          { $set: { active: false, updated_date: new Date(), deactivated_by: 'item-type-delete' } }
-        );
       return {
         status: 200,
         removed: { _id: String(type._id), name: type.name || '', usage_count: 0 },
-        overrides_deactivated: (override && override.modifiedCount) || 0,
       };
     }
   );
