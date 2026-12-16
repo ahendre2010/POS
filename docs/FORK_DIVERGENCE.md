@@ -77,14 +77,14 @@ Reviewed supplier-line intake on the purchase-order page: typed/pasted/scanned r
 - `api/src/routes/items.routes.js` — Register `POST /intake-batches` before the parameterised item route.
 - `api/src/sync/collections.json` — Reclassify `purchase_orders` from upstream `undecided` to the `branch` lane: an intake order is shared business data.
 - `api/src/utils/branch-access.js` — Mark validation refusals operational so the client reads the precise reason instead of an opaque HTTP 500.
-- `frontend/modules/purchaseOrders.html` — Add the supplier-line intake panel (typed and paste modes, multi-colour drawer, generation consent checkboxes, review/commit, committed-batch read-only banner) and the compact PO receive margin field.
+- `frontend/modules/purchaseOrders.html` — Add the supplier-line intake panel (typed and paste modes, multi-colour drawer, generation consent checkboxes, review/commit, committed-batch read-only banner) and the compact PO receive overlay.
 - `frontend/modules/items.html` — Add the shelf-label source-context and exclusion-notice markup the ordered-basis label injection uses.
 - `frontend/modules/quick_items.html` and `frontend/static/script/js/modules/js/quick_items.js` — Bulk/quick item entry shares the intake type engine, the reviewed batch endpoint and the generation consent stack.
 - `frontend/static/script/js/modules/js/receiving_add.js` — Purchase-page quick-create autocomplete, shelf-label handoff, PO receive overlay behavior and one-order-one-door gating. The receiving-pricing panel object and `price_updates` wiring are listed under the receiving-pricing slice below.
 - `frontend/static/script/js/core/shelf-labels.js` — Injected entries with quantity bases (`ordered`/`received`/`stock`/`custom`), missing-barcode exclusion and in-place consented barcode generation escape.
 - `frontend/static/script/js/core/command-palette.js` — Register the purchase-order intake wording and the bulk-add destination in universal search.
 - `frontend/static/script/js/jquery.min.js` — Replace the obsolete vendored 3.3.1 copy with the maintained 3.7.1 dependency copy (pinned by `tests/jquery-runtime.test.js`); the shelf-label selection behavior the intake label handoff uses depends on it.
-- `frontend/pages_css_js_map.json` — Ship `identifier-settings.js`, `intake_type_engine.js`, `purchase_intake.js` and the shared margin-pricing helper in the built bundle.
+- `frontend/pages_css_js_map.json` — Ship `identifier-settings.js`, `intake_type_engine.js` and `purchase_intake.js` in the built bundle.
 - `languages/_english.json` and the shipped language packs — Add the intake, bulk-entry, generation-consent and shelf-label injection wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
 
@@ -102,7 +102,7 @@ Reviewed price decisions while receiving stock: explicit dirty-row consent, shar
 - `frontend/static/script/js/modules/js/settings.js` — Load, localize and save receiving price-suggestion defaults on Inventory Settings.
 - `frontend/static/style/css/modules/receiving.css` — Style the collapsed pricing panel, numeric inputs and rows the operator changed.
 - `frontend/pages_css_js_map.json` — Ship the shared `api/src/helpers/margin-pricing.js` verbatim in the receiving browser bundle (already registered by the purchase-intake slice and verified here).
-- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys. The HSN threshold strings are deliberately excluded with the HSN slice.
+- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys.
 - `languages/server/_english.json` — Regenerate the server message catalog with `node tests/tools/i18n-server-text.js --write` after the new validation/write messages.
 
 ## Bulk item intake grid and internal identifiers

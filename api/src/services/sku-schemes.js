@@ -159,7 +159,7 @@ async function resolveScheme(db, context, itemType, schemes) {
 }
 
 /* Effective templates for a list of item types, using the same precedence as
-   generation. Kept bulk-shaped so setup/item-types does not query per row. */
+   generation. Kept batch-shaped so setup/item-types does not query per row. */
 function effectiveTemplates(types, schemes) {
   const byType = new Map();
   const bySubcategory = new Map();

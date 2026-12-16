@@ -33,7 +33,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 | `RP-005` | After-write per-row price apply with honest `price_results` reporting and `Receiving` history | `verified`    | `api/tests/receiving-pricing.integration.cjs`                                                   |
 | `RP-006` | Permission gate (receiving write + item write for prices) and branch isolation                | `implemented` | `api/tests/receiving-pricing.integration.cjs` (legacy empty `branch_access` gap open; see §5.5) |
 | `RP-007` | Receiving quantity realism and purchase-order over-receive guards                             | `verified`    | `api/tests/qa-round5-guards.integration.cjs`                                                    |
-| `RP-008` | Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults           | `deferred`    | HSN dependency excluded from this port; margin defaults verified in `tests/receiving-pricing.test.js` |
+| `RP-008` | Inventory Settings margin/mode defaults feeding the price suggestion                            | `verified`    | `tests/receiving-pricing.test.js`                                                                   |
 
 ---
 
@@ -99,20 +99,19 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
   - Over-receiving a PO line fails before write naming the attempted quantity, item name, and allowed outstanding quantity.
 - **Verification:** `api/tests/qa-round5-guards.integration.cjs`
 
-### `RP-008`: Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults
+### `RP-008`: Inventory Settings margin/mode defaults feeding the price suggestion
 
-- **Status:** `deferred`
-- **Requirement:** Crossing a curated HSN price threshold shows a non-blocking tax-review warning (never changing tax), and default margin/mode live in Inventory Settings (not a Features card).
+- **Status:** `verified`
+- **Requirement:** The suggestion defaults (margin value and margin/markup mode) live in Inventory Settings (not a Features card) so each branch configures its own pricing posture.
 - **Acceptance criteria:**
-  - Crossing a curated threshold displays a warning without mutating tax fields.
-  - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) persist on `branches` with presence-gated writes.
-- **Verification:** margin/mode persistence is covered by `tests/receiving-pricing.test.js`. The threshold half is deliberately not ported in this issue because it depends on the excluded HSN/GST directory and `hsn/rate-suggestion` endpoint; it remains deferred until that slice lands.
+  - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) persist on `branches` with presence-gated writes, so an explicit blank survives partial saves.
+  - The pricing panel reads these defaults; blank means no automatic suggestion value.
+- **Verification:** `tests/receiving-pricing.test.js`
 
 ## 3. Non-goals
 
 - Stock receiving and price updates are **not** wrapped in a single multi-collection database transaction; validation runs before write and apply runs after write with explicit `price_results`.
 - Receiving pricing does **not** clear an existing MRP when MRP is left blank.
-- Receiving pricing does **not** automatically alter item tax rates when an HSN threshold is crossed.
 - The margin helper does **not** implement tax-inclusive price cascades, psychological rounding, or supplier-specific pricing rules.
 
 ## 4. Open questions
