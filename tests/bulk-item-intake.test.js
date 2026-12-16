@@ -6,14 +6,13 @@ const { JSDOM } = require('jsdom');
 
 /*
  * The bulk intake grid against the documented batch contract
- * (docs/research/inventory-onboarding-design.md).
+ * (docs/specs/bulk-item-add.md).
  *
- * The server half of the contract is built in another branch; here the
- * server is a mock that answers exactly what the contract describes, so the
- * grid's half - payload shape, all-or-nothing validation, row-level review,
- * idempotent retry and generation opt-in - is pinned down before the two
- * meet. End-to-end verification against the real endpoint belongs to the
- * integration branch.
+ * Here the server is a mock that answers exactly what the contract
+ * describes, so the grid's half - payload shape, all-or-nothing validation,
+ * row-level review, idempotent retry and generation opt-in - is pinned
+ * without booting the API. The real server half is pinned by
+ * api/tests/item-intake-batches.integration.cjs.
  */
 const ROOT = path.join(__dirname, '..');
 const PAGE = path.join(ROOT, 'frontend/modules/quick_items.html');
