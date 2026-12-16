@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Denne stregkode tilhører allerede \"",
   "This barcode appears on more than one pasted row.": "Denne stregkode vises på mere end én indsat række.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Denne stregkode er ikke på den matchede vare endnu - bekræftelse vedhæfter den som en alternativ stregkode.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dette produktnavn vises på mere end én indsat række - kombiner rækkerne eller omdøb én."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dette produktnavn vises på mere end én indsat række - kombiner rækkerne eller omdøb én.",
+  "A pricing row does not name a valid item.": "En prislinje angiver ikke en gyldig vare.",
+  "A pricing row names an item that is not in this shop.": "En prisrække navngiver en vare, der ikke er i denne butik.",
+  "Cannot receive ": "Kan ikke modtage",
+  "Enter a valid non-negative quantity.": "Indtast en gyldig ikke-negativ mængde.",
+  "Item not found in this branch": "Varen er ikke fundet i denne gren",
+  "Not a valid item id": "Ikke et gyldigt vare-id",
+  "Price updated": "Pris opdateret",
+  "Price updates can only be saved for purchase-order lines being received now.": "Prisopdateringer kan kun gemmes for indkøbsordrelinjer, der modtages nu.",
+  "Pricing context unavailable.": "Prissammenhæng er ikke tilgængelig.",
+  "Purchase order not found for this receiving.": "Indkøbsordre blev ikke fundet for denne modtagelse.",
+  "price_updates must be a list of reviewed rows.": "pris_opdateringer skal være en liste over gennemgåede rækker."
 }

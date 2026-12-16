@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Този баркод вече принадлежи на \"",
   "This barcode appears on more than one pasted row.": "Този баркод се появява на повече от един поставен ред.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Този баркод все още не е на съответстващия артикул - потвърждаването го прикачва като алтернативен баркод.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Това име на продукта се появява на повече от един поставен ред - комбинирайте редовете или преименувайте един."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Това име на продукта се появява на повече от един поставен ред - комбинирайте редовете или преименувайте един.",
+  "A pricing row does not name a valid item.": "Ценовият ред не посочва валиден артикул.",
+  "A pricing row names an item that is not in this shop.": "Ценови ред посочва артикул, който не е в този магазин.",
+  "Cannot receive ": "Не може да получи",
+  "Enter a valid non-negative quantity.": "Въведете валидно неотрицателно количество.",
+  "Item not found in this branch": "Артикулът не е намерен в този клон",
+  "Not a valid item id": "Невалиден идентификатор на артикул",
+  "Price updated": "Цената е актуализирана",
+  "Price updates can only be saved for purchase-order lines being received now.": "Актуализациите на цените могат да се запазват само за редове за поръчки за покупка, които се получават сега.",
+  "Pricing context unavailable.": "Ценовият контекст не е наличен.",
+  "Purchase order not found for this receiving.": "Поръчката за покупка не е намерена за това получаване.",
+  "price_updates must be a list of reviewed rows.": "price_updates трябва да бъде списък с прегледани редове."
 }

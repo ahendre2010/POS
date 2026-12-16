@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Овај бар код већ припада \"",
   "This barcode appears on more than one pasted row.": "Овај бар код се појављује на више од једног залепљеног реда.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Овај бар код се још увек не налази на одговарајућој ставци - потврда га прилаже као алтернативни бар код.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ово име производа се појављује на више од једног залепљеног реда - комбинујте редове или преименујте један."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ово име производа се појављује на више од једног залепљеног реда - комбинујте редове или преименујте један.",
+  "A pricing row does not name a valid item.": "Ред са ценама не именује важећу ставку.",
+  "A pricing row names an item that is not in this shop.": "Ред са ценама именује ставку која се не налази у овој продавници.",
+  "Cannot receive ": "Не могу примити",
+  "Enter a valid non-negative quantity.": "Унесите важећу ненегативну количину.",
+  "Item not found in this branch": "Ставка није пронађена у овој грани",
+  "Not a valid item id": "Није важећи ИД ставке",
+  "Price updated": "Цена је ажурирана",
+  "Price updates can only be saved for purchase-order lines being received now.": "Ажурирања цена могу да се сачувају само за редове наруџбине за куповину који се сада примају.",
+  "Pricing context unavailable.": "Контекст цена није доступан.",
+  "Purchase order not found for this receiving.": "Наруџбеница није пронађена за ово примање.",
+  "price_updates must be a list of reviewed rows.": "прице_упдатес мора бити листа прегледаних редова."
 }

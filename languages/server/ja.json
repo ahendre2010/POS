@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "This barcode already belongs to \"",
   "This barcode appears on more than one pasted row.": "このバーコードは、貼り付けられた複数の行に表示されます。",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "このバーコードは一致するアイテムにまだありません。確認すると、代替バーコードとして添付されます。",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "この製品名は貼り付けられた複数の行に表示されます。行を結合するか、行の名前を変更してください。"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "この製品名は貼り付けられた複数の行に表示されます。行を結合するか、行の名前を変更してください。",
+  "A pricing row does not name a valid item.": "価格設定行に有効な商品名が指定されていません。",
+  "A pricing row names an item that is not in this shop.": "価格設定行には、このショップにない商品の名前が付けられています。",
+  "Cannot receive ": "Cannot receive ",
+  "Enter a valid non-negative quantity.": "負ではない有効な数量を入力してください。",
+  "Item not found in this branch": "Item not found in this branch",
+  "Not a valid item id": "Not a valid item id",
+  "Price updated": "Price updated",
+  "Price updates can only be saved for purchase-order lines being received now.": "価格更新は、現在受信中の発注明細行についてのみ保存できます。",
+  "Pricing context unavailable.": "Pricing context unavailable.",
+  "Purchase order not found for this receiving.": "Purchase order not found for this receiving.",
+  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows."
 }

@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Este código de barras já pertence a \"",
   "This barcode appears on more than one pasted row.": "Este código de barras aparece em mais de uma linha colada.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Este código de barras ainda não está no item correspondente. A confirmação anexa-o como um código de barras alternativo.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Este nome de produto aparece em mais de uma linha colada – combine as linhas ou renomeie uma."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Este nome de produto aparece em mais de uma linha colada – combine as linhas ou renomeie uma.",
+  "A pricing row does not name a valid item.": "Uma linha de preço não nomeia um item válido.",
+  "A pricing row names an item that is not in this shop.": "Uma linha de preços nomeia um item que não está nesta loja.",
+  "Cannot receive ": "Não é possível receber",
+  "Enter a valid non-negative quantity.": "Insira uma quantidade válida e não negativa.",
+  "Item not found in this branch": "Item não encontrado neste branch",
+  "Not a valid item id": "Não é um ID de item válido",
+  "Price updated": "Preço atualizado",
+  "Price updates can only be saved for purchase-order lines being received now.": "As atualizações de preços só podem ser salvas para linhas de ordem de compra recebidas agora.",
+  "Pricing context unavailable.": "Contexto de preços indisponível.",
+  "Purchase order not found for this receiving.": "Pedido de compra não encontrado para este recebimento.",
+  "price_updates must be a list of reviewed rows.": "price_updates deve ser uma lista de linhas revisadas."
 }

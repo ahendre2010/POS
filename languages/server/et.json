@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "See vöötkood kuulub juba \"",
   "This barcode appears on more than one pasted row.": "See vöötkood kuvatakse rohkem kui ühel kleebitud real.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "See vöötkood ei ole veel sobitatud üksusel – kinnitamine lisab selle alternatiivse vöötkoodina.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "See tootenimi esineb rohkem kui ühel kleebitud real – ühendage read või nimetage üks ümber."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "See tootenimi esineb rohkem kui ühel kleebitud real – ühendage read või nimetage üks ümber.",
+  "A pricing row does not name a valid item.": "Hinnarida ei nimeta kehtivat üksust.",
+  "A pricing row names an item that is not in this shop.": "Hinnarida nimetab kauba, mida selles poes pole.",
+  "Cannot receive ": "Ei saa vastu võtta",
+  "Enter a valid non-negative quantity.": "Sisestage kehtiv mittenegatiivne kogus.",
+  "Item not found in this branch": "Üksust sellest harust ei leitud",
+  "Not a valid item id": "Ei kehti üksuse ID",
+  "Price updated": "Hind uuendatud",
+  "Price updates can only be saved for purchase-order lines being received now.": "Hinnavärskendusi saab salvestada ainult praegu vastuvõetavate ostu-tellimuste ridade puhul.",
+  "Pricing context unavailable.": "Hinnakujunduse kontekst pole saadaval.",
+  "Purchase order not found for this receiving.": "Selle vastuvõtu jaoks ei leitud ostutellimust.",
+  "price_updates must be a list of reviewed rows.": "Price_updates peab olema üle vaadatud ridade loend."
 }

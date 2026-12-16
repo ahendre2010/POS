@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "این بارکد قبلا متعلق به \"",
   "This barcode appears on more than one pasted row.": "این بارکد در بیش از یک ردیف چسبانده شده ظاهر می شود.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "این بارکد هنوز روی مورد منطبق نیست - تأیید آن را به عنوان بارکد جایگزین پیوست می کند.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "این نام محصول در بیش از یک ردیف چسبانده شده ظاهر می شود - ردیف ها را ترکیب کنید یا نام یکی را تغییر دهید."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "این نام محصول در بیش از یک ردیف چسبانده شده ظاهر می شود - ردیف ها را ترکیب کنید یا نام یکی را تغییر دهید.",
+  "A pricing row does not name a valid item.": "یک ردیف قیمت گذاری یک مورد معتبر را نام نمی برد.",
+  "A pricing row names an item that is not in this shop.": "یک ردیف قیمت گذاری کالایی را نام می برد که در این فروشگاه نیست.",
+  "Cannot receive ": "نمی تواند دریافت کند",
+  "Enter a valid non-negative quantity.": "یک مقدار غیر منفی معتبر وارد کنید.",
+  "Item not found in this branch": "موردی در این شعبه یافت نشد",
+  "Not a valid item id": "Not a valid item id",
+  "Price updated": "Price updated",
+  "Price updates can only be saved for purchase-order lines being received now.": "به‌روزرسانی‌های قیمت فقط برای خطوط سفارش خرید که اکنون دریافت می‌شوند ذخیره می‌شوند.",
+  "Pricing context unavailable.": "Pricing context unavailable.",
+  "Purchase order not found for this receiving.": "Purchase order not found for this receiving.",
+  "price_updates must be a list of reviewed rows.": "price_updates باید لیستی از ردیف های بررسی شده باشد."
 }

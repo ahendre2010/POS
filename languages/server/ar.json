@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "هذا الرمز الشريطي ينتمي بالفعل إلى \"",
   "This barcode appears on more than one pasted row.": "يظهر هذا الباركود على أكثر من صف ملصق.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "هذا الرمز الشريطي ليس موجودًا على العنصر المطابق بعد - مما يؤكد إرفاقه كرمز شريطي بديل.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "يظهر اسم المنتج هذا في أكثر من صف واحد ملصق - قم بدمج الصفوف أو إعادة تسمية أحدها."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "يظهر اسم المنتج هذا في أكثر من صف واحد ملصق - قم بدمج الصفوف أو إعادة تسمية أحدها.",
+  "A pricing row does not name a valid item.": "لا يذكر صف التسعير عنصرًا صالحًا.",
+  "A pricing row names an item that is not in this shop.": "يقوم صف التسعير بتسمية عنصر غير موجود في هذا المتجر.",
+  "Cannot receive ": "لا يمكن الاستلام",
+  "Enter a valid non-negative quantity.": "أدخل كمية صالحة غير سلبية.",
+  "Item not found in this branch": "السلعة غير موجودة في هذا الفرع",
+  "Not a valid item id": "معرف عنصر غير صالح",
+  "Price updated": "تم تحديث السعر",
+  "Price updates can only be saved for purchase-order lines being received now.": "لا يمكن حفظ تحديثات الأسعار إلا لبنود أمر الشراء التي يتم استلامها الآن.",
+  "Pricing context unavailable.": "سياق التسعير غير متاح.",
+  "Purchase order not found for this receiving.": "لم يتم العثور على أمر الشراء لهذا الاستلام.",
+  "price_updates must be a list of reviewed rows.": "يجب أن تكون تحديثات الأسعار عبارة عن قائمة بالصفوف التي تمت مراجعتها."
 }

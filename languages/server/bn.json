@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "This barcode already belongs to \"",
   "This barcode appears on more than one pasted row.": "এই বারকোড একাধিক পেস্ট করা সারিতে প্রদর্শিত হয়।",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "এই বারকোডটি এখনও মিলে যাওয়া আইটেমে নেই - নিশ্চিত করা এটিকে একটি বিকল্প বারকোড হিসাবে সংযুক্ত করে৷",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "এই পণ্যের নামটি একাধিক আটকানো সারিতে প্রদর্শিত হয় - সারিগুলিকে একত্রিত করুন বা একটির নাম পরিবর্তন করুন৷"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "এই পণ্যের নামটি একাধিক আটকানো সারিতে প্রদর্শিত হয় - সারিগুলিকে একত্রিত করুন বা একটির নাম পরিবর্তন করুন৷",
+  "A pricing row does not name a valid item.": "একটি মূল্যের সারি একটি বৈধ আইটেমের নাম দেয় না।",
+  "A pricing row names an item that is not in this shop.": "একটি দামের সারি এমন একটি আইটেমের নাম দেয় যা এই দোকানে নেই।",
+  "Cannot receive ": "Cannot receive ",
+  "Enter a valid non-negative quantity.": "একটি বৈধ নন-নেতিবাচক পরিমাণ লিখুন।",
+  "Item not found in this branch": "Item not found in this branch",
+  "Not a valid item id": "Not a valid item id",
+  "Price updated": "Price updated",
+  "Price updates can only be saved for purchase-order lines being received now.": "মূল্য আপডেট শুধুমাত্র এখন প্রাপ্ত ক্রয়-অর্ডার লাইনের জন্য সংরক্ষণ করা যেতে পারে।",
+  "Pricing context unavailable.": "Pricing context unavailable.",
+  "Purchase order not found for this receiving.": "Purchase order not found for this receiving.",
+  "price_updates must be a list of reviewed rows.": "price_updates must be a list of reviewed rows."
 }

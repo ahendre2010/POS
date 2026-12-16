@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "මෙම තීරු කේතය දැනටමත් අයත් වන්නේ \"",
   "This barcode appears on more than one pasted row.": "මෙම තීරු කේතය අලවන ලද පේළි එකකට වඩා වැඩි ගණනක දිස්වේ.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "මෙම තීරු කේතය තවම ගැළපෙන අයිතමයේ නැත - තහවුරු කිරීමෙන් එය විකල්ප තීරු කේතයක් ලෙස අමුණයි.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "මෙම නිෂ්පාදන නාමය අලවන ලද පේළි එකකට වඩා දිස් වේ - පේළි ඒකාබද්ධ කරන්න හෝ එකක් නැවත නම් කරන්න."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "මෙම නිෂ්පාදන නාමය අලවන ලද පේළි එකකට වඩා දිස් වේ - පේළි ඒකාබද්ධ කරන්න හෝ එකක් නැවත නම් කරන්න.",
+  "A pricing row does not name a valid item.": "මිල නියම කිරීමේ පේළියක් වලංගු අයිතමයක් නම් නොකරයි.",
+  "A pricing row names an item that is not in this shop.": "මිල නියම කිරීමේ පේළියක් මෙම වෙළඳසැලේ නොමැති අයිතමයක් නම් කරයි.",
+  "Cannot receive ": "ලැබිය නොහැක",
+  "Enter a valid non-negative quantity.": "වලංගු සෘණ නොවන ප්‍රමාණයක් ඇතුළත් කරන්න.",
+  "Item not found in this branch": "මෙම ශාඛාවේ අයිතමය හමු නොවේ",
+  "Not a valid item id": "වලංගු අයිතම හැඳුනුම්පතක් නොවේ",
+  "Price updated": "මිල යාවත්කාලීන කර ඇත",
+  "Price updates can only be saved for purchase-order lines being received now.": "මිල යාවත්කාලීන කිරීම් සුරැකිය හැක්කේ දැන් ලැබෙන මිලදී ගැනීමේ-ඇණවුම් රේඛා සඳහා පමණි.",
+  "Pricing context unavailable.": "මිල සන්දර්භය නොමැත.",
+  "Purchase order not found for this receiving.": "මෙම ලැබීම සඳහා මිලදී ගැනීමේ ඇණවුම හමු නොවීය.",
+  "price_updates must be a list of reviewed rows.": "price_updates සමාලෝචනය කළ පේළි ලැයිස්තුවක් විය යුතුය."
 }

@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Msimbopau huu tayari ni wa \"",
   "This barcode appears on more than one pasted row.": "Msimbopau huu unaonekana kwenye zaidi ya safu mlalo moja iliyobandikwa.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Msimbopau huu bado hauko kwenye kipengee kinacholingana - ukithibitisha huiambatisha kama msimbopau mbadala.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Jina la bidhaa hii linaonekana kwenye zaidi ya safu mlalo moja iliyobandikwa - unganisha safu mlalo au ubadilishe jina moja."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Jina la bidhaa hii linaonekana kwenye zaidi ya safu mlalo moja iliyobandikwa - unganisha safu mlalo au ubadilishe jina moja.",
+  "A pricing row does not name a valid item.": "Safu mlalo ya bei haitaji bidhaa halali.",
+  "A pricing row names an item that is not in this shop.": "Safu mlalo ya bei hutaja bidhaa ambayo haipo kwenye duka hili.",
+  "Cannot receive ": "Haiwezi kupokea",
+  "Enter a valid non-negative quantity.": "Weka kiasi halali kisicho hasi.",
+  "Item not found in this branch": "Kipengee hakipatikani katika tawi hili",
+  "Not a valid item id": "Si kitambulisho halali cha kipengee",
+  "Price updated": "Bei imesasishwa",
+  "Price updates can only be saved for purchase-order lines being received now.": "Masasisho ya bei yanaweza tu kuhifadhiwa kwa laini za maagizo ya ununuzi zinazopokelewa sasa.",
+  "Pricing context unavailable.": "Muktadha wa bei haupatikani.",
+  "Purchase order not found for this receiving.": "Agizo la ununuzi halijapatikana kwa upokeaji huu.",
+  "price_updates must be a list of reviewed rows.": "price_updates lazima iwe orodha ya safu mlalo zilizokaguliwa."
 }

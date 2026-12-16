@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "આ બારકોડ પહેલેથી જ \"નો છે",
   "This barcode appears on more than one pasted row.": "આ બારકોડ એક કરતાં વધુ પેસ્ટ કરેલી પંક્તિ પર દેખાય છે.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "આ બારકોડ હજી મેળ ખાતી આઇટમ પર નથી - પુષ્ટિ કરવાથી તેને વૈકલ્પિક બારકોડ તરીકે જોડે છે.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "આ ઉત્પાદન નામ એક કરતાં વધુ પેસ્ટ કરેલી પંક્તિ પર દેખાય છે - પંક્તિઓને જોડો અથવા એકનું નામ બદલો."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "આ ઉત્પાદન નામ એક કરતાં વધુ પેસ્ટ કરેલી પંક્તિ પર દેખાય છે - પંક્તિઓને જોડો અથવા એકનું નામ બદલો.",
+  "A pricing row does not name a valid item.": "કિંમતની પંક્તિ માન્ય આઇટમનું નામ આપતી નથી.",
+  "A pricing row names an item that is not in this shop.": "કિંમતની પંક્તિ એવી આઇટમનું નામ આપે છે જે આ દુકાનમાં નથી.",
+  "Cannot receive ": "પ્રાપ્ત કરી શકતા નથી",
+  "Enter a valid non-negative quantity.": "માન્ય બિન-નકારાત્મક જથ્થો દાખલ કરો.",
+  "Item not found in this branch": "આ બ્રાન્ચમાં વસ્તુ મળી નથી",
+  "Not a valid item id": "માન્ય આઇટમ આઈડી નથી",
+  "Price updated": "કિંમત અપડેટ કરી",
+  "Price updates can only be saved for purchase-order lines being received now.": "કિંમત અપડેટ ફક્ત હવે પ્રાપ્ત થઈ રહેલી ખરીદી-ઓર્ડર લાઇન માટે જ સાચવી શકાય છે.",
+  "Pricing context unavailable.": "કિંમત સંદર્ભ અનુપલબ્ધ.",
+  "Purchase order not found for this receiving.": "આ પ્રાપ્તિ માટે ખરીદ ઓર્ડર મળ્યો નથી.",
+  "price_updates must be a list of reviewed rows.": "કિંમત_અપડેટ્સ સમીક્ષા કરેલ પંક્તિઓની સૂચિ હોવી આવશ્યક છે."
 }

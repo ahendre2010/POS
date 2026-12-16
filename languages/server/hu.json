@@ -1033,5 +1033,16 @@
   "This barcode already belongs to \"": "Ez a vonalkód már a következőhöz tartozik",
   "This barcode appears on more than one pasted row.": "Ez a vonalkód egynél több beillesztett sorban jelenik meg.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ez a vonalkód még nem szerepel az egyező tételen – a megerősítéssel alternatív vonalkódként csatolja.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ez a terméknév egynél több beillesztett sorban jelenik meg – egyesítse a sorokat, vagy nevezzen át egyet."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ez a terméknév egynél több beillesztett sorban jelenik meg – egyesítse a sorokat, vagy nevezzen át egyet.",
+  "A pricing row does not name a valid item.": "Egy árképzési sor nem nevez meg érvényes tételt.",
+  "A pricing row names an item that is not in this shop.": "Az ársor egy olyan terméket nevez meg, amely nincs ebben az üzletben.",
+  "Cannot receive ": "Nem fogadható",
+  "Enter a valid non-negative quantity.": "Adjon meg egy érvényes, nem negatív mennyiséget.",
+  "Item not found in this branch": "Az elem nem található ebben az ágban",
+  "Not a valid item id": "Nem érvényes elemazonosító",
+  "Price updated": "Ár frissítve",
+  "Price updates can only be saved for purchase-order lines being received now.": "Az árfrissítések csak a most beérkező beszerzési-rendelési sorokhoz menthetők.",
+  "Pricing context unavailable.": "Az árképzési kontextus nem érhető el.",
+  "Purchase order not found for this receiving.": "Nem található megrendelés ehhez a fogadáshoz.",
+  "price_updates must be a list of reviewed rows.": "A price_updates paraméternek a felülvizsgált sorok listájának kell lennie."
 }
