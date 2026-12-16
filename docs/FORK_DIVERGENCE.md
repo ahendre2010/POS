@@ -7,7 +7,7 @@ This document is the inventory of upstream files modified by the posnic-customiz
 - Upstream base: posnic release `a59ade053` (the commit `feature/posnic-customization` starts from).
 - Inventory command: `git diff --name-status a59ade053..HEAD`, filtered to status `M`.
 - Files newly added by the fork (services, controllers, route modules, tests, this document and the other fork docs) are not listed because they do not create upstream rebase conflicts.
-- The business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices have landed; later port PRs append their own entries here in the same commit that touches the upstream file.
+- The business-catalog, sku-schemes/internal-identifiers, startup-wizard, purchase-intake, receiving-pricing and bulk-item-add slices have landed; later port PRs append their own entries here in the same commit that touches the upstream file.
 - `frontend/public` is ignored upstream and has zero tracked files on this branch, matching upstream exactly; no hashed build artifact is part of the divergence.
 
 A one-line reason is intentionally terse. It answers "why does the fork need to touch this upstream file?", not the whole design; feature documentation and tests carry the detail.
