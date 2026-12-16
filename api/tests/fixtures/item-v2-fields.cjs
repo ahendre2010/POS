@@ -191,6 +191,9 @@ test('variant family stores independent prices, stock and identity', async () =>
     supplier_id: '',
     category_id: '',
     unit_id: '',
+    // The create funnel refuses a selling price above the MRP; the point of
+    // this row is the variant's independence, so its MRP rises with it.
+    mrp_price: 300 + i * 50,
     selling_price: 200 + i * 50,
     /* The MRP cap is enforced at the write now: a selling price above the MRP
        is refused, so the family honestly prices each variant under its own

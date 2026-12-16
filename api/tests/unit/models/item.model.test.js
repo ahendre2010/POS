@@ -796,8 +796,9 @@ describe('Item.LegacyItemModel › class identity', () => {
     // Includes branch stock locations and catalogue provenance.
     // + identifier_provenance (SKU-001: whether each identifier was generated
     //   by a scheme or supplied by the operator, retained through sync).
-    // + intake_batch_id/intake_row_key (PI: which reviewed intake batch and
-    //   row the item came from, so a repeated import is idempotent).
+    // + intake_batch_id/intake_row_key (which reviewed intake row wrote this
+    //   item, so review can trace it and a re-import reconciles instead of
+    //   duplicating).
     expect(Object.keys(LegacyItemModel.fields)).toHaveLength(91);
     expect(LegacyItemModel.fields).toEqual(
       expect.objectContaining({
