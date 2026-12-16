@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Javasolt",
   "lang_suggestion_is_prefill": "A javaslatok előre kitöltik az eladási árat – addig nem ír semmit, amíg Ön nem menti, az érintetlen sorok pedig megtartják áraikat.",
   "lang_use_this_suggestion": "Használja ezt a javaslatot",
-  "lang_will_be_saved": "Meg lesz mentve"
+  "lang_will_be_saved": "Meg lesz mentve",
+  "lang_bulk_no_category_named": "nincs kategória \"{category}\"",
+  "lang_bulk_no_response": "nincs válasz",
+  "lang_bulk_not_written": "nincs írva",
+  "lang_bulk_unsaved_cleared": "A nem mentett sorok törölve. A már mentett elemek érintetlenek.",
+  "lang_fewer_columns": "Kevesebb oszlop"
 }

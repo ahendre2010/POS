@@ -5811,5 +5811,10 @@
   "lang_suggested_retail": "सुचवले",
   "lang_suggestion_is_prefill": "सूचना विक्रीची किंमत आधी भरतात - जोपर्यंत तुम्ही जतन करत नाही तोपर्यंत काहीही लिहित नाही आणि अस्पर्शित रेषा त्यांच्या किंमती ठेवतात.",
   "lang_use_this_suggestion": "ही सूचना वापरा",
-  "lang_will_be_saved": "जतन होईल"
+  "lang_will_be_saved": "जतन होईल",
+  "lang_bulk_no_category_named": "\"{category}\" श्रेणी नाही",
+  "lang_bulk_no_response": "प्रतिसाद नाही",
+  "lang_bulk_not_written": "लिहिलेले नाही",
+  "lang_bulk_unsaved_cleared": "जतन न केलेल्या पंक्ती साफ केल्या. आधीपासून जतन केलेल्या वस्तू अस्पृश्य आहेत.",
+  "lang_fewer_columns": "कमी स्तंभ"
 }

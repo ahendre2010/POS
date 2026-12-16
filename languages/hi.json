@@ -5889,5 +5889,10 @@
   "lang_suggested_retail": "सुझाव दिया",
   "lang_suggestion_is_prefill": "सुझाव विक्रय मूल्य को पहले से भर देते हैं - जब तक आप बचत नहीं करते तब तक कुछ भी नहीं लिखा जाता है, और अछूती रेखाएँ अपनी कीमतें बनाए रखती हैं।",
   "lang_use_this_suggestion": "इस सुझाव का प्रयोग करें",
-  "lang_will_be_saved": "बच जायेंगे"
+  "lang_will_be_saved": "बच जायेंगे",
+  "lang_bulk_no_category_named": "कोई श्रेणी नहीं \"{category}\"",
+  "lang_bulk_no_response": "कोई जबाव नहीं",
+  "lang_bulk_not_written": "नहीं लिखा",
+  "lang_bulk_unsaved_cleared": "सहेजी न गई पंक्तियाँ साफ़ की गईं. पहले से सहेजे गए आइटम अछूते हैं।",
+  "lang_fewer_columns": "कम कॉलम"
 }

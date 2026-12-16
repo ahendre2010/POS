@@ -5811,5 +5811,10 @@
   "lang_suggested_retail": "સૂચવ્યું",
   "lang_suggestion_is_prefill": "સૂચનો વેચાણ કિંમત પહેલાથી ભરે છે - જ્યાં સુધી તમે સાચવો નહીં ત્યાં સુધી કંઈપણ લખતું નથી, અને અસ્પૃશ્ય રેખાઓ તેમની કિંમતો રાખે છે.",
   "lang_use_this_suggestion": "આ સૂચનનો ઉપયોગ કરો",
-  "lang_will_be_saved": "બચી જશે"
+  "lang_will_be_saved": "બચી જશે",
+  "lang_bulk_no_category_named": "કોઈ શ્રેણી \"{category}\" નથી",
+  "lang_bulk_no_response": "કોઈ જવાબ નથી",
+  "lang_bulk_not_written": "લખાયેલ નથી",
+  "lang_bulk_unsaved_cleared": "ન સાચવેલી પંક્તિઓ સાફ કરી. પહેલેથી સાચવેલી વસ્તુઓ અસ્પૃશ્ય છે.",
+  "lang_fewer_columns": "ઓછી કૉલમ"
 }

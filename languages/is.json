@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Lagt til",
   "lang_suggestion_is_prefill": "Tillögur fylla út söluverðið fyrirfram - ekkert skrifar fyrr en þú sparar og ósnortnar línur halda verði.",
   "lang_use_this_suggestion": "Notaðu þessa tillögu",
-  "lang_will_be_saved": "Verður bjargað"
+  "lang_will_be_saved": "Verður bjargað",
+  "lang_bulk_no_category_named": "enginn flokkur \"{category}\"",
+  "lang_bulk_no_response": "ekkert svar",
+  "lang_bulk_not_written": "ekki skrifað",
+  "lang_bulk_unsaved_cleared": "Óvistaðar línur hreinsaðar. Atriði sem þegar hafa verið vistuð eru ósnert.",
+  "lang_fewer_columns": "Færri dálkar"
 }

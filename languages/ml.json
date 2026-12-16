@@ -5889,5 +5889,10 @@
   "lang_suggested_retail": "നിർദ്ദേശിച്ചു",
   "lang_suggestion_is_prefill": "നിർദ്ദേശങ്ങൾ വിൽക്കുന്ന വിലയിൽ മുൻകൂർ പൂരിപ്പിക്കുന്നു - നിങ്ങൾ സംരക്ഷിക്കുന്നതുവരെ ഒന്നും എഴുതുന്നില്ല, കൂടാതെ തൊട്ടുകൂടാത്ത വരികൾ അവയുടെ വില നിലനിർത്തും.",
   "lang_use_this_suggestion": "ഈ നിർദ്ദേശം ഉപയോഗിക്കുക",
-  "lang_will_be_saved": "രക്ഷിക്കപ്പെടും"
+  "lang_will_be_saved": "രക്ഷിക്കപ്പെടും",
+  "lang_bulk_no_category_named": "\"{category}\" വിഭാഗമില്ല",
+  "lang_bulk_no_response": "പ്രതികരണമില്ല",
+  "lang_bulk_not_written": "എഴുതിയിട്ടില്ല",
+  "lang_bulk_unsaved_cleared": "സംരക്ഷിക്കാത്ത വരികൾ മായ്‌ച്ചു. ഇതിനകം സംരക്ഷിച്ചിട്ടുള്ള ഇനങ്ങൾ സ്പർശിച്ചിട്ടില്ല.",
+  "lang_fewer_columns": "കുറച്ച് നിരകൾ"
 }

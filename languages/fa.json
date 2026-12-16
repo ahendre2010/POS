@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "پیشنهاد شده است",
   "lang_suggestion_is_prefill": "پیشنهادها قیمت فروش را از قبل پر می کنند - تا زمانی که پس انداز نکنید چیزی نمی نویسد و خطوط دست نخورده قیمت خود را حفظ می کنند.",
   "lang_use_this_suggestion": "از این پیشنهاد استفاده کنید",
-  "lang_will_be_saved": "ذخیره خواهد شد"
+  "lang_will_be_saved": "ذخیره خواهد شد",
+  "lang_bulk_no_category_named": "بدون دسته \"{category}\"",
+  "lang_bulk_no_response": "بدون پاسخ",
+  "lang_bulk_not_written": "نوشته نشده است",
+  "lang_bulk_unsaved_cleared": "ردیف های ذخیره نشده پاک شد. مواردی که قبلاً ذخیره شده اند دست نخورده هستند.",
+  "lang_fewer_columns": "ستون های کمتر"
 }

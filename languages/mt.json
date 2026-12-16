@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Issuġġerit",
   "lang_suggestion_is_prefill": "Is-suġġerimenti jimlew minn qabel il-prezz tal-bejgħ - xejn ma jikteb sakemm tiffranka, u linji mhux mittiefsa jżommu l-prezzijiet tagħhom.",
   "lang_use_this_suggestion": "Uża dan is-suġġeriment",
-  "lang_will_be_saved": "Se jiġu salvati"
+  "lang_will_be_saved": "Se jiġu salvati",
+  "lang_bulk_no_category_named": "l-ebda kategorija \"{category}\"",
+  "lang_bulk_no_response": "ebda tweġiba",
+  "lang_bulk_not_written": "mhux bil-miktub",
+  "lang_bulk_unsaved_cleared": "Ringieli mhux salvati mneħħija. L-oġġetti diġà salvati mhumiex mittiefsa.",
+  "lang_fewer_columns": "Inqas kolonni"
 }

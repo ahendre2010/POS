@@ -5811,5 +5811,10 @@
   "lang_suggested_retail": "Предложенный",
   "lang_suggestion_is_prefill": "В предложениях указывается цена продажи — ничего не пишется, пока вы не сохраните, а нетронутые строки сохраняют свои цены.",
   "lang_use_this_suggestion": "Используйте это предложение",
-  "lang_will_be_saved": "Будет сохранен"
+  "lang_will_be_saved": "Будет сохранен",
+  "lang_bulk_no_category_named": "нет категории \"{category}\"",
+  "lang_bulk_no_response": "нет ответа",
+  "lang_bulk_not_written": "не написано",
+  "lang_bulk_unsaved_cleared": "Несохраненные строки удалены. Уже сохраненные элементы остаются нетронутыми.",
+  "lang_fewer_columns": "Меньше столбцов"
 }

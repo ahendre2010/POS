@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Предложено",
   "lang_suggestion_is_prefill": "Предлози унапред попуњавају продајну цену - ништа не пише док не уштедите, а нетакнуте линије задржавају своје цене.",
   "lang_use_this_suggestion": "Користите овај предлог",
-  "lang_will_be_saved": "Биће спасен"
+  "lang_will_be_saved": "Биће спасен",
+  "lang_bulk_no_category_named": "нема категорије \"{category}\"",
+  "lang_bulk_no_response": "нема одговора",
+  "lang_bulk_not_written": "није написано",
+  "lang_bulk_unsaved_cleared": "Несачувани редови су обрисани. Ставке које су већ сачуване су нетакнуте.",
+  "lang_fewer_columns": "Мање колона"
 }

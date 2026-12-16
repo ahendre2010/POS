@@ -5889,5 +5889,10 @@
   "lang_suggested_retail": "යෝජනා කර ඇත",
   "lang_suggestion_is_prefill": "යෝජනා විකුණුම් මිල පෙර පුරවයි - ඔබ ඉතිරි කරන තුරු කිසිවක් ලියන්නේ නැත, සහ ස්පර්ශ නොකළ රේඛා ඒවායේ මිල තබා ගනී.",
   "lang_use_this_suggestion": "මෙම යෝජනාව භාවිතා කරන්න",
-  "lang_will_be_saved": "බේරෙනු ඇත"
+  "lang_will_be_saved": "බේරෙනු ඇත",
+  "lang_bulk_no_category_named": "\"{category}\" කාණ්ඩයක් නැත",
+  "lang_bulk_no_response": "ප්‍රතිචාරයක් නැත",
+  "lang_bulk_not_written": "ලියා නැත",
+  "lang_bulk_unsaved_cleared": "නොසුරකින ලද පේළි හිස් කරන ලදී. දැනටමත් සුරකින ලද අයිතම ස්පර්ශ නොවේ.",
+  "lang_fewer_columns": "තීරු අඩුයි"
 }

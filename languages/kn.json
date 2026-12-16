@@ -5889,5 +5889,10 @@
   "lang_suggested_retail": "ಸೂಚಿಸಲಾಗಿದೆ",
   "lang_suggestion_is_prefill": "ಸಲಹೆಗಳು ಮಾರಾಟದ ಬೆಲೆಯನ್ನು ಪೂರ್ವಭರ್ತಿ ಮಾಡುತ್ತವೆ - ನೀವು ಉಳಿಸುವವರೆಗೆ ಏನೂ ಬರೆಯುವುದಿಲ್ಲ ಮತ್ತು ಮುಟ್ಟದ ಸಾಲುಗಳು ಅವುಗಳ ಬೆಲೆಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತವೆ.",
   "lang_use_this_suggestion": "ಈ ಸಲಹೆಯನ್ನು ಬಳಸಿ",
-  "lang_will_be_saved": "ಉಳಿಸಲಾಗುವುದು"
+  "lang_will_be_saved": "ಉಳಿಸಲಾಗುವುದು",
+  "lang_bulk_no_category_named": "\"{category}\" ವರ್ಗವಿಲ್ಲ",
+  "lang_bulk_no_response": "ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ಇಲ್ಲ",
+  "lang_bulk_not_written": "ಬರೆದಿಲ್ಲ",
+  "lang_bulk_unsaved_cleared": "ಉಳಿಸದ ಸಾಲುಗಳನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ. ಈಗಾಗಲೇ ಉಳಿಸಿದ ಐಟಂಗಳನ್ನು ಮುಟ್ಟಲಾಗುವುದಿಲ್ಲ.",
+  "lang_fewer_columns": "ಕಡಿಮೆ ಕಾಲಮ್‌ಗಳು"
 }

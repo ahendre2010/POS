@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Navrhované",
   "lang_suggestion_is_prefill": "Návrhy predvypĺňajú predajnú cenu – nič sa nepíše, kým neuložíte, a nedotknuté riadky si ponechávajú svoje ceny.",
   "lang_use_this_suggestion": "Použite tento návrh",
-  "lang_will_be_saved": "Bude zachránený"
+  "lang_will_be_saved": "Bude zachránený",
+  "lang_bulk_no_category_named": "žiadna kategória \"{category}\"",
+  "lang_bulk_no_response": "žiadna odozva",
+  "lang_bulk_not_written": "nie je napísané",
+  "lang_bulk_unsaved_cleared": "Neuložené riadky boli vymazané. Už uložené položky sú nedotknuté.",
+  "lang_fewer_columns": "Menej stĺpcov"
 }

@@ -718,9 +718,13 @@
         toggleColumns: function () {
             PosnicPro.bulkitems.extraShown = !PosnicPro.bulkitems.extraShown;
             $('.bulk-extra').toggle(PosnicPro.bulkitems.extraShown);
-            $('#bulk_columns_toggle').html(PosnicPro.bulkitems.extraShown
-                ? '<i class="feather icon-columns mr-2"></i>Fewer columns'
-                : '<i class="feather icon-columns mr-2"></i>More columns');
+            var columnsLabel = PosnicPro.bulkitems.extraShown
+                ? PosnicPro.i18n.t('lang_fewer_columns', 'Fewer columns')
+                : PosnicPro.i18n.t('lang_more_columns', 'More columns');
+            $('#bulk_columns_toggle').empty().append(
+                $('<i class="feather icon-columns mr-2"></i>'),
+                document.createTextNode(columnsLabel)
+            );
         },
 
         showDataTablePage: function () {
@@ -1080,7 +1084,9 @@
                 }
                 PosnicPro.bulkitems.finishFlight();
                 entries.forEach(function (e) {
-                    e.$tr.find('.bulk-status').text('not written').css('color', '#721c24');
+                    e.$tr.find('.bulk-status')
+                        .text(PosnicPro.i18n.t('lang_bulk_not_written', 'not written'))
+                        .css('color', '#721c24');
                 });
                 /*
                  * The batch id is kept: if the server did write some of this
@@ -1091,7 +1097,7 @@
                 PosnicPro.bulkitems.status('error',
                     PosnicPro.i18n.t('lang_bulk_save_no_response',
                         'No answer from the server - nothing in the grid has changed. Try again; a retry cannot double-enter these rows.')
-                        + ' (' + (xhr.status || 'no response') + ')');
+                        + ' (' + (xhr.status || PosnicPro.i18n.t('lang_bulk_no_response', 'no response')) + ')');
             });
         },
 
@@ -1249,7 +1255,9 @@
                 var r = byKey[e.key];
                 if (!r) {
                     // A row the review does not mention was not written.
-                    e.$tr.find('.bulk-status').text('not written').css('color', '#721c24');
+                    e.$tr.find('.bulk-status')
+                        .text(PosnicPro.i18n.t('lang_bulk_not_written', 'not written'))
+                        .css('color', '#721c24');
                     rejected++;
                     return;
                 }
@@ -1323,15 +1331,19 @@
                 return;
             }
 
-            // A definite answer - all written, or validation rejected before
-            // any write - means the next grid is a new batch, not a retry.
-            // Generation consent is per batch, so the boxes reset with it -
-            // to the policy default, ticked again for the fresh batch.
-            PosnicPro.bulkitems.batchId = null;
-            $('#bulk_gen_barcode,#bulk_gen_sku').removeData('genManual');
-            PosnicPro.bulkitems.applyGenerationSetting();
-
             if (!rejected) {
+                /*
+                 * Only a completed batch is definite. Row-level rejection -
+                 * even validation that rejected everything before the first
+                 * write - keeps the batch identity so the corrected save is a
+                 * retry of the same logical batch, exactly as the contract
+                 * promises. Generation consent is per batch too, so it resets
+                 * only when that batch completes.
+                 */
+                PosnicPro.bulkitems.batchId = null;
+                $('#bulk_gen_barcode,#bulk_gen_sku').removeData('genManual');
+                PosnicPro.bulkitems.applyGenerationSetting();
+
                 var msg = existing
                     ? fill(PosnicPro.i18n.t('lang_bulk_created_existing_count',
                         '{created} created; {existing} already on file.'), { created: created, existing: existing })
@@ -1380,13 +1392,18 @@
                     return;
                 }
                 var e = entries[i];
-                e.$tr.find('.bulk-status').text('saving...').css('color', '#6c757d');
+                e.$tr.find('.bulk-status')
+                    .text(PosnicPro.i18n.t('lang_saving', 'Saving ...'))
+                    .css('color', '#6c757d');
 
                 var category = resolveCategory(e.fields.category);
                 if (category.unknown) {
                     failed++;
                     e.$tr.find('.bulk-status')
-                        .text('no category "' + e.fields.category + '"')
+                        .text(fill(
+                            PosnicPro.i18n.t('lang_bulk_no_category_named', 'no category "{category}"'),
+                            { category: e.fields.category }
+                        ))
                         .css('color', '#856404');
                     next(i + 1);
                     return;
@@ -1425,11 +1442,12 @@
         /*
          * One batch id per logical batch.
          *
-         * The id rotates after a definite answer (everything written, or
-         * validation rejected before any write) and survives a lost
-         * connection or a partial failure, because in both of those the
-         * server may already hold some of these rows under this id and only
-         * the same id protects the retry from writing them again.
+         * The id rotates only after everything in the batch is written (or
+         * the operator explicitly clears the grid). It survives a lost
+         * connection, a partial failure and row-level rejection: the server
+         * may already hold some of these rows under this id, and even when
+         * validation stopped before the first write the corrected save is
+         * still the same logical batch rather than a fresh review.
          */
         batchId: null,
         ensureBatchId: function () {
@@ -1493,7 +1511,8 @@
             PosnicPro.bulkitems.batchId = null;
             $('#bulk_gen_barcode,#bulk_gen_sku').removeData('genManual');
             PosnicPro.bulkitems.applyGenerationSetting();
-            PosnicPro.bulkitems.status('info', 'Unsaved rows cleared. Items already saved are untouched.');
+            PosnicPro.bulkitems.status('info',
+                PosnicPro.i18n.t('lang_bulk_unsaved_cleared', 'Unsaved rows cleared. Items already saved are untouched.'));
         }
     };
 

@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Foreslått",
   "lang_suggestion_is_prefill": "Forslag forhåndsfyller salgsprisen - ingenting skriver før du sparer, og urørte linjer beholder prisene.",
   "lang_use_this_suggestion": "Bruk dette forslaget",
-  "lang_will_be_saved": "Vil bli reddet"
+  "lang_will_be_saved": "Vil bli reddet",
+  "lang_bulk_no_category_named": "ingen kategori \"{category}\"",
+  "lang_bulk_no_response": "ingen respons",
+  "lang_bulk_not_written": "ikke skrevet",
+  "lang_bulk_unsaved_cleared": "Ulagrede rader fjernet. Elementer som allerede er lagret er urørt.",
+  "lang_fewer_columns": "Færre kolonner"
 }

@@ -5811,5 +5811,10 @@
   "lang_suggested_retail": "提案された",
   "lang_suggestion_is_prefill": "提案は販売価格を事前に入力します。保存するまで何も書き込まれず、変更されていない行は価格を維持します。",
   "lang_use_this_suggestion": "この提案を使用してください",
-  "lang_will_be_saved": "救われます"
+  "lang_will_be_saved": "救われます",
+  "lang_bulk_no_category_named": "カテゴリなし \"{category}\"",
+  "lang_bulk_no_response": "応答なし",
+  "lang_bulk_not_written": "書かれていない",
+  "lang_bulk_unsaved_cleared": "保存されていない行はクリアされました。すでに保存されている項目はそのまま残ります。",
+  "lang_fewer_columns": "列が少なくなる"
 }

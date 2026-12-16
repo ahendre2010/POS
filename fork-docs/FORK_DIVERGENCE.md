@@ -7,7 +7,7 @@ This document is the inventory of upstream files modified by the posnic-customiz
 - Upstream base: posnic release `a59ade053` (the commit `feature/posnic-customization` starts from).
 - Inventory command: `git diff --name-status a59ade053..HEAD`, filtered to status `M`.
 - Files newly added by the fork (services, controllers, route modules, tests, this document and the other fork docs) are not listed because they do not create upstream rebase conflicts.
-- The business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices have landed; append each entry in the same commit that touches the upstream file.
+- The business-catalog, sku-schemes/internal-identifiers, startup-wizard, purchase-intake, receiving-pricing and bulk-item-add slices have landed; later port PRs append their own entries here in the same commit that touches the upstream file.
 - `frontend/public` is ignored upstream and has zero tracked files on this branch, matching upstream exactly; no hashed build artifact is part of the divergence.
 
 A one-line reason is intentionally terse. It answers "why does the fork need to touch this upstream file?", not the whole design; feature documentation and tests carry the detail.
@@ -104,6 +104,20 @@ Reviewed price decisions while receiving stock: explicit dirty-row consent, shar
 - `frontend/pages_css_js_map.json` — Ship the shared `api/src/helpers/margin-pricing.js` verbatim in the receiving browser bundle (already registered by the purchase-intake slice and verified here).
 - `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys.
 - `languages/server/_english.json` — Regenerate the server message catalog with `node tests/tools/i18n-server-text.js --write` after the new validation/write messages.
+
+## Bulk item intake grid and internal identifiers
+
+Spreadsheet-like catalog-only item creation: the reviewed batch endpoint, internal identifier policy, generation consent, retry-safe batch identity and the legacy row-at-a-time fallback. Specification: [specs/bulk-item-add.md](specs/bulk-item-add.md) (`BA-###`). Most of this surface (the grid, the shared engine, the batch service and the consent stack) already reached this branch inside the purchase-intake slice because the fork couples them; this slice wires what was still missing and documents the module.
+
+- `api/src/routes/sku-schemes.routes.js` — Already carries `GET`/`PUT /internalIdentifierSettings` in this port: the sku-schemes slice placed every fixed `/items` path in this small router, mounted at `/items` immediately before the legacy item router so the parameterised `/:id` route can never claim them. The fork instead registers the pair inside the hot upstream `items.routes.js`; the port placement is deliberate and pinned by `api/tests/item-intake-route.cjs`. Verified in this slice, not re-ported.
+- `api/src/services/internal-identifier-settings.js` — Resolve the fork's open permission question: writes check `branch.write` rather than the nonstandard `setting.write` key, so delegated matrix-only administrators can manage the policy (`BA-008`).
+- `api/src/services/item-intake-batches.js` — Pass `suppressCreateIdentifierPolicy` for batch rows: in this port the ordinary item-create path generates consented identifiers (sku-schemes slice), and a reviewed batch is its own generation authority, so the create-time policy must not second-guess an opted-out row.
+- `api/tests/item-intake-batches.integration.cjs` — Encode the port semantics where they diverge from the fork's: scheme-rendered batch SKUs (zero-padded sequence, never the bare numeric fallback when a scheme can render) and honest `operator` provenance on ordinary creates rather than absent provenance.
+- `tests/bulk-item-intake.test.js` — Port the grid contract test (the one bulk-add artifact still missing after the earlier slices), updating its file-header references to this branch's specification and server test and correcting the validation-rejection batch-identity expectation to the documented contract: batch payloads, consent defaults, mirror behavior, failure retention, legacy fallback, brand/size datalist merging, price carry-forward and paste suppression (`BA-001`..`BA-011`).
+- `frontend/static/script/js/modules/js/quick_items.js` — `BA-006` port correction: row-level validation rejection retains the batch id until the batch completes or is explicitly cleared, matching the specification. The fork rotated the id after an all-rejected validation answer even though nothing needed resume protection; retention is still safe there and is required for mixed row-level rejection.
+- `frontend/modules/quick_items.html` and `frontend/static/script/js/modules/js/intake_type_engine.js` — Already byte-identical to the fork's round-7 state via the purchase-intake slice; verified in this slice rather than re-ported. No upstream duplication exists to prefer: upstream has no intake batch endpoint, no intake type engine and no internal identifier policy, so the fork's layer is the whole feature on top of the newer upstream quick-item grid.
+- `frontend/static/script/js/core/command-palette.js` — Mark `#/bulkitems` as a create surface even though its route does not end in `/new`, so operator wording such as “bulk add items” reaches the existing grid without submitting it and restricted users do not see the action.
+- `languages/_english.json`, shipped frontend language packs and `api/src/catalogs/wording-core.json` — Add the remaining dynamic bulk-grid wording keys (`Fewer columns`, row-not-written, named missing category, no response, and unsaved-rows-cleared) and fill every shipped pack; mechanical catalog output regenerated with `node scripts/build-wording-catalog.js`.
 
 ## Commit-hygiene rules going forward
 

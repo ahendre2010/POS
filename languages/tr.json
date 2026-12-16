@@ -5811,5 +5811,10 @@
   "lang_suggested_retail": "Önerilen",
   "lang_suggestion_is_prefill": "Öneriler satış fiyatını önceden doldurur; siz tasarruf edene kadar hiçbir şey yazılmaz ve dokunulmamış satırlar fiyatları korur.",
   "lang_use_this_suggestion": "Bu öneriyi kullan",
-  "lang_will_be_saved": "Kurtarılacak"
+  "lang_will_be_saved": "Kurtarılacak",
+  "lang_bulk_no_category_named": "\"{category}\" kategorisi yok",
+  "lang_bulk_no_response": "yanıt yok",
+  "lang_bulk_not_written": "yazılı değil",
+  "lang_bulk_unsaved_cleared": "Kaydedilmemiş satırlar temizlendi. Zaten kaydedilmiş öğelere dokunulmaz.",
+  "lang_fewer_columns": "Daha az sütun"
 }

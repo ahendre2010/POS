@@ -5811,5 +5811,10 @@
   "lang_suggested_retail": "建议",
   "lang_suggestion_is_prefill": "建议预先填写售价 - 在您保存之前不会写入任何内容，并且未触及的行会保留其价格。",
   "lang_use_this_suggestion": "使用这个建议",
-  "lang_will_be_saved": "将会被拯救"
+  "lang_will_be_saved": "将会被拯救",
+  "lang_bulk_no_category_named": "没有类别“{category}”",
+  "lang_bulk_no_response": "没有回应",
+  "lang_bulk_not_written": "没写",
+  "lang_bulk_unsaved_cleared": "未保存的行被清除。已保存的项目保持不变。",
+  "lang_fewer_columns": "更少的列"
 }

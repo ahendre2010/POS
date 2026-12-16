@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Ehdotettu",
   "lang_suggestion_is_prefill": "Ehdotukset täyttävät myyntihinnan - mikään ei kirjoita ennen kuin tallennat, ja koskemattomat rivit pitävät hintansa.",
   "lang_use_this_suggestion": "Käytä tätä ehdotusta",
-  "lang_will_be_saved": "Pelastetaan"
+  "lang_will_be_saved": "Pelastetaan",
+  "lang_bulk_no_category_named": "ei luokkaa \"{category}\"",
+  "lang_bulk_no_response": "ei vastausta",
+  "lang_bulk_not_written": "ei kirjoitettu",
+  "lang_bulk_unsaved_cleared": "Tallentamattomat rivit tyhjennettiin. Jo tallennetut kohteet ovat koskemattomia.",
+  "lang_fewer_columns": "Vähemmän sarakkeita"
 }

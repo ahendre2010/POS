@@ -144,7 +144,10 @@ test('identifier settings normalize and persist on the synchronized branch docum
   const req = {
     db,
     tenantContext: { branchId: ctx.branchId, licenseId: ctx.licenseId },
-    user: { usertype: 'admin', access: { setting: { read: true, write: true } } },
+    user: {
+      usertype: 'staff',
+      access: { item: { read: true }, branch: { read: true, write: true } },
+    },
     body: { enabled: true, generate_barcode: true, generate_sku: false },
   };
   const saved = await identifierSettings.save(req);
@@ -163,7 +166,7 @@ test('identifier settings normalize and persist on the synchronized branch docum
   await expect(
     identifierSettings.save({
       ...req,
-      user: { usertype: 'cashier', access: { setting: { read: true, write: false } } },
+      user: { usertype: 'cashier', access: { item: { read: true }, branch: { read: true, write: false } } },
     })
   ).rejects.toThrow('An administrator must choose the item identifier settings.');
 });
@@ -263,6 +266,8 @@ test('a simple name and price row can save without references or identifiers', a
   expect(item.category_id).toBe('');
   expect(item.supplier_id).toBe('');
   expect(item.barcode_id).toBe('');
+  expect(Number(item.company_price)).toBe(0);
+  expect(Number(item.mrp_price)).toBe(28);
   expect(item.identifier_provenance).toEqual({ sku: 'generated-internal', barcode: null });
 });
 

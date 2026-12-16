@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Sugerowane",
   "lang_suggestion_is_prefill": "Sugestie uzupełniają cenę sprzedaży - nic nie jest zapisywane, dopóki nie zapiszesz, a nietknięte linie zachowują swoje ceny.",
   "lang_use_this_suggestion": "Skorzystaj z tej sugestii",
-  "lang_will_be_saved": "Zostanie uratowany"
+  "lang_will_be_saved": "Zostanie uratowany",
+  "lang_bulk_no_category_named": "brak kategorii \"{category}\"",
+  "lang_bulk_no_response": "brak odpowiedzi",
+  "lang_bulk_not_written": "nie napisane",
+  "lang_bulk_unsaved_cleared": "Niezapisane wiersze zostały usunięte. Elementy już zapisane pozostają nietknięte.",
+  "lang_fewer_columns": "Mniej kolumn"
 }

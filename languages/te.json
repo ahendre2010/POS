@@ -5889,5 +5889,10 @@
   "lang_suggested_retail": "సూచించారు",
   "lang_suggestion_is_prefill": "సూచనలు అమ్మకపు ధరను ముందే నింపుతాయి - మీరు సేవ్ చేసే వరకు ఏమీ వ్రాయబడదు మరియు తాకబడని పంక్తులు వాటి ధరలను ఉంచుతాయి.",
   "lang_use_this_suggestion": "ఈ సూచనను ఉపయోగించండి",
-  "lang_will_be_saved": "రక్షింపబడతారు"
+  "lang_will_be_saved": "రక్షింపబడతారు",
+  "lang_bulk_no_category_named": "\"{category}\" వర్గం లేదు",
+  "lang_bulk_no_response": "స్పందన లేదు",
+  "lang_bulk_not_written": "వ్రాయబడలేదు",
+  "lang_bulk_unsaved_cleared": "సేవ్ చేయని అడ్డు వరుసలు క్లియర్ చేయబడ్డాయి. ఇప్పటికే సేవ్ చేయబడిన అంశాలు తాకబడవు.",
+  "lang_fewer_columns": "తక్కువ నిలువు వరుసలు"
 }

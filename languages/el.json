@@ -5808,5 +5808,10 @@
   "lang_suggested_retail": "Προτεινόμενα",
   "lang_suggestion_is_prefill": "Οι προτάσεις συμπληρώνουν εκ των προτέρων την τιμή πώλησης - τίποτα δεν γράφει μέχρι να αποθηκεύσετε και οι ανέγγιχτες γραμμές διατηρούν τις τιμές τους.",
   "lang_use_this_suggestion": "Χρησιμοποιήστε αυτήν την πρόταση",
-  "lang_will_be_saved": "Θα σωθεί"
+  "lang_will_be_saved": "Θα σωθεί",
+  "lang_bulk_no_category_named": "καμία κατηγορία \"{category}\"",
+  "lang_bulk_no_response": "καμία απάντηση",
+  "lang_bulk_not_written": "δεν γράφτηκε",
+  "lang_bulk_unsaved_cleared": "Οι μη αποθηκευμένες σειρές διαγράφηκαν. Τα στοιχεία που έχουν ήδη αποθηκευτεί είναι ανέγγιχτα.",
+  "lang_fewer_columns": "Λιγότερες στήλες"
 }

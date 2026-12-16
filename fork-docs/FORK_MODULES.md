@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices; append each module's section in the same commit that lands it.
+Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard, purchase-intake, receiving-pricing and bulk-item-add slices; later port PRs append their own sections in the same format.
 
 ## How to read the grades
 
@@ -170,3 +170,31 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Legacy items with missing/empty `branch_access` bypass the service's branch availability check; the item repository write itself is license-scoped but not branch-scoped (`RP-006` remains `implemented`, not `verified`).
   - The browser can issue one item lookup per receiving line plus a family lookup for variants; large receipts need batching.
   - Blank MRP is deliberately never written, so the panel cannot clear an existing MRP.
+  - The HSN/GST threshold warning half of `RP-008` is deferred in this port because the HSN directory and rate-suggestion endpoint are explicitly outside this slice; no HSN code is carried here.
+
+## 6. Bulk item intake grid and internal identifiers
+
+- **Architecture grade: C** - `item-intake-batches.js` is a recognizable batch boundary with validation-before-write and row identity, but still reaches into `BaseModel`, repositories and the global write lock; `quick_items.js` remains a large legacy DOM/state module carrying quick-add, bulk paste, references, generation and fallback modes together.
+- **Purpose:** turn spreadsheet-like rows into catalog items with duplicate checks, optional generated barcodes/SKUs, stable retry identity and no opening-stock write.
+- **Files owned:**
+  - specification: [specs/bulk-item-add.md](specs/bulk-item-add.md) (`BA-###`)
+  - `api/src/services/item-intake-batches.js` (shared with purchase intake, which commits through the same batch boundary)
+  - `api/src/services/internal-identifiers.js`
+  - `api/src/services/internal-identifier-settings.js`
+  - `frontend/static/script/js/core/identifier-settings.js` (browser consent cache for the generation checkboxes)
+  - fork parts of `frontend/static/script/js/modules/js/quick_items.js`, `frontend/modules/quick_items.html`, `frontend/static/script/js/modules/js/intake_type_engine.js`, `api/src/controllers/items.controller.js`, `api/src/routes/items.routes.js`, `api/src/repositories/item.repository.js`, `api/src/models/item.model.js`
+- **Data written and sync classification:**
+  - `items` (`existing branch lane`): new catalog rows plus `intake_batch_id`, `intake_row_key`, `identifier_provenance`, and optional scanned/operator/generated barcode or SKU fields.
+  - `branches` (`existing global lane`): `inventory_internal_identifiers` object.
+  - No quantity is written by the reviewed bulk grid, and no new sync lane is introduced; the existing lanes above were verified rather than duplicated.
+- **Settings introduced:** Inventory Settings -> Internal identifiers: `enabled`, `generate_barcode`, `generate_sku`. Defaults are off and writes are presence-gated so partial settings saves do not erase them.
+- **Permissions and routes:** `POST /api/items/intake-batches` requires item write. `GET /api/items/internalIdentifierSettings` requires item read; `PUT` requires `branch.write`. The fork checked the nonstandard `setting.write` key and documented the misalignment as an open question; this port resolves it to `branch.write`, matching SKU schemes and catalog seeding, so matrix-only delegated administrators can save the policy. The policy endpoints live in `api/src/routes/sku-schemes.routes.js` (mounted at `/items` before the legacy item router), not the hot upstream items router. `#/bulkitems` is registered in universal search as Bulk add items.
+- **External dependencies:** MongoDB object IDs/random digits server-side; no runtime package added. The frontend uses jQuery plus browser local storage through `PosnicPro.local`.
+- **Upstream files touched:** item controller/routes/model/repository, settings page/script, quick items page/script, command palette, item barcode utility, translation catalogs.
+- **Test coverage pointers:** `tests/bulk-item-intake.test.js`, `tests/quick-items.test.js`, `tests/intake-ux-integration.test.js`, `tests/generation-chain.test.js`, `tests/universal-search.test.js`, `api/tests/item-intake-batches.integration.cjs`, `api/tests/item-intake-route.cjs`.
+- **Known limitations / maintenance notes:**
+  - Most of this surface arrived inside the purchase-intake and sku-schemes slices because the fork couples the bulk grid to the shared intake engine and the policy endpoints to the fixed-path SKU router; this slice added the grid contract test and the specification and verified the rest end to end. Keep grid/engine changes aligned with purchase intake - one engine, two doors.
+  - Port divergences from the fork are deliberate and encoded in the batch contract tests: batch SKUs are scheme-rendered first (the `9`-prefixed random range is fallback-only), the batch suppresses the create-time identifier policy for its own rows (`suppressCreateIdentifierPolicy`), ordinary creates record honest `operator` provenance, and row-level validation rejection retains the browser batch id as `BA-006` documents.
+  - Legacy fallback row-at-a-time behavior is only for servers without the batch endpoint; it cannot provide batch idempotency and must stay visibly a fallback.
+  - In-grid duplicate detection is a UX precheck, not the authority; server validation must remain the authority.
+  - Internal identifiers are random non-sequential values in reserved leading-digit ranges. They are not a continuous sequence and must not be exposed as one.

@@ -5811,5 +5811,10 @@
   "lang_suggested_retail": "제안",
   "lang_suggestion_is_prefill": "제안은 판매 가격을 미리 입력합니다. 저장하기 전까지는 아무 것도 기록되지 않으며, 손대지 않은 라인은 가격을 유지합니다.",
   "lang_use_this_suggestion": "이 제안을 사용하세요",
-  "lang_will_be_saved": "저장됩니다"
+  "lang_will_be_saved": "저장됩니다",
+  "lang_bulk_no_category_named": "카테고리 없음 \"{category}\"",
+  "lang_bulk_no_response": "응답 없음",
+  "lang_bulk_not_written": "쓰지 않은",
+  "lang_bulk_unsaved_cleared": "저장되지 않은 행이 지워졌습니다. 이미 저장된 항목은 그대로 유지됩니다.",
+  "lang_fewer_columns": "열 수가 적음"
 }
