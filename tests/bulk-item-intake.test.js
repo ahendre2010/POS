@@ -235,6 +235,36 @@ test('a server rejection writes nothing and lands field-level errors on the righ
   assert.match($('#bulk_status').text(), /[Nn]othing was written/);
 });
 
+test('authoritative generated identifiers returned by the server are visible in the locked row', () => {
+  const { $, PosnicPro } = boot({
+    batchHandler: (body, ok) => ok({
+      batch_id: body.batch_id,
+      status: 'created',
+      rows: body.rows.map((r) => ({
+        row_key: r.row_key,
+        status: 'created',
+        item_id: 'id-' + r.row_key,
+        itemid: 'BRA-0001',
+        barcode_id: '21234567',
+        errors: [],
+        warnings: [],
+      })),
+    }),
+  });
+  showGrid(PosnicPro);
+  fillRow($, 0, { name: 'Generated identifiers', selling_price: '10' });
+
+  PosnicPro.bulkitems.saveAll();
+
+  const row = $('#bulk_rows tr').eq(0);
+  assert.strictEqual(row.find('[data-col="sku"]').val(), 'BRA-0001');
+  assert.strictEqual(row.find('[data-col="barcode"]').val(), '21234567');
+  assert.strictEqual(row.find('[data-col="sku"]').prop('readonly'), true);
+  assert.strictEqual(row.find('[data-col="barcode"]').prop('readonly'), true);
+  assert.match(row.find('.bulk-status').text(), /SKU BRA-0001/);
+  assert.match(row.find('.bulk-status').text(), /barcode 21234567/);
+});
+
 test('created rows lock with their status cleared; existing rows say so', () => {
   const { $, PosnicPro } = boot({
     batchHandler: (body, ok) => ok({
@@ -308,7 +338,7 @@ test('a completed batch rotates the id so the next grid is a new batch', () => {
   assert.strictEqual(batches[1].rows.length, 1, 'already-saved rows are not posted again');
 });
 
-test('a validation rejection also rotates the id - nothing was written, nothing to resume', () => {
+test('a validation rejection keeps the batch id so the corrected save is the same logical batch', () => {
   let calls = 0;
   const { $, PosnicPro, batches } = boot({
     batchHandler: (body, ok, fail) => {
@@ -340,6 +370,8 @@ test('a validation rejection also rotates the id - nothing was written, nothing 
   PosnicPro.bulkitems.saveAll();
 
   assert.strictEqual(batches.length, 2);
+  assert.strictEqual(batches[1].batch_id, batches[0].batch_id,
+    'row-level rejection remains the same logical batch until it completes or is explicitly cleared');
   assert.strictEqual(batches[1].rows[0].unit, 'piece', 'the corrected row is what the retry carries');
 });
 

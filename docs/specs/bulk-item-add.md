@@ -20,7 +20,7 @@ The upstream quick-item grid could add rows one at a time, but it did not know t
 
 This surface is **catalog onboarding only**: it creates items with `available_quantity: 0` and no stock log. It never creates purchase orders, receivings, or opening stock.
 
-Port note: most of this surface reached this branch inside the earlier slices because the fork couples the bulk grid to the shared intake engine (`quick_items.js`, `quick_items.html` and `intake_type_engine.js` are byte-identical to the fork's round-7 state, and the policy endpoints landed with the sku-schemes slice). This slice adds what was still missing — the grid contract test `tests/bulk-item-intake.test.js` and this documentation — and verifies the rest end to end. Where this port deliberately diverges from the fork the text says so explicitly.
+Port note: most of this surface reached this branch inside the earlier slices because the fork couples the bulk grid to the shared intake engine (`quick_items.html` and `intake_type_engine.js` are byte-identical to the fork's round-7 state, `quick_items.js` matches that state apart from the explicit `BA-006` correction below, and the policy endpoints landed with the sku-schemes slice). This slice adds what was still missing — the grid contract test `tests/bulk-item-intake.test.js` and this documentation — and verifies the rest end to end. Where this port deliberately diverges from the fork the text says so explicitly.
 
 ## 2. Requirements
 
@@ -96,6 +96,7 @@ Port note: most of this surface reached this branch inside the earlier slices be
 - **Acceptance criteria:**
   - Browser retains `batch_id` across connection loss, partial failure, and row-level rejection, rotating only after definite completion or explicit clear.
   - Returned row outcomes lock saved rows as read-only while keeping rejected rows editable with pinned field errors.
+- **Port correction:** row-level validation rejection also retains `batch_id` until the batch completes or is explicitly cleared. The fork rotated the id after an all-rejected validation answer; that contradicted this acceptance criterion and made the corrected save look like a new logical batch.
 - **Verification:** `api/tests/item-intake-batches.integration.cjs`, `tests/bulk-item-intake.test.js`
 
 ### `BA-007`: Transparent legacy row-at-a-time fallback for older servers
