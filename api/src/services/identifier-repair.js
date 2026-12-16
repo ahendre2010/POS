@@ -56,7 +56,9 @@ async function loadItems(db, context, ids) {
 
 function normalizeIds(input) {
   if (!Array.isArray(input)) return [];
-  return [...new Set(input.map(objectId).filter(Boolean).map(String))].slice(0, MAX_ITEMS + 1).map((id) => new ObjectId(id));
+  return [...new Set(input.map(objectId).filter(Boolean).map(String))]
+    .slice(0, MAX_ITEMS + 1)
+    .map((id) => new ObjectId(id));
 }
 
 /*
@@ -76,7 +78,11 @@ async function generateMissingBarcodes(db, context, rawIds) {
   await itemBarcodes.withWriteLock(context, async () => {
     for (const item of items) {
       if (itemBarcodes.codes(item).length) {
-        results.push({ item_id: String(item._id), barcode: item.barcode_id || itemBarcodes.codes(item)[0], status: 'unchanged' });
+        results.push({
+          item_id: String(item._id),
+          barcode: item.barcode_id || itemBarcodes.codes(item)[0],
+          status: 'unchanged',
+        });
         continue;
       }
       const part = await internalIdentifiers.generateValues({
@@ -92,7 +98,9 @@ async function generateMissingBarcodes(db, context, rawIds) {
           item_id: String(item._id),
           barcode: '',
           status: 'failed',
-          message: (part.errors[String(item._id)] && part.errors[String(item._id)].message) || 'Generation failed.',
+          message:
+            (part.errors[String(item._id)] && part.errors[String(item._id)].message) ||
+            'Generation failed.',
         });
         continue;
       }
@@ -105,7 +113,13 @@ async function generateMissingBarcodes(db, context, rawIds) {
   });
   const found = new Set(items.map((item) => String(item._id)));
   for (const id of ids) {
-    if (!found.has(String(id))) results.push({ item_id: String(id), barcode: '', status: 'failed', message: 'That item was not found in this branch.' });
+    if (!found.has(String(id)))
+      results.push({
+        item_id: String(id),
+        barcode: '',
+        status: 'failed',
+        message: 'That item was not found in this branch.',
+      });
   }
   return { results };
 }
@@ -130,15 +144,21 @@ async function generateMissingBarcodes(db, context, rawIds) {
  * size stay untouchable because their tokens are not reliably separable.
  */
 function inferTypeFromName(name, typeRows) {
-  const text = String(name || '').trim().toLowerCase();
+  const text = String(name || '')
+    .trim()
+    .toLowerCase();
   if (!text) return null;
   let best = null;
   for (const type of typeRows || []) {
-    const typeName = String((type && type.name) || '').trim().toLowerCase();
+    const typeName = String((type && type.name) || '')
+      .trim()
+      .toLowerCase();
     if (!typeName) continue;
     const boundary = text.charAt(typeName.length);
-    if ((text === typeName || (text.startsWith(typeName) && /[\s\-/]/.test(boundary))) &&
-        (!best || typeName.length > String(best.name).trim().length)) {
+    if (
+      (text === typeName || (text.startsWith(typeName) && /[\s\-/]/.test(boundary))) &&
+      (!best || typeName.length > String(best.name).trim().length)
+    ) {
       best = type;
     }
   }
@@ -204,7 +224,12 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
         });
         update.itemid = rendered.sku;
       } catch (error) {
-        results.push({ item_id: String(item._id), name: item.name || '', status: 'failed', message: error.message });
+        results.push({
+          item_id: String(item._id),
+          name: item.name || '',
+          status: 'failed',
+          message: error.message,
+        });
         continue;
       }
       if (!itemBarcodes.codes(item).length) {
@@ -232,4 +257,10 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
   return { confirmed: true, eligible: eligible.length, results };
 }
 
-module.exports = { generateMissingBarcodes, relabelLegacySkus, isLegacyIntegerSku, inferTypeFromName, MAX_ITEMS };
+module.exports = {
+  generateMissingBarcodes,
+  relabelLegacySkus,
+  isLegacyIntegerSku,
+  inferTypeFromName,
+  MAX_ITEMS,
+};

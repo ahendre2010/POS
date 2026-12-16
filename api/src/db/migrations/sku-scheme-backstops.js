@@ -45,7 +45,11 @@ module.exports = async function skuSchemeBackstops(db) {
   const all = await schemesCol.find({}).toArray();
   const groups = new Map();
   for (const doc of all) {
-    const key = [String(doc.license || ''), String(doc.branch_id || ''), String(doc.item_type || '')].join('::');
+    const key = [
+      String(doc.license || ''),
+      String(doc.branch_id || ''),
+      String(doc.item_type || ''),
+    ].join('::');
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(doc);
   }

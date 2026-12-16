@@ -220,13 +220,17 @@ class InstallWizardService {
         Object.entries(overrideInput).filter(([id]) => chosen.has(String(id)))
       );
       const skuSchemes = require('./sku-schemes');
-      const configured = await skuSchemes.configureBusinessSchemes(db, {
-        branchId: String(branch._id),
-        licenseId: String(licenseId),
-      }, {
-        defaultTemplate: typeof body.skuSchemeDefault === 'string' ? body.skuSchemeDefault : '',
-        overrides,
-      });
+      const configured = await skuSchemes.configureBusinessSchemes(
+        db,
+        {
+          branchId: String(branch._id),
+          licenseId: String(licenseId),
+        },
+        {
+          defaultTemplate: typeof body.skuSchemeDefault === 'string' ? body.skuSchemeDefault : '',
+          overrides,
+        }
+      );
       const identifiers = require('./internal-identifiers').normalizeSetting(
         branch.inventory_internal_identifiers
       );

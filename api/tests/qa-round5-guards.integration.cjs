@@ -346,7 +346,7 @@ test('intake review rejects an unrealistic quantity before commit', async () => 
           row_key: 'r1',
           name: 'Huge Qty Item',
           barcode: 'BC-HUGE-TEST',
-          quantity: 999999999999999999999,
+          quantity: 999999999999999,
           cost_price: 1,
           selling_price: 2,
         },

@@ -28,9 +28,9 @@ describe('sale business date parsing', () => {
     expect(parseSaleBusinessDate('2026-12-15T18:05:00.000Z', 'Asia/Calcutta').toISOString()).toBe(
       '2026-12-15T18:05:00.000Z'
     );
-    expect(
-      parseSaleBusinessDate('2026-12-15T23:35:00+05:30', 'Asia/Calcutta').toISOString()
-    ).toBe('2026-12-15T18:05:00.000Z');
+    expect(parseSaleBusinessDate('2026-12-15T23:35:00+05:30', 'Asia/Calcutta').toISOString()).toBe(
+      '2026-12-15T18:05:00.000Z'
+    );
     expect(
       parseSaleBusinessDate('Tue Dec 15 2026 23:35:00 GMT+0530', 'Asia/Calcutta').toISOString()
     ).toBe('2026-12-15T18:05:00.000Z');

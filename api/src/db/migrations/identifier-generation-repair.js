@@ -104,7 +104,11 @@ module.exports = async function identifierGenerationRepair(db) {
       { _id: branch._id },
       {
         $set: {
-          inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: true },
+          inventory_internal_identifiers: {
+            enabled: true,
+            generate_sku: true,
+            generate_barcode: true,
+          },
           updated_date: new Date(),
         },
       }
