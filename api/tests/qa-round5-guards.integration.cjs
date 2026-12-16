@@ -54,6 +54,27 @@ after(async () => {
   await mongo?.stop();
 });
 
+async function seedItem(overrides = {}) {
+  const id = new ObjectId();
+  await db.collection('items').insertOne({
+    _id: id,
+    license: new ObjectId(context.licenseId),
+    branch_id: new ObjectId(context.branchId),
+    branch_access: [{ branch_id: new ObjectId(context.branchId), branch_name: 'QA fixture' }],
+    name: overrides.name || 'Fixture item ' + id.toString().slice(-4),
+    unit: 'Pc',
+    selling_price: 100,
+    mrp_price: 120,
+    company_price: 60,
+    available_quantity: 0,
+    track_inventory: false,
+    item_status: 'regular',
+    del_status: 0,
+    ...overrides,
+  });
+  return id;
+}
+
 function writeCtx() {
   return { ...context, loggedUserId: context.userId, loggedUserName: context.userName };
 }
@@ -62,7 +83,13 @@ function writeCtx() {
 
 test('create refuses a negative selling price', async () => {
   const result = await items.upsertItem(
-    { name: 'Negative price probe', itemid: 'NEG-1', selling_price: -2, available_quantity: 1, unit: 'Pc' },
+    {
+      name: 'Negative price probe',
+      itemid: 'NEG-1',
+      selling_price: -2,
+      available_quantity: 1,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -73,7 +100,13 @@ test('create refuses a negative selling price', async () => {
 
 test('create refuses a negative opening quantity', async () => {
   const result = await items.upsertItem(
-    { name: 'Negative qty probe', itemid: 'NEG-2', selling_price: 10, available_quantity: -3, unit: 'Pc' },
+    {
+      name: 'Negative qty probe',
+      itemid: 'NEG-2',
+      selling_price: 10,
+      available_quantity: -3,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -83,7 +116,13 @@ test('create refuses a negative opening quantity', async () => {
 
 test('create refuses an astronomical quantity', async () => {
   const result = await items.upsertItem(
-    { name: 'Huge qty probe', itemid: 'HUGE-1', selling_price: 1, available_quantity: 1e21, unit: 'Pc' },
+    {
+      name: 'Huge qty probe',
+      itemid: 'HUGE-1',
+      selling_price: 1,
+      available_quantity: 1e21,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -94,7 +133,14 @@ test('create refuses an astronomical quantity', async () => {
 
 test('an ordinary create inside the bounds still writes', async () => {
   const result = await items.upsertItem(
-    { name: 'Honest qty probe', itemid: 'OK-1', selling_price: 10, mrp_price: 12, available_quantity: 50, unit: 'Pc' },
+    {
+      name: 'Honest qty probe',
+      itemid: 'OK-1',
+      selling_price: 10,
+      mrp_price: 12,
+      available_quantity: 50,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -156,7 +202,9 @@ test('a receiving inside the outstanding quantity is not blocked by the guard', 
     po_id: 'PO-000010',
     status: 'ordered',
     supplier_name: 'Fixture Supplier',
-    items: [{ item_id: itemId, item_name: 'Honest receiving fixture', qty_ordered: 6, unit_cost: 100 }],
+    items: [
+      { item_id: itemId, item_name: 'Honest receiving fixture', qty_ordered: 6, unit_cost: 100 },
+    ],
   });
   const Receiving = require('../src/models/receiving.model');
   const result = await Receiving.receivingInsertUpdate(
@@ -254,11 +302,18 @@ test('a receiving refuses a negative quantity before any write', async () => {
   );
   assert.equal(result.status, false);
   assert.match(result.message, /non-negative quantity/);
-  assert.equal(await db.collection('receivings').countDocuments({ 'items.item_id': String(itemId) }), 0);
+  assert.equal(
+    await db.collection('receivings').countDocuments({ 'items.item_id': String(itemId) }),
+    0
+  );
 });
 
 test('a purchase-order receiving refuses a price update for a line not being received', async () => {
-  const skippedItem = await seedItem({ itemid: 'PO-SKIP-PRICE', name: 'Skipped price fixture', selling_price: 100 });
+  const skippedItem = await seedItem({
+    itemid: 'PO-SKIP-PRICE',
+    name: 'Skipped price fixture',
+    selling_price: 100,
+  });
   const receivedItem = await seedItem({ itemid: 'PO-RECV-PRICE', name: 'Received price fixture' });
   const poId = new ObjectId();
   await db.collection('purchase_orders').insertOne({
@@ -298,7 +353,11 @@ test('a purchase-order receiving refuses a price update for a line not being rec
   );
   assert.equal(result.status, false);
   assert.match(result.message, /lines being received now/);
-  assert.equal(await db.collection('receivings').countDocuments({ source_po_id: poId }), 0, 'no partial receiving');
+  assert.equal(
+    await db.collection('receivings').countDocuments({ source_po_id: poId }),
+    0,
+    'no partial receiving'
+  );
   const skipped = await db.collection('items').findOne({ _id: skippedItem });
   assert.equal(skipped.selling_price, 100, 'the deferred line keeps its catalogue price');
 });
