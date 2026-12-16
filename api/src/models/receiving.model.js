@@ -2129,6 +2129,25 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     const noOfItems = data.items ? data.items.length : 0;
     const items = data.items || [];
 
+    /* Quantities are measurement input, not clamps. A negative count must
+       stop the whole receipt before any stock, tax or price write happens;
+       parseFloat's forgiving zero fallback is precisely how impossible
+       input used to become a successful save. */
+    for (const item of items) {
+      const rawQty = item && item.item_quantity;
+      const qty = Number(rawQty);
+      if (
+        typeof rawQty === 'boolean' ||
+        rawQty === null ||
+        rawQty === undefined ||
+        String(rawQty).trim() === '' ||
+        !Number.isFinite(qty) ||
+        qty < 0
+      ) {
+        return { status: false, data: null, message: 'Enter a valid non-negative quantity.' };
+      }
+    }
+
     const receivingItems = [];
     const discountData = [];
     const taxData = [];
@@ -2148,6 +2167,27 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
      * disagree about which of them happened. Rows the operator never touched
      * are absent from price_updates and stay exactly what they were.
      */
+    /* In the purchase-order receiving flow a zero-quantity line is deferred
+       stock, not a received line. It therefore cannot carry a price decision
+       in this write. Refuse the whole save rather than performing a partial
+       surprise: the operator can either receive the line or edit its price
+       deliberately in the catalogue. */
+    if (data.source_po_id && Array.isArray(data.price_updates)) {
+      const receivedIds = new Set(
+        items
+          .filter((item) => Number(item.item_quantity) > 0)
+          .map((item) => String(item.item_id))
+      );
+      const detached = data.price_updates.find((row) => row && row.item_id && !receivedIds.has(String(row.item_id)));
+      if (detached) {
+        return {
+          status: false,
+          data: null,
+          message: 'Price updates can only be saved for purchase-order lines being received now.',
+        };
+      }
+    }
+
     const receivingPricing = require('../services/receiving-pricing');
     const pricingCheck = await receivingPricing.validate(data.price_updates, {
       itemsCollection,
@@ -2156,6 +2196,42 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     });
     if (pricingCheck.error) {
       return { status: false, data: null, message: pricingCheck.message };
+    }
+
+    /*
+     * Over-receiving guard. A goods receipt keyed to a purchase order may
+     * not take more than the order is still waiting for: the PO mirror
+     * caps fulfilment at the plan while the stock log adds the full count,
+     * so an unchecked over-quantity leaves stock and the order disagreeing
+     * about the same delivery. Rejected BEFORE the write, while nothing
+     * yet happened - correcting the count is the operator's decision, not
+     * ours. Updates (id set) are the edit path of an existing receipt and
+     * keep their own rules.
+     */
+    if (!id && data.source_po_id && ObjectId.isValid(String(data.source_po_id))) {
+      const bridge = require('../services/po-receive-bridge');
+      const owed = await bridge.outstandingByItem(data.source_po_id, {
+        branchId: currentBranch,
+        licenseId: license,
+      });
+      if (owed.error) {
+        return { status: false, data: null, message: 'Purchase order not found for this receiving.' };
+      }
+      for (const item of items) {
+        const qty = parseFloat(item.item_quantity) || 0;
+        if (qty <= 0) continue;
+        const allowed = owed.byItem.get(String(item.item_id));
+        if (allowed != null && qty > allowed + 1e-9) {
+          const name = item.item_name || 'this item';
+          return {
+            status: false,
+            data: null,
+            message:
+              'Cannot receive ' + qty + ' of ' + name + ' - only ' + allowed +
+              ' is outstanding on this purchase order. Correct the quantity or cancel the remainder.',
+          };
+        }
+      }
     }
 
     // Process each item

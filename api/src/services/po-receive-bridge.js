@@ -97,4 +97,52 @@ async function syncPoFromReceivings(poId, context = {}) {
   }
 }
 
-module.exports = { syncPoFromReceivings };
+/*
+ * What is still owed on a purchase order, per item, computed from the same
+ * receiving recompute the mirror uses. The write-side guard: a goods
+ * receipt keyed to a PO must never take more than the order is waiting
+ * for - when it did, the PO capped at the plan while the stock log added
+ * the full count, and the two records of the same delivery disagreed.
+ */
+async function outstandingByItem(poId, context = {}) {
+  try {
+    if (!poId || !ObjectId.isValid(String(poId))) return { error: 'no po' };
+    const branchId = context.branchId;
+    if (!branchId || !ObjectId.isValid(String(branchId))) return { error: 'no branch' };
+
+    const poCollection = await store.getCollection('purchase_orders');
+    const receivingsCollection = await store.getCollection('receivings');
+
+    const wall = { _id: new ObjectId(String(poId)), branch_id: new ObjectId(String(branchId)) };
+    if (context.licenseId && ObjectId.isValid(String(context.licenseId))) {
+      wall.license = new ObjectId(String(context.licenseId));
+    }
+    const po = await poCollection.findOne(wall);
+    if (!po) return { error: 'purchase order not found' };
+
+    const receivings = await receivingsCollection
+      .find({ source_po_id: po._id, branch_id: po.branch_id }, { projection: { items: 1 } })
+      .toArray();
+
+    const receivedByItem = new Map();
+    for (const receiving of receivings) {
+      for (const line of receiving.items || []) {
+        const key = String(line.item_id != null ? line.item_id : line.item);
+        const qty = Number(line.item_quantity != null ? line.item_quantity : line.quantity) || 0;
+        receivedByItem.set(key, (receivedByItem.get(key) || 0) + qty);
+      }
+    }
+
+    const byItem = new Map();
+    for (const line of po.items || []) {
+      const key = String(line.item_id);
+      const already = receivedByItem.get(key) || 0;
+      byItem.set(key, Math.max((Number(line.qty_ordered) || 0) - already, 0));
+    }
+    return { byItem, po };
+  } catch (error) {
+    return { error: error.message };
+  }
+}
+
+module.exports = { syncPoFromReceivings, outstandingByItem };

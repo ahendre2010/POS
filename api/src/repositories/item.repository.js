@@ -4042,6 +4042,7 @@ class ItemRepository extends BaseModel {
         item_name: item.name || '',
         ...itemText.snapshot(item),
         selling_price: item.selling_price || 0,
+        mrp_price: item.mrp_price || 0,
         item_code: item.itemid || '',
         item_unit: item.unit || 'qty',
         purchase_unit: item.purchase_unit || '',
