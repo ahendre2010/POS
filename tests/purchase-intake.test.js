@@ -11,7 +11,7 @@ const { JSDOM } = require('jsdom');
  * so renamed ids fail here rather than in front of a shopkeeper. Only the
  * network is stubbed; every request body is captured so the preview/commit
  * payloads can be checked field by field against the documented contract
- * (docs/research/inventory-onboarding-design.md).
+ * (fork-docs/research/inventory-onboarding-design.md).
  */
 const ROOT = path.join(__dirname, '..');
 const PAGE = path.join(ROOT, 'frontend/modules/purchaseOrders.html');

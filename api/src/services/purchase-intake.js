@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Purchase-driven inventory onboarding (docs/research/inventory-onboarding-design.md).
+ * Purchase-driven inventory onboarding (fork-docs/research/inventory-onboarding-design.md).
  *
  * One reviewed batch moves a supplier invoice or packing list into catalog
  * items plus exactly one purchase order. The two rules this service never
@@ -664,7 +664,7 @@ async function preview(db, payload, context) {
 }
 
 async function defaultItemIntake() {
-  /* The catalog batch boundary (docs/research/inventory-onboarding-design.md).
+  /* The catalog batch boundary (fork-docs/research/inventory-onboarding-design.md).
      Loaded lazily so this service can be tested with the contract mocked in
      branches where the sibling worker's service has not been integrated yet. */
   return require('./item-intake-batches');

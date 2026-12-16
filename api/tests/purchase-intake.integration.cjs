@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Purchase intake (docs/research/inventory-onboarding-design.md): the
+ * Purchase intake (fork-docs/research/inventory-onboarding-design.md): the
  * review-before-write contract for purchase-driven inventory onboarding.
  *
  * The catalog batch boundary - services/item-intake-batches - belongs to a

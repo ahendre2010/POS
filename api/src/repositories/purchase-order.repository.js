@@ -123,7 +123,7 @@ class PurchaseOrderRepository extends BaseModel {
       const now = new Date();
       const collection = await this.getCollection(this.collectionName);
 
-      /* Intake batches (docs/research/inventory-onboarding-design.md): the
+      /* Intake batches (fork-docs/research/inventory-onboarding-design.md): the
          batch id is the idempotency key that lets a retried purchase-intake
          commit reuse this order instead of planning it twice. */
       const intakeBatchId = String((data && data.intake_batch_id) || '')

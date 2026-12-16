@@ -2621,7 +2621,7 @@ PosnicPro.purchaseorders = {
     },
     /*
      * Labels from the open order, through the ONE label designer
-     * (docs/research/inventory-onboarding-design.md): the weaker bespoke
+     * (fork-docs/research/inventory-onboarding-design.md): the weaker bespoke
      * sheet that used to live here is gone. Entries carry authoritative
      * label pricing fresh from the items API; lines without a barcode are
      * EXCLUDED BY THE DESIGNER with their names shown, never silently

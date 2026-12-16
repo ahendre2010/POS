@@ -1,9 +1,9 @@
 # Purchase-driven inventory onboarding (purchase intake)
 
-Implementation of the contract in
-[docs/research/inventory-onboarding-design.md](research/inventory-onboarding-design.md),
-derived from the benchmark in
-[docs/research/inventory-onboarding-benchmark.md](research/inventory-onboarding-benchmark.md).
+Implementation of the contract in the fork research note
+`fork-docs/research/inventory-onboarding-design.md`, derived from the benchmark
+in `fork-docs/research/inventory-onboarding-benchmark.md` (the research notes
+live in the integration line of the fork and are not part of this branch).
 
 ## What it is
 
