@@ -2,10 +2,8 @@
 
 /*
  * Business-catalog onboarding endpoints: the vertical menu, the idempotent
- * seed application, and the branch's item types. The first-run wizard uses
- * the same seed application internally - there is one way to seed, whether
- * the caller is a new shop in the wizard or an existing shop adding a
- * vertical from settings.
+ * seed application, and the branch's item types. There is one way to seed:
+ * every caller goes through the same additive application.
  */
 
 const businessCatalog = require('../services/business-catalog');
@@ -123,15 +121,15 @@ async function seedCatalog(req, res) {
 }
 
 /*
- * BC-008 usage counting. Items do not carry a stored item-type reference on
- * legacy rows, so a reference is counted two ways, deliberately erring on
- * the over-counting side - a delete guard must never undercount:
+ * BC-008 usage counting. Items do not carry a stored item-type reference,
+ * so a reference is counted two ways, deliberately erring on the
+ * over-counting side - a delete guard must never undercount:
  *
  *   1. an explicit `item_type` / `item_type_id` field matching the type id
- *      or name (rows written by type-aware intake paths);
- *   2. the established leading-name-token inference the legacy SKU repair
- *      already uses: intake names items "<Type> <brand> <attributes>", so a
- *      name starting with the type name plus a word boundary references it.
+ *      or name, where a row carries one;
+ *   2. a leading-name-token inference: operators commonly name items
+ *      "<Type> <brand> <attributes>", so a name starting with the type name
+ *      plus a word boundary is counted as referencing it.
  *
  * Matching is case-insensitive exact-prefix with a [\s-/] boundary, so
  * "Bralette X" never counts against "Bra".
@@ -275,9 +273,7 @@ async function itemTypes(req, res) {
  * count is re-checked inside the shared write lock - the same ordering item
  * writes observe - so a type cannot vanish under a row being committed at
  * the same moment. Deletion is the established tombstone (`del_status: 1`)
- * so sync propagates it cleanly, and a type-specific SKU override is
- * deactivated rather than deleted: the lane high-water mark it minted SKUs
- * from must never rewind, and a re-added type can reactivate cleanly.
+ * so sync propagates it cleanly.
  */
 async function deleteItemType(req, res) {
   if (!matrix.checkPermission('branch', 'write', req.user)) {
@@ -321,16 +317,9 @@ async function deleteItemType(req, res) {
           { _id: id },
           { $set: { del_status: 1, deleted_date: new Date(), deleted_by: ctx.userName || '' } }
         );
-      const override = await db
-        .collection('sku_schemes')
-        .updateMany(
-          { ...wall, item_type: String(id), active: { $ne: false } },
-          { $set: { active: false, updated_date: new Date(), deactivated_by: 'item-type-delete' } }
-        );
       return {
         status: 200,
         removed: { _id: String(type._id), name: type.name || '', usage_count: 0 },
-        overrides_deactivated: (override && override.modifiedCount) || 0,
       };
     }
   );
