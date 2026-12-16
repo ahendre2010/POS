@@ -7,7 +7,7 @@
     return !!(u && u[module] && u[module][perm] === true);
   }
 
-  /* name, hash, acl [module, perm], keywords for matching */
+  /* name, hash, acl [module, perm], keywords for matching, optional create-surface marker */
   var PAGES = [
     ['New Sale', 'sales/new', ['sales', 'write'], 'bill billing pos sell tender'],
     ['Sales History', 'sales', ['sales', 'read'], 'invoices orders list my sales sold by cashier payment filter'],
@@ -19,6 +19,7 @@
       'bulkitems',
       ['item', 'write'],
       'spreadsheet paste many rows bulk intake catalogue onboarding supplier lines import sku barcode generate',
+      true,
     ],
     ['Item Report', 'itemreport', ['report', 'read'], 'product analytics'],
     ['Low Stock', 'lowstock', ['item', 'read'], 'reorder empty'],
@@ -337,10 +338,10 @@
   }
   function commands() {
     const list = new Map();
-    for (const [name, hash, acl, keywords] of PAGES) {
+    for (const [name, hash, acl, keywords, createSurface] of PAGES) {
       if (!aclCan(...acl)) continue;
       if (hash === 'billingoutlets' && !document.querySelector('#manage_li_billingoutlets a')) continue;
-      list.set(hash, { name, hash, keywords, group: groupFor(hash, acl[0]), create: hash.endsWith('/new') });
+      list.set(hash, { name, hash, keywords, group: groupFor(hash, acl[0]), create: hash.endsWith('/new') || createSurface === true });
     }
     const blocked = new Set(),
       permitted = new Set();
@@ -354,7 +355,7 @@
       permitted.add(hash);
       const old = list.get(hash);
       const label = (link.querySelector('lang') || link).textContent.trim();
-      const create = hash.endsWith('/new');
+      const create = hash.endsWith('/new') || (old && old.create === true);
       const name =
         create && old ? old.name : create && link.closest('.add_dropdown') ? 'Add ' + label : label;
       if (!name) continue;

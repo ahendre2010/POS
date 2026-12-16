@@ -28,6 +28,7 @@ test('header search resolves action wording, settings and role changes through t
       sales: { write: true },
       customer: { write: true },
       receiving: { write: true },
+      item: { write: true },
       branch: { write: true },
       report: { read: true },
     },
@@ -64,6 +65,7 @@ test('header search resolves action wording, settings and role changes through t
     ['sales create', 'sales/new'],
     ['create a client', 'customers/new'],
     ['new purchase', 'receivings/new'],
+    ['bulk add items', 'bulkitems'],
     ['number format', 'branches/1234567890abcdef12345678/edit'],
     ['configure invoice', 'settings/invoices'],
     ['check cloud access', 'settings/cloudsync'],
@@ -104,6 +106,9 @@ test('header search resolves action wording, settings and role changes through t
   w.PosnicPro.palette.close();
   w.PosnicPro.userACL.sales.write = false;
   assert.equal(matches('new sales').length, 0);
+  w.PosnicPro.userACL.item.write = false;
+  w.PosnicPro.palette.close();
+  assert.equal(matches('bulk add items').length, 0);
   w.PosnicPro.userACL.branch.write = false;
   w.PosnicPro.palette.close();
   assert.ok(!matches('number format').some(row => row.textContent.includes('Number format')));
