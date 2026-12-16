@@ -18,8 +18,12 @@ Each feature spec owns a short uppercase prefix followed by a three-digit zero-p
 | Prefix    | Spec file                                                | Feature area                                                   |
 | --------- | -------------------------------------------------------- | -------------------------------------------------------------- |
 | `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md)   | Business catalog taxonomy, seeding, and item types             |
-
-Further prefixes (`SW`, `SKU`, `PI`, `BA`, `RP`, `HSN`) are minted in this table as the later port pull requests land their specs.
+| `SKU-###` | [specs/sku-schemes.md](specs/sku-schemes.md)             | SKU schemes and internal identifiers                           |
+| `SW-###`  | [specs/startup-wizard.md](specs/startup-wizard.md)       | First-run install wizard and install lock                      |
+| `PI-###`  | [specs/purchase-intake.md](specs/purchase-intake.md)     | Purchase intake and supplier-line review                       |
+| `RP-###`  | [specs/receiving-pricing.md](specs/receiving-pricing.md) | Receiving pricing, margin helper, MRP cap and GST threshold hint |
+| `BA-###`  | [specs/bulk-item-add.md](specs/bulk-item-add.md)         | Bulk item intake grid and internal identifiers                 |
+| `HSN-###` | [specs/hsn-gst.md](specs/hsn-gst.md)                     | Offline HSN/SAC directory and conservative GST suggestions     |
 
 When a requirement spans two user surfaces (for example, a shared behavior in both Purchase Intake and Bulk Item Add), mint an ID in each affected spec and cross-reference them so each spec remains self-contained for review and QA.
 

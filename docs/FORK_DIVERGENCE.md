@@ -102,7 +102,7 @@ Reviewed price decisions while receiving stock: explicit dirty-row consent, shar
 - `frontend/static/script/js/modules/js/settings.js` — Load, localize and save receiving price-suggestion defaults on Inventory Settings.
 - `frontend/static/style/css/modules/receiving.css` — Style the collapsed pricing panel, numeric inputs and rows the operator changed.
 - `frontend/pages_css_js_map.json` — Ship the shared `api/src/helpers/margin-pricing.js` verbatim in the receiving browser bundle (already registered by the purchase-intake slice and verified here).
-- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys. The HSN threshold strings are deliberately excluded with the HSN slice.
+- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys.
 - `languages/server/_english.json` — Regenerate the server message catalog with `node tests/tools/i18n-server-text.js --write` after the new validation/write messages.
 
 ## Bulk item intake grid and internal identifiers
@@ -118,6 +118,20 @@ Spreadsheet-like catalog-only item creation: the reviewed batch endpoint, intern
 - `frontend/modules/quick_items.html` and `frontend/static/script/js/modules/js/intake_type_engine.js` — Already byte-identical to the fork's round-7 state via the purchase-intake slice; verified in this slice rather than re-ported. No upstream duplication exists to prefer: upstream has no intake batch endpoint, no intake type engine and no internal identifier policy, so the fork's layer is the whole feature on top of the newer upstream quick-item grid.
 - `frontend/static/script/js/core/command-palette.js` — Mark `#/bulkitems` as a create surface even though its route does not end in `/new`, so operator wording such as “bulk add items” reaches the existing grid without submitting it and restricted users do not see the action.
 - `languages/_english.json`, shipped frontend language packs and `api/src/catalogs/wording-core.json` — Add the remaining dynamic bulk-grid wording keys (`Fewer columns`, row-not-written, named missing category, no response, and unsaved-rows-cleared) and fill every shipped pack; mechanical catalog output regenerated with `node scripts/build-wording-catalog.js`.
+
+
+## HSN/SAC directory and GST rate suggestions
+
+Offline HSN/SAC reference search, conservative GST rate suggestions, item-form lookup/apply consent, and receiving threshold hints. Specification: [specs/hsn-gst.md](specs/hsn-gst.md) (`HSN-###`).
+
+- `api/src/routes/index.js` — Mount the isolated HSN router at `/hsn` alongside the other feature routers.
+- `api/src/repositories/item.repository.js` — Include `hsncode` in the item/receiving read projections the item editor and receiving pricing panel consume, without changing item write authority.
+- `frontend/modules/items_write.html` — Add the legacy editor's HSN suggestion panel beside the tax selector.
+- `frontend/static/script/js/modules/js/items.js` — Legacy editor HSN server typeahead, suggestion chips, rate-suggestion rendering, stale-response protection, validation and explicit-only apply.
+- `frontend/static/script/js/modules/js/items-v2-details.js` — Reapply the same seam to upstream's newer default item editor: tenant-local HSN search datalist/chips, sale-value-aware rate suggestion, source/caveat display and explicit-only apply. This replaces the old partial `items/getJSONhsncode` lookup for that form rather than copying the reference fork blindly.
+- `frontend/static/script/js/modules/js/receiving_add.js` — Carry item HSN into reviewed pricing rows and show the non-blocking GST threshold-crossing hint (`RP-008` completes here).
+- `docs/API.md` and `docs/openapi.json` — Regenerated API reference for the two isolated HSN endpoints; diff is limited to the HSN group and endpoint counts.
+- `languages/_english.json`, shipped frontend language packs and `api/src/catalogs/wording-core.json` — Add/fill the HSN lookup, threshold, caveat, uncovered-rate and explicit-apply wording keys; catalog output regenerated mechanically.
 
 ## Commit-hygiene rules going forward
 

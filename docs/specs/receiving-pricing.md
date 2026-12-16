@@ -33,7 +33,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 | `RP-005` | After-write per-row price apply with honest `price_results` reporting and `Receiving` history | `verified`    | `api/tests/receiving-pricing.integration.cjs`                                                   |
 | `RP-006` | Permission gate (receiving write + item write for prices) and branch isolation                | `implemented` | `api/tests/receiving-pricing.integration.cjs` (legacy empty `branch_access` gap open; see §5.5) |
 | `RP-007` | Receiving quantity realism and purchase-order over-receive guards                             | `verified`    | `api/tests/qa-round5-guards.integration.cjs`                                                    |
-| `RP-008` | Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults           | `deferred`    | HSN dependency excluded from this port; margin defaults verified in `tests/receiving-pricing.test.js` |
+| `RP-008` | Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults           | `verified`    | `tests/receiving-pricing-threshold.test.js`, `tests/receiving-pricing.test.js`                      |
 
 ---
 
@@ -101,12 +101,13 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 
 ### `RP-008`: Non-blocking HSN/GST price-threshold warning and Inventory Settings margin defaults
 
-- **Status:** `deferred`
+- **Status:** `verified`
 - **Requirement:** Crossing a curated HSN price threshold shows a non-blocking tax-review warning (never changing tax), and default margin/mode live in Inventory Settings (not a Features card).
 - **Acceptance criteria:**
   - Crossing a curated threshold displays a warning without mutating tax fields.
+  - Staying on the same side of the threshold, or pricing an item without an HSN, produces no warning or lookup noise.
   - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) persist on `branches` with presence-gated writes.
-- **Verification:** margin/mode persistence is covered by `tests/receiving-pricing.test.js`. The threshold half is deliberately not ported in this issue because it depends on the excluded HSN/GST directory and `hsn/rate-suggestion` endpoint; it remains deferred until that slice lands.
+- **Verification:** `tests/receiving-pricing-threshold.test.js` (threshold crossing, same-side quiet, no-HSN quiet, non-blocking collect) and `tests/receiving-pricing.test.js` (margin/mode persistence).
 
 ## 3. Non-goals
 
@@ -128,7 +129,7 @@ _Everything below describes the currently implemented behavior on this branch._
 
 ### 5.1 UX flow
 
-Implemented in `frontend/static/script/js/modules/js/receiving_add.js` (also refined in round 6 `51f7cbfd` for receive layout). Opening the pricing panel loads live item data (expanding variant families where applicable), reads `receiving_default_margin` and `receiving_margin_mode`, and tracks `dirty` rows explicitly. On save, only `dirty` rows enter `price_updates` on the ordinary receiving payload.
+Implemented in `frontend/static/script/js/modules/js/receiving_add.js` (also refined in round 6 `51f7cbfd` for receive layout). Opening the pricing panel loads live item data (expanding variant families where applicable), reads `receiving_default_margin` and `receiving_margin_mode`, and tracks `dirty` rows explicitly. Rows carry the item's current selling price as baseline and its HSN when present. Editing a price asks `/api/hsn/rate-suggestion` once; if the edit crosses the rule's threshold, a warning icon names the threshold and both rates without blocking or changing tax. On save, only `dirty` rows enter `price_updates` on the ordinary receiving payload.
 
 ### 5.2 Request and response contract
 
@@ -166,6 +167,7 @@ Fields are `selling_price` and optional `mrp_price` (rounded to 2 decimals; unre
 - `api/tests/receiving-pricing.integration.cjs` — validation-before-write, MRP cap, permissions, apply-after-write, result reporting.
 - `api/tests/qa-round5-guards.integration.cjs` — negative/realistic quantities, over-receive, detached price-update guards.
 - `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, dirty rows, blank MRP omission, settings.
+- `tests/receiving-pricing-threshold.test.js` — HSN/GST threshold hint crossing, quiet same-side edits, no-HSN quiet behavior and non-blocking collect (`RP-008`).
 - `tests/intake-ux-integration.test.js` — round-6 receive layout checks.
 
 ### 5.7 Browser verification on the issue branch
