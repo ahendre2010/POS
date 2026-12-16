@@ -191,6 +191,7 @@ test('variant family stores independent prices, stock and identity', async () =>
     supplier_id: '',
     category_id: '',
     unit_id: '',
+    mrp_price: 250,
     selling_price: 200 + i * 50,
     available_quantity: i + 2,
   }));
