@@ -15,6 +15,259 @@ PosnicPro.receivings = {
         arguments: ''
     },
     form_data: new FormData(),
+    /*
+     * Pricing panel (retail-onboarding design §4): what should these goods
+     * sell for. Opt-in end to end - a collapsed or untouched panel writes
+     * NOTHING, and every price stays exactly what it was. Opening the panel
+     * only ever suggests: a row joins the save's price_updates when the
+     * operator edits it, takes its suggestion, or applies suggestions to all
+     * rows - silence is not consent.
+     *
+     * The margin arithmetic is NOT reimplemented here: PosnicMarginPricing is
+     * the same file the server's item repository delegates to, shipped in the
+     * bundle verbatim, so the suggestion the operator sees IS the price the
+     * server would compute.
+     */
+    pricing: {
+        rows: [], // [{ key, itemId, name, qty, cost, selling, mrp, suggested, dirty }]
+        _generation: 0,
+        _loaded: false,
+        // Branch defaults from the receiving settings tab. Blank means no
+        // suggestion is shown until the operator picks a margin themselves.
+        defaults: function () {
+            var margin = '';
+            var mode = 'margin';
+            try {
+                var gs = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
+                if (gs.receiving_default_margin !== undefined && gs.receiving_default_margin !== null && gs.receiving_default_margin !== '') {
+                    margin = String(gs.receiving_default_margin);
+                }
+                if (gs.receiving_margin_mode === 'markup') mode = 'markup';
+            } catch (e) { /* blank defaults are valid */ }
+            return { margin: margin, mode: mode };
+        },
+        isOpen: function () {
+            var el = document.getElementById('receiving_pricing_panel');
+            return !!(el && el.open);
+        },
+        reset: function () {
+            this.rows = [];
+            this._loaded = false;
+            $('#receiving_pricing_rows').empty();
+            $('#receiving_pricing_error').addClass('d-none').text('');
+        },
+        /* Rebuild when the lines change underneath an open panel. Rows the
+           operator already touched keep their edited values - keyed by item,
+           so a quantity change or a new line never throws away a decision. */
+        onLinesChanged: function () {
+            if (this.isOpen()) this.refresh();
+        },
+        refresh: function () {
+            var self = this;
+            var panel = document.getElementById('receiving_pricing_panel');
+            if (!panel) return;
+            var d = this.defaults();
+            if (!$('#receiving_price_margin_pct').data('touched') && !$('input#receiving_price_margin_pct').val()) {
+                $('#receiving_price_margin_pct').val(d.margin);
+                $('#receiving_price_margin_mode').val(d.mode);
+            }
+            var generation = ++this._generation;
+            var lineitems = PosnicPro.receiving_lineitems || {};
+            var ids = Object.keys(lineitems).filter(function (k) { return lineitems[k] && lineitems[k].item_id; });
+            if (!ids.length) {
+                this.rows = [];
+                this.render();
+                return;
+            }
+            var prior = {};
+            (this.rows || []).forEach(function (r) { prior[r.itemId] = r; });
+            var rows = [];
+            var pending = ids.length;
+            ids.forEach(function (id) {
+                var line = lineitems[id];
+                PosnicPro.get({ url: 'items/getReceivingItemsAjaxList', data: { type: 'id', query: line.item_id } }, function (response) {
+                    if (generation !== self._generation) return;
+                    var item = (response.suggestions || []).find(function (row) { return row.item_id === line.item_id; });
+                    var finish = function () {
+                        pending -= 1;
+                        if (pending === 0 && generation === self._generation) {
+                            self.rows = rows;
+                            self.render();
+                        }
+                    };
+                    if (!item) { finish(); return; }
+                    var cost = parseFloat(line.item_price) || parseFloat(item.company_price) || 0;
+                    var qty = parseFloat(line.item_quantity) || 0;
+                    if (item.variant_group_id) {
+                        PosnicPro.get({ url: 'items/family', data: { group_id: item.variant_group_id } }, function (fam) {
+                            if (generation !== self._generation) return;
+                            var members = (fam && fam.data) || [];
+                            if (!members.length) members = [item];
+                            members.forEach(function (member) {
+                                var mid = member.id || member.item_id;
+                                var isReceived = String(mid) === String(line.item_id);
+                                rows.push(self._row(
+                                    mid,
+                                    member.name || item.item_name,
+                                    isReceived ? qty : 0,
+                                    isReceived ? cost : (parseFloat(member.company_price) || 0),
+                                    member,
+                                    prior[mid]
+                                ));
+                            });
+                            finish();
+                        }, function () {
+                            rows.push(self._row(line.item_id, item.item_name, qty, cost, item, prior[line.item_id]));
+                            finish();
+                        });
+                    } else {
+                        rows.push(self._row(line.item_id, item.item_name, qty, cost, item, prior[line.item_id]));
+                        finish();
+                    }
+                }, function () {
+                    pending -= 1;
+                    if (pending === 0 && generation === self._generation) {
+                        self.rows = rows;
+                        self.render();
+                    }
+                });
+            });
+        },
+        _row: function (itemId, name, qty, cost, detail, prior) {
+            /* A row the operator already decided keeps its decision. A new
+               row starts at the item's CURRENT prices - the honest baseline,
+               so an untouched row writing nothing also shows nothing new. */
+            var selling = detail.selling_price !== undefined ? parseFloat(detail.selling_price) || 0 : 0;
+            var mrp = detail.mrp_price !== undefined ? parseFloat(detail.mrp_price) || 0 : 0;
+            if (prior && prior.dirty) {
+                return {
+                    key: 'rp_' + itemId,
+                    itemId: String(itemId),
+                    name: name,
+                    qty: qty,
+                    cost: cost,
+                    selling: prior.selling,
+                    mrp: prior.mrp,
+                    dirty: true,
+                };
+            }
+            return {
+                key: 'rp_' + itemId,
+                itemId: String(itemId),
+                name: name,
+                qty: qty,
+                cost: cost,
+                selling: selling,
+                mrp: mrp || '',
+                dirty: false,
+            };
+        },
+        suggestion: function (cost) {
+            var m = parseFloat($('#receiving_price_margin_pct').val());
+            var mode = $('#receiving_price_margin_mode').val() === 'markup' ? 'markup' : 'margin';
+            if (!window.PosnicMarginPricing || !Number.isFinite(m) || $('#receiving_price_margin_pct').val() === '') return null;
+            if (PosnicMarginPricing.validateMargin(m, mode)) return null;
+            return PosnicMarginPricing.suggest(mode, m, cost);
+        },
+        render: function () {
+            var self = this;
+            var $tbody = $('#receiving_pricing_rows');
+            $tbody.empty();
+            if (!this.rows.length) {
+                $tbody.append('<tr><td colspan="7" class="text-center text-muted"><lang class="lang_no_items_added_yet">No items added yet</lang></td></tr>');
+                return;
+            }
+            this.rows.forEach(function (row) {
+                var suggested = self.suggestion(row.cost);
+                row.suggested = suggested;
+                var suggestedText = suggested === null
+                    ? '<span class="text-muted">—</span>'
+                    : '<a href="javascript:void(0)" class="receiving-pricing-use" data-item="' + row.itemId + '" data-toggle="tooltip" title="Use this suggestion" data-t-title="lang_use_this_suggestion">' + suggested.toFixed(2) + '</a>';
+                var qtyText = row.qty > 0 ? String(row.qty) : '<span class="text-muted">—</span>';
+                var html = '<tr id="' + row.key + '"' + (row.dirty ? ' class="receiving-pricing-dirty"' : '') + '>' +
+                    '<td class="font_size14">' + $('<div>').text(row.name).html() + '</td>' +
+                    '<td class="text-center">' + qtyText + '</td>' +
+                    '<td class="text-right">' + (Number(row.cost) || 0).toFixed(2) + '</td>' +
+                    '<td class="text-right receiving-pricing-suggested">' + suggestedText + '</td>' +
+                    '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-mrp" data-item="' + row.itemId + '" value="' + (row.mrp === '' ? '' : Number(row.mrp)) + '" placeholder="—"></td>' +
+                    '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-selling" data-item="' + row.itemId + '" value="' + Number(row.selling || 0) + '"></td>' +
+                    '<td class="text-center">' + (row.dirty ? '<i class="feather icon-check text-success" data-toggle="tooltip" title="Will be saved" data-t-title="lang_will_be_saved"></i>' : '') + '</td>' +
+                    '</tr>';
+                $tbody.append(html);
+            });
+        },
+        markDirty: function (itemId) {
+            var row = (this.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
+            if (!row) return;
+            var selling = parseFloat($('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val());
+            var mrpVal = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]').val();
+            row.selling = Number.isFinite(selling) ? selling : 0;
+            row.mrp = mrpVal === '' ? '' : parseFloat(mrpVal);
+            row.dirty = true;
+            $('#' + row.key).addClass('receiving-pricing-dirty');
+        },
+        /* Explicit operator action: suggestions prefill the selling price of
+           every row that HAS a suggestion. Explicitly chosen, visibly shown -
+           this is consent, not silence. */
+        applySuggestions: function () {
+            var err = window.PosnicMarginPricing
+                ? PosnicMarginPricing.validateMargin(parseFloat($('#receiving_price_margin_pct').val()), $('#receiving_price_margin_mode').val())
+                : 'pricing helper missing';
+            if (err || $('#receiving_price_margin_pct').val() === '') {
+                PosnicPro.alert('warning', PosnicPro.i18n.t('lang_enter_a_valid_margin_first', 'Enter a valid margin percentage first.'));
+                $('#receiving_price_margin_pct').focus();
+                return;
+            }
+            var applied = 0;
+            (this.rows || []).forEach(function (row) {
+                var suggested = row.suggested;
+                if (suggested === null || suggested === undefined) return;
+                $('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val(suggested.toFixed(2));
+                row.selling = suggested;
+                row.dirty = true;
+                applied += 1;
+            });
+            this.render();
+            if (!applied) {
+                PosnicPro.alert('warning', PosnicPro.i18n.t('lang_no_cost_no_suggestion', 'No line has a cost to base a suggestion on.'));
+            }
+        },
+        /*
+         * The rows the operator decided, for the save payload. Blank MRP is
+         * NEVER written - empty means "not set here", so an existing MRP can
+         * not be silently zeroed by a row the operator left alone. The MRP
+         * cap is checked here as a courtesy; the server checks it again
+         * against the live catalog and blocks the whole save.
+         */
+        collect: function () {
+            if (!this.isOpen()) return { updates: [] };
+            var updates = [];
+            var error = null;
+            (this.rows || []).forEach(function (row) {
+                if (!row.dirty) return;
+                // Read the live inputs one last time - the operator may have
+                // typed without triggering a refresh.
+                var selling = parseFloat($('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val());
+                if (Number.isFinite(selling)) row.selling = selling;
+                var mrpVal = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]').val();
+                if (mrpVal !== '') row.mrp = parseFloat(mrpVal);
+                var mrp = row.mrp === '' || row.mrp === undefined ? null : Number(row.mrp);
+                if (!Number.isFinite(Number(row.selling)) || Number(row.selling) < 0) {
+                    error = row.name + ': enter a valid selling price.';
+                    return;
+                }
+                if (mrp !== null && mrp > 0 && Number(row.selling) > mrp) {
+                    error = row.name + ': selling price ' + Number(row.selling) + ' is above the MRP ' + mrp + '. Lower the price or raise the MRP first.';
+                    return;
+                }
+                var update = { item_id: row.itemId, selling_price: Number(row.selling) };
+                if (mrp !== null) update.mrp_price = mrp;
+                updates.push(update);
+            });
+            if (error) return { error: error };
+            return { updates: updates };
+        },
+    },
     showPaymentMode: function (payment_mode) {
         $("#receiving_add_payment_mode").empty();
         let paymentMethod = "";
@@ -330,6 +583,7 @@ PosnicPro.receivings = {
         };
         $('#item_id, #receiving_add_item_name, #barcode_id, #receiving_add_selling_price, #receiving_add_available_stock, #row_id, #receiving_add_line_total').val('');
         PosnicPro.receivings.addReceivingTableRowCalc();
+        PosnicPro.receivings.pricing.onLinesChanged();
         let hash = window.location.hash.slice(1);
         let receivingAddId = PosnicPro.local.get('receivingAddId');
         if (hash === '/receivings/new') {
@@ -648,6 +902,7 @@ PosnicPro.receivings = {
             $('#receive_out').val('');
             delete PosnicPro.receiving_lineitems[id];
             PosnicPro.receivings.addReceivingTableRowCalc();
+            PosnicPro.receivings.pricing.onLinesChanged();
             var length = PosnicPro.receivings.addLineReceivingTable.length;
             if (length === 0) {
                 PosnicPro.receivings.clearReceivingForm();
@@ -740,6 +995,7 @@ PosnicPro.receivings = {
         PosnicPro.receivings.receivingAddAction = false;
         PosnicPro.receivings.receivingId = '';
         PosnicPro.receivings.receivingAddId = '';
+        PosnicPro.receivings.pricing.reset();
         $('#display-preview').html('');
     },
     editItemCompanyPriceReceiving: function (index) {
@@ -950,6 +1206,15 @@ PosnicPro.receivings = {
             return false;
         } else {
             $('#show_last_created_receiving').hide();
+            /* Pricing panel decisions. collect() is the client-side cap check
+               - a courtesy, because the server validates every row against
+               the live catalog again and blocks the whole save. An error here
+               aborts BEFORE anything is sent; nothing is half-saved. */
+            var pricingOut = PosnicPro.receivings.pricing.collect();
+            if (pricingOut.error) {
+                PosnicPro.alert('error', pricingOut.error);
+                return false;
+            }
             PosnicPro.receivings._saving = true;
             $('#receiving_submit').prop('disabled', true);
             var loader = $(".loader-receiving");
@@ -993,7 +1258,8 @@ PosnicPro.receivings = {
                     expected_date: $('#receiving_expected_date').val(),
                     supplier_invoice_number: $('#receiving_supplier_invoice_number').val(),
                     invoice_total_declared: $('#receiving_invoice_total_declared').val(),
-                    additional_charges: PosnicPro.receivings.collectCharges()
+                    additional_charges: PosnicPro.receivings.collectCharges(),
+                    price_updates: pricingOut.updates
                 })
             };
             function unlock() { PosnicPro.receivings._saving = false; $('#receiving_submit').prop('disabled', false); loader.find('.loadingSpinner:first').remove(); }
@@ -1184,6 +1450,13 @@ PosnicPro.receivings = {
             $('#receiving_add_item_name').focus();
             return false;
         } else {
+            /* Same pricing courtesy check as the add path - aborts before
+               anything is sent when a reviewed price breaks the MRP cap. */
+            var pricingOut = PosnicPro.receivings.pricing.collect();
+            if (pricingOut.error && PosnicPro.receivings.receivingReturnAction !== 'return') {
+                PosnicPro.alert('error', pricingOut.error);
+                return false;
+            }
             var loader = $(".loader-receiving");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
             PosnicPro.receivings.addLineReceivingTable = $('#receiving_print tbody tr').map(function () {
@@ -1270,7 +1543,8 @@ PosnicPro.receivings = {
                     expected_date: $('#receiving_expected_date').val(),
                     supplier_invoice_number: $('#receiving_supplier_invoice_number').val(),
                     invoice_total_declared: $('#receiving_invoice_total_declared').val(),
-                    additional_charges: PosnicPro.receivings.collectCharges()
+                    additional_charges: PosnicPro.receivings.collectCharges(),
+                    price_updates: PosnicPro.receivings.receivingReturnAction === 'return' ? [] : pricingOut.updates
             };
             if (PosnicPro.receivings.receivingReturnAction === 'return') {
                 var $checkboxes = $('#receiving_print tr td input[type="checkbox"]');
@@ -3355,3 +3629,45 @@ $(document).on('click', '.po-attach-remove', function () {
         if(event.target.id==='po_bill_panel' && event.target.open) loadBills();
     }, true);
 })();
+
+/*
+ * Pricing panel wiring (retail-onboarding design §4).
+ *
+ * Everything here is explicit operator action. The panel never opens itself,
+ * a suggestion never applies itself, and a row joins the save's price_updates
+ * only after the operator edits it or takes a suggestion.
+ */
+$(document).on('input', '#receiving_price_margin_pct', function () {
+    $(this).data('touched', true);
+    PosnicPro.receivings.pricing.render();
+});
+$(document).on('change', '#receiving_price_margin_mode', function () {
+    PosnicPro.receivings.pricing.render();
+});
+document.addEventListener('toggle', function (event) {
+    if (event.target.id === 'receiving_pricing_panel' && event.target.open) {
+        PosnicPro.receivings.pricing.refresh();
+    }
+}, true);
+$(document).on('input', '.receiving-pricing-selling, .receiving-pricing-mrp', function () {
+    PosnicPro.receivings.pricing.markDirty($(this).data('item'));
+    /* The cap the server will block on, shown while typing rather than after
+       a failed save. Advisory here - the server is the enforcement. */
+    var itemId = $(this).data('item');
+    var selling = parseFloat($('.receiving-pricing-selling[data-item="' + itemId + '"]').val());
+    var mrp = parseFloat($('.receiving-pricing-mrp[data-item="' + itemId + '"]').val());
+    var row = (PosnicPro.receivings.pricing.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
+    if (row && Number.isFinite(mrp) && mrp > 0 && Number.isFinite(selling) && selling > mrp) {
+        $('#receiving_pricing_error').removeClass('d-none').text(row.name + ': selling price is above the MRP - the save will be refused.');
+    } else {
+        $('#receiving_pricing_error').addClass('d-none').text('');
+    }
+});
+$(document).on('click', '.receiving-pricing-use', function () {
+    var itemId = $(this).data('item');
+    var row = (PosnicPro.receivings.pricing.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
+    if (!row || row.suggested === null || row.suggested === undefined) return;
+    $('.receiving-pricing-selling[data-item="' + itemId + '"]').val(Number(row.suggested).toFixed(2));
+    PosnicPro.receivings.pricing.markDirty(itemId);
+    PosnicPro.receivings.pricing.render();
+});

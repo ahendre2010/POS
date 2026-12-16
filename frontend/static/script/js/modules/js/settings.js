@@ -661,6 +661,8 @@ PosnicPro.settings = {
                     // Store general settings including hardware_weight_machine_enable
                     var generalSettings = {
                         sale_redirect_seconds: PosnicPro.saleRedirectSeconds(),
+                        receiving_default_margin: response.data['receiving_default_margin'] ?? '',
+                        receiving_margin_mode: response.data['receiving_margin_mode'] === 'markup' ? 'markup' : 'margin',
                         stock_management: response.data['stock_management'] !== false,
                         table_options: response.data['table_options'] === true,
                         hardware_weight_machine_enable: response.data['hardware_weight_machine_enable'] || false,
@@ -951,6 +953,10 @@ PosnicPro.settings = {
                 }
                 $('#receiving_prefix').val(data.receiving_prefix || 'P');
                 ['purchase_edit_days', 'spoilage_edit_days', 'sales_return_days'].forEach(function (key) { $('#' + key).val(data[key] == null ? '' : data[key]); });
+                /* Receiving price suggestions: blank means the operator picks
+                   a margin themselves - never a hidden default. */
+                $('#receiving_default_margin').val(data.receiving_default_margin == null ? '' : data.receiving_default_margin);
+                $('#receiving_margin_mode').val(data.receiving_margin_mode === 'markup' ? 'markup' : 'margin');
                 $('#allow_sale_date_edit').prop('checked', data.allow_sale_date_edit !== 'false' && data.allow_sale_date_edit !== false);
                 $('#allow_payment_correction').prop('checked', data.allow_payment_correction === true || data.allow_payment_correction === 'true');
                 var saleHardDelete = data.allow_sale_hard_delete === true || data.allow_sale_hard_delete === 'true';
@@ -1052,6 +1058,8 @@ PosnicPro.settings = {
                     module_channels_enable: data.module_channels_enable !== false,
                     module_online_ordering_enable: data.module_online_ordering_enable !== false,
                     module_kiosk_enable: data.module_kiosk_enable !== false,
+                    receiving_default_margin: data.receiving_default_margin ?? '',
+                    receiving_margin_mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
                     module_captain_enable: data.module_captain_enable !== false,
                     module_mobile_pos_enable: data.module_mobile_pos_enable === true,
                     module_billing_outlets_enable: data.module_billing_outlets_enable === true,
@@ -2282,6 +2290,8 @@ if ($wrapper.length) {
                 quote_default_terms: $('#quote_default_terms').val() || '',
                 quote_default_signature: $('#quote_default_signature').val() || '',
                 receiving_prefix: $('#receiving_prefix').val(),
+                receiving_default_margin: $('#receiving_default_margin').val(),
+                receiving_margin_mode: $('#receiving_margin_mode').val() === 'markup' ? 'markup' : 'margin',
                 purchase_edit_days: $('#purchase_edit_days').val(),
                 spoilage_edit_days: $('#spoilage_edit_days').val(),
                 sales_return_days: $('#sales_return_days').val(),
