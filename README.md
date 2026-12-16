@@ -264,7 +264,13 @@ the free edition worse. This is written down in [GOVERNANCE.md](docs/GOVERNANCE.
 | [Contributor quickstart](docs/CONTRIBUTOR_QUICKSTART.md) | Local setup, test commands, issue map, PR flow and safety rules |
 | [Developer guide](docs/DEVELOPMENT.md) | Setup, tests, conventions, good first issues |
 | [Architecture](docs/ARCHITECTURE.md) | How it fits together, and the parts that bite |
+<<<<<<< HEAD
 | [REST API](docs/API.md) | 989 endpoints, generated from the routes |
+||||||| parent of 41cb4374d (docs: README endpoint count tracks the routes this slice adds (#29))
+| [REST API](docs/API.md) | 974 endpoints, generated from the routes |
+=======
+| [REST API](docs/API.md) | 994 endpoints, generated from the routes |
+>>>>>>> 41cb4374d (docs: README endpoint count tracks the routes this slice adds (#29))
 | [Hardware](docs/HARDWARE_MATRIX.md) | Printers, scanners, drawers, scales — and how far each claim is checked |
 | [India e-invoicing](docs/INDIA_EINVOICING_DESIGN.md) | Research, readiness inventory and design for GST e-invoicing as an optional feature; no live IRP submission is built |
 | [India GST return gaps](docs/INDIA_GST_RETURNS_GAPS.md) | What the GST reports compute today, measured against GSTR-1, 3B and 9 |
