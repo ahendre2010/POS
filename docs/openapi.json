@@ -222,6 +222,10 @@
       "description": "Mounted at /settings"
     },
     {
+      "name": "Setup",
+      "description": "Mounted at /setup"
+    },
+    {
       "name": "Shifts",
       "description": "Mounted at /shifts"
     },
@@ -24805,6 +24809,109 @@
           }
         },
         "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/setup/catalog": {
+      "get": {
+        "summary": "catalogMenu",
+        "operationId": "get_setup_catalog",
+        "tags": [
+          "Setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/setup/seed-catalog": {
+      "post": {
+        "summary": "seedCatalog",
+        "operationId": "post_setup_seed_catalog",
+        "tags": [
+          "Setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "description": "Request body is not yet documented. This endpoint has no validation middleware, so its shape cannot be derived from the source. Adding validation improves both runtime safety and this document."
+      }
+    },
+    "/setup/item-types": {
+      "get": {
+        "summary": "itemTypes",
+        "operationId": "get_setup_item_types",
+        "tags": [
+          "Setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/setup/item-types/{id}": {
+      "delete": {
+        "summary": "deleteItemType",
+        "operationId": "delete_setup_item_types_id",
+        "tags": [
+          "Setup"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
       }
     },
     "/shifts/current": {
