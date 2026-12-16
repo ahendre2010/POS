@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices; later port PRs append their own sections in the same format.
+Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices; append each module's section in the same commit that lands it.
 
 ## How to read the grades
 
@@ -119,7 +119,6 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `api/src/services/purchase-intake.js`
   - `api/src/services/item-intake-batches.js` (the reviewed catalog batch boundary intake commits through; also serves the quick-items bulk grid)
   - `api/src/services/intake-references.js` (shared exact reference resolution)
-  - `api/src/helpers/margin-pricing.js` (the shared pure margin/markup arithmetic the browser bundle ships verbatim; intake uses it only for the cost-to-selling prefill suggestion)
   - `frontend/static/script/js/modules/js/purchase_intake.js`
   - `frontend/static/script/js/modules/js/intake_type_engine.js` (shared type/attribute/typeahead engine)
   - `frontend/static/script/js/core/identifier-settings.js` (browser consent cache for the generation checkboxes)
@@ -128,7 +127,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `items` (`existing branch lane`): rows with `create-item` decisions, carrying `intake_batch_id`, `intake_row_key` and `identifier_provenance` through the catalog batch service.
   - `purchase_orders` (`branch`): reclassified from upstream `undecided` by this slice - the intake order is shared business data other authorized installations must see. Carries `intake_batch_id`, line `intake_row_key`, item/barcode/cost snapshots, totals and lifecycle fields; deletion goes through the `recycle_bin` lane like other synchronized collections.
   - `price_history` (`existing branch lane`) only if normal item writes log price changes; intake itself never writes physical stock or receiving documents.
-- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types. The cost-to-selling margin prefill reads `receiving_default_margin`/`receiving_margin_mode` when a later slice's settings write them; blank means no suggestion.
+- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types.
 - **Permissions and routes:** `POST /api/purchaseOrders/intake/preview` and `/commit` require receiving write (including the granular `pos.purchase_receive`/`purchase_order_write` gates) **and** item write. `POST /api/items/intake-batches` requires item write. Frontend destination `#/purchaseorders/new` is registered in universal search with intake wording; `#/bulkitems` is registered as Bulk add items.
 - **External dependencies:** MongoDB and Node `crypto` server-side; browser/jQuery and the shelf-label module client-side. No external network dependency.
 - **Upstream files touched:** purchase-order controller/repository/routes/page; item controller/routes/model/repository for the batch write funnel, intake identity and the numeric sanity guard; receiving page script for labels, quick-create and the PO receive overlay; items page and shelf-label core for injected ordered-basis label printing; quick items page/script; command palette; build maps; sync collection manifest; translation catalogs; the vendored jQuery runtime (3.3.1 -> the maintained 3.7.1 dependency copy) on which the shelf-label selection behavior depends.
