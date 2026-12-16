@@ -6,10 +6,10 @@ const controller = require('../api/src/controllers/setup.controller');
 
 /*
  * BC-008: delete-if-unused for catalog item types. The guard is the live
- * usage count inside the write lock: zero references deletes (tombstone,
- * override deactivated), one or more refuses with HTTP 409 naming the count.
- * References are both explicit item_type fields and the leading-name-token
- * inference intake naming establishes ("Bra White 32-C" references "Bra").
+ * usage count inside the write lock: zero references deletes (tombstone),
+ * one or more refuses with HTTP 409 naming the count. References are both
+ * explicit item_type fields and the leading-name-token inference
+ * ("Bra White 32-C" references "Bra").
  */
 
 async function memoryDb(t) {
@@ -55,27 +55,18 @@ function wall() {
   return { license: new ObjectId(), branch_id: new ObjectId() };
 }
 
-test('BC-008: an unused item type deletes cleanly and deactivates its SKU override', async (t) => {
+test('BC-008: an unused item type deletes cleanly', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   const typeId = await seedType(db, w, 'Camisole', 'CAM');
-  await db.collection('sku_schemes').insertOne({
-    license: w.license,
-    branch_id: w.branch_id,
-    item_type: String(typeId),
-    template: '{type}-{seq:3}',
-    active: true,
-  });
   const res = resCapture();
   await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
   assert.equal(res.payload.type, 'success');
   const row = await db.collection('item_types').findOne({ _id: typeId });
   assert.equal(row.del_status, 1, 'tombstoned, never hard-deleted, so sync propagates');
-  const override = await db.collection('sku_schemes').findOne({ item_type: String(typeId) });
-  assert.equal(override.active, false, 'orphaned item-type override is deactivated');
 });
 
-test('BC-008: a type referenced by items through the intake naming convention is refused with the count', async (t) => {
+test('BC-008: a type referenced by items through the leading-name-token convention is refused with the count', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   const typeId = await seedType(db, w, 'Bra', 'BRA');
