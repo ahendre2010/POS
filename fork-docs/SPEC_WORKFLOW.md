@@ -15,9 +15,9 @@ This fork follows spec-driven development. Specifications in [specs/](specs/) ar
 
 Each feature spec owns a short uppercase prefix followed by a three-digit zero-padded number:
 
-| Prefix    | Spec file                                                | Feature area                                                   |
-| --------- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md)   | Business catalog taxonomy, seeding, and item types             |
+| Prefix   | Spec file                                              | Feature area                                       |
+| -------- | ------------------------------------------------------ | -------------------------------------------------- |
+| `BC-###` | [specs/business-catalog.md](specs/business-catalog.md) | Business catalog taxonomy, seeding, and item types |
 
 Further prefixes are minted in this table as new feature specs land.
 

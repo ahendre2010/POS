@@ -794,7 +794,9 @@ describe('Item.LegacyItemModel › class identity', () => {
     // Optional parcel measurements are projected without requiring them on legacy items.
     // + configured selling units, retained by legacy catalogue reads.
     // Includes branch stock locations and catalogue provenance.
-    expect(Object.keys(LegacyItemModel.fields)).toHaveLength(88);
+    // + identifier_provenance (SKU-001: whether each identifier was generated
+    //   by a scheme or supplied by the operator, retained through sync).
+    expect(Object.keys(LegacyItemModel.fields)).toHaveLength(89);
     expect(LegacyItemModel.fields).toEqual(
       expect.objectContaining({
         /* Named as well as counted: a count alone passes if one field is
@@ -812,6 +814,7 @@ describe('Item.LegacyItemModel › class identity', () => {
         translations: expect.any(Object),
         gtin: expect.any(Object),
         gtin14: expect.any(Object),
+        identifier_provenance: expect.objectContaining({ select: true }),
         branch_id: expect.any(Object),
         branch_name: expect.any(Object),
         /* The menu card's picture when nobody uploaded a photograph. Named
