@@ -236,6 +236,114 @@ describe('SalesService', () => {
     });
   });
 
+  test('add sale parses the till date as branch wall time independent of server timezone', async () => {
+    mockItemRepositoryInstance.findItemById.mockResolvedValue(makeItemDoc());
+    const previousTz = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    let result;
+    try {
+      result = await salesService.processSale(
+        makeSaleData({
+          date: '2026/12/15 11:35 PM',
+          multi_payment: { Cash: 200 },
+        }),
+        '',
+        'Add',
+        makeContext({ branchSettings: { time_zone: 'Asia/Calcutta' } })
+      );
+    } finally {
+      process.env.TZ = previousTz;
+    }
+    expect(result.status).toBe(true);
+    const saved = salesRepository.create.mock.calls[0][0];
+    expect(saved.created_date.toISOString()).toBe('2026-12-15T18:05:00.000Z');
+    expect(saved.date.toISOString()).toBe('2026-12-15T18:05:00.000Z');
+  });
+
+  test('sale write does not reinterpret an ISO instant in the branch zone', async () => {
+    mockItemRepositoryInstance.findItemById.mockResolvedValue(makeItemDoc());
+    const result = await salesService.processSale(
+      makeSaleData({
+        date: '2026-12-15T18:05:00.000Z',
+        multi_payment: { Cash: 200 },
+      }),
+      '',
+      'Add',
+      makeContext({ branchSettings: { time_zone: 'Asia/Calcutta' } })
+    );
+    expect(result.status).toBe(true);
+    expect(salesRepository.create.mock.calls[0][0].date.toISOString()).toBe(
+      '2026-12-15T18:05:00.000Z'
+    );
+  });
+
+  test('edit/payment write round-trips the same branch wall time without an offset shift', async () => {
+    mockItemRepositoryInstance.findItemById.mockResolvedValue(makeItemDoc());
+    const existing = {
+      _id: ITEM_ID,
+      sale_process: 'Add',
+      sale_method: 'Normal',
+      payment_status: 'Unpaid',
+      branch_id: BRANCH_ID,
+      license: LICENSE_ID,
+      items: [],
+      changes: [],
+      set: jest.fn(),
+    };
+    salesRepository.getById.mockResolvedValue(existing);
+    const result = await salesService.processSale(
+      makeSaleData({
+        date: '2026/12/15 11:35 PM',
+        multi_payment: { Cash: 200 },
+      }),
+      ITEM_ID,
+      'Edit',
+      makeContext({ branchSettings: { time_zone: 'Asia/Calcutta' } }),
+      { preparePaidEdit: true }
+    );
+    expect(result.status).toBe(true);
+    expect(result.data.date.toISOString()).toBe('2026-12-15T18:05:00.000Z');
+    expect(result.data.updated_date.toISOString()).toBe('2026-12-15T18:05:00.000Z');
+  });
+
+  test('restaurant payment completion keeps settlement clock exact and separate from order clock', async () => {
+    mockItemRepositoryInstance.findItemById.mockResolvedValue(makeItemDoc());
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-16T02:10:00.000Z'));
+    try {
+      const opened = new Date('2026-12-15T18:05:00.000Z');
+      const existing = {
+        _id: ITEM_ID,
+        sale_process: 'KOT',
+        sale_method: 'Table-Order',
+        payment_status: 'Unpaid',
+        date: opened,
+        created_date: opened,
+        branch_id: BRANCH_ID,
+        license: LICENSE_ID,
+        items: [],
+        changes: [],
+        set: jest.fn(),
+      };
+      salesRepository.getById.mockResolvedValue(existing);
+      const result = await salesService.processSale(
+        makeSaleData({
+          date: '2026/12/15 11:35 PM',
+          multi_payment: { Cash: 200 },
+        }),
+        ITEM_ID,
+        'Edit',
+        makeContext({ branchSettings: { time_zone: 'Asia/Calcutta' } }),
+        { preparePaidEdit: true }
+      );
+      expect(result.status).toBe(true);
+      expect(result.data.date.toISOString()).toBe('2026-12-16T02:10:00.000Z');
+      expect(result.data.settled_at.toISOString()).toBe('2026-12-16T02:10:00.000Z');
+      expect(result.data.order_date.toISOString()).toBe('2026-12-15T18:05:00.000Z');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   test('fresh inclusive quick item completes at the entered total without an override permission', async () => {
     mockItemRepositoryInstance.findItemById.mockResolvedValue(
       makeItemDoc({

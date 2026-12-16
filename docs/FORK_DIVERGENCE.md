@@ -144,6 +144,16 @@ Receipt corrections; the customer receipt tells the truth about payment, never l
 - `languages/_english.json` — Drop the now unreferenced `lang_sale_summary_2` key; no receipt keys are added because upstream already carries every payment-status wording key.
 - `api/src/catalogs/wording-core.json` and `api/src/catalogs/document-wording.json` — Regenerated mechanically by `scripts/build-wording-catalog.js`; the document catalog now carries the payment-status keys the print path resolves.
 
+## Sale business-date invariant
+
+Upstream issue #19, ported here as issue #38: sale wall-clock input must be interpreted once in the selling branch timezone, independently of the server timezone. Specification: [specs/sale-business-date.md](specs/sale-business-date.md) (`SBD-###`).
+
+- `api/src/helpers/sale-business-date.js` — Own parsing of sale wall-clock input and exact-instant input once at the sale write boundary.
+- `api/src/services/sale.service.js` — Replace server-timezone-dependent native Date parsing in the shared sale write path with the branch-aware sale business-date parser. Deliberately minimal so the correction is upstreamable as a bugfix.
+- `api/tests/unit/helpers/sale-business-date.test.js` — Timezone-invariant parsing coverage, run under multiple server `TZ` values.
+- `api/tests/unit/services/sale.service.test.js` — Add regression coverage for Add, Edit/payment round-trip, exact-instant input and restaurant settlement clock behavior.
+- `api/tests/business-return.integration.cjs` — Assert returns do not move the original sale business date.
+
 ## Commit-hygiene rules going forward
 
 - Put new feature behavior in new services, helpers, route modules, frontend modules and tests. Touch upstream files only at a documented integration seam.
