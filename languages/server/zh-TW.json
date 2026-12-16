@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "分支設定無法使用。在退回庫存之前刷新。",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "已移除示範產品和相關銷售，包括混合銷售。您可以從自己的產品開始。",
   "Enter a valid non-negative purchase rate.": "輸入有效的非負購買率。",
-  "Purchase not found in this branch.": "在此分行中找不到購買項目。"
+  "Purchase not found in this branch.": "在此分行中找不到購買項目。",
+  "Branch unavailable": "分行不可用",
+  "Choose a valid number format.": "選擇有效的數字格式。",
+  "Company role administration required.": "需要公司角色管理。",
+  "Company settings access required.": "需要公司設定存取權限。",
+  "Employee unavailable.": "員工不可用。",
+  "Invalid customer tax number": "客戶稅號無效",
+  "No matching catalog subcategories in the selection": "選擇中沒有符合的目錄子類別",
+  "The item type was not found in this branch.": "在此分支中找不到該項目類型。",
+  "The signed-in owner must remain active.": "登入的擁有者必須保持活動狀態。",
+  "This account is disabled.": "該帳戶已被停用。",
+  "This account or branch assignment requires the company owner.": "此帳戶或分公司分配需要公司所有者。",
+  "Your role cannot change goods receipts.": "您的角色無法更改收貨。"
 }

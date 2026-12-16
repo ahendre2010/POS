@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Filiaalinstellingen zijn niet beschikbaar. Ververs voordat je de voorraad retourneert.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demoproducten en gerelateerde verkopen zijn verwijderd, inclusief gemengde verkopen. Je kunt beginnen met je eigen producten.",
   "Enter a valid non-negative purchase rate.": "Voer een geldig niet-negatief aankooptarief in.",
-  "Purchase not found in this branch.": "Aankoop niet gevonden in deze branche."
+  "Purchase not found in this branch.": "Aankoop niet gevonden in deze branche.",
+  "Branch unavailable": "Filiaal niet beschikbaar",
+  "Choose a valid number format.": "Kies een geldig getalformaat.",
+  "Company role administration required.": "Beheer van bedrijfsrollen vereist.",
+  "Company settings access required.": "Toegang tot bedrijfsinstellingen vereist.",
+  "Employee unavailable.": "Medewerker niet beschikbaar.",
+  "Invalid customer tax number": "Ongeldig klantbelastingnummer",
+  "No matching catalog subcategories in the selection": "Geen overeenkomende catalogussubcategorieën in de selectie",
+  "The item type was not found in this branch.": "Het artikeltype is niet gevonden in deze branche.",
+  "The signed-in owner must remain active.": "De aangemelde eigenaar moet actief blijven.",
+  "This account is disabled.": "Dit account is uitgeschakeld.",
+  "This account or branch assignment requires the company owner.": "Voor deze account- of filiaaltoewijzing is de bedrijfseigenaar vereist.",
+  "Your role cannot change goods receipts.": "Uw rol kan geen goederenontvangsten wijzigen."
 }

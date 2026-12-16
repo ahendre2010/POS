@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "ブランチ設定は利用できません。在庫を返品する前に更新してください。",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "デモ商品とそれに関連する売上 (混合販売を含む) は削除されました。独自の製品から始めることができます。",
   "Enter a valid non-negative purchase rate.": "マイナスではない有効な購入率を入力してください。",
-  "Purchase not found in this branch.": "この支店では購入品が見つかりません。"
+  "Purchase not found in this branch.": "この支店では購入品が見つかりません。",
+  "Branch unavailable": "ブランチが利用不可",
+  "Choose a valid number format.": "有効な数値形式を選択してください。",
+  "Company role administration required.": "会社の役割管理が必要です。",
+  "Company settings access required.": "会社設定へのアクセスが必要です。",
+  "Employee unavailable.": "従業員が不在です。",
+  "Invalid customer tax number": "無効な顧客税番号",
+  "No matching catalog subcategories in the selection": "選択範囲内に一致するカタログ サブカテゴリがありません",
+  "The item type was not found in this branch.": "このブランチでは項目タイプが見つかりませんでした。",
+  "The signed-in owner must remain active.": "サインインしている所有者はアクティブなままでなければなりません。",
+  "This account is disabled.": "このアカウントは無効になっています。",
+  "This account or branch assignment requires the company owner.": "このアカウントまたは支店の割り当てには会社の所有者が必要です。",
+  "Your role cannot change goods receipts.": "あなたの役割は入庫を変更できません。"
 }

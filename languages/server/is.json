@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Útibú stillingar ekki aðgengilegar. Hressið áður en birgðir skilar.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Kynningarvörur og tengd sala hefur verið fjarlægð, þar á meðal blönduð sala. Þú getur byrjað á eigin vörum.",
   "Enter a valid non-negative purchase rate.": "Sláðu inn gilt kaupverð sem ekki er neikvætt.",
-  "Purchase not found in this branch.": "Kaup finnast ekki í þessu útibú."
+  "Purchase not found in this branch.": "Kaup finnast ekki í þessu útibú.",
+  "Branch unavailable": "Útibú ekki tiltækt",
+  "Choose a valid number format.": "Veldu gilt númerasnið.",
+  "Company role administration required.": "Hlutverksstjórnun fyrirtækis nauðsynleg.",
+  "Company settings access required.": "Aðgangur fyrirtækjastillinga krafist.",
+  "Employee unavailable.": "Starfsmaður ófáanlegur.",
+  "Invalid customer tax number": "Ógilt skattnúmer viðskiptavinar",
+  "No matching catalog subcategories in the selection": "Engir samsvarandi undirflokkar vörulista í valinu",
+  "The item type was not found in this branch.": "Vörutegundin fannst ekki í þessari grein.",
+  "The signed-in owner must remain active.": "Innskráður eigandi verður að vera virkur.",
+  "This account is disabled.": "Þessi reikningur er óvirkur.",
+  "This account or branch assignment requires the company owner.": "Þessi reikningur eða útibúsúthlutun krefst eiganda fyrirtækisins.",
+  "Your role cannot change goods receipts.": "Hlutverk þitt getur ekki breytt vörumóttöku."
 }

@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Socruithe brainse ar fáil. Athnuachan sula dtugann tú stoc ar ais.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Tá táirgí taispeána agus díolacháin ghaolmhara bainte, lena n-áirítear díolacháin mhe Is féidir leat tosú le do tháirgí féin.",
   "Enter a valid non-negative purchase rate.": "Cuir isteach ráta ceannaigh bailí neamh-dhiúltach.",
-  "Purchase not found in this branch.": "Níl ceannach le fáil sa bhrainse seo."
+  "Purchase not found in this branch.": "Níl ceannach le fáil sa bhrainse seo.",
+  "Branch unavailable": "Níl an brainse ar fáil",
+  "Choose a valid number format.": "Roghnaigh formáid uimhreach bhailí.",
+  "Company role administration required.": "Riaradh ról na cuideachta ag teastáil.",
+  "Company settings access required.": "Tá rochtain socruithe cuideachta ag teastáil.",
+  "Employee unavailable.": "Fostaí ar fáil.",
+  "Invalid customer tax number": "Uimhir chánach custaiméara neamhbhailí",
+  "No matching catalog subcategories in the selection": "Níl aon fhochatagóirí catalóige meaitseála sa roghnúchán",
+  "The item type was not found in this branch.": "Ní bhfuarthas an cineál míre sa bhrainse seo.",
+  "The signed-in owner must remain active.": "Ní mór don úinéir sínithe isteach fanacht gníomhach.",
+  "This account is disabled.": "Tá an cuntas seo díchumasaithe.",
+  "This account or branch assignment requires the company owner.": "Teastaíonn úinéir na cuideachta don chuntas nó don sannadh brainse seo.",
+  "Your role cannot change goods receipts.": "Ní féidir le do ról admhálacha earraí a athrú."
 }

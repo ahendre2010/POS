@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "ಶಾಖೆ ಸೆಟ್ಟಿಂಗ್ಗಳು ಲಭ್ಯವಿಲ್ಲ. ಸ್ಟಾಕ್ ಮರಳಿಸುವ ಮೊದಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ಮಿಶ್ರ ಮಾರಾಟ ಸೇರಿದಂತೆ ಡೆಮೊ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಸಂಬಂಧಿತ ಮಾರಾಟಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ನಿಮ್ಮ ಸ್ವಂತ ಉತ್ಪನ್ನಗಳೊಂದಿಗೆ ನೀವು ಪ್ರಾರಂಭಿಸಬಹುದು.",
   "Enter a valid non-negative purchase rate.": "ಮಾನ್ಯ ನಕಾರಾತ್ಮಕವಲ್ಲದ ಖರೀದಿ ದರವನ್ನು ನಮೂದಿಸಿ.",
-  "Purchase not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಖರೀದಿ ಕಂಡುಬಂದಿಲ್ಲ."
+  "Purchase not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಖರೀದಿ ಕಂಡುಬಂದಿಲ್ಲ.",
+  "Branch unavailable": "ಶಾಖೆ ಲಭ್ಯವಿಲ್ಲ",
+  "Choose a valid number format.": "ಮಾನ್ಯವಾದ ಸಂಖ್ಯೆಯ ಸ್ವರೂಪವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "Company role administration required.": "ಕಂಪನಿಯ ಪಾತ್ರ ನಿರ್ವಹಣೆ ಅಗತ್ಯವಿದೆ.",
+  "Company settings access required.": "ಕಂಪನಿಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ.",
+  "Employee unavailable.": "ಉದ್ಯೋಗಿ ಲಭ್ಯವಿಲ್ಲ.",
+  "Invalid customer tax number": "ಅಮಾನ್ಯ ಗ್ರಾಹಕ ತೆರಿಗೆ ಸಂಖ್ಯೆ",
+  "No matching catalog subcategories in the selection": "ಆಯ್ಕೆಯಲ್ಲಿ ಯಾವುದೇ ಹೊಂದಾಣಿಕೆಯ ಕ್ಯಾಟಲಾಗ್ ಉಪವರ್ಗಗಳಿಲ್ಲ",
+  "The item type was not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಐಟಂ ಪ್ರಕಾರ ಕಂಡುಬಂದಿಲ್ಲ.",
+  "The signed-in owner must remain active.": "ಸೈನ್ ಇನ್ ಮಾಡಿದ ಮಾಲೀಕರು ಸಕ್ರಿಯವಾಗಿರಬೇಕು.",
+  "This account is disabled.": "ಈ ಖಾತೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
+  "This account or branch assignment requires the company owner.": "ಈ ಖಾತೆ ಅಥವಾ ಶಾಖೆಯ ನಿಯೋಜನೆಗೆ ಕಂಪನಿಯ ಮಾಲೀಕರ ಅಗತ್ಯವಿದೆ.",
+  "Your role cannot change goods receipts.": "ನಿಮ್ಮ ಪಾತ್ರವು ಸರಕು ರಶೀದಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
 }

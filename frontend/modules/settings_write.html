@@ -5196,6 +5196,7 @@
                                                             <a class="nav-link active" data-toggle="pill" href="#inv-sub-general" role="tab"><i class="feather icon-sliders mr-2"></i><lang class="lang_common_settings">General</lang></a>
                                                             
                                                         <a class="nav-link" data-toggle="pill" href="#inv-sub-stock" role="tab"><i class="feather icon-box mr-2"></i><lang class="lang_stock_preference">Stock preference</lang></a>
+<a class="nav-link" data-toggle="pill" href="#inv-sub-catalog" role="tab" data-search-aliases="Business catalog|seed catalog|item types|verticals|product types|shop type|category setup|catalog seeding"><i class="feather icon-grid mr-2"></i><lang class="lang_business_catalog">Business catalog</lang></a>
 <a class="nav-link" data-toggle="pill" href="#inv-sub-mobile" role="tab"><i class="feather icon-smartphone mr-2"></i><lang class="lang_mobile_inventory">Mobile inventory</lang></a>
 <a class="nav-link" id="inv-sub-packaging-tab" data-toggle="pill" href="#inv-sub-packaging" role="tab"><i class="feather icon-box mr-2"></i><lang class="lang_packaging">Packaging</lang></a>
 <a class="nav-link" data-toggle="pill" href="#inv-sub-expiry" role="tab"><i class="feather icon-bell mr-2"></i><lang class="lang_expiry_reminders">Expiry reminders</lang></a>
@@ -5266,6 +5267,18 @@
  <p><lang class="lang_applies_to_new_items_in_this_branch_existi">Applies to new items in this branch. Existing items keep their stock settings. You can still mark an item sold out manually.</lang></p>
  <button class="btn btn-primary" type="button" id="item_settings_save_stock"><lang class="lang_save_title">Save</lang></button></div></div>
 </div>
+<div class="tab-pane fade" id="inv-sub-catalog" role="tabpanel"><div class="card"><div class="card-header"><h5><lang class="lang_business_catalog">Business catalog</lang></h5></div><div class="card-body">
+<p><lang class="lang_business_catalog_help">Seed the product types, categories, size and colour masters of the businesses this shop runs. Types already seeded are marked; seeding is additive - it never renames or replaces anything in the shop, and sizes merge into the existing variant masters rather than duplicating them.</lang></p>
+<div id="catalog_seed_tree" class="catalog-tree" data-search-aliases="Seed business catalog|choose verticals|item type seeding"></div>
+<div class="mt-3"><label for="catalog_seed_apply"><lang class="lang_apply_catalog_seed">Apply catalog seeding</lang></label><br><button type="button" class="btn btn-primary" id="catalog_seed_apply" data-search-aliases="Business catalog|seed catalog|item types|verticals|category setup|catalog seeding|shop type"><lang class="lang_seed_selected">Seed selected</lang></button></div>
+<p id="catalog_seed_status" class="mt-3" role="status"></p>
+<div id="catalog_seed_result" class="mt-2"></div>
+<hr>
+<h6 data-search-aliases="Item types|delete item type|unused item type|type usage"><lang class="lang_branch_item_types">Item types in this branch</lang></h6>
+<p class="text-muted"><small><lang class="lang_item_type_delete_help">A type can be deleted only when no items use it. The count beside each type shows how many items reference it - at zero the type is safe to remove, and removing it never touches any item.</lang></small></p>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th><lang class="lang_item_type_col_type">Item type</lang></th><th><lang class="lang_item_type_col_code">Code</lang></th><th><lang class="lang_item_type_col_items">Items using it</lang></th><th></th></tr></thead><tbody id="item_type_rows"></tbody></table></div>
+<p id="item_type_status" role="status"></p>
+</div></div></div>
 <div class="tab-pane fade" id="inv-sub-packaging" role="tabpanel" aria-labelledby="inv-sub-packaging-tab"><div class="card"><div class="card-body"><h5><lang class="lang_saved_cartons_optional">Saved cartons (optional)</lang></h5><p class="text-muted"><lang class="lang_save_your_actual_box_dimensions_and_empty">Save your actual box dimensions and empty-box weight. Examples: Small, Medium, Large. No presets are applied automatically.</lang></p><div id="parcel_carton_status" role="status"></div><div class="table-responsive"><table class="table"><thead><tr><th><lang class="lang_name_title">Name</lang></th><th><lang class="lang_length_cm">Length (cm)</lang></th><th><lang class="lang_width_cm">Width (cm)</lang></th><th><lang class="lang_height_cm">Height (cm)</lang></th><th><lang class="lang_empty_weight_kg">Empty weight (kg)</lang></th><th></th></tr></thead><tbody id="parcel_carton_rows"></tbody></table></div><button type="button" class="btn btn-light" id="parcel_carton_add"><lang class="lang_add_carton">Add carton</lang></button> <button type="button" class="btn btn-primary" id="parcel_carton_save"><lang class="lang_save_cartons">Save cartons</lang></button></div></div></div>
 <div class="tab-pane fade" id="inv-sub-mobile" role="tabpanel"><div id="mobile_inventory_settings"></div></div>
 <div class="tab-pane fade" id="inv-sub-expiry" role="tabpanel">

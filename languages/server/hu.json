@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "A fiókbeállítások nem érhetők el. A készlet visszaküldése előtt frissítse.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "A demo termékeket és a kapcsolódó értékesítéseket eltávolították, beleértve a vegyes értékesítést is. Kezdheti saját termékeivel.",
   "Enter a valid non-negative purchase rate.": "Adjon meg egy érvényes, nem negatív vásárlási arányt.",
-  "Purchase not found in this branch.": "A vásárlás nem található ebben a bankfiókban."
+  "Purchase not found in this branch.": "A vásárlás nem található ebben a bankfiókban.",
+  "Branch unavailable": "Az ág nem elérhető",
+  "Choose a valid number format.": "Válasszon érvényes számformátumot.",
+  "Company role administration required.": "Céges szerepkör adminisztráció szükséges.",
+  "Company settings access required.": "Vállalati beállításokhoz való hozzáférés szükséges.",
+  "Employee unavailable.": "Az alkalmazott nem elérhető.",
+  "Invalid customer tax number": "Érvénytelen vásárlói adószám",
+  "No matching catalog subcategories in the selection": "Nincs megfelelő katalógus-alkategória a kijelölésben",
+  "The item type was not found in this branch.": "A cikktípus nem található ebben az ágban.",
+  "The signed-in owner must remain active.": "A bejelentkezett tulajdonosnak aktívnak kell maradnia.",
+  "This account is disabled.": "Ez a fiók le van tiltva.",
+  "This account or branch assignment requires the company owner.": "Ehhez a fiókhoz vagy fiókhoz való hozzárendeléshez a cégtulajdonosra van szükség.",
+  "Your role cannot change goods receipts.": "Az Ön szerepe nem módosíthatja az árubevételeket."
 }

@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Cilësimet e degës në dispozicion. Rifreskoni para se të ktheni stokun.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produktet demo dhe shitjet e lidhura janë hequr, duke përfshirë shitjet e përziera. Ju mund të filloni me produktet tuaja.",
   "Enter a valid non-negative purchase rate.": "Futni një normë të vlefshme të blerjes jo negative.",
-  "Purchase not found in this branch.": "Blerja nuk gjendet në këtë degë."
+  "Purchase not found in this branch.": "Blerja nuk gjendet në këtë degë.",
+  "Branch unavailable": "Dega e padisponueshme",
+  "Choose a valid number format.": "Zgjidhni një format të vlefshëm numrash.",
+  "Company role administration required.": "Kërkohet administrimi i rolit të kompanisë.",
+  "Company settings access required.": "Kërkohet qasja në cilësimet e kompanisë.",
+  "Employee unavailable.": "Punonjësi i padisponueshëm.",
+  "Invalid customer tax number": "Numër tatimor i pavlefshëm i klientit",
+  "No matching catalog subcategories in the selection": "Nuk ka nënkategori të përputhshme të katalogut në përzgjedhje",
+  "The item type was not found in this branch.": "Lloji i artikullit nuk u gjet në këtë degë.",
+  "The signed-in owner must remain active.": "Zotëruesi i identifikuar duhet të mbetet aktiv.",
+  "This account is disabled.": "Kjo llogari është çaktivizuar.",
+  "This account or branch assignment requires the company owner.": "Kjo llogari ose detyrë dege kërkon pronarin e kompanisë.",
+  "Your role cannot change goods receipts.": "Roli juaj nuk mund të ndryshojë faturat e mallrave."
 }

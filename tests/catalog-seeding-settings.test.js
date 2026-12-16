@@ -1,0 +1,258 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+
+/*
+ * The business-catalog seeding tab on the inventory settings page: how an
+ * EXISTING shop seeds a vertical after signup. Drives the shipped settings
+ * markup and the shipped item-settings module with only the network
+ * stubbed - the checkbox tree, the already-seeded markers, the additive
+ * warning, the posted selection and the result summary.
+ */
+const ROOT = path.join(__dirname, '..');
+const PAGE = path.join(ROOT, 'frontend/modules/settings_write.html');
+const MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/item-settings-report.js');
+
+const MENU = {
+  version: 1,
+  verticals: [
+    {
+      id: 'clothing',
+      label: 'Clothing & Fashion',
+      suggestedSkuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}',
+      subcategories: [
+        {
+          id: 'inner-wear', label: 'Innerwear', itemTypeCount: 7, seeded: true,
+          itemTypes: [{ name: 'Bra', code: 'BRA', hsn: '6212', gstRule: 'apparel-threshold' }],
+        },
+        {
+          id: 'kids-wear', label: 'Kids wear', itemTypeCount: 5, seeded: false,
+          itemTypes: [{ name: 'Shorts', code: 'SHR', hsn: '6103', gstRule: 'apparel-threshold' }],
+        },
+      ],
+    },
+    {
+      id: 'grocery',
+      label: 'Grocery',
+      subcategories: [
+        { id: 'staples', label: 'Staples', itemTypeCount: 9, seeded: false },
+        {
+          /* Seeded in an earlier catalog version; the catalog has since
+             grown two types this branch does not carry. The server annotates
+             exactly this pairing, and the row must stay marked AND
+             reselectable - reseeding is how the additions arrive. */
+          id: 'spices', label: 'Spices', itemTypeCount: 6, seeded: true,
+          newTypesAvailable: true, newTypeCount: 2,
+          itemTypes: [{ name: 'Turmeric', code: 'TUR', hsn: '0910', gstRule: 'food-basic' }],
+        },
+      ],
+    },
+  ],
+};
+
+function boot() {
+  const dom = new JSDOM('<!doctype html><html><body>'
+    + fs.readFileSync(PAGE, 'utf8') + '</body></html>', { runScripts: 'outside-only' });
+  const $ = require('jquery')(dom.window);
+  dom.window.$ = $;
+  dom.window.jQuery = $;
+
+  const posts = [];
+  const puts = [];
+  const alerts = [];
+  const PosnicPro = {
+    local: { get: () => null },
+    alert: (type, message) => alerts.push(type + ': ' + message),
+    i18n: { t: (key, english) => english },
+    HideSideBarModal: () => {},
+    itemStockPreference: { load: () => {}, save: (v, ok) => ok() },
+    get: (params, ok) => {
+      const url = typeof params === 'string' ? params : params.url;
+      if (url === 'setup/catalog') return ok({ type: 'success', data: JSON.parse(JSON.stringify(MENU)) });
+      if (url === 'items/skuSchemes') {
+        return ok({
+          type: 'success',
+          data: {
+            canManage: true,
+            defaultScheme: { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
+            schemes: [
+              { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
+              { id: 'override1', scope: 'subcategory', subcategory_id: 'kids-wear', subcategory_label: 'Kids wear', template: '{type}-{size}-{seq:3}', next_seq: 2, active: true },
+            ],
+            itemTypes: [
+              { id: 'type1', name: 'Bra', code: 'BRA', subcategory_id: 'inner-wear', subcategory_label: 'Innerwear' },
+              { id: 'type2', name: 'Shorts', code: 'SHR', subcategory_id: 'kids-wear', subcategory_label: 'Kids wear' },
+            ],
+          },
+        });
+      }
+      return ok({ type: 'success', data: { canManage: true, enabled: false, days: 3, values: {}, schemes: [] } });
+    },
+    post: (params, ok) => {
+      posts.push({ url: params.url, body: JSON.parse(params.data) });
+      return ok({
+        type: 'success',
+        data: { categories: { created: 2, existing: 1 }, variants: { created: 1, existing: 0 }, itemTypes: { created: 5, existing: 2 } },
+      });
+    },
+    put: (params, ok) => {
+      puts.push({ url: params.url, body: JSON.parse(params.data) });
+      return ok({ type: 'success', data: { warnings: [] } });
+    },
+  };
+  dom.window.PosnicPro = PosnicPro;
+  new dom.window.Function('PosnicPro', '$', 'window', 'document',
+    fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
+  return { dom, $, PosnicPro, posts, puts, alerts };
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function openTab($) {
+  $('a[href="#inv-sub-catalog"]').trigger('shown.bs.tab');
+}
+
+test('the tab and section exist in the shipped inventory settings page, not a Features card', () => {
+  const { dom } = boot();
+  try {
+    assert.ok(dom.window.document.querySelector('a[href="#inv-sub-catalog"]'), 'tab link');
+    assert.ok(dom.window.document.getElementById('catalog_seed_tree'), 'tree host');
+    assert.ok(dom.window.document.getElementById('catalog_seed_apply'), 'apply button');
+    /* AGENTS.md: settings never live in the Features switch grid. */
+    assert.ok(!dom.window.document.querySelector('#v-pills-features #catalog_seed_tree, .features-card #catalog_seed_tree'),
+      'the section is not inside a Features card');
+    /* The additive warning is in the section's own text. */
+    const pane = dom.window.document.getElementById('inv-sub-catalog');
+    assert.ok(/additive/.test(pane.textContent), 'warns that seeding is additive');
+    assert.ok(/merge/i.test(pane.textContent), 'warns that sizes merge into variant masters');
+  } finally { dom.window.close(); }
+});
+
+test('the tree renders verticals with subcategories and marks the seeded ones', async () => {
+  const { dom, $ } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    const labels = $('#catalog_seed_tree .catalog-subcategory');
+    assert.equal(labels.length, 4, 'every subcategory of every vertical renders');
+    /* Both seeded rows carry the marker, but they are not the same row:
+       fully seeded is done, seeded-with-additions is a choice. */
+    const seeded = $('#catalog_seed_tree .catalog-subcategory.catalog-seeded');
+    assert.equal(seeded.length, 2, 'exactly the seeded subcategories are marked');
+    assert.ok(/already seeded/.test(seeded.first().text()));
+    const fullySeeded = $('.catalog-seed-check[value="inner-wear"]');
+    assert.ok(fullySeeded.prop('checked'), 'a fully seeded line reads as done');
+    assert.ok(fullySeeded.prop('disabled'), 'and offers no pointless second application');
+    const withAdditions = $('.catalog-seed-check[value="spices"]');
+    assert.ok(!withAdditions.prop('disabled'), 'a seeded line with catalog additions can be chosen again');
+    assert.ok(!withAdditions.prop('checked'), 'but reseeding is never preselected without the operator opting in');
+    const badge = withAdditions.closest('label').find('.catalog-new-types');
+    assert.equal(badge.length, 1, 'the additions carry a visible badge');
+    assert.match(badge.text(), /new types available/, 'the badge says reseeding picks up additions');
+    assert.match(badge.text(), /2/, 'and how many the catalog has added');
+  } finally { dom.window.close(); }
+});
+
+test('subcategories expand to item types while the vertical carries at most one suggested scheme', async () => {
+  const { dom, $ } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    /* verticals and subcategories are disclosures, collapsed by default */
+    const verticals = $('#catalog_seed_tree details.catalog-vertical');
+    assert.equal(verticals.length, 2, 'one disclosure per vertical');
+    assert.ok(!verticals[0].open, 'collapsed until expanded');
+    const subDetails = $('#catalog_seed_tree details.catalog-subcategory-details');
+    assert.equal(subDetails.length, 4, 'one disclosure per subcategory');
+    const firstSummary = subDetails.first().children('summary');
+    assert.equal(firstSummary.prop('tagName'), 'SUMMARY', 'native keyboard-operable disclosure');
+    assert.ok(firstSummary.hasClass('catalog-tree-summary'));
+    assert.ok(firstSummary.children().first().hasClass('tree-disclosure'),
+      'arrow is the first inline cell of the row it expands');
+    assert.ok(firstSummary.children().eq(1).hasClass('catalog-subcategory'),
+      'the checkbox label follows the arrow in the same summary row');
+    /* expanding one reveals what it represents: item types with the HSN and
+       GST rule hints. Scheme ownership is not repeated under each row; the
+       vertical carries one advisory suggestion at most. */
+    const inner = $('#catalog_seed_tree details.catalog-subcategory-details').first();
+    assert.match(inner.find('.catalog-subcategory-body').text(), /Bra \(BRA\)/);
+    assert.match(inner.find('.catalog-subcategory-body').text(), /HSN 6212/);
+    assert.match(inner.find('.catalog-subcategory-body').text(), /apparel-threshold/);
+    assert.equal(inner.find('.catalog-subcategory-scheme').length, 0, 'no per-subcategory scheme ownership');
+    assert.match(verticals.first().find('.catalog-vertical-scheme').text(), /\{type\}-\{brand\}-\{colour\}-\{size\}-\{seq:3\}/);
+    assert.equal(inner.find('input[type=text], textarea').length, 0, 'nothing editable - editing lives in the SKU schemes tab');
+    /* expansion is presentational: the checkbox selection is unchanged */
+    assert.equal($('.catalog-seed-check').length, 4, 'still exactly one checkbox per subcategory');
+  } finally { dom.window.close(); }
+});
+
+test('applying posts only the unseeded selection and shows the honest counts', async () => {
+  const { dom, $, posts } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    $('.catalog-seed-check[value="kids-wear"]').prop('checked', true);
+    $('.catalog-seed-check[value="staples"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 1);
+    assert.equal(posts[0].url, 'setup/seed-catalog');
+    assert.deepEqual(posts[0].body.subcategories.sort(), ['kids-wear', 'staples'],
+      'the unselected already-seeded line does not join the post by default');
+    const summary = $('#catalog_seed_result').text();
+    assert.ok(/5/.test(summary) && /2/.test(summary), `created and kept counts visible: ${summary}`);
+  } finally { dom.window.close(); }
+});
+
+test('an already-seeded line can be deliberately reselected to pick up catalog additions', async () => {
+  const { dom, $, posts } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    /* Fully seeded rows cannot join the post at all: the disabled marker
+       is not a choice and must not ride along into a reseed. */
+    $('.catalog-seed-check[value="inner-wear"]').prop('checked', true);
+    /* The row that CAN be reselected is the one with catalog additions,
+       and the badge is what tells the operator why reseeding is additive. */
+    $('.catalog-seed-check[value="spices"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 1);
+    assert.deepEqual(posts[0].body.subcategories, ['spices'],
+      'the additive server-side seed decides what is missing; the operator chose the refresh explicitly');
+  } finally { dom.window.close(); }
+});
+
+test('a fully seeded line cannot be reselected, so it never joins a reseed post', async () => {
+  const { dom, $, posts } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    /* Even forced-checking the disabled row keeps it out of the payload -
+       the :not(:disabled) selector is the last line of honesty. */
+    $('.catalog-seed-check[value="inner-wear"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 0, 'a fully seeded line alone is an empty selection');
+    $('.catalog-seed-check[value="staples"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 1);
+    assert.deepEqual(posts[0].body.subcategories, ['staples'],
+      'the fully seeded line does not ride along with a real selection either');
+  } finally { dom.window.close(); }
+});
+
+test('applying with nothing new selected is a warning, never a post', async () => {
+  const { dom, $, posts, alerts } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.equal(posts.length, 0, 'an empty selection never reaches the server');
+    assert.ok(alerts.some((a) => a.startsWith('warning')), 'the operator is told to choose');
+  } finally { dom.window.close(); }
+});

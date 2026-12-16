@@ -990,5 +990,17 @@
   "Branch settings unavailable. Refresh before returning stock.": "Mipangilio ya tawi haipatikani. Fanya kabla ya kurudisha hisa.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Bidhaa za onyesho na mauzo yanayohusiana yameondolewa, pamoja na mauzo mchanganyiko Unaweza kuanza na bidhaa zako mwenyewe.",
   "Enter a valid non-negative purchase rate.": "Ingiza kiwango halali cha ununuzi kisicho hasi.",
-  "Purchase not found in this branch.": "Ununuzi haupatikana katika tawi hili."
+  "Purchase not found in this branch.": "Ununuzi haupatikana katika tawi hili.",
+  "Branch unavailable": "Tawi halipatikani",
+  "Choose a valid number format.": "Chagua umbizo sahihi la nambari.",
+  "Company role administration required.": "Usimamizi wa jukumu la kampuni unahitajika.",
+  "Company settings access required.": "Idhini ya kufikia mipangilio ya kampuni inahitajika.",
+  "Employee unavailable.": "Mfanyikazi hapatikani.",
+  "Invalid customer tax number": "Nambari ya ushuru ya mteja si sahihi",
+  "No matching catalog subcategories in the selection": "Hakuna kategoria ndogo zinazolingana katika uteuzi",
+  "The item type was not found in this branch.": "Aina ya kipengee haikupatikana katika tawi hili.",
+  "The signed-in owner must remain active.": "Mmiliki aliyeingia lazima abaki amilifu.",
+  "This account is disabled.": "Akaunti hii imezimwa.",
+  "This account or branch assignment requires the company owner.": "Akaunti hii au kazi ya tawi inahitaji mmiliki wa kampuni.",
+  "Your role cannot change goods receipts.": "Jukumu lako haliwezi kubadilisha risiti za bidhaa."
 }

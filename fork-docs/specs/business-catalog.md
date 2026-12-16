@@ -1,0 +1,204 @@
+# Business catalog specification
+
+- **Requirement prefix:** `BC-###`
+- **Workflow:** [Spec-driven development workflow](../SPEC_WORKFLOW.md)
+- **Audience:** owner/maintainer of this fork.
+- **Primary files:**
+  - `api/src/data/business-catalog.json`
+  - `api/src/services/business-catalog.js`
+  - `api/src/controllers/setup.controller.js`
+  - `api/src/routes/setup.routes.js`
+  - `frontend/static/script/js/modules/js/item-settings-report.js`
+  - Inventory settings markup in `frontend/modules/settings_write.html`
+  - First-run wizard consumption arrives with the later startup-wizard port (`SW-###`); the seeding endpoints here are the single shared path it will use.
+
+## 1. Purpose and problem statement
+
+A retail shop should not have to invent its basic taxonomy before entering stock. The business catalog ships a data-only taxonomy of retail verticals, subcategories, item types, variant hints, and India HSN/GST hints. Inventory Settings uses the additive seeding path so shops can start quickly and expand later without losing operator-owned edits; the first-run wizard (a later port) will consume the same path rather than growing its own.
+
+## 2. Requirements
+
+### Status summary
+
+| ID       | Requirement                                                                       | Status     | Verification                                                               |
+| -------- | --------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
+| `BC-001` | Data-only versioned retail taxonomy served to inventory settings                        | `verified` | `api/tests/business-catalog.integration.cjs`                                  |
+| `BC-002` | Additive, never-overwrite seeding for categories, variant masters, and item types | `verified` | `api/tests/business-catalog.integration.cjs`                               |
+| `BC-003` | Branch-wide seeded and new-types-available status annotation on catalog menu      | `verified` | `tests/catalog-seeding-settings.test.js`, commit `7dc743e3`                |
+| `BC-004` | Read-only effective item-types endpoint with scheme/attribute presentation        | `verified` | `tests/setup-item-types-attributes.test.js`                                |
+| `BC-005` | Controlled Size/Colour variant masters while keeping Brand free-text              | `verified` | `api/tests/business-catalog.integration.cjs`                               |
+| `BC-006` | Inventory Settings catalog tree and immediate intake-engine cache invalidation    | `verified` | `tests/catalog-seeding-settings.test.js`                                   |
+| `BC-007` | Branch-write authorization and serialized seeding writes                          | `verified` | `api/tests/business-catalog.integration.cjs`                               |
+| `BC-008` | Delete unused item types (and catalog-seeded rows) with usage-count guard         | `verified` | `tests/item-type-delete.test.js`, round-7 browser QA                       |
+
+---
+
+### `BC-001`: Data-only versioned retail taxonomy shared by wizard and settings
+
+- **Status:** `verified`
+- **Requirement:** The taxonomy lives in committed static JSON (`api/src/data/business-catalog.json`) with a catalog version, verticals, subcategories, item types, colour master, and HSN/GST hints, served through one service to Inventory Settings (and, once ported, the setup wizard).
+- **Acceptance criteria:**
+  - `GET /api/setup/catalog` (authenticated) reads the static taxonomy. The pre-setup `GET /api/install/catalog` copy arrives with the startup-wizard port.
+  - HSN and GST rule fields remain reference hints and are never automatically written onto items.
+- **Verification:** `api/tests/business-catalog.integration.cjs`
+
+### `BC-002`: Additive, never-overwrite seeding for categories, variant masters, and item types
+
+- **Status:** `verified`
+- **Requirement:** Seeding inserts only missing categories and item types (case-insensitive exact name match per branch) and appends only missing values to Size/Colour variant masters without modifying existing operator records.
+- **Acceptance criteria:**
+  - Re-running the same seed creates zero duplicates.
+  - Operator-renamed or edited categories, item types, and variant values are never overwritten.
+  - Seeding never copies SKU templates onto `item_types` documents.
+- **Verification:** `api/tests/business-catalog.integration.cjs`
+
+### `BC-003`: Branch-wide seeded and new-types-available status annotation on catalog menu
+
+- **Status:** `verified`
+- **Requirement:** `GET /api/setup/catalog` annotates each subcategory with `seeded`, `newTypeCount`, and `newTypesAvailable` by checking item-type presence across the whole branch (not only under the subcategory that first seeded a shared type name).
+- **Acceptance criteria:**
+  - Shared type names (e.g. `Kurta` across `mens-clothing` and `mens-ethnic-wear`) are recognized as already present branch-wide so fully seeded shops do not show phantom "new types available" badges.
+  - Genuine catalog-version additions report `newTypesAvailable: true` with accurate `newTypeCount`.
+- **Verification:** `tests/catalog-seeding-settings.test.js`, commit `7dc743e3`
+
+### `BC-004`: Read-only effective item-types endpoint with scheme/attribute presentation
+
+- **Status:** `verified`
+- **Requirement:** `GET /api/setup/item-types` returns active branch item types with their computed effective `sku_scheme`, `sku_scheme_scope`, and `attribute_fields` without performing lazy database writes.
+- **Acceptance criteria:**
+  - `attribute_fields` is the union of attributes in the effective SKU template and declared `variant_fields`.
+  - Endpoint returns up to 500 active branch item types sorted by name and writes nothing.
+- **Verification:** `tests/setup-item-types-attributes.test.js`
+
+### `BC-005`: Controlled Size/Colour variant masters while keeping Brand free-text
+
+- **Status:** `verified`
+- **Requirement:** Only `Size` and `Colour` are seeded as controlled variant masters; `Brand` remains a free-text item attribute rather than a closed master list.
+- **Acceptance criteria:**
+  - Seeding creates/extends `Size` (union of selected types' `sizes`) and `Colour` (from `colourMaster`) only.
+  - No `Brand` variant master is seeded (typeahead suggestions for previously used brands are specified separately in `PI-014` / `BA-010`).
+- **Verification:** `api/tests/business-catalog.integration.cjs`
+
+### `BC-006`: Inventory Settings catalog tree and immediate intake-engine cache invalidation
+
+- **Status:** `verified`
+- **Requirement:** Inventory Settings exposes the Business Catalog tab (not a Features-card toggle) and invalidates `intakeTypeEngine` immediately after seeding so open intake pages see newly seeded types without reload.
+- **Acceptance criteria:**
+  - Fully seeded subcategories show checked/disabled; partially seeded or newly expandable subcategories remain selectable.
+  - Successful `POST /api/setup/seed-catalog` calls `intakeTypeEngine.invalidate()`.
+- **Verification:** `tests/catalog-seeding-settings.test.js`
+
+### `BC-007`: Branch-write authorization and serialized seeding writes
+
+- **Status:** `verified`
+- **Requirement:** `POST /api/setup/seed-catalog` requires branch write permission, validates non-empty matching subcategory selections, and serializes writes inside the shared license-scoped write lock.
+- **Acceptance criteria:**
+  - Missing branch write returns 403; empty or unmatched subcategory selections return 400.
+  - Concurrent seeding calls on one Node process serialize cleanly.
+- **Verification:** `api/tests/business-catalog.integration.cjs`
+
+### `BC-008`: Delete unused item types (and catalog-seeded rows) with usage-count guard
+
+- **Status:** `verified`
+- **Requirement:** Administrators can delete an item type (including catalog-seeded item-type rows) from Inventory Settings when zero active items reference it, with the current referencing item count displayed before and during the action; rows referenced by one or more active items must be refused cleanly.
+- **Acceptance criteria:**
+  - `GET /api/setup/item-types` (or a dedicated settings listing payload) includes the active referencing item count (`usage_count` / `item_count`) per item type in the current license/branch so the operator sees which rows are unused (`0 items`) vs in use (`N items`).
+  - A delete endpoint (e.g. `DELETE /api/setup/item-types/:id`, requiring branch write permission and scoped to license/branch) checks live item references inside the write lock:
+    - when `0` active items reference the item type, it soft-deletes the row (`del_status: 1`) using the established tombstone convention so sync propagates deletion cleanly, and cleans up or deactivates any orphaned item-type-specific SKU override if present;
+    - when `>= 1` active items reference the item type, it refuses deletion with HTTP 409 and a clear message naming the referencing item count.
+  - Inventory Settings displays the usage count beside each item type, enables the Delete action only when usage count is `0` (with clear disabled/explanatory state when `> 0`), and invalidates `intakeTypeEngine` after deletion so removed types disappear from intake dropdowns immediately.
+  - Deleting a catalog-seeded item type updates catalog menu annotations honestly (the subcategory may again show that type as seedable if the operator chooses to re-add it later, without automatically re-seeding it).
+- **Verification:** `tests/item-type-delete.test.js` (in-memory MongoDB: unused delete tombstones + deactivates override, name-inference refusal with count, explicit-field refusal, `usage_count` presentation, permission denial, no cascade), round-7 browser QA on the Business catalog settings tab: `Bra` showed `1 items` with the Delete button disabled and titled, unused types showed `0 items` with Delete enabled; deleting `Camisole` removed it from the list immediately; `DELETE /api/setup/item-types/<bra>` returned HTTP 409 `"Bra" is used by 1 item in this branch and cannot be deleted.`
+
+## 3. Non-goals
+
+- Catalog seeding does **not** automatically overwrite or migrate existing operator-edited categories, item types, or variant masters when `catalog_version` increments.
+- Catalog seeding does **not** create a controlled master list of supplier brands.
+- Catalog seeding does **not** write HSN codes or GST tax rates onto items automatically.
+- Deleting an item type (`BC-008`) must **never** cascade-delete or orphan existing active catalog items.
+
+## 4. Open questions
+
+1. **Scope of "catalog-seeded rows" for `BC-008`:** `BC-008` covers `item_types` deletion with usage-count guard. Should unused catalog-seeded `categories` or `variants` also surface a similar unused-delete helper inside the Business Catalog tab, or stay managed on their existing Categories/Variants pages?
+2. **Item-type reference matching (`BC-008`):** Resolved in round 7 — items currently carry no persisted type link on legacy rows, so usage counting combines (a) explicit `item_type` / `item_type_id` fields matching the type id or name where present, and (b) the established leading-name-token inference the legacy SKU repair already uses (`<Type> <brand> …` with a `[\s-/]` word boundary). The inference deliberately over-counts rather than under-counts; the residual gap (an operator-renamed item that no longer starts with its type name) is a known limitation — see `## 5.5`.
+3. **SKU-scheme resolution seam:** until the sku-schemes port lands, `GET /api/setup/item-types` presents the catalog default template virtually for every type and ignores any rows in `sku_schemes` (none can exist without the engine). The controller already contains the full resolution path behind a `require` seam (`services/sku-schemes`); when the engine port lands the seam activates without further catalog changes. Confirm the engine port re-enables the override-resolution tests adapted in `tests/setup-item-types-attributes.test.js` and `api/tests/business-catalog.integration.cjs`.
+4. **Offline multi-installation seeding convergence:** Two offline installations seeding the same subcategory independently currently create distinct ObjectIds that sync as duplicates. Should future work introduce deterministic seed IDs (like `sku-scheme-identity.js`) or a cloud-authoritative seeding gate?
+
+---
+
+## 5. As-built reference
+
+_Everything below describes the currently implemented behavior on this branch, including round 7 (`BC-008`)._
+
+### 5.1 Shipped taxonomy shape
+
+`api/src/data/business-catalog.json` currently has:
+
+- `version: 3`
+- `defaultSkuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}'`
+- `apparelSkuScheme: '{type}-{brand}-{colour}-{size}-{seq:3}'`
+- 7 verticals, 72 subcategories, 272 item-type entries (250 unique type names)
+- 18-value hand-coded `colourMaster` with ambiguity-resistant codes (e.g. Black/BK, White/WH, Navy/NV)
+
+| Vertical id               | Subcategories | Item-type entries |
+| ------------------------- | ------------: | ----------------: |
+| `garment-apparel`         |            21 |               181 |
+| `supermarket-daily-needs` |            15 |                29 |
+| `mobile-machines-tools`   |            13 |                24 |
+| `sweetmarts-fnb`          |            12 |                17 |
+| `devotional-ngo`          |             4 |                 7 |
+| `jewellery-lifestyle`     |             6 |                13 |
+| `custom-solutions`        |             1 |                 1 |
+
+Representative item type:
+
+```json
+{
+  "name": "Shirt",
+  "code": "SHT",
+  "variantFields": ["brand", "size", "colour"],
+  "sizes": ["38", "40", "42", "44", "46"],
+  "hsn": "6205",
+  "gstRule": "apparel-threshold"
+}
+```
+
+### 5.2 API contracts
+
+- `GET /api/setup/catalog` (authenticated): returns `businessCatalog.listVerticals()` annotated per subcategory with `seeded`, `newTypeCount`, and `newTypesAvailable`. Presence checks active branch `item_types` by case-insensitive trimmed name across the whole branch (`7dc743e3`).
+- `POST /api/setup/seed-catalog` (branch write): accepts `{ "subcategories": ["readymade-store", ...] }` and returns `{ status, catalog_version, applied, categories, variants, itemTypes }` with created/existing/extended counts and names. Errors: 403 no branch write, 400 empty/unmatched selection, 503 missing tenant DB.
+- `GET /api/setup/item-types` (authenticated): returns up to 500 active branch item types sorted by name with computed `sku_scheme`, `sku_scheme_scope`, `attribute_fields`, and the live `usage_count` per type (`BC-008`).
+- `DELETE /api/setup/item-types/:id` (branch write, `BC-008`): inside the shared license-scoped write lock, re-counts active items referencing the type — explicit `item_type`/`item_type_id` fields plus the leading-name-token inference — and (a) refuses with HTTP 409 naming the live count when any item references it, or (b) soft-deletes the row (`del_status: 1` tombstone so sync propagates) and deactivates any active item-type-specific SKU scheme override. Never cascades to items. A deleted catalog-seeded type no longer counts as present in the catalog menu annotations, so its subcategory offers it as seedable again without reseeding anything automatically.
+
+### 5.3 What seeding writes
+
+All writes are scoped by `license` and `branch_id`, use `del_status: 0`, and carry `seeded_by: 'business-catalog'`, `catalog_version`, and creation metadata:
+
+- `categories`: exact-name union of categories from selected subcategories.
+- `variants`: `Size` (union of selected types' `sizes`) and `Colour` (from `colourMaster`); appends only missing values to existing `fields` arrays.
+- `item_types`: exact-name type documents without embedded SKU templates.
+
+Idempotency is exact case-insensitive name match inside `(license, branch_id)` with `del_status: { $nin: [1, '1', true] }`.
+
+### 5.4 Concurrency, settings UX, and sync classification
+
+- `applyCatalog` wraps `applyCatalogUnlocked` in the process-local license-scoped write lock (`api/src/utils/item-barcodes.js`). Seeding is non-transactional across collections; additive retry is safe on one installation.
+- Inventory Settings owns the **Business catalog** tab; no Features-card switch exists.
+- Sync (`api/src/sync/collections.json`): `categories`, `variants`, `item_types` (`branch` lanes); `branches` (`global`); static JSON is not synced. Gateway/sync-agent delivery is unverified in this checkout.
+
+### 5.5 Known limitations
+
+- Local name-based idempotency does not prevent duplicate synced rows if two offline installations seed the same subcategory independently.
+- Taxonomy is static committed data requiring a release to update.
+- HSN/GST fields are operator hints only, not automatic item tax writes.
+- Seeding writes directly to collections rather than upstream repository write paths.
+- The `GET /api/setup/item-types` scheme resolution is the virtual-default seam (open question 3) until the sku-schemes port lands.
+- `api/src/data/gst-rate-table.json` ships as data-only reference so the taxonomy's `gstRule` hints resolve; the HSN/GST suggestion engine that consumes it is a later port.
+- `BC-008` usage counting leans on the intake naming convention (`<Type> …`) for items written before any explicit type link existed: an item the operator renamed so it no longer starts with the type name is invisible to the count. The direction of the remaining error is safe-ish (deletion of a type harms no existing item because items never carried a hard reference), but a future schema change persisting `item_type` on items would tighten the guard.
+
+### 5.6 Tests
+
+- `api/tests/business-catalog.integration.cjs` — in-memory MongoDB seeding, additive repeat behavior, variants and item types.
+- `tests/catalog-seeding-settings.test.js` — settings tree rendering, seeded/new-type states and posting behavior.
+- `tests/setup-item-types-attributes.test.js` — effective item type/scheme attribute presentation.
+- `tests/item-type-delete.test.js` — `BC-008` delete-if-unused guard, tombstone deletion, override deactivation, usage-count presentation and permission checks.

@@ -20,6 +20,7 @@
             "static/style/css/about-posnic.css",
             "static/style/css/theme-variables.css",
             "static/style/plugins/colorpicker/bootstrap-colorpicker.css",
+            "static/style/css/modules/catalog-tree.css",
             "static/style/css/modules/receiving.css",
             "static/style/css/modules/sales.css",
             "static/style/css/modules/items-v2.css",
