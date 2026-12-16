@@ -119,7 +119,6 @@ Spreadsheet-like catalog-only item creation: the reviewed batch endpoint, intern
 - `frontend/static/script/js/core/command-palette.js` — Mark `#/bulkitems` as a create surface even though its route does not end in `/new`, so operator wording such as “bulk add items” reaches the existing grid without submitting it and restricted users do not see the action.
 - `languages/_english.json`, shipped frontend language packs and `api/src/catalogs/wording-core.json` — Add the remaining dynamic bulk-grid wording keys (`Fewer columns`, row-not-written, named missing category, no response, and unsaved-rows-cleared) and fill every shipped pack; mechanical catalog output regenerated with `node scripts/build-wording-catalog.js`.
 
-
 ## HSN/SAC directory and GST rate suggestions
 
 Offline HSN/SAC reference search, conservative GST rate suggestions, item-form lookup/apply consent, and receiving threshold hints. Specification: [specs/hsn-gst.md](specs/hsn-gst.md) (`HSN-###`).
@@ -132,6 +131,18 @@ Offline HSN/SAC reference search, conservative GST rate suggestions, item-form l
 - `frontend/static/script/js/modules/js/receiving_add.js` — Carry item HSN into reviewed pricing rows and show the non-blocking GST threshold-crossing hint (`RP-008` completes here).
 - `docs/API.md` and `docs/openapi.json` — Regenerated API reference for the two isolated HSN endpoints; diff is limited to the HSN group and endpoint counts.
 - `languages/_english.json`, shipped frontend language packs and `api/src/catalogs/wording-core.json` — Add/fill the HSN lookup, threshold, caveat, uncovered-rate and explicit-apply wording keys; catalog output regenerated mechanically.
+
+## Sale-completion receipt truthfulness
+
+Receipt corrections; the customer receipt tells the truth about payment, never leaks the unset-header sentinel, always carries the sale's line items, and completion printing never closes the flow. Specification: [specs/receipt-print.md](specs/receipt-print.md) (`RCP-###`).
+
+- `frontend/static/script/js/core/tender-receipt.js` — Render the completion-screen preview from the completed sale instead of the reset cart, and never print the `default` header/footer sentinel.
+- `frontend/static/script/js/core/receipt-designer.js` — Print a truthful payment status (server status first, tendered/pending figures as fallback), never print any payment status before the sale exists, and settle the print surface whether or not `afterprint` ever fires inside the sandboxed frame so later print clicks are never swallowed.
+- `frontend/static/script/js/modules/js/sales_view.js` — Apply the same truthfulness in the legacy template path and pass print options through `printSale` to the designer print.
+- `frontend/static/script/js/modules/js/sales.js` — Pass `preserveWorkspace` from the completion panel's Print receipt, Thermal and A4 actions so printing never closes the completion flow.
+- `frontend/modules/sales_write.html` — Rename the completion preview card to `Sale print preview` (customer receipts never carry the internal-report phrasing `SALE SUMMARY`).
+- `languages/_english.json` — Drop the now unreferenced `lang_sale_summary_2` key; no receipt keys are added because upstream already carries every payment-status wording key.
+- `api/src/catalogs/wording-core.json` and `api/src/catalogs/document-wording.json` — Regenerated mechanically by `scripts/build-wording-catalog.js`; the document catalog now carries the payment-status keys the print path resolves.
 
 ## Commit-hygiene rules going forward
 
