@@ -1039,10 +1039,10 @@
   "Cannot receive ": "نمی تواند دریافت کند",
   "Enter a valid non-negative quantity.": "یک مقدار غیر منفی معتبر وارد کنید.",
   "Item not found in this branch": "موردی در این شعبه یافت نشد",
-  "Not a valid item id": "Not a valid item id",
-  "Price updated": "Price updated",
+  "Not a valid item id": "شناسه مورد معتبر نیست",
+  "Price updated": "قیمت به روز شد",
   "Price updates can only be saved for purchase-order lines being received now.": "به‌روزرسانی‌های قیمت فقط برای خطوط سفارش خرید که اکنون دریافت می‌شوند ذخیره می‌شوند.",
-  "Pricing context unavailable.": "Pricing context unavailable.",
-  "Purchase order not found for this receiving.": "Purchase order not found for this receiving.",
+  "Pricing context unavailable.": "زمینه قیمت گذاری در دسترس نیست.",
+  "Purchase order not found for this receiving.": "سفارش خرید برای این دریافت یافت نشد.",
   "price_updates must be a list of reviewed rows.": "price_updates باید لیستی از ردیف های بررسی شده باشد."
 }

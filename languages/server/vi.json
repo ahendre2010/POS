@@ -1043,6 +1043,6 @@
   "Price updated": "Đã cập nhật giá",
   "Price updates can only be saved for purchase-order lines being received now.": "Cập nhật giá chỉ có thể được lưu cho các dòng đơn đặt hàng đang được nhận ngay bây giờ.",
   "Pricing context unavailable.": "Bối cảnh định giá không có sẵn.",
-  "Purchase order not found for this receiving.": "Purchase order not found for this receiving.",
+  "Purchase order not found for this receiving.": "Không tìm thấy đơn đặt hàng cho lần nhận này.",
   "price_updates must be a list of reviewed rows.": "price_updates phải là danh sách các hàng được đánh giá."
 }
