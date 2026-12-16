@@ -60,6 +60,13 @@ const ALLOWED_UNDECLARED = new Map([
   ],
 ]);
 
+/* Maintainer tools may carry a conversion-only dependency outside the normal
+   install when the tool itself fails closed with the exact installation
+   instruction. File-scoping keeps the exemption from hiding runtime use. */
+const OPTIONAL_UNDECLARED_BY_FILE = new Map([
+  ["scripts/import-hsn-master.js", new Set(["xlsx"])],
+]);
+
 /* Packages Node provides. `node:`-prefixed ones are handled separately. */
 const BUILTIN = new Set(require("module").builtinModules);
 
@@ -128,8 +135,9 @@ for (const scope of SCOPES) {
   for (const dir of scope.dirs) {
     for (const file of sourceFiles(dir)) {
       const rel = path.relative(ROOT, file).split(path.sep).join("/");
+      const optionalUndeclared = OPTIONAL_UNDECLARED_BY_FILE.get(rel) || new Set();
       const undeclared = [...bareRequires(fs.readFileSync(file, "utf8"))].filter(
-        (name) => !declared.has(name) && !ALLOWED_UNDECLARED.has(name),
+        (name) => !declared.has(name) && !ALLOWED_UNDECLARED.has(name) && !optionalUndeclared.has(name),
       );
       if (undeclared.length === 0) continue;
 

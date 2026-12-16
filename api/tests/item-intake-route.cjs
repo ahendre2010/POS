@@ -20,8 +20,8 @@ test('identifier settings routes are registered in the fixed-path items router',
      immediately before the legacy item router, so the parameterised '/:id'
      route can never claim them (see routes/index.js). */
   const source = fs.readFileSync(path.join(__dirname, '../src/routes/sku-schemes.routes.js'), 'utf8');
-  expect(source.indexOf("router.put('/internalIdentifierSettings'")).toBeGreaterThan(-1);
-  expect(source.indexOf("router.get('/internalIdentifierSettings'")).toBeGreaterThan(-1);
+  expect(source).toMatch(/router\.put\(\s*'\/internalIdentifierSettings'/);
+  expect(source).toMatch(/router\.get\(\s*'\/internalIdentifierSettings'/);
   const index = fs.readFileSync(path.join(__dirname, '../src/routes/index.js'), 'utf8');
   expect(index.indexOf("router.use('/items', skuSchemesRoutes)")).toBeGreaterThan(-1);
   expect(index.indexOf("router.use('/items', skuSchemesRoutes)")).toBeLessThan(
