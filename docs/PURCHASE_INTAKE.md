@@ -1,9 +1,9 @@
 # Purchase-driven inventory onboarding (purchase intake)
 
-Implementation note for the purchase-intake contract. The current authoritative
-requirements and as-built behavior are in [specs/purchase-intake.md](specs/purchase-intake.md);
-the earlier design and benchmark research documents remain in the accumulated
-integration branch rather than this ported documentation set.
+Implementation of the contract in
+[docs/research/inventory-onboarding-design.md](research/inventory-onboarding-design.md),
+derived from the benchmark in
+[docs/research/inventory-onboarding-benchmark.md](research/inventory-onboarding-benchmark.md).
 
 ## What it is
 
