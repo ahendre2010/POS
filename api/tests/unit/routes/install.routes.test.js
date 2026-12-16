@@ -8,6 +8,8 @@ jest.mock('../../../src/controllers/install.controller', () => ({
 jest.mock('../../../src/middleware/install.validation', () => ({
   validateInstallation: [],
   validateCleanup: [],
+  validateWizard: [],
+  mapWizardPayload: jest.fn((req, res, next) => next()),
   verifyInstallationCredentials: jest.fn((req, res, next) => next()),
 }));
 
