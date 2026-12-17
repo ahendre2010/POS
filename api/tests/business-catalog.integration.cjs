@@ -137,6 +137,56 @@ test('apparel and footwear types carry brand attributes and their vertical sugge
   assert.deepEqual(problems, []);
 });
 
+test('a type code names exactly one type across the whole catalog', () => {
+  /* Codes become SKU prefixes once the sku-schemes port lands, so two
+     unrelated types sharing one code (Fish vs Formal Shirt both claiming
+     FSH) is a data defect even before any engine consumes it. The same
+     type name repeating across subcategories with the same code is the
+     intentional sharing case and is not a collision. */
+  const namesByCode = new Map();
+  for (const v of catalog.catalog().verticals) {
+    for (const s of v.subcategories) {
+      for (const t of s.itemTypes || []) {
+        if (!namesByCode.has(t.code)) namesByCode.set(t.code, new Set());
+        namesByCode.get(t.code).add(t.name);
+      }
+    }
+  }
+  const ambiguous = [];
+  for (const [code, names] of namesByCode) {
+    if (names.size > 1) ambiguous.push(`${code}: ${[...names].join('/')}`);
+  }
+  assert.deepEqual(ambiguous, []);
+});
+
+test('empty HSN hints only appear on generic catch-all types outside garment', () => {
+  /* A catch-all like "Grocery Item" or "Pooja Article" spans many HSN
+     chapters, so a single hint would be wrong rather than helpful; the
+     operator fills HSN per item. Every specific type must carry a hint. */
+  const empty = [];
+  for (const v of catalog.catalog().verticals) {
+    for (const s of v.subcategories) {
+      for (const t of s.itemTypes || []) {
+        if (!t.hsn) empty.push(`${v.id}/${s.id}/${t.name}`);
+      }
+    }
+  }
+  assert.deepEqual(empty.sort(), [
+    'devotional-ngo/devotional-articles/Pooja Article',
+    'devotional-ngo/pooja-sahitya/Pooja Kit',
+    'mobile-machines-tools/home-decor/Decor Item',
+    'supermarket-daily-needs/frozen-food/Frozen Food',
+    'supermarket-daily-needs/gift-novelty/Gift Item',
+    'supermarket-daily-needs/organic-food/Organic Product',
+    'supermarket-daily-needs/packed-food/Packed Food',
+    'supermarket-daily-needs/pet-store/Pet Accessory',
+    'supermarket-daily-needs/supermarket/Grocery Item',
+    'supermarket-daily-needs/supermarket/Household Item',
+    'supermarket-daily-needs/supermarket/Packaged Food',
+    'supermarket-daily-needs/supermarket/Personal Care',
+  ]);
+});
+
 test('the catalog schema documents why brand is universal rather than a separate shop model', () => {
   const cat = catalog.catalog();
   assert.match(cat.schemaNotes?.brand || '', /universal free-text item attribute/);

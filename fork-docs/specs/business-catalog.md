@@ -141,6 +141,12 @@ _Everything below describes the currently implemented behavior on this branch, i
 - 7 verticals, 72 subcategories, 272 item-type entries (250 unique type names)
 - 18-value hand-coded `colourMaster` with ambiguity-resistant codes (e.g. Black/BK, White/WH, Navy/NV)
 
+Data-quality decisions baked into the taxonomy:
+
+- **One code, one type.** A type code names exactly one type across the whole catalog (locked by `api/tests/business-catalog.integration.cjs`). Cross-vertical collisions where unrelated types shared a code were corrected: Fish `FIS` (was `FSH`, colliding with Formal Shirt), Fruit `FRU` (was `FRT`, colliding with Fertilizer), Camphor & Wicks `CMW` (was `CMP`, colliding with Computer Part), Milk Product `MLP` (was `MLK`, colliding with Milk). Codes are not consumed by any engine in this branch, but they become SKU prefixes once the sku-schemes port lands, so the collision is a data defect rather than dead text.
+- **Repeated type names across subcategories are intentional sharing, not duplicates.** The same type (e.g. `Kurta` in `mens-clothing` and `mens-ethnic-wear`) appears in each subcategory where a shopkeeper would look for it, with an identical definition; seeding dedupes by name so exactly one branch row results.
+- **Twelve generic catch-all types deliberately carry no HSN hint** (`Grocery Item`, `Packaged Food`, `Personal Care`, `Household Item`, `Organic Product`, `Gift Item`, `Packed Food`, `Frozen Food`, `Pet Accessory`, `Decor Item`, `Pooja Article`, `Pooja Kit`): each spans many HSN chapters, so any single hint would be wrong rather than helpful and the operator classifies the actual item. Every specific type carries a hint. The exact list is locked by the integration test so an accidental omission on a specific type fails loudly.
+
 | Vertical id               | Subcategories | Item-type entries |
 | ------------------------- | ------------: | ----------------: |
 | `garment-apparel`         |            21 |               181 |

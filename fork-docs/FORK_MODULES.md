@@ -42,6 +42,6 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Seeding is additive and case-insensitive by name; renamed operator records are deliberately respected.
   - Seeding is not transactional, though `GET /api/setup/catalog` checks branch-wide type presence and reports `newTypesAvailable`/`newTypeCount` so partial or version-expanded seeds remain selectable for additive completion.
   - Name-based idempotency is local to one database view. Two independently offline installations can seed the same catalog rows and synchronize duplicates; the authority/convergence model must be fixed before treating offline reseeding as complete.
-  - Shared type names/codes across verticals rely on exact-name reuse; audit collisions before editing the taxonomy.
+  - Shared type names across subcategories rely on exact-name reuse; each type code names exactly one type catalog-wide (locked by the integration test), so keep that invariant when editing the taxonomy.
   - The JSON taxonomy is large reference data. Keep it data-only and review upstream translation/search implications whenever it changes.
   - Until the sku-schemes port lands, `GET /api/setup/item-types` presents the catalog default template virtually for every type; the resolution seam is documented in the spec's open questions.
