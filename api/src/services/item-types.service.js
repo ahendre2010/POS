@@ -81,7 +81,7 @@ async function remove(db, wall, context, id) {
             'Move or delete those items first - an in-use type is never removed.',
         };
       }
-      await repository.tombstone(db, id, context.userName);
+      await repository.tombstone(db, wall, id, context.userName);
       return {
         status: 200,
         removed: { _id: String(type._id), name: type.name || '', usage_count: 0 },

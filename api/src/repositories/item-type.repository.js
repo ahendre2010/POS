@@ -113,10 +113,10 @@ async function usageCounts(db, wall, types) {
   return new Map(entries);
 }
 
-async function tombstone(db, id, userName) {
+async function tombstone(db, wall, id, userName) {
   const now = new Date();
   return collection(db).updateOne(
-    { _id: id },
+    { _id: id, ...wall },
     {
       $set: {
         del_status: 1,
