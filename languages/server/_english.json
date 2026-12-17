@@ -32,6 +32,9 @@
   "A username and password are both required": [
     "src/controllers/users.controller.js"
   ],
+  "A valid branch and license context is required": [
+    "src/services/business-catalog.js"
+  ],
   "A valid id is required": [
     "src/repositories/shift.repository.js"
   ],
@@ -2409,7 +2412,7 @@
     "src/services/item.service.js"
   ],
   "The item type was not found in this branch.": [
-    "src/controllers/setup.controller.js"
+    "src/services/item-types.service.js"
   ],
   "The live voice service did not answer": [
     "src/services/ai.service.js"
