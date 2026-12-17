@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Is-settings tal-fergħa mhux disponibbli. Irrifreska qabel tirritorna l-istokk.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Prodotti demo u bejgħ relatat tneħħew, inkluż bejgħ imħallat. Tista 'tibda bil-prodotti tiegħek stess.",
   "Enter a valid non-negative purchase rate.": "Daħħal rata valida ta' xiri mhux negattiva.",
-  "Purchase not found in this branch.": "Xiri ma jinstabx f'din il-fergħa.",
-  "Branch unavailable": "Fergħa mhux disponibbli",
-  "Choose a valid number format.": "Agħżel format validu tan-numru.",
-  "Company role administration required.": "Amministrazzjoni tar-rwol tal-kumpanija meħtieġa.",
-  "Company settings access required.": "Aċċess għas-settings tal-kumpanija meħtieġ.",
-  "Employee unavailable.": "Impjegat mhux disponibbli.",
-  "Invalid customer tax number": "Numru tat-taxxa tal-klijent mhux validu",
-  "No matching catalog subcategories in the selection": "L-ebda subkategoriji ta' katalogu li jaqblu fl-għażla",
-  "The item type was not found in this branch.": "It-tip ta' oġġett ma nstabx f'din il-fergħa.",
-  "The signed-in owner must remain active.": "Is-sid li ffirma għandu jibqa' attiv.",
-  "This account is disabled.": "Dan il-kont huwa diżattivat.",
-  "This account or branch assignment requires the company owner.": "Dan il-kont jew assenjazzjoni tal-fergħa jeħtieġ lis-sid tal-kumpanija.",
-  "Your role cannot change goods receipts.": "Ir-rwol tiegħek ma jistax ibiddel l-irċevuti tal-merkanzija."
+  "Purchase not found in this branch.": "Xiri ma jinstabx f'din il-fergħa."
 }

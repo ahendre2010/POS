@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Nastavitve podružnice niso na voljo. Osvežite pred vrnitvijo zaloge.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo izdelki in sorodna prodaja so bili odstranjeni, vključno z mešano prodajo. Začnete lahko z lastnimi izdelki.",
   "Enter a valid non-negative purchase rate.": "Vnesite veljavno nenegativno nakupno stopnjo.",
-  "Purchase not found in this branch.": "Nakupa v tej podružnici ni mogoče najti.",
-  "Branch unavailable": "Podružnica ni na voljo",
-  "Choose a valid number format.": "Izberite veljavno obliko števila.",
-  "Company role administration required.": "Zahtevana je administracija vloge podjetja.",
-  "Company settings access required.": "Potreben je dostop do nastavitev podjetja.",
-  "Employee unavailable.": "Zaposleni nedosegljiv.",
-  "Invalid customer tax number": "Neveljavna davčna številka stranke",
-  "No matching catalog subcategories in the selection": "V izboru ni ustreznih podkategorij kataloga",
-  "The item type was not found in this branch.": "Vrsta artikla ni bila najdena v tej veji.",
-  "The signed-in owner must remain active.": "Prijavljeni lastnik mora ostati aktiven.",
-  "This account is disabled.": "Ta račun je onemogočen.",
-  "This account or branch assignment requires the company owner.": "Ta dodelitev računa ali podružnice zahteva lastnika podjetja.",
-  "Your role cannot change goods receipts.": "Vaša vloga ne more spremeniti prejemov blaga."
+  "Purchase not found in this branch.": "Nakupa v tej podružnici ni mogoče najti."
 }

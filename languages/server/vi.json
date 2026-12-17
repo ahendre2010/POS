@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Cài đặt chi nhánh không khả dụng. Làm mới trước khi trả lại cổ phiếu.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Các sản phẩm demo và doanh số bán hàng liên quan đã bị loại bỏ, bao gồm cả bán hàng hỗn hợp. Bạn có thể bắt đầu với sản phẩm của riêng bạn.",
   "Enter a valid non-negative purchase rate.": "Nhập tỷ lệ mua không âm hợp lệ.",
-  "Purchase not found in this branch.": "Mua hàng không tìm thấy trong chi nhánh này.",
-  "Branch unavailable": "Chi nhánh không có sẵn",
-  "Choose a valid number format.": "Chọn định dạng số hợp lệ.",
-  "Company role administration required.": "Yêu cầu quản lý vai trò của công ty.",
-  "Company settings access required.": "Yêu cầu quyền truy cập cài đặt công ty.",
-  "Employee unavailable.": "Nhân viên không có sẵn.",
-  "Invalid customer tax number": "Mã số thuế khách hàng không hợp lệ",
-  "No matching catalog subcategories in the selection": "Không có danh mục con danh mục phù hợp trong lựa chọn",
-  "The item type was not found in this branch.": "Loại vật phẩm không được tìm thấy trong nhánh này.",
-  "The signed-in owner must remain active.": "Chủ sở hữu đã đăng nhập phải duy trì hoạt động.",
-  "This account is disabled.": "Tài khoản này đã bị vô hiệu hóa.",
-  "This account or branch assignment requires the company owner.": "Việc chuyển nhượng tài khoản hoặc chi nhánh này cần có chủ sở hữu công ty.",
-  "Your role cannot change goods receipts.": "Vai trò của bạn không thể thay đổi biên lai hàng hóa."
+  "Purchase not found in this branch.": "Mua hàng không tìm thấy trong chi nhánh này."
 }

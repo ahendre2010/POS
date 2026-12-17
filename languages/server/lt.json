@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Filialo nustatymai nepasiekiami. Atnaujinkite prieš grąžindami atsargas.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demonstraciniai produktai ir susiję pardavimai buvo pašalinti, įskaitant mišrius pardavimus. Galite pradėti nuo savo produktų.",
   "Enter a valid non-negative purchase rate.": "Įveskite galiojantį neneigiamą pirkimo tarifą.",
-  "Purchase not found in this branch.": "Pirkinys šiame filiale nerastas.",
-  "Branch unavailable": "Filialas nepasiekiamas",
-  "Choose a valid number format.": "Pasirinkite tinkamą skaičių formatą.",
-  "Company role administration required.": "Reikalingas įmonės vaidmenų administravimas.",
-  "Company settings access required.": "Reikalinga prieiga prie įmonės nustatymų.",
-  "Employee unavailable.": "Darbuotojas nepasiekiamas.",
-  "Invalid customer tax number": "Neteisingas kliento mokesčių kodas",
-  "No matching catalog subcategories in the selection": "Pasirinkime nėra atitinkančių katalogo subkategorijų",
-  "The item type was not found in this branch.": "Elemento tipas nerastas šioje šakoje.",
-  "The signed-in owner must remain active.": "Prisijungęs savininkas turi likti aktyvus.",
-  "This account is disabled.": "Ši paskyra išjungta.",
-  "This account or branch assignment requires the company owner.": "Šiai paskyrai ar filialo priskyrimui reikalingas įmonės savininkas.",
-  "Your role cannot change goods receipts.": "Jūsų vaidmuo negali pakeisti prekių kvitų."
+  "Purchase not found in this branch.": "Pirkinys šiame filiale nerastas."
 }

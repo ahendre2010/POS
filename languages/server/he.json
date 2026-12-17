@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "הגדרות סניף אינן זמינות. רענן לפני החזרת המלאי.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "מוצרי הדגמה ומכירות נלוות הוסרו, כולל מכירות מעורבות. אתה יכול להתחיל עם מוצרים משלך.",
   "Enter a valid non-negative purchase rate.": "הזן תעריף רכישה חוקי שאינו שלילי.",
-  "Purchase not found in this branch.": "רכישה לא נמצאה בסניף זה.",
-  "Branch unavailable": "הסניף אינו זמין",
-  "Choose a valid number format.": "בחר פורמט מספר חוקי.",
-  "Company role administration required.": "נדרש ניהול תפקיד בחברה.",
-  "Company settings access required.": "נדרשת גישה להגדרות החברה.",
-  "Employee unavailable.": "עובד לא זמין.",
-  "Invalid customer tax number": "מספר מס לקוח לא חוקי",
-  "No matching catalog subcategories in the selection": "אין קטגוריות משנה קטלוגיות תואמות בבחירה",
-  "The item type was not found in this branch.": "סוג הפריט לא נמצא בסניף זה.",
-  "The signed-in owner must remain active.": "הבעלים המחובר חייב להישאר פעיל.",
-  "This account is disabled.": "חשבון זה מושבת.",
-  "This account or branch assignment requires the company owner.": "הקצאת חשבון או סניף זה מחייבת את בעל החברה.",
-  "Your role cannot change goods receipts.": "התפקיד שלך לא יכול לשנות את קבלות הסחורה."
+  "Purchase not found in this branch.": "רכישה לא נמצאה בסניף זה."
 }

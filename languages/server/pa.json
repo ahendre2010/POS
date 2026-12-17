@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "ਸ਼ਾਖਾ ਸੈਟਿੰਗਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ ਸਟਾਕ ਵਾਪਸ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਤਾਜ਼ਾ ਕਰੋ।",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ਡੈਮੋ ਉਤਪਾਦਾਂ ਅਤੇ ਸੰਬੰਧਿਤ ਵਿਕਰੀ ਨੂੰ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਜਿਸ ਵਿੱਚ ਮਿਸ਼ਰਤ ਵਿਕਰੀ ਸ਼ਾਮਲ ਹੈ. ਤੁਸੀਂ ਆਪਣੇ ਖੁਦ ਦੇ ਉਤਪਾਦਾਂ ਨਾਲ ਸ਼ੁਰੂਆਤ ਕਰ ਸਕਦੇ ਹੋ.",
   "Enter a valid non-negative purchase rate.": "ਇੱਕ ਵੈਧ ਗੈਰ-ਨਕਾਰਾਤਮਕ ਖਰੀਦ ਦਰ ਦਰਜ ਕਰੋ।",
-  "Purchase not found in this branch.": "ਖਰੀਦ ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀ।",
-  "Branch unavailable": "ਬ੍ਰਾਂਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ",
-  "Choose a valid number format.": "ਇੱਕ ਵੈਧ ਨੰਬਰ ਫਾਰਮੈਟ ਚੁਣੋ।",
-  "Company role administration required.": "ਕੰਪਨੀ ਰੋਲ ਪ੍ਰਸ਼ਾਸਨ ਦੀ ਲੋੜ ਹੈ.",
-  "Company settings access required.": "ਕੰਪਨੀ ਸੈਟਿੰਗਾਂ ਤੱਕ ਪਹੁੰਚ ਦੀ ਲੋੜ ਹੈ।",
-  "Employee unavailable.": "ਕਰਮਚਾਰੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
-  "Invalid customer tax number": "ਅਵੈਧ ਗਾਹਕ ਟੈਕਸ ਨੰਬਰ",
-  "No matching catalog subcategories in the selection": "ਚੋਣ ਵਿੱਚ ਕੋਈ ਮੇਲ ਖਾਂਦੀ ਕੈਟਾਲਾਗ ਉਪ-ਸ਼੍ਰੇਣੀਆਂ ਨਹੀਂ ਹਨ",
-  "The item type was not found in this branch.": "ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਆਈਟਮ ਦੀ ਕਿਸਮ ਨਹੀਂ ਮਿਲੀ।",
-  "The signed-in owner must remain active.": "ਸਾਈਨ-ਇਨ ਕੀਤੇ ਮਾਲਕ ਨੂੰ ਕਿਰਿਆਸ਼ੀਲ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ।",
-  "This account is disabled.": "ਇਹ ਖਾਤਾ ਅਯੋਗ ਹੈ।",
-  "This account or branch assignment requires the company owner.": "ਇਸ ਖਾਤੇ ਜਾਂ ਬ੍ਰਾਂਚ ਅਸਾਈਨਮੈਂਟ ਲਈ ਕੰਪਨੀ ਦੇ ਮਾਲਕ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।",
-  "Your role cannot change goods receipts.": "ਤੁਹਾਡੀ ਭੂਮਿਕਾ ਮਾਲ ਰਸੀਦਾਂ ਨੂੰ ਨਹੀਂ ਬਦਲ ਸਕਦੀ।"
+  "Purchase not found in this branch.": "ਖਰੀਦ ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀ।"
 }

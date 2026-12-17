@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Filiaali seaded pole saadaval. Värskendage enne varu tagastamist.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demotooted ja nendega seotud müük on eemaldatud, sealhulgas segamüük. Võite alustada oma toodetega.",
   "Enter a valid non-negative purchase rate.": "Sisestage kehtiv mitte-negatiivne ostumäär.",
-  "Purchase not found in this branch.": "Ostu selles filiaalis ei leitud.",
-  "Branch unavailable": "Filiaal pole saadaval",
-  "Choose a valid number format.": "Valige kehtiv numbrivorming.",
-  "Company role administration required.": "Vajalik ettevõtte rollide administreerimine.",
-  "Company settings access required.": "Vajalik on juurdepääs ettevõtte seadetele.",
-  "Employee unavailable.": "Töötaja pole saadaval.",
-  "Invalid customer tax number": "Kehtetu kliendi maksunumber",
-  "No matching catalog subcategories in the selection": "Valikus pole ühtegi sobivat kataloogi alamkategooriat",
-  "The item type was not found in this branch.": "Kauba tüüpi sellest harust ei leitud.",
-  "The signed-in owner must remain active.": "Sisselogitud omanik peab jääma aktiivseks.",
-  "This account is disabled.": "See konto on keelatud.",
-  "This account or branch assignment requires the company owner.": "See konto või filiaali määramine nõuab ettevõtte omanikku.",
-  "Your role cannot change goods receipts.": "Teie roll ei saa muuta kaubakviitungeid."
+  "Purchase not found in this branch.": "Ostu selles filiaalis ei leitud."
 }

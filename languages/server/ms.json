@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Tetapan cawangan tidak tersedia. Segarkan semula sebelum mengembalikan stok.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produk demo dan penjualan berkaitan telah dikeluarkan, termasuk penjualan campuran. Anda boleh bermula dengan produk anda sendiri.",
   "Enter a valid non-negative purchase rate.": "Masukkan kadar pembelian bukan negatif yang sah.",
-  "Purchase not found in this branch.": "Pembelian tidak dijumpai di cawangan ini.",
-  "Branch unavailable": "Cawangan tidak tersedia",
-  "Choose a valid number format.": "Pilih format nombor yang sah.",
-  "Company role administration required.": "Pentadbiran peranan syarikat diperlukan.",
-  "Company settings access required.": "Akses tetapan syarikat diperlukan.",
-  "Employee unavailable.": "Pekerja tidak tersedia.",
-  "Invalid customer tax number": "Nombor cukai pelanggan tidak sah",
-  "No matching catalog subcategories in the selection": "Tiada subkategori katalog yang sepadan dalam pemilihan",
-  "The item type was not found in this branch.": "Jenis item tidak ditemui di cawangan ini.",
-  "The signed-in owner must remain active.": "Pemilik yang log masuk mesti kekal aktif.",
-  "This account is disabled.": "Akaun ini dilumpuhkan.",
-  "This account or branch assignment requires the company owner.": "Tugasan akaun atau cawangan ini memerlukan pemilik syarikat.",
-  "Your role cannot change goods receipts.": "Peranan anda tidak boleh mengubah resit barangan."
+  "Purchase not found in this branch.": "Pembelian tidak dijumpai di cawangan ini."
 }

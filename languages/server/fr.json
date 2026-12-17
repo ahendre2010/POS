@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Les paramètres de succursale ne sont pas disponibles. Rafraîchissez avant de retourner le stock.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Les produits de démonstration et les ventes associées ont été supprimés, y compris les ventes mixtes. Vous pouvez commencer par vos propres produits.",
   "Enter a valid non-negative purchase rate.": "Entrez un taux d'achat non négatif valide.",
-  "Purchase not found in this branch.": "L'achat n'a pas été trouvé dans cette agence.",
-  "Branch unavailable": "Branche indisponible",
-  "Choose a valid number format.": "Choisissez un format de nombre valide.",
-  "Company role administration required.": "Administration des rôles dans l’entreprise requise.",
-  "Company settings access required.": "Accès aux paramètres de l’entreprise requis.",
-  "Employee unavailable.": "Employé indisponible.",
-  "Invalid customer tax number": "Numéro fiscal client invalide",
-  "No matching catalog subcategories in the selection": "Aucune sous-catégorie de catalogue correspondante dans la sélection",
-  "The item type was not found in this branch.": "Le type d'élément n'a pas été trouvé dans cette branche.",
-  "The signed-in owner must remain active.": "Le propriétaire connecté doit rester actif.",
-  "This account is disabled.": "Ce compte est désactivé.",
-  "This account or branch assignment requires the company owner.": "Cette cession de compte ou de succursale nécessite le propriétaire de l'entreprise.",
-  "Your role cannot change goods receipts.": "Votre rôle ne peut pas modifier les entrées de marchandises."
+  "Purchase not found in this branch.": "L'achat n'a pas été trouvé dans cette agence."
 }

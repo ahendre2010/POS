@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "ബ്രാഞ്ച് ക്രമീകരണങ്ങൾ ലഭ്യമല്ല. സ്റ്റോക്ക് തിരികെ നൽകുന്നതിന് മുമ്പ് പുതുക്കുക.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "മിക്സഡ് സെയില്സ് ഉള്പ്പെടെ ഡെമോ ഉല്പ്പന്നങ്ങളും അനുബന്ധ വില്പ്പനയും നീക്കം ചെയ്തു. നിങ്ങളുടെ സ്വന്തം ഉൽപ്പന്നങ്ങൾ ഉപയോഗിച്ച് നിങ്ങൾക്ക് ആരംഭിക്കാം.",
   "Enter a valid non-negative purchase rate.": "സാധുവായ നോൺ-നെഗറ്റീവ് വാങ്ങൽ നിരക്ക് നൽകുക.",
-  "Purchase not found in this branch.": "ഈ ബ്രാഞ്ചിൽ വാങ്ങൽ കണ്ടെത്തിയിട്ടില്ല.",
-  "Branch unavailable": "ബ്രാഞ്ച് ലഭ്യമല്ല",
-  "Choose a valid number format.": "സാധുവായ ഒരു നമ്പർ ഫോർമാറ്റ് തിരഞ്ഞെടുക്കുക.",
-  "Company role administration required.": "കമ്പനിയുടെ റോൾ അഡ്മിനിസ്ട്രേഷൻ ആവശ്യമാണ്.",
-  "Company settings access required.": "കമ്പനി ക്രമീകരണങ്ങൾ ആക്സസ് ആവശ്യമാണ്.",
-  "Employee unavailable.": "ജീവനക്കാരൻ ലഭ്യമല്ല.",
-  "Invalid customer tax number": "ഉപഭോക്തൃ നികുതി നമ്പർ അസാധുവാണ്",
-  "No matching catalog subcategories in the selection": "തിരഞ്ഞെടുക്കലിൽ പൊരുത്തപ്പെടുന്ന കാറ്റലോഗ് ഉപവിഭാഗങ്ങളൊന്നുമില്ല",
-  "The item type was not found in this branch.": "ഈ ബ്രാഞ്ചിൽ ഇനത്തിൻ്റെ തരം കണ്ടെത്തിയില്ല.",
-  "The signed-in owner must remain active.": "സൈൻ ഇൻ ചെയ്ത ഉടമ സജീവമായി തുടരണം.",
-  "This account is disabled.": "ഈ അക്കൗണ്ട് പ്രവർത്തനരഹിതമാക്കിയിരിക്കുന്നു.",
-  "This account or branch assignment requires the company owner.": "ഈ അക്കൗണ്ട് അല്ലെങ്കിൽ ബ്രാഞ്ച് അസൈൻമെൻ്റിന് കമ്പനി ഉടമ ആവശ്യമാണ്.",
-  "Your role cannot change goods receipts.": "നിങ്ങളുടെ റോളിന് ചരക്ക് രസീതുകൾ മാറ്റാൻ കഴിയില്ല."
+  "Purchase not found in this branch.": "ഈ ബ്രാഞ്ചിൽ വാങ്ങൽ കണ്ടെത്തിയിട്ടില്ല."
 }

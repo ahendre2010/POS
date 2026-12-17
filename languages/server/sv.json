@@ -990,17 +990,5 @@
   "Branch settings unavailable. Refresh before returning stock.": "Filialinställningar är inte tillgängliga. Uppdatera innan du returnerar lager.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo-produkter och relaterad försäljning har tagits bort, inklusive blandad försäljning. Du kan börja med dina egna produkter.",
   "Enter a valid non-negative purchase rate.": "Ange en giltig icke-negativ köpkurs.",
-  "Purchase not found in this branch.": "Köpet hittades inte i den här filialen.",
-  "Branch unavailable": "Filial inte tillgänglig",
-  "Choose a valid number format.": "Välj ett giltigt talformat.",
-  "Company role administration required.": "Företagsrollsadministration krävs.",
-  "Company settings access required.": "Åtkomst till företagsinställningar krävs.",
-  "Employee unavailable.": "Anställd otillgänglig.",
-  "Invalid customer tax number": "Ogiltigt kundskattnummer",
-  "No matching catalog subcategories in the selection": "Inga matchande katalogunderkategorier i urvalet",
-  "The item type was not found in this branch.": "Artikeltypen hittades inte i den här grenen.",
-  "The signed-in owner must remain active.": "Den inloggade ägaren måste förbli aktiv.",
-  "This account is disabled.": "Detta konto är inaktiverat.",
-  "This account or branch assignment requires the company owner.": "Detta konto eller filialtilldelning kräver företagsägaren.",
-  "Your role cannot change goods receipts.": "Din roll kan inte ändra varukvitton."
+  "Purchase not found in this branch.": "Köpet hittades inte i den här filialen."
 }
