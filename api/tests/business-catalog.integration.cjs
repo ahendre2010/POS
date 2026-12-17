@@ -206,7 +206,13 @@ test('seeding creates categories, variant masters and item types', async () => {
   assert.ok(bra.updated_date instanceof Date, 'item-type create advances the sync checkpoint');
   const seededCategory = await db.collection('categories').findOne({ name: 'Hosiery' });
   assert.equal(seededCategory.is_active, true, 'seeded categories satisfy the category model shape');
+  assert.equal(seededCategory.is_deleted, false);
+  assert.equal(seededCategory.sort_order, 0);
+  assert.equal(seededCategory.discount_amount, 0);
+  assert.equal(seededCategory.discount_percentage, 0);
   assert.ok(seededCategory.updated_date instanceof Date, 'category create advances the sync checkpoint');
+  const seededVariant = await db.collection('variants').findOne({ name: 'Size' });
+  assert.ok(seededVariant.updated_date instanceof Date, 'variant create advances the sync checkpoint');
   assert.equal(bra.hsn, '6212');
   assert.deepEqual(bra.variant_fields, ['brand', 'size', 'colour']);
   const size = await db.collection('variants').findOne({ name: 'Size' });
