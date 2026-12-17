@@ -25,7 +25,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 | `BC-001` | Data-only versioned retail taxonomy served to inventory settings                        | `verified` | `api/tests/business-catalog.integration.cjs`                                  |
 | `BC-002` | Additive, never-overwrite seeding for categories, variant masters, and item types | `verified` | `api/tests/business-catalog.integration.cjs`                               |
 | `BC-003` | Branch-wide seeded and new-types-available status annotation on catalog menu      | `verified` | `tests/catalog-seeding-settings.test.js`, commit `7dc743e3`                |
-| `BC-004` | Read-only effective item-types endpoint with scheme/attribute presentation        | `verified` | `tests/setup-item-types-attributes.test.js`                                |
+| `BC-004` | Read-only item-types endpoint with catalog-default scheme/attribute presentation | `verified` | `tests/setup-item-types-attributes.test.js`                                |
 | `BC-005` | Controlled Size/Colour variant masters while keeping Brand free-text              | `verified` | `api/tests/business-catalog.integration.cjs`                               |
 | `BC-006` | Inventory Settings catalog tree                                             | `verified`  | `tests/catalog-seeding-settings.test.js`                                   |
 | `BC-007` | Branch-write authorization and serialized seeding writes                          | `verified` | `api/tests/business-catalog.integration.cjs`                               |
@@ -123,7 +123,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 
 1. **Scope of "catalog-seeded rows" for `BC-008`:** `BC-008` covers `item_types` deletion with usage-count guard. Should unused catalog-seeded `categories` or `variants` also surface a similar unused-delete helper inside the Business Catalog tab, or stay managed on their existing Categories/Variants pages?
 2. **Item-type reference matching (`BC-008`):** Resolved in round 7 — items currently carry no persisted type link on legacy rows, so usage counting combines (a) explicit `item_type` / `item_type_id` fields matching the type id or name where present, and (b) the established leading-name-token inference the legacy SKU repair already uses (`<Type> <brand> …` with a `[\s-/]` word boundary). The inference deliberately over-counts rather than under-counts; the residual gap (an operator-renamed item that no longer starts with its type name) is a known limitation — see `## 5.5`.
-3. **Offline multi-installation seeding convergence:** Two offline installations seeding the same subcategory independently currently create distinct ObjectIds that sync as duplicates. Should future work introduce deterministic seed IDs (like `sku-scheme-identity.js`) or a cloud-authoritative seeding gate?
+3. **Offline multi-installation seeding convergence:** Two offline installations seeding the same subcategory independently currently create distinct ObjectIds that sync as duplicates. Should future work introduce deterministic seed IDs or a cloud-authoritative seeding gate?
 
 ---
 
@@ -207,5 +207,7 @@ Idempotency is exact case-insensitive name match inside `(license, branch_id)` w
 
 - `api/tests/business-catalog.integration.cjs` — in-memory MongoDB seeding, additive repeat behavior, variants and item types.
 - `tests/catalog-seeding-settings.test.js` — settings tree rendering, seeded/new-type states and posting behavior.
-- `tests/setup-item-types-attributes.test.js` — effective item type/scheme attribute presentation.
-- `tests/item-type-delete.test.js` — `BC-008` delete-if-unused guard, tombstone deletion, override deactivation, usage-count presentation and permission checks.
+- `tests/setup-item-types-attributes.test.js` — catalog-default item type/scheme attribute presentation.
+- `tests/item-type-delete.test.js` — `BC-008` delete-if-unused guard, sync-checkpoint tombstone deletion, exact usage-count presentation beyond the former scan cap, and permission checks.
+- `tests/setup-catalog-scope.test.js` — fail-closed tenant context, cross-license/cross-branch isolation, branch-read authorization, and bounded static-catalog access.
+- `tests/item-type-model.test.js` — item-type schema shape, defaults, tenant indexes, and sync timestamp ownership.
