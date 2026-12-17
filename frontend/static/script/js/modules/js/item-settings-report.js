@@ -238,12 +238,6 @@
             }
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_catalog_seeded', 'Catalog seeding applied.'));
             renderCatalogResult(response.data);
-            /* The intake surfaces cache the type list for the sitting - a
-               reseed they cannot see makes the new types look lost until a
-               full reload. Forget the cache so the next visit asks again. */
-            if (PosnicPro.intakeTypeEngine && PosnicPro.intakeTypeEngine.invalidate) {
-                PosnicPro.intakeTypeEngine.invalidate();
-            }
             loadCatalogTree();
         }, function () {
             button.prop('disabled', false);
@@ -308,12 +302,6 @@
                 return;
             }
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_item_type_deleted', 'Item type deleted.'));
-            /* Intake dropdowns cache the type list for the sitting - forget
-               it so the deleted type disappears immediately, exactly like a
-               reseed makes new ones appear. */
-            if (PosnicPro.intakeTypeEngine && PosnicPro.intakeTypeEngine.invalidate) {
-                PosnicPro.intakeTypeEngine.invalidate();
-            }
             loadItemTypes();
             loadCatalogTree();
         }, function (xhr) {

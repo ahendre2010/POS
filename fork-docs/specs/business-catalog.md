@@ -27,7 +27,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 | `BC-003` | Branch-wide seeded and new-types-available status annotation on catalog menu      | `verified` | `tests/catalog-seeding-settings.test.js`, commit `7dc743e3`                |
 | `BC-004` | Read-only effective item-types endpoint with scheme/attribute presentation        | `verified` | `tests/setup-item-types-attributes.test.js`                                |
 | `BC-005` | Controlled Size/Colour variant masters while keeping Brand free-text              | `verified` | `api/tests/business-catalog.integration.cjs`                               |
-| `BC-006` | Inventory Settings catalog tree and immediate intake-engine cache invalidation    | `verified` | `tests/catalog-seeding-settings.test.js`                                   |
+| `BC-006` | Inventory Settings catalog tree                                             | `verified`  | `tests/catalog-seeding-settings.test.js`                                   |
 | `BC-007` | Branch-write authorization and serialized seeding writes                          | `verified` | `api/tests/business-catalog.integration.cjs`                               |
 | `BC-008` | Delete unused item types (and catalog-seeded rows) with usage-count guard         | `verified` | `tests/item-type-delete.test.js`, round-7 browser QA                       |
 
@@ -79,13 +79,13 @@ A retail shop should not have to invent its basic taxonomy before entering stock
   - No `Brand` variant master is seeded (typeahead suggestions for previously used brands are specified separately in `PI-014` / `BA-010`).
 - **Verification:** `api/tests/business-catalog.integration.cjs`
 
-### `BC-006`: Inventory Settings catalog tree and immediate intake-engine cache invalidation
+### `BC-006`: Inventory Settings catalog tree
 
 - **Status:** `verified`
-- **Requirement:** Inventory Settings exposes the Business Catalog tab (not a Features-card toggle) and invalidates `intakeTypeEngine` immediately after seeding so open intake pages see newly seeded types without reload.
+- **Requirement:** Inventory Settings exposes the Business Catalog tab (not a Features-card toggle).
 - **Acceptance criteria:**
   - Fully seeded subcategories show checked/disabled; partially seeded or newly expandable subcategories remain selectable.
-  - Successful `POST /api/setup/seed-catalog` calls `intakeTypeEngine.invalidate()`.
+  - Successful seeding refreshes the Business Catalog tab's own tree and result summary.
 - **Verification:** `tests/catalog-seeding-settings.test.js`
 
 ### `BC-007`: Branch-write authorization and serialized seeding writes
@@ -106,7 +106,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
   - A delete endpoint (e.g. `DELETE /api/setup/item-types/:id`, requiring branch write permission and scoped to license/branch) checks live item references inside the write lock:
     - when `0` active items reference the item type, it soft-deletes the row (`del_status: 1`) using the established tombstone convention so sync propagates deletion cleanly, and cleans up or deactivates any orphaned item-type-specific SKU override if present;
     - when `>= 1` active items reference the item type, it refuses deletion with HTTP 409 and a clear message naming the referencing item count.
-  - Inventory Settings displays the usage count beside each item type, enables the Delete action only when usage count is `0` (with clear disabled/explanatory state when `> 0`), and invalidates `intakeTypeEngine` after deletion so removed types disappear from intake dropdowns immediately.
+  - Inventory Settings displays the usage count beside each item type and enables the Delete action only when usage count is `0` (with clear disabled/explanatory state when `> 0`).
   - Deleting a catalog-seeded item type updates catalog menu annotations honestly (the subcategory may again show that type as seedable if the operator chooses to re-add it later, without automatically re-seeding it).
 - **Verification:** `tests/item-type-delete.test.js` (in-memory MongoDB: unused delete tombstones + deactivates override, name-inference refusal with count, explicit-field refusal, `usage_count` presentation, permission denial, no cascade), round-7 browser QA on the Business catalog settings tab: `Bra` showed `1 items` with the Delete button disabled and titled, unused types showed `0 items` with Delete enabled; deleting `Camisole` removed it from the list immediately; `DELETE /api/setup/item-types/<bra>` returned HTTP 409 `"Bra" is used by 1 item in this branch and cannot be deleted.`
 
@@ -115,6 +115,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 - Catalog seeding does **not** automatically overwrite or migrate existing operator-edited categories, item types, or variant masters when `catalog_version` increments.
 - Catalog seeding does **not** create a controlled master list of supplier brands.
 - Catalog seeding does **not** write HSN codes or GST tax rates onto items automatically.
+- Catalog seeding does **not** integrate with a future intake-engine type cache; no such engine exists in this branch, so cache invalidation is out of scope until that integration exists.
 - Deleting an item type (`BC-008`) must **never** cascade-delete or orphan existing active catalog items.
 
 ## 4. Open questions
