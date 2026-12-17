@@ -88,9 +88,19 @@ test('legacy integer SKUs relabel only on explicit confirmation and infer their 
   });
   const legacy = new ObjectId();
   const typed = new ObjectId();
+  const padded = new ObjectId();
   await db.collection('items').insertMany([
     { _id: legacy, license: w.license, branch_id: w.branch_id, name: 'Bra White 32-C', itemid: '3', barcode_id: '', brand: 'Navy' },
     { _id: typed, license: w.license, branch_id: w.branch_id, name: 'Typed item', itemid: 'SHOP-CODE-1', barcode_id: '' },
+    {
+      _id: padded,
+      license: w.license,
+      branch_id: w.branch_id,
+      name: 'Bra Already Sequenced',
+      itemid: '001',
+      barcode_id: '',
+      identifier_provenance: { sku: 'generated-internal' },
+    },
   ]);
   const dry = await repair.relabelLegacySkus(db, contextOf(w), { confirm: false });
   assert.equal(dry.confirmed, false);
@@ -109,4 +119,5 @@ test('legacy integer SKUs relabel only on explicit confirmation and infer their 
   assert.equal(legacyAfter.identifier_provenance.sku, 'generated-internal');
   assert.equal(legacyAfter.identifier_provenance.barcode, 'generated-internal');
   assert.equal((await db.collection('items').findOne({ _id: typed })).itemid, 'SHOP-CODE-1', 'typed SKUs are never rewritten');
+  assert.equal((await db.collection('items').findOne({ _id: padded })).itemid, '001', 'zero-padded sequence or operator SKUs are not legacy fallback rows');
 });

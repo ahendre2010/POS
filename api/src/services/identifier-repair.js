@@ -220,16 +220,10 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
     .toArray();
   const typeRows = await db.collection('item_types').find({ license, branch_id: branch }).toArray();
   const infer = (item) => inferTypeFromName(item.name, typeRows);
-  /* Zero-padded pure numerics ("004") are normally the tell of a sequence
-     render already repaired, and re-running must never churn them. One
-     exception: a first pass ran before type inference existed and minted a
-     digits-only SKU on an item whose name plainly carries its type - that
-     render carries no information the operator can read, and the inferred
-     render differs in kind ("BRA-007"), so exactly those qualify again. */
-  const eligible = candidates.filter((item) => {
-    if (isLegacyIntegerSku(item.itemid)) return true;
-    return /^0[0-9]{2,}$/.test(String(item.itemid || '').trim()) && !!infer(item);
-  });
+  /* Zero-padded numerics ("004") may be sequence renders, deliberate
+     operator codes, or printed labels. They are not the bare legacy fallback
+     this repair owns, so inference must never widen the repair set to them. */
+  const eligible = candidates.filter((item) => isLegacyIntegerSku(item.itemid));
   if (!confirm) {
     return {
       confirmed: false,
@@ -268,10 +262,7 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
         }
       )
       .toArray();
-    const lockedEligible = current.filter((item) => {
-      if (isLegacyIntegerSku(item.itemid)) return true;
-      return /^0[0-9]{2,}$/.test(String(item.itemid || '').trim()) && !!infer(item);
-    });
+    const lockedEligible = current.filter((item) => isLegacyIntegerSku(item.itemid));
     for (const item of lockedEligible.slice(0, MAX_ITEMS)) {
       let rendered;
       try {
