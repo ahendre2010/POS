@@ -58,6 +58,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 - **Requirement:** `GET /api/setup/catalog` annotates each subcategory with `seeded`, `newTypeCount`, and `newTypesAvailable` by checking item-type presence across the whole branch (not only under the subcategory that first seeded a shared type name).
 - **Acceptance criteria:**
   - Shared type names (e.g. `Kurta` across `mens-clothing` and `mens-ethnic-wear`) are recognized as already present branch-wide so fully seeded shops do not show phantom "new types available" badges.
+  - A subcategory whose catalog types were all already present branch-wide is complete even when those rows predate seeding and carry no `subcategory_id`; the tree never invites an endless zero-row retry.
   - Genuine catalog-version additions report `newTypesAvailable: true` with accurate `newTypeCount`.
 - **Verification:** `tests/catalog-seeding-settings.test.js`, commit `7dc743e3`
 

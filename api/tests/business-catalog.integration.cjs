@@ -392,6 +392,83 @@ test('concurrent seeding of the same selection cannot duplicate records', async 
   assert.ok(results.some((r) => r.itemTypes.created > 0), 'one of them did the creating');
 });
 
+
+test('preexisting complete types count as a completed seed even without provenance rows', async () => {
+  const controller = require('../src/controllers/setup.controller');
+  const isolated = {
+    branchId: String(new ObjectId()),
+    branchName: 'Preexisting',
+    licenseId: String(new ObjectId()),
+    userName: 'owner',
+  };
+  const scope = {
+    branch_id: new ObjectId(isolated.branchId),
+    license: new ObjectId(isolated.licenseId),
+    del_status: 0,
+  };
+  await db.collection('item_types').insertOne({
+    ...scope,
+    name: 'Organic Product',
+    code: 'OPR',
+    /* Deliberately no subcategory_id: this row predates catalog seeding. */
+  });
+  const applied = await catalog.applyCatalog(db, ['organic-food'], isolated);
+  assert.equal(applied.status, true);
+  assert.equal(applied.itemTypes.created, 0, 'the existing row means nothing is created');
+  assert.equal(applied.itemTypes.existing, 1);
+  const response = await new Promise((resolve) => {
+    controller.catalogMenu(
+      {
+        db,
+        user: { license: scope.license, branch_id: scope.branch_id, username: 'owner' },
+        tenantContext: { licenseId: isolated.licenseId, branchId: isolated.branchId, branchName: isolated.branchName },
+      },
+      { json: resolve, status: () => ({ json: resolve }) }
+    );
+  });
+  const organic = response.data.verticals.flatMap((v) => v.subcategories).find((sub) => sub.id === 'organic-food');
+  assert.equal(organic.seeded, true, 'complete branch presence is completion, with or without provenance');
+  assert.equal(organic.newTypesAvailable, false);
+  assert.equal(organic.newTypeCount, 0);
+});
+
+test('shared type names count once branch-wide across subcategories', async () => {
+  const controller = require('../src/controllers/setup.controller');
+  const isolated = {
+    branchId: String(new ObjectId()),
+    branchName: 'Shared',
+    licenseId: String(new ObjectId()),
+    userName: 'owner',
+  };
+  const applied = await catalog.applyCatalog(db, ['mens-clothing', 'mens-ethnic-wear'], isolated);
+  assert.equal(applied.status, true);
+  const rows = await db.collection('item_types').find({
+    branch_id: new ObjectId(isolated.branchId),
+    license: new ObjectId(isolated.licenseId),
+    del_status: { $nin: [1, '1', true] },
+  }).toArray();
+  assert.equal(rows.filter((row) => row.name === 'Kurta').length, 1, 'the shared Kurta is one branch row');
+  assert.equal(rows.filter((row) => row.name === 'Dhoti').length, 1, 'the shared Dhoti is one branch row');
+  assert.equal(rows.length, 18, '13 + 7 catalog entries less two intentional shared names');
+  const response = await new Promise((resolve) => {
+    controller.catalogMenu(
+      {
+        db,
+        user: { license: new ObjectId(isolated.licenseId), branch_id: new ObjectId(isolated.branchId), username: 'owner' },
+        tenantContext: { licenseId: isolated.licenseId, branchId: isolated.branchId, branchName: isolated.branchName },
+      },
+      { json: resolve, status: () => ({ json: resolve }) }
+    );
+  });
+  const subs = response.data.verticals.flatMap((v) => v.subcategories);
+  for (const id of ['mens-clothing', 'mens-ethnic-wear']) {
+    const sub = subs.find((row) => row.id === id);
+    assert.equal(sub.seeded, true, `${id} is complete`);
+    assert.equal(sub.newTypeCount, 0, `${id} has no phantom shared-name additions`);
+    assert.equal(sub.newTypesAvailable, false);
+  }
+});
+
 test('every seeded garment and footwear type exposes brand to purchase intake through its effective scheme', async () => {
   const controller = require('../src/controllers/setup.controller');
   const garment = catalog.catalog().verticals.find((v) => v.id === 'garment-apparel');

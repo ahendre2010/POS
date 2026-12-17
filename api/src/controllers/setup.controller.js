@@ -96,16 +96,22 @@ async function catalogMenu(req, res) {
       );
       for (const vertical of menu.verticals) {
         for (const sub of vertical.subcategories) {
-          sub.seeded = seededSet.has(sub.id);
+          const missing = (sub.itemTypes || []).filter(
+            (t) =>
+              !branchNames.has(
+                String(t.name || '')
+                  .trim()
+                  .toLowerCase()
+              )
+          );
+          /* Provenance is one signal, not the definition of completion. A
+             branch that already carried every catalog type before applying the
+             seed creates zero rows and therefore has no freshly written
+             subcategory_id provenance; the application still completed and the
+             tree must not invite an endless no-op retry. Presence remains
+             branch-wide because shared type names intentionally seed once. */
+          sub.seeded = seededSet.has(sub.id) || ((sub.itemTypes || []).length > 0 && missing.length === 0);
           if (sub.seeded) {
-            const missing = (sub.itemTypes || []).filter(
-              (t) =>
-                !branchNames.has(
-                  String(t.name || '')
-                    .trim()
-                    .toLowerCase()
-                )
-            );
             sub.newTypeCount = missing.length;
             sub.newTypesAvailable = missing.length > 0;
           }
