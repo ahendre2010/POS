@@ -137,13 +137,63 @@ test('apparel and footwear types carry brand attributes and their vertical sugge
   assert.deepEqual(problems, []);
 });
 
+test('a type code names exactly one type across the whole catalog', () => {
+  /* Codes become SKU prefixes if a SKU-scheme engine is introduced later, so two
+     unrelated types sharing one code (Fish vs Formal Shirt both claiming
+     FSH) is a data defect even before any engine consumes it. The same
+     type name repeating across subcategories with the same code is the
+     intentional sharing case and is not a collision. */
+  const namesByCode = new Map();
+  for (const v of catalog.catalog().verticals) {
+    for (const s of v.subcategories) {
+      for (const t of s.itemTypes || []) {
+        if (!namesByCode.has(t.code)) namesByCode.set(t.code, new Set());
+        namesByCode.get(t.code).add(t.name);
+      }
+    }
+  }
+  const ambiguous = [];
+  for (const [code, names] of namesByCode) {
+    if (names.size > 1) ambiguous.push(`${code}: ${[...names].join('/')}`);
+  }
+  assert.deepEqual(ambiguous, []);
+});
+
+test('empty HSN hints only appear on generic catch-all types outside garment', () => {
+  /* A catch-all like "Grocery Item" or "Pooja Article" spans many HSN
+     chapters, so a single hint would be wrong rather than helpful; the
+     operator fills HSN per item. Every specific type must carry a hint. */
+  const empty = [];
+  for (const v of catalog.catalog().verticals) {
+    for (const s of v.subcategories) {
+      for (const t of s.itemTypes || []) {
+        if (!t.hsn) empty.push(`${v.id}/${s.id}/${t.name}`);
+      }
+    }
+  }
+  assert.deepEqual(empty.sort(), [
+    'devotional-ngo/devotional-articles/Pooja Article',
+    'devotional-ngo/pooja-sahitya/Pooja Kit',
+    'mobile-machines-tools/home-decor/Decor Item',
+    'supermarket-daily-needs/frozen-food/Frozen Food',
+    'supermarket-daily-needs/gift-novelty/Gift Item',
+    'supermarket-daily-needs/organic-food/Organic Product',
+    'supermarket-daily-needs/packed-food/Packed Food',
+    'supermarket-daily-needs/pet-store/Pet Accessory',
+    'supermarket-daily-needs/supermarket/Grocery Item',
+    'supermarket-daily-needs/supermarket/Household Item',
+    'supermarket-daily-needs/supermarket/Packaged Food',
+    'supermarket-daily-needs/supermarket/Personal Care',
+  ]);
+});
+
 test('the catalog schema documents why brand is universal rather than a separate shop model', () => {
   const cat = catalog.catalog();
   assert.match(cat.schemaNotes?.brand || '', /universal free-text item attribute/);
   assert.match(cat.schemaNotes?.brand || '', /single-brand shop simply enters the same brand/);
   assert.match(cat.schemaNotes?.brand || '', /not a separate multibrand-store data model/);
   const menu = catalog.listVerticals();
-  assert.equal(menu.schemaNotes.brand, cat.schemaNotes.brand, 'the settings menu carries the note with the schema');
+  assert.equal(menu.schemaNotes.brand, cat.schemaNotes.brand, 'the wizard/settings menu carries the note with the schema');
 });
 
 test('seeding creates categories, variant masters and item types', async () => {
@@ -153,6 +203,16 @@ test('seeding creates categories, variant masters and item types', async () => {
   assert.ok(result.itemTypes.created >= 7, 'bra/panty/vest etc');
   const bra = await db.collection('item_types').findOne({ name: 'Bra' });
   assert.equal(bra.code, 'BRA');
+  assert.ok(bra.updated_date instanceof Date, 'item-type create advances the sync checkpoint');
+  const seededCategory = await db.collection('categories').findOne({ name: 'Hosiery' });
+  assert.equal(seededCategory.is_active, true, 'seeded categories satisfy the category model shape');
+  assert.equal(seededCategory.is_deleted, false);
+  assert.equal(seededCategory.sort_order, 0);
+  assert.equal(seededCategory.discount_amount, 0);
+  assert.equal(seededCategory.discount_percentage, 0);
+  assert.ok(seededCategory.updated_date instanceof Date, 'category create advances the sync checkpoint');
+  const seededVariant = await db.collection('variants').findOne({ name: 'Size' });
+  assert.ok(seededVariant.updated_date instanceof Date, 'variant create advances the sync checkpoint');
   assert.equal(bra.hsn, '6212');
   assert.deepEqual(bra.variant_fields, ['brand', 'size', 'colour']);
   const size = await db.collection('variants').findOne({ name: 'Size' });
@@ -209,6 +269,21 @@ test('a second vertical adds only its own types and shared masters extend', asyn
   const size = await db.collection('variants').findOne({ name: 'Size' });
   const names = size.fields.map((f) => f.name);
   assert.ok(names.includes('5') && names.includes('75'), 'size master extended, not duplicated');
+});
+
+
+test('variant extension advances updated_date for synchronization', async () => {
+  const size = await db.collection('variants').findOne({ name: 'Size' });
+  assert.ok(size, 'the earlier seed created the size master');
+  const checkpoint = new Date('2020-01-01T00:00:00.000Z');
+  await db.collection('variants').updateOne(
+    { _id: size._id },
+    { $set: { updated_date: checkpoint, fields: size.fields.filter((field) => field.name !== '75') } }
+  );
+  const result = await catalog.applyCatalog(db, ['inner-wear'], context);
+  assert.equal(result.status, true);
+  const extended = await db.collection('variants').findOne({ _id: size._id });
+  assert.ok(extended.updated_date > checkpoint, 'the extension write stamps a fresh sync checkpoint');
 });
 
 test('an empty or unknown selection refuses without writes', async () => {
@@ -323,7 +398,84 @@ test('concurrent seeding of the same selection cannot duplicate records', async 
   assert.ok(results.some((r) => r.itemTypes.created > 0), 'one of them did the creating');
 });
 
-test('every seeded garment and footwear type exposes brand through its presented catalog scheme', async () => {
+
+test('preexisting complete types count as a completed seed even without provenance rows', async () => {
+  const controller = require('../src/controllers/setup.controller');
+  const isolated = {
+    branchId: String(new ObjectId()),
+    branchName: 'Preexisting',
+    licenseId: String(new ObjectId()),
+    userName: 'owner',
+  };
+  const scope = {
+    branch_id: new ObjectId(isolated.branchId),
+    license: new ObjectId(isolated.licenseId),
+    del_status: 0,
+  };
+  await db.collection('item_types').insertOne({
+    ...scope,
+    name: 'Organic Product',
+    code: 'OPR',
+    /* Deliberately no subcategory_id: this row predates catalog seeding. */
+  });
+  const applied = await catalog.applyCatalog(db, ['organic-food'], isolated);
+  assert.equal(applied.status, true);
+  assert.equal(applied.itemTypes.created, 0, 'the existing row means nothing is created');
+  assert.equal(applied.itemTypes.existing, 1);
+  const response = await new Promise((resolve) => {
+    controller.catalogMenu(
+      {
+        db,
+        user: { license: scope.license, branch_id: scope.branch_id, username: 'owner' },
+        tenantContext: { licenseId: isolated.licenseId, branchId: isolated.branchId, branchName: isolated.branchName },
+      },
+      { json: resolve, status: () => ({ json: resolve }) }
+    );
+  });
+  const organic = response.data.verticals.flatMap((v) => v.subcategories).find((sub) => sub.id === 'organic-food');
+  assert.equal(organic.seeded, true, 'complete branch presence is completion, with or without provenance');
+  assert.equal(organic.newTypesAvailable, false);
+  assert.equal(organic.newTypeCount, 0);
+});
+
+test('shared type names count once branch-wide across subcategories', async () => {
+  const controller = require('../src/controllers/setup.controller');
+  const isolated = {
+    branchId: String(new ObjectId()),
+    branchName: 'Shared',
+    licenseId: String(new ObjectId()),
+    userName: 'owner',
+  };
+  const applied = await catalog.applyCatalog(db, ['mens-clothing', 'mens-ethnic-wear'], isolated);
+  assert.equal(applied.status, true);
+  const rows = await db.collection('item_types').find({
+    branch_id: new ObjectId(isolated.branchId),
+    license: new ObjectId(isolated.licenseId),
+    del_status: { $nin: [1, '1', true] },
+  }).toArray();
+  assert.equal(rows.filter((row) => row.name === 'Kurta').length, 1, 'the shared Kurta is one branch row');
+  assert.equal(rows.filter((row) => row.name === 'Dhoti').length, 1, 'the shared Dhoti is one branch row');
+  assert.equal(rows.length, 18, '13 + 7 catalog entries less two intentional shared names');
+  const response = await new Promise((resolve) => {
+    controller.catalogMenu(
+      {
+        db,
+        user: { license: new ObjectId(isolated.licenseId), branch_id: new ObjectId(isolated.branchId), username: 'owner' },
+        tenantContext: { licenseId: isolated.licenseId, branchId: isolated.branchId, branchName: isolated.branchName },
+      },
+      { json: resolve, status: () => ({ json: resolve }) }
+    );
+  });
+  const subs = response.data.verticals.flatMap((v) => v.subcategories);
+  for (const id of ['mens-clothing', 'mens-ethnic-wear']) {
+    const sub = subs.find((row) => row.id === id);
+    assert.equal(sub.seeded, true, `${id} is complete`);
+    assert.equal(sub.newTypeCount, 0, `${id} has no phantom shared-name additions`);
+    assert.equal(sub.newTypesAvailable, false);
+  }
+});
+
+test('every seeded garment and footwear type exposes brand to purchase intake through its effective scheme', async () => {
   const controller = require('../src/controllers/setup.controller');
   const garment = catalog.catalog().verticals.find((v) => v.id === 'garment-apparel');
   const lifestyle = catalog.catalog().verticals.find((v) => v.id === 'jewellery-lifestyle');
@@ -331,8 +483,9 @@ test('every seeded garment and footwear type exposes brand through its presented
   const selection = garment.subcategories.map((s) => s.id).concat(['footwear-store']);
   const seeded = await catalog.applyCatalog(db, selection, context);
   assert.equal(seeded.status, true);
-  /* The item-types endpoint presents the catalog default template
-     virtually for every type - and that default carries {brand}. */
+  /* The item-types endpoint presents the catalog default template virtually;
+     that default carries {brand}, which is what this test proves reaches
+     intake without any future scheme-engine machinery. */
   assert.ok(String(catalog.catalog().defaultSkuScheme).includes('{brand}'),
     'the catalog default scheme carries brand');
   const res = {
@@ -361,6 +514,6 @@ test('every seeded garment and footwear type exposes brand through its presented
   }
   assert.deepEqual(missing, [], 'all expanded garment types seeded');
   assert.deepEqual(missingBrand, [],
-    'the API presents brand as an attribute of every one');
+    'the API sends brand as an intake attribute for every one; purchase-intake-sku.test.js proves that attribute renders as an input');
   assert.ok(names.length >= 120, `coverage ran over the expanded catalog (${names.length} unique types)`);
 });

@@ -2,18 +2,21 @@
 
 /*
  * Business-catalog onboarding endpoints: the vertical menu, the idempotent
- * seed application, and the branch's item types. There is one way to seed:
- * every caller goes through the same additive application.
+ * seed application, and the branch's item types. The first-run wizard uses
+ * the same seed application internally - there is one way to seed, whether
+ * the caller is a new shop in the wizard or an existing shop adding a
+ * vertical from settings.
+ *
+ * Controllers own authentication/context translation only. Catalog mutation
+ * belongs to services/business-catalog.js, while item-type persistence and
+ * lifecycle orchestration belong to the item-type repository and service.
  */
 
+const { ObjectId } = require('mongodb');
 const businessCatalog = require('../services/business-catalog');
+const itemTypesService = require('../services/item-types.service');
 const BaseController = require('./base.controller');
 const matrix = new BaseController();
-
-/* SKU-scheme resolution seam: item types present the effective template
-   using the scheme engine's real precedence, with the catalog default only
-   as a virtual read-only fallback before first generation materializes it. */
-const skuSchemesService = require('../services/sku-schemes');
 
 function contextOf(req) {
   const user = req.user || {};
@@ -24,8 +27,26 @@ function contextOf(req) {
       (Array.isArray(user.branch_access) && user.branch_access[0]?.branch_id) ||
       null,
     branchName: req.tenantContext?.branchName || user.branch_name || '',
-    licenseId: req.tenantContext?.licenseId || user.license || null,
+    licenseId: req.tenantContext?.licenseId || user.license || user.license_id || null,
     userName: user.username || user.email || '',
+  };
+}
+
+function validCatalogContext(req) {
+  /* Catalog rows are tenant-and-branch data. A malformed or absent scope must
+     refuse the operation: silently dropping either half of the wall is how a
+     branch read becomes another license's read. */
+  const ctx = contextOf(req);
+  const branchText = ctx.branchId == null ? '' : String(ctx.branchId);
+  const licenseText = ctx.licenseId == null ? '' : String(ctx.licenseId);
+  if (!ObjectId.isValid(branchText) || !ObjectId.isValid(licenseText)) return null;
+  return { ...ctx, branchId: branchText, licenseId: licenseText };
+}
+
+function scopeWall(ctx) {
+  return {
+    license: new ObjectId(String(ctx.licenseId)),
+    branch_id: new ObjectId(String(ctx.branchId)),
   };
 }
 
@@ -34,77 +55,19 @@ const fail = (res, message, code = 400) =>
 const ok = (res, data, message = 'OK') => res.json({ type: 'success', message, data });
 
 async function catalogMenu(req, res) {
-  const menu = businessCatalog.listVerticals();
-  /* Annotate each subcategory with whether THIS branch already carries its
-     seed, so the settings page can render "already seeded" honestly instead
-     of letting a shop guess. Seed provenance is the subcategory id the
-     seeder writes onto every item type it creates. */
+  /* The static taxonomy is reference data and remains available even when a
+     legacy session cannot supply branch context. Branch-owned annotations are
+     added only behind a complete valid scope; otherwise they are omitted
+     rather than produced by a widened query. */
   try {
-    const ctx = contextOf(req);
-    if (req.db && ctx.licenseId) {
-      const { ObjectId } = require('mongodb');
-      const wall = {};
-      if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
-      if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
-      const rows = await req.db
-        .collection('item_types')
-        .find(
-          {
-            ...wall,
-            subcategory_id: { $exists: true, $ne: '' },
-            del_status: { $nin: [1, '1', true] },
-          },
-          { projection: { name: 1, subcategory_id: 1 } }
-        )
-        .toArray();
-      const seededSet = new Set((rows || []).map((r) => String(r.subcategory_id)));
-      /* A seeded subcategory is only DONE when it carries every type the
-         catalog now lists for it. Catalogs grow: a vertical seeded last year
-         can have additions in a newer catalog version, and reseeding is how
-         the shop picks them up - additive, existing types untouched. The
-         tree needs to tell 'fully seeded, nothing to do' apart from 'seeded,
-         but there is something new to pick up', because only the second is
-         worth an operator's click. */
-      /* Seeding deduplicates types by name across the whole branch - a Kurta
-         is one row no matter how many catalog subcategories list it - so a
-         type that already exists anywhere counts as present here. Grouping
-         by the subcategory that happened to seed it first reported phantom
-         "new types" for every cross-listed duplicate, and no amount of
-         reseeding could ever clear the badge. */
-      const allTypeRows = await req.db
-        .collection('item_types')
-        .find({ ...wall, del_status: { $nin: [1, '1', true] } }, { projection: { name: 1 } })
-        .toArray();
-      const branchNames = new Set(
-        (allTypeRows || []).map((r) =>
-          String(r.name || '')
-            .trim()
-            .toLowerCase()
-        )
-      );
-      for (const vertical of menu.verticals) {
-        for (const sub of vertical.subcategories) {
-          sub.seeded = seededSet.has(sub.id);
-          if (sub.seeded) {
-            const missing = (sub.itemTypes || []).filter(
-              (t) =>
-                !branchNames.has(
-                  String(t.name || '')
-                    .trim()
-                    .toLowerCase()
-                )
-            );
-            sub.newTypeCount = missing.length;
-            sub.newTypesAvailable = missing.length > 0;
-          }
-        }
-      }
+    const ctx = validCatalogContext(req);
+    if (req.db && ctx && matrix.checkPermission('branch', 'read', req.user)) {
+      return ok(res, await businessCatalog.menuForBranch(req.db, scopeWall(ctx)));
     }
   } catch (error) {
-    /* The menu itself is static reference data; a missing annotation must
-       never take it down. */
+    /* A missing annotation must never take the static reference menu down. */
   }
-  return ok(res, menu);
+  return ok(res, businessCatalog.listVerticals());
 }
 
 async function seedCatalog(req, res) {
@@ -115,216 +78,43 @@ async function seedCatalog(req, res) {
   if (!selection.length) return fail(res, 'Choose at least one business subcategory');
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
-  const result = await businessCatalog.applyCatalog(db, selection, contextOf(req));
+  const ctx = validCatalogContext(req);
+  if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
+  const result = await businessCatalog.applyCatalog(db, selection, ctx);
   if (!result.status) return fail(res, result.message);
   return ok(res, result, 'Catalog applied');
 }
 
-/*
- * BC-008 usage counting. Items do not carry a stored item-type reference,
- * so a reference is counted two ways, deliberately erring on the
- * over-counting side - a delete guard must never undercount:
- *
- *   1. an explicit `item_type` / `item_type_id` field matching the type id
- *      or name, where a row carries one;
- *   2. a leading-name-token inference: operators commonly name items
- *      "<Type> <brand> <attributes>", so a name starting with the type name
- *      plus a word boundary is counted as referencing it.
- *
- * Matching is case-insensitive exact-prefix with a [\s-/] boundary, so
- * "Bralette X" never counts against "Bra".
- */
-function typeNamePattern(typeName) {
-  const escaped = String(typeName || '')
-    .trim()
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return escaped ? new RegExp(`^${escaped}(?=[\\s\\-/]|$)`, 'i') : null;
-}
-
-function itemReferencesType(item, type) {
-  const id = String(type._id);
-  const name = String(type.name || '')
-    .trim()
-    .toLowerCase();
-  for (const field of ['item_type', 'item_type_id']) {
-    const value = item[field];
-    if (value == null || value === '') continue;
-    const text = String(value).trim().toLowerCase();
-    if (text === id.toLowerCase() || (name && text === name)) return true;
-  }
-  const pattern = typeNamePattern(type.name);
-  return pattern ? pattern.test(String(item.name || '').trim()) : false;
-}
-
-async function usageCountsByType(db, wall, types) {
-  /* Items are branch-scoped through branch_access exactly like barcode and
-     SKU conflict checks, not through a bare branch_id equality. */
-  const itemBarcodes = require('../utils/item-barcodes');
-  const scope = { del_status: { $nin: [1, '1', true] } };
-  if (wall.license) scope.license = wall.license;
-  if (wall.branch_id) scope.$and = [itemBarcodes.branchScope(wall.branch_id)];
-  const items = await db
-    .collection('items')
-    .find(scope, { projection: { name: 1, item_type: 1, item_type_id: 1 } })
-    .limit(100000)
-    .toArray();
-  const counts = new Map(types.map((type) => [String(type._id), 0]));
-  for (const item of items || []) {
-    for (const type of types) {
-      if (itemReferencesType(item, type)) {
-        counts.set(String(type._id), (counts.get(String(type._id)) || 0) + 1);
-      }
-    }
-  }
-  return counts;
-}
-
 async function itemTypes(req, res) {
+  if (!matrix.checkPermission('branch', 'read', req.user)) {
+    return fail(res, 'You do not have permission to read item types', 403);
+  }
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
-  const ctx = contextOf(req);
-  const { ObjectId } = require('mongodb');
-  const wall = {};
-  if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
-  if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
-  const rows = await db
-    .collection('item_types')
-    .find(
-      { ...wall, del_status: { $nin: [1, '1', true] } },
-      {
-        projection: {
-          name: 1,
-          code: 1,
-          variant_fields: 1,
-          sizes: 1,
-          hsn: 1,
-          gst_rule: 1,
-          sku_scheme: 1,
-          subcategory_id: 1,
-          subcategory_label: 1,
-          categories: 1,
-        },
-      }
-    )
-    .sort({ name: 1 })
-    .limit(500)
-    .toArray();
-  /* The usage count is what the operator reads before choosing Delete:
-     zero means safe, anything else is the reason the row stays. */
-  const usageCounts = await usageCountsByType(db, wall, rows);
-  /* A scheme segment is a data-entry question even when the field is not a
-     controlled variant master. Resolution is the generator's own order:
-     item-type override, subcategory override, business default. The old
-     embedded per-type catalog hint is deliberately not consulted here -
-     migration 006 either promoted a genuinely different one into an explicit
-     override or discarded it as a duplicate of the default. */
-  const schemes = await db
-    .collection('sku_schemes')
-    .find(wall, { projection: { item_type: 1, subcategory_id: 1, template: 1, active: 1 } })
-    .limit(1000)
-    .toArray();
-  /* A read endpoint must not lazily write configuration. Before migration or
-     first generation has materialized the default row, present the catalog
-     fallback virtually; generation still owns creating the persistent scheme
-     under its write lock. */
-  if (!schemes.some((scheme) => !scheme.item_type && !scheme.subcategory_id)) {
-    schemes.push({
-      item_type: null,
-      subcategory_id: null,
-      template: skuSchemesService.defaultTemplate(),
-      active: true,
-    });
-  }
-  const effective = skuSchemesService.effectiveTemplates(rows, schemes);
-  const fieldsInScheme = (template) => {
-    const fields = [];
-    for (const match of String(template || '').matchAll(/\{([a-z]+)(?::\d+)?\}/g)) {
-      if (!['type', 'seq'].includes(match[1]) && !fields.includes(match[1])) fields.push(match[1]);
-    }
-    return fields;
-  };
-  return ok(
-    res,
-    rows.map((r) => {
-      const scheme = effective.get(String(r._id));
-      const template = scheme ? scheme.template : '';
-      const variantFields = Array.isArray(r.variant_fields) ? r.variant_fields : [];
-      const attributeFields = [...new Set([...fieldsInScheme(template), ...variantFields])];
-      return {
-        ...r,
-        _id: String(r._id),
-        sku_scheme: template,
-        sku_scheme_scope: scheme
-          ? scheme.item_type
-            ? 'item-type'
-            : scheme.subcategory_id
-              ? 'subcategory'
-              : 'default'
-          : '',
-        attribute_fields: attributeFields,
-        usage_count: usageCounts.get(String(r._id)) || 0,
-      };
-    })
-  );
+  const ctx = validCatalogContext(req);
+  if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
+  return ok(res, await itemTypesService.list(db, scopeWall(ctx)));
 }
 
-/*
- * BC-008: delete an item type only when zero active items reference it. The
- * count is re-checked inside the shared write lock - the same ordering item
- * writes observe - so a type cannot vanish under a row being committed at
- * the same moment. Deletion is the established tombstone (`del_status: 1`)
- * so sync propagates it cleanly.
- */
 async function deleteItemType(req, res) {
   if (!matrix.checkPermission('branch', 'write', req.user)) {
     return fail(res, 'You do not have permission to delete item types', 403);
   }
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
-  const ctx = contextOf(req);
-  const { ObjectId } = require('mongodb');
+  const ctx = validCatalogContext(req);
+  if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
   if (!ObjectId.isValid(String(req.params && req.params.id))) {
     return fail(res, 'Choose a valid item type to delete');
   }
-  const id = new ObjectId(String(req.params.id));
-  const wall = {};
-  if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
-  if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
-  const itemBarcodes = require('../utils/item-barcodes');
-  const result = await itemBarcodes.withWriteLock(
-    { licenseId: ctx.licenseId, branchId: ctx.branchId },
-    async () => {
-      const type = await db.collection('item_types').findOne({
-        _id: id,
-        ...wall,
-        del_status: { $nin: [1, '1', true] },
-      });
-      if (!type) return { status: 404, message: 'The item type was not found in this branch.' };
-      const counts = await usageCountsByType(db, wall, [type]);
-      const usage = counts.get(String(type._id)) || 0;
-      if (usage > 0) {
-        return {
-          status: 409,
-          usage_count: usage,
-          message:
-            `"${type.name}" is used by ${usage} item${usage === 1 ? '' : 's'} in this branch and cannot be deleted. ` +
-            'Move or delete those items first - an in-use type is never removed.',
-        };
-      }
-      await db
-        .collection('item_types')
-        .updateOne(
-          { _id: id },
-          { $set: { del_status: 1, deleted_date: new Date(), deleted_by: ctx.userName || '' } }
-        );
-      return {
-        status: 200,
-        removed: { _id: String(type._id), name: type.name || '', usage_count: 0 },
-      };
-    }
+  const result = await itemTypesService.remove(
+    db,
+    scopeWall(ctx),
+    ctx,
+    new ObjectId(String(req.params.id))
   );
   if (result.status === 200) {
-    return ok(res, result, `Item type deleted.`);
+    return ok(res, result, 'Item type deleted.');
   }
   return fail(res, result.message, result.status);
 }

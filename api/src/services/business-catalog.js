@@ -17,12 +17,13 @@
  * - variant masters   -> the existing `variants` collection ("Size", "Colour",
  *                        "Pack Size" etc. with their value lists)
  * - item types        -> the new branch-scoped `item_types` collection: the
- *                        product-type concept the catalog keys its SKU
- *                        pattern, HSN and GST hints on
+ *                        product-type concept the SKU scheme engine and the
+ *                        purchase intake item-type column are keyed on
  *
  * Item types deliberately do NOT try to be categories: a Bra is a type of
- * product sold, Women's Innerwear is where it is filed. The SKU pattern, HSN
- * hint and GST rule hang off the type because the type is what they describe.
+ * product sold, Women's Innerwear is where it is filed. The SKU scheme, HSN
+ * hint and GST rule hang off the type because that is what the operator picks
+ * when a supplier line arrives.
  */
 
 const fs = require('fs');
@@ -48,9 +49,9 @@ function listVerticals() {
     verticals: cat.verticals.map((v) => ({
       id: v.id,
       label: v.label,
-      /* At most one vertical-level suggestion. It is advisory reference
-         data the tree displays - not a scheme silently attached to every
-         item type. */
+      /* At most one vertical-level suggestion. It is a hint the wizard may
+         offer for an override - not a scheme silently attached to every item
+         type. */
       suggestedSkuScheme: v.suggestedSkuScheme || '',
       subcategories: v.subcategories.map((s) => ({
         id: s.id,
@@ -99,11 +100,47 @@ async function findByName(collection, wall, name) {
   });
 }
 
+function validId(value) {
+  const text = value == null ? '' : String(value);
+  return ObjectId.isValid(text) ? new ObjectId(text) : null;
+}
+
 function wallFor(context) {
-  const wall = {};
-  if (context.licenseId) wall.license = new ObjectId(String(context.licenseId));
-  if (context.branchId) wall.branch_id = new ObjectId(String(context.branchId));
-  return wall;
+  const license = validId(context.licenseId);
+  const branch = validId(context.branchId);
+  if (!license || !branch) return null;
+  return { license, branch_id: branch };
+}
+
+function annotateMenuForBranch(menu, rows) {
+  /* A seeded subcategory is only DONE when it carries every type the catalog
+     now lists for it. Catalogs grow: a vertical seeded last year can have
+     additions in a newer catalog version, and reseeding is how the shop picks
+     them up - additive, existing types untouched. Presence is branch-wide
+     because shared names intentionally seed once, and complete preexisting
+     coverage counts even when old rows carry no subcategory provenance. */
+  const seededSet = new Set(
+    (rows || []).filter((row) => row.subcategory_id).map((row) => String(row.subcategory_id))
+  );
+  const branchNames = new Set((rows || []).map((row) => norm(row.name)));
+  for (const vertical of menu.verticals) {
+    for (const sub of vertical.subcategories) {
+      const missing = (sub.itemTypes || []).filter((type) => !branchNames.has(norm(type.name)));
+      sub.seeded =
+        seededSet.has(sub.id) || ((sub.itemTypes || []).length > 0 && missing.length === 0);
+      if (sub.seeded) {
+        sub.newTypeCount = missing.length;
+        sub.newTypesAvailable = missing.length > 0;
+      }
+    }
+  }
+  return menu;
+}
+
+async function menuForBranch(db, wall) {
+  const repository = require('../repositories/item-type.repository');
+  const rows = await repository.catalogPresenceRows(db, wall);
+  return annotateMenuForBranch(listVerticals(), rows);
 }
 
 /*
@@ -113,8 +150,8 @@ function wallFor(context) {
  * seeding is additive by contract.
  *
  * THE RACE BACKSTOP IS THE LOCK, NOT AN INDEX. The find-then-insert pairs
- * below race when two operators seed at once, so the whole application
- * runs inside the shared license-scoped
+ * below race when two operators seed at once (or the wizard and the settings
+ * page race), so the whole application runs inside the shared license-scoped
  * write lock - the same ordering item imports and SKU generation observe. A
  * case-insensitive unique index on (license, branch, name) was assessed and
  * rejected: MongoDB uniqueness with a collation applies collection-wide, so
@@ -125,15 +162,21 @@ function wallFor(context) {
  * remains possible for a future cleanup migration, not for this one.
  */
 async function applyCatalog(db, selection, context = {}) {
+  if (!wallFor(context)) {
+    return { status: false, message: 'A valid branch and license context is required' };
+  }
   const itemBarcodes = require('../utils/item-barcodes');
-  const key = { licenseId: context.licenseId || 'no-license' };
+  const key = { licenseId: String(context.licenseId) };
   return itemBarcodes.withWriteLock(key, () => applyCatalogUnlocked(db, selection, context));
 }
 
 async function applyCatalogUnlocked(db, selection, context = {}) {
   const wall = wallFor(context);
-  const branchId = context.branchId ? new ObjectId(String(context.branchId)) : null;
-  const licenseId = context.licenseId ? new ObjectId(String(context.licenseId)) : null;
+  if (!wall) {
+    return { status: false, message: 'A valid branch and license context is required' };
+  }
+  const branchId = wall.branch_id;
+  const licenseId = wall.license;
   const branchName = context.branchName || '';
   const userName = context.userName || 'setup';
   const cat = catalog();
@@ -173,14 +216,21 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
       name,
       description: '',
       image: 'category.svg',
+      sort_order: 0,
+      discount_amount: 0,
+      discount_percentage: 0,
+      is_deleted: false,
       branch_id: branchId,
       branch_name: branchName,
       license: licenseId,
       del_status: 0,
+      is_active: true,
       seeded_by: 'business-catalog',
       catalog_version: cat.version,
       created_date: new Date(),
+      updated_date: new Date(),
       created_by: userName,
+      updated_by: userName,
     });
     result.categories.created += 1;
     result.categories.names.push({ name, status: 'created' });
@@ -243,15 +293,17 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
       seeded_by: 'business-catalog',
       catalog_version: cat.version,
       created_date: new Date(),
+      updated_date: new Date(),
+      created_by: userName,
+      updated_by: userName,
     });
     result.variants.created += 1;
     result.variants.names.push({ name: label, status: 'created' });
   }
 
-  /* 3. Item types. Types deliberately carry no embedded SKU template: the
-        catalog default pattern is reference data presented read-only, and
-        copying it onto every seeded row would only duplicate data that can
-        drift. Re-seeding a catalog therefore never rewrites anything. */
+  /* 3. Item types. Types deliberately carry no SKU template. This slice only
+        presents the catalog default virtually when listing types; no future
+        scheme-engine rows are written or probed by catalog seeding. */
   for (const s of subs) {
     for (const t of s.itemTypes || []) {
       const found = await findByName(itemTypesCol, wall, t.name);
@@ -260,25 +312,21 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
         result.itemTypes.names.push({ name: t.name, status: 'existing' });
         continue;
       }
-      await itemTypesCol.insertOne({
-        name: t.name,
-        code: t.code,
-        variant_fields: t.variantFields || [],
-        sizes: t.sizes || [],
-        hsn: t.hsn || '',
-        gst_rule: t.gstRule || '',
-        subcategory_id: s.id,
-        subcategory_label: s.label,
-        vertical_id: s.vertical.id,
-        categories: s.categories || [],
-        branch_id: branchId,
-        branch_name: branchName,
-        license: licenseId,
-        del_status: 0,
-        seeded_by: 'business-catalog',
-        catalog_version: cat.version,
-        created_date: new Date(),
-      });
+      const itemTypeRepository = require('../repositories/item-type.repository');
+      await itemTypeRepository.insertSeed(
+        db,
+        itemTypeRepository.seedDocument(
+          t,
+          s,
+          {
+            branchObjectId: branchId,
+            branchName,
+            licenseObjectId: licenseId,
+            userName,
+          },
+          cat.version
+        )
+      );
       result.itemTypes.created += 1;
       result.itemTypes.names.push({ name: t.name, status: 'created' });
     }
@@ -287,4 +335,11 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
   return result;
 }
 
-module.exports = { catalog, listVerticals, selectedSubcategories, applyCatalog };
+module.exports = {
+  catalog,
+  listVerticals,
+  selectedSubcategories,
+  annotateMenuForBranch,
+  menuForBranch,
+  applyCatalog,
+};

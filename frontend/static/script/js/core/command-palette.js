@@ -64,6 +64,30 @@
       },
     },
     {
+      /* The Business catalog is a nested tab of the inventory core tab on
+         the general settings page - no label-for-control scraper can reach
+         it, so it is an explicit destination. Opening it walks the normal
+         click path: settings/general, the Inventory core tab, then the
+         Business catalog nested tab. Nothing is submitted. */
+      name: 'Business catalog', nameKey: 'lang_business_catalog', group: 'Settings',
+      keywords: 'seed catalog seeding item types type verticals category setup shop type inventory settings business',
+      phrases: ['Business catalog', 'seed catalog', 'item types', 'catalog seeding'],
+      visible: function () { return aclCan('branch', 'write'); },
+      run: function () {
+        hasher.setHash('settings/general');
+        let attempts = 0;
+        const timer = setInterval(function () {
+          if (++attempts > 50) { clearInterval(timer); return; }
+          const core = document.querySelector('a[href="#core-tab-inventory"]');
+          const nested = document.querySelector('a[href="#inv-sub-catalog"]');
+          if (!core || !nested) return;
+          if (!core.classList.contains('active')) { core.click(); return; }
+          if (!nested.classList.contains('active')) { nested.click(); return; }
+          clearInterval(timer);
+        }, 120);
+      },
+    },
+    {
       name: 'Add customer to current sale', keywords: 'new customer client birthday F3',
       visible: function () { return location.hash === '#/sales/new' && aclCan('sales', 'write') && aclCan('customer', 'write'); },
       run: function () { hasher.setHash('sales/customers/new'); },

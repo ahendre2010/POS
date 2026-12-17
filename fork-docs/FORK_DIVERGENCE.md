@@ -7,7 +7,7 @@ This document is the inventory of upstream files modified by the posnic-customiz
 - Upstream base: posnic release `a59ade053` (the commit `feature/posnic-customization` starts from).
 - Inventory command: `git diff --name-status a59ade053..HEAD`, filtered to status `M`.
 - Files newly added by the fork (services, controllers, route modules, tests, this document and the other fork docs) are not listed because they do not create upstream rebase conflicts.
-- The business-catalog and sku-schemes/internal-identifiers slices have landed; later port PRs append their own entries here in the same commit that touches the upstream file.
+- Only the business-catalog slice has landed so far; later port PRs append their own entries here in the same commit that touches the upstream file.
 - `frontend/public` is ignored upstream and has zero tracked files on this branch, matching upstream exactly; no hashed build artifact is part of the divergence.
 
 A one-line reason is intentionally terse. It answers "why does the fork need to touch this upstream file?", not the whole design; feature documentation and tests carry the detail.
@@ -16,35 +16,12 @@ A one-line reason is intentionally terse. It answers "why does the fork need to 
 
 Data-only retail taxonomy, additive catalog seeding and branch item types owned by Inventory Settings. Specification: [specs/business-catalog.md](specs/business-catalog.md) (`BC-###`).
 
-- `api/src/routes/index.js` — Mount the isolated `setup.routes.js` router at `/setup` for the catalog menu, seeding and item-type endpoints; the sku-schemes slice's isolated SKU/identifier router mounts at `/items` before the legacy parameterised item routes.
-- `api/src/sync/collections.json` — Classify `item_types` as a `branch` lane.
+- `api/src/routes/index.js` — Mount the isolated `setup.routes.js` router at `/setup` for the catalog menu, seeding and item-type endpoints.
+- `api/src/sync/collections.json` — Classify `item_types` as a `branch` lane. No `sku_schemes` lane is claimed by this slice because that engine does not exist here.
 - `frontend/modules/settings_write.html` — Add the Business catalog tab (seed tree, seeding action, branch item-type list with usage counts) to Inventory Settings; never a Features-card control.
-- `frontend/static/script/js/modules/js/item-settings-report.js` — Render the catalog tree, post additive seed selections, and drive the usage-guarded item-type delete UI.
+- `frontend/static/script/js/modules/js/item-settings-report.js` — Render the catalog tree, post additive seed selections, drive the usage-guarded item-type delete UI.
 - `frontend/pages_css_js_map.json` — Register `catalog-tree.css` in the built asset bundle.
 - `languages/_english.json` and the shipped language packs — Add the catalog seeding, tree-badge and item-type-delete wording keys.
-- `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
-
-## SKU schemes and internal identifiers
-
-Business-default SKU templates, explicit overrides, installation-local sequence lanes, opt-in generation on ordinary item creation, and operator-invoked legacy repair. Specification: [specs/sku-schemes.md](specs/sku-schemes.md) (`SKU-###`).
-
-- `api/src/constants/runtime.constants.js` — Advance the API schema marker to include migrations 005-007.
-- `api/src/db/migrations/index.js` — Register the slice's 005-007 migrations without reusing upstream migration numbers.
-- `api/src/models/item.model.js` — Persist whether item identifiers were operator-supplied or internally generated.
-- `api/src/models/setting.model.js` — Preserve the synchronized internal-identifier consent policy only when a settings write carries it.
-- `api/src/repositories/item.repository.js` — Apply blank-only, nonblocking identifier generation inside the ordinary item-create write funnel while preserving typed values and legacy fallback behavior.
-- `api/src/sync/collections.json` — Explain why `sku_scheme_counters` is intentionally installation-local; `sku_schemes` already uses the branch lane introduced by the catalog slice.
-- `api/src/utils/item-barcodes.js` — Make the license-scoped identifier write lock re-entrant within one composed item-create generation write while independent writes still queue.
-- `api/src/helpers/sales-search-fields.js` — Include the structured item brand in the existing name-search lane so compressed SKUs remain findable by the brand an operator types.
-- `api/tests/fixtures/item-barcode-validation.cjs` — Extend the existing item barcode/repository fixture with end-to-end consent, typed-identifier, blank-collapse and compression coverage.
-- `tests/sales-search-preferences.test.js` — Keep the exact default sales-search field expectation honest when brand joins the existing name lane.
-- `tests/universal-search.test.js` — Cover discovery and fresh-shop hiding of the new settings controls through the existing command-palette test.
-- `docs/ITEM_BARCODES.md` — Document the internal identifier consent contract, provenance, synchronization and collision limits.
-- `docs/API.md` and `docs/openapi.json` — Carry only this slice's isolated SKU/identifier endpoint reference additions; catalog endpoints remain the catalog slice's own documentation debt rather than leakage here.
-- `frontend/modules/settings_write.html` — Add Inventory Settings sections/tabs for item identifiers, repair review and SKU scheme management; never a Features-card control.
-- `frontend/static/script/js/modules/js/item-settings-report.js` — Add settings behavior for consent persistence, live blank/compression examples, business-default and subcategory/item-type override management, and explicit repair.
-- `frontend/static/script/js/core/command-palette.js` — Index eligible settings action buttons and reveal nested Inventory Settings tabs so the new identifier/SKU controls are discoverable at their exact controls.
-- `languages/_english.json`, shipped frontend language packs and server language packs — Add the SKU scheme, consent, repair and validation wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
 
 ## Commit-hygiene rules going forward

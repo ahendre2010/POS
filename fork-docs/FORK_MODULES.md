@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog and sku-schemes/internal-identifiers slices; later port PRs append their own sections in the same format.
+Modules land one per port pull request. This registry currently covers the business-catalog slice; later port PRs (startup wizard, SKU schemes, purchase intake, bulk item add, receiving pricing, HSN/GST) append their own sections in the same format.
 
 ## How to read the grades
 
@@ -18,7 +18,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 ## 1. Business catalog, item types and catalog seeding
 
 - **Architecture grade: C** - the service has one clear job and accepts an injectable database in key paths, but it bypasses repository/domain write paths for three collections, keeps static data in a hidden module cache, seeds non-transactionally, and its name-based idempotency does not survive multi-installation convergence.
-- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU pattern suggestion for inventory setup.
+- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU override suggestion for later inventory setup.
 - **Files owned:**
   - specification: [specs/business-catalog.md](specs/business-catalog.md) (`BC-###`)
   - `api/src/services/business-catalog.js`
@@ -41,42 +41,6 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Seeding is additive and case-insensitive by name; renamed operator records are deliberately respected.
   - Seeding is not transactional, though `GET /api/setup/catalog` checks branch-wide type presence and reports `newTypesAvailable`/`newTypeCount` so partial or version-expanded seeds remain selectable for additive completion.
   - Name-based idempotency is local to one database view. Two independently offline installations can seed the same catalog rows and synchronize duplicates; the authority/convergence model must be fixed before treating offline reseeding as complete.
-  - Shared type names/codes across verticals rely on exact-name reuse; audit collisions before editing the taxonomy.
+  - Shared type names across subcategories rely on exact-name reuse; each type code names exactly one type catalog-wide (locked by the integration test), so keep that invariant when editing the taxonomy.
   - The JSON taxonomy is large reference data. Keep it data-only and review upstream translation/search implications whenever it changes.
-  - `GET /api/setup/item-types` presents the catalog default SKU pattern virtually for every type; it is read-only reference and writes nothing.
-
-## 2. SKU schemes and internal identifiers
-
-- **Architecture grade: C** - template rendering, installation-local sequence persistence and stable identity are separate focused modules, but the scheme service still orchestrates seeding, tenant reads, generation, permission checks and route handlers; ordinary item creation is integrated at the large legacy item repository seam.
-- **Purpose:** one branch business-default SKU template such as `{type}-{brand}-{colour}-{size}-{seq:3}` with explicit item-type or subcategory overrides, installation-local sequence lanes, collision burn-and-retry, blank-attribute collapse, adaptive generation-time compression toward 16-character scanning guidance, explicit branch consent for internal SKU/barcode generation on item create, and operator-invoked repair of legacy numeric identifiers.
-- **Files owned:**
-  - specification: [specs/sku-schemes.md](specs/sku-schemes.md) (`SKU-###`)
-  - `api/src/services/sku-schemes.js`
-  - `api/src/services/sku-template.js`
-  - `api/src/services/sku-sequence-lanes.js`
-  - `api/src/services/sku-scheme-identity.js`
-  - `api/src/services/internal-identifiers.js`
-  - `api/src/services/internal-identifier-settings.js`
-  - `api/src/services/identifier-repair.js`
-  - `api/src/routes/sku-schemes.routes.js`
-  - `api/src/db/migrations/sku-scheme-backstops.js` (`005`)
-  - `api/src/db/migrations/sku-scheme-business-default.js` (`006`)
-  - `api/src/db/migrations/identifier-generation-repair.js` (`007`)
-  - SKU/identifier UI portions of `frontend/static/script/js/modules/js/item-settings-report.js` and `frontend/modules/settings_write.html`
-- **Data written and sync classification:**
-  - `sku_schemes` (`branch`): one nullable-target business default plus explicit item-type/subcategory override templates. New rows use deterministic logical-target ids so independent offline creations converge as one document.
-  - `sku_scheme_counters` (`local`): per-installation sequence lanes keyed by scheme and branch. Never replay or last-write-merge these counters.
-  - `item_types` (`branch`) are read for type/subcategory resolution; migration 006 removes obsolete embedded scheme hints.
-  - `items` (`existing branch lane`) receive generated SKU/barcode values and `identifier_provenance` through the ordinary item write funnel.
-  - `branches` (`existing lane`) carry the synchronized `inventory_internal_identifiers` consent policy.
-- **Settings introduced:** Inventory Settings -> Item identifiers (`enabled`, `generate_sku`, `generate_barcode`; all default off) and Inventory Settings -> SKU schemes (business-default editing plus explicit override management). Neither is a Features-card control.
-- **Permissions and routes:** `GET /api/items/skuSchemes` requires item read; scheme writes require branch write; `POST /api/items/generate-sku`, `/generate-barcodes`, and `/repair-legacy-skus` require item write. `GET /api/items/internalIdentifierSettings` requires item read and `PUT` requires branch write. The isolated router mounts before the legacy parameterised `/items/:id` route.
-- **External dependencies:** MongoDB and Node crypto only. No external service or package.
-- **Upstream files touched:** routes/migration indexes, item model/repository, setting model, item barcode utility, setup controller seam, sync collection manifest, item settings UI wording catalog and language packs.
-- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `api/tests/internal-identifier-settings.integration.cjs`, `api/tests/identifier-repair.integration.cjs`, `api/tests/unit/services/sku-template.test.js`, `api/tests/fixtures/item-barcode-validation.cjs`, `tests/catalog-seeding-settings.test.js`, `tests/setup-item-types-attributes.test.js`.
-- **Known limitations / maintenance notes:**
-  - Offline installations can independently hand out colliding identifiers before convergence; local lanes remove systematic counter clobbering, not the distributed race. Collision burn-and-retry plus health-scan visibility remains the design.
-  - Generation failure during ordinary item creation is deliberately nonblocking so consent never prevents stocking a product; operator-invoked repair is the corrective path.
-  - Item type inference for ordinary item names is a convenience, not restructuring: explicit `item_type` wins and unknown names simply render without a type fragment.
-  - Migration 005 creates best-effort unique indexes; inspect index build failures before assuming the database backstop exists.
-  - Unknown template tokens are rejected at save time; custom attributes beyond `brand`, `colour`, and `size` are not supported.
+  - `GET /api/setup/item-types` presents only the catalog default template virtually. No dead backend seam for a future scheme engine is kept in this slice.

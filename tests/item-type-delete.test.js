@@ -6,10 +6,10 @@ const controller = require('../api/src/controllers/setup.controller');
 
 /*
  * BC-008: delete-if-unused for catalog item types. The guard is the live
- * usage count inside the write lock: zero references deletes (tombstone),
- * one or more refuses with HTTP 409 naming the count. References are both
- * explicit item_type fields and the leading-name-token inference
- * ("Bra White 32-C" references "Bra").
+ * usage count inside the write lock: zero references deletes (tombstone,
+ * override deactivated), one or more refuses with HTTP 409 naming the count.
+ * References are both explicit item_type fields and the leading-name-token
+ * inference intake naming establishes ("Bra White 32-C" references "Bra").
  */
 
 async function memoryDb(t) {
@@ -59,14 +59,17 @@ test('BC-008: an unused item type deletes cleanly', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   const typeId = await seedType(db, w, 'Camisole', 'CAM');
+  await db.collection('item_types').updateOne({ _id: typeId }, { $set: { updated_date: new Date('2020-01-01T00:00:00.000Z') } });
   const res = resCapture();
   await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
   assert.equal(res.payload.type, 'success');
   const row = await db.collection('item_types').findOne({ _id: typeId });
   assert.equal(row.del_status, 1, 'tombstoned, never hard-deleted, so sync propagates');
+  assert.ok(row.updated_date > new Date('2020-01-01T00:00:00.000Z'), 'the tombstone advances the sync checkpoint');
+  assert.ok(row.deleted_date instanceof Date, 'the tombstone carries deletion metadata');
 });
 
-test('BC-008: a type referenced by items through the leading-name-token convention is refused with the count', async (t) => {
+test('BC-008: a type referenced by items through the intake naming convention is refused with the count', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   const typeId = await seedType(db, w, 'Bra', 'BRA');
@@ -164,4 +167,55 @@ test('BC-008: a deleted type is seedable again - catalog presence only counts ac
     del_status: { $nin: [1, '1', true] },
   });
   assert.equal(active, 0);
+});
+
+test('BC-008: usage counting has no 100000-row cap - a reference after the old cap still blocks deletion', async (t) => {
+  const db = await memoryDb(t);
+  const w = wall();
+  const typeId = await seedType(db, w, 'Bra', 'BRA');
+  /* 100,000 non-matching rows followed by the one live reference. The old
+     implementation materialized only `.limit(100000)` rows and would report
+     zero here. Bulk insertion keeps this regression inexpensive while proving
+     the delete guard now asks MongoDB for the exact count. */
+  for (let batch = 0; batch < 20; batch += 1) {
+    const rows = [];
+    for (let index = 0; index < 5000; index += 1) {
+      rows.push({
+        license: w.license,
+        branch_id: w.branch_id,
+        branch_access: [{ branch_id: w.branch_id }],
+        name: `Other ${batch}-${index}`,
+        del_status: 0,
+      });
+    }
+    await db.collection('items').insertMany(rows);
+  }
+  await db.collection('items').insertOne({
+    license: w.license,
+    branch_id: w.branch_id,
+    branch_access: [{ branch_id: w.branch_id }],
+    name: 'Bra reference after the old cap',
+    del_status: 0,
+  });
+  const res = resCapture();
+  await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
+  assert.equal(res.statusCode, 409);
+  assert.match(res.payload.message, /1 item[^s]/);
+});
+
+test('BC-008: legacy string-encoded license and branch references still count within the same validated scope', async (t) => {
+  const db = await memoryDb(t);
+  const w = wall();
+  const typeId = await seedType(db, w, 'Saree', 'SAR');
+  await db.collection('items').insertOne({
+    license: String(w.license),
+    branch_id: String(w.branch_id),
+    branch_access: [{ branch_id: String(w.branch_id) }],
+    name: 'Saree Legacy Row',
+    del_status: 0,
+  });
+  const res = resCapture();
+  await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
+  assert.equal(res.statusCode, 409);
+  assert.match(res.payload.message, /1 item[^s]/);
 });

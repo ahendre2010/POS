@@ -129,3 +129,60 @@ test('label designer is discoverable from All and Inventory only with item read 
   w.PosnicPro.userACL.item.read=false;rows=search();assert.equal(rows.length,0);
   dom.window.close();
 });
+
+test('Business catalog is discoverable through the palette and opens its nested settings tab by clicks', async () => {
+  const root = path.resolve(__dirname, '../frontend');
+  const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+  const dom = new JSDOM(
+    read('layouts/header.html') + read('modules/settings_write.html'),
+    { runScripts: 'outside-only', url: 'https://example.test/dashboard.html' },
+  );
+  const w = dom.window, d = w.document;
+  const routes = [];
+  w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
+  w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
+  w.hasher = { setHash: (hash) => { routes.push(hash); w.location.hash = '#/' + hash; } };
+  /* Bootstrap is not part of this harness: stand in for its pill behaviour
+     so the normal click path activates the tab that was clicked. */
+  for (const selector of ['a[href="#core-tab-inventory"]', 'a[href="#inv-sub-catalog"]']) {
+    d.querySelector(selector).addEventListener('click', function () {
+      this.classList.add('active');
+    });
+  }
+  w.PosnicPro = {
+    authority: require('./helpers/ui-authority'),
+    local: { get: () => null },
+    userACL: { branch: { write: true } },
+    i18n: { t: (_, fallback) => fallback },
+    get: () => {},
+    post: () => {},
+  };
+  w.eval(read('static/script/js/core/command-palette.js'));
+  function matches(q) {
+    d.getElementById('posnic-header-search').click();
+    const input = d.getElementById('cmdk-input');
+    input.value = q;
+    input.dispatchEvent(new w.Event('input'));
+    return [...d.querySelectorAll('#cmdk-list [role=option]')];
+  }
+  try {
+    for (const q of ['Business catalog', 'seed catalog', 'item types', 'catalog seeding']) {
+      const rows = matches(q);
+      assert.ok(rows.some((row) => row.textContent.includes('Business catalog')), q + ' finds the Business catalog entry');
+      w.PosnicPro.palette.close();
+    }
+    const rows = matches('Business catalog');
+    rows.find((row) => row.textContent.includes('Business catalog')).click();
+    assert.equal(routes.at(-1), 'settings/general', 'routes to the core settings page');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    assert.ok(d.querySelector('a[href="#core-tab-inventory"]').classList.contains('active'), 'the Inventory core tab was activated through a click');
+    assert.ok(d.querySelector('a[href="#inv-sub-catalog"]').classList.contains('active'), 'the Business catalog nested tab was activated through a click');
+    /* Restricted users without branch write permission never see the entry. */
+    w.PosnicPro.userACL.branch.write = false;
+    w.PosnicPro.palette.close();
+    for (const q of ['Business catalog', 'seed catalog']) {
+      assert.ok(!matches(q).some((row) => row.textContent.includes('Business catalog')), q + ' is hidden without branch write');
+      w.PosnicPro.palette.close();
+    }
+  } finally { dom.window.close(); }
+});

@@ -1,6 +1,6 @@
 /*
- * Disclosure-tree rows for the business catalog in inventory settings. The
- * arrow is a real leading cell in the summary row,
+ * Shared disclosure-tree rows for the business catalog (first-run wizard and
+ * inventory settings). The arrow is a real leading cell in the summary row,
  * not the browser's detached list marker: it sits before the checkbox and
  * rotates with the details element's open state. The summary itself stays the
  * keyboard-operable disclosure control.
@@ -81,18 +81,4 @@
     color: #444;
     margin: 4px 0 8px;
     padding-left: 18px;
-}
-.catalog-tree .sku-scheme-edit {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.catalog-tree .sku-scheme-edit input {
-    border: 1px solid #d9dcea;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 13px;
-    max-width: 260px;
-    padding: 3px 8px;
 }

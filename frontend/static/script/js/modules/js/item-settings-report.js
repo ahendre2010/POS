@@ -126,6 +126,152 @@
         button.prop('disabled', true);
         PosnicPro.put({url:'items/expiryReminders/preference',data:JSON.stringify({enabled:$('#expiry_reminders_enabled').prop('checked'),days:days})},function(r){button.prop('disabled',false);if(r.type!=='success'){failed();return;}PosnicPro.alert('success',PosnicPro.i18n.t('lang_expiry_preferences_saved','Expiry reminder settings saved.'));PosnicPro.expiryReminders.refresh();},function(){button.prop('disabled',false);failed();});
     });
+
+    /* ---------------------------------------------------------------
+       Business catalog seeding (existing installations). The first-run
+       wizard seeds a NEW shop; this tab is how an EXISTING shop seeds the
+       same catalog later - a second vertical, a vertical added after
+       signup. It lives here on the inventory settings page because that is
+       where item types belong, never in a Features card. The tree is the
+       catalog's own verticals and subcategories; a subcategory the branch
+       already carries is marked but left unselected and selectable. Catalog
+       growth is exactly what re-seeding is for: existing types stay untouched
+       and only missing ones are added, so the operator must opt in to the
+       additions explicitly. */
+    function catalogFailed() {
+        PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_load_failed', 'Could not load the business catalog. Please try again.'));
+    }
+    function disclosureArrow() {
+        return $('<span class="tree-disclosure" aria-hidden="true"></span>');
+    }
+    function renderCatalogTree(menu) {
+        /* Re-rendering after a seed must not collapse the tree the operator
+           just worked open - the seeded row and its marker are exactly what
+           they need to see. Expansion is remembered per vertical/subcategory
+           id and restored below. */
+        var openKeys = {};
+        $('#catalog_seed_tree details[data-tree-key][open]').each(function () {
+            openKeys[$(this).attr('data-tree-key')] = true;
+        });
+        var host = $('#catalog_seed_tree').empty();
+        (menu.verticals || []).forEach(function (vertical) {
+            /* Verticals expand to subcategories; each subcategory expands to
+               the item types it would seed - name, HSN hint, GST rule. At
+               most one vertical-level SKU suggestion is shown as advice;
+               scheme ownership and editing arrive with the later sku-schemes
+               port - until then the suggestion is reference text only.
+               Native details/
+               summary keeps the disclosure keyboard-operable and
+               presentational: the checkbox is still the only thing the seed
+               reads, while the explicit leading arrow stays inline with the
+               row it expands. */
+            var box = $('<details class="catalog-vertical mb-2"></details>').attr('data-tree-key', 'v:' + vertical.id).appendTo(host);
+            if (openKeys['v:' + vertical.id]) box.attr('open', 'open');
+            $('<summary class="catalog-tree-summary font-weight-bold"></summary>').append(disclosureArrow(), document.createTextNode(vertical.label)).appendTo(box);
+            if (vertical.suggestedSkuScheme) {
+                $('<div class="small text-muted ml-4 mb-1 catalog-vertical-scheme"></div>')
+                    .text(PosnicPro.i18n.t('lang_catalog_suggested_sku_scheme', 'Suggested exception pattern') + ': ')
+                    .append($('<code></code>').text(vertical.suggestedSkuScheme))
+                    .appendTo(box);
+            }
+            (vertical.subcategories || []).forEach(function (sub) {
+                var subDetails = $('<details class="catalog-subcategory-details"></details>').attr('data-tree-key', 's:' + sub.id).appendTo(box);
+                if (openKeys['s:' + sub.id]) subDetails.attr('open', 'open');
+                var summary = $('<summary class="catalog-tree-summary"></summary>').appendTo(subDetails);
+                summary.append(disclosureArrow());
+                var label = $('<label class="catalog-subcategory mb-0"></label>').appendTo(summary);
+                /* Checking the box must not toggle the disclosure: stop the
+                   label's own click AND the synthetic click label activation
+                   fires on the input, both of which bubble through summary. */
+                label.on('click', function (event) { event.stopPropagation(); });
+                var checkbox = $('<input type="checkbox" class="catalog-seed-check">').val(sub.id).prependTo(label);
+                checkbox.on('click', function (event) { event.stopPropagation(); });
+                label.append(document.createTextNode(sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
+                if (sub.seeded) {
+                    label.addClass('catalog-seeded');
+                    label.append($('<small class="ml-1"></small>').text(PosnicPro.i18n.t('lang_catalog_already_seeded', 'already seeded')));
+                    if (sub.newTypesAvailable) {
+                        /* Seeded, but the catalog has grown since: the row
+                           stays marked AND reselectable, because reseeding
+                           is exactly how the additions arrive - additive,
+                           existing types untouched. The badge says why this
+                           one seeded row still offers a choice. */
+                        label.addClass('catalog-seeded-has-new');
+                        label.append($('<small class="ml-1 badge badge-info catalog-new-types"></small>')
+                            .text(PosnicPro.i18n.t('lang_catalog_new_types_available', 'new types available')
+                                + (sub.newTypeCount ? ' (' + sub.newTypeCount + ')' : '')));
+                    } else {
+                        /* Fully seeded reads as done, not as one more blank
+                           box inviting a pointless second application:
+                           checked and disabled, matching what the seed
+                           itself would conclude - every type of this
+                           subcategory exists. */
+                        checkbox.prop('checked', true).prop('disabled', true);
+                        label.addClass('text-muted');
+                    }
+                }
+                var body = $('<div class="small text-muted catalog-subcategory-body"></div>').appendTo(subDetails);
+                var types = sub.itemTypes || [];
+                if (types.length) {
+                    var list = $('<ul class="mb-1"></ul>').appendTo(body);
+                    types.forEach(function (type) {
+                        var text = type.name + (type.code ? ' (' + type.code + ')' : '');
+                        var hints = [];
+                        if (type.hsn) hints.push('HSN ' + type.hsn);
+                        if (type.gstRule) hints.push(type.gstRule);
+                        if (hints.length) text += ' - ' + hints.join(', ');
+                        $('<li></li>').text(text).appendTo(list);
+                    });
+                }
+            });
+        });
+    }
+    function loadCatalogTree() {
+        if (!$('#catalog_seed_tree').length) return;
+        $('#catalog_seed_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
+        PosnicPro.get({ url: 'setup/catalog' }, function (response) {
+            if (response.type !== 'success' || !response.data) { $('#catalog_seed_status').text(''); catalogFailed(); return; }
+            $('#catalog_seed_status').text('');
+            renderCatalogTree(response.data);
+        }, function () { $('#catalog_seed_status').text(''); catalogFailed(); });
+    }
+    function renderCatalogResult(result) {
+        var host = $('#catalog_seed_result').empty();
+        if (!result) return;
+        var summary = PosnicPro.i18n.t('lang_catalog_seed_summary', 'Seeding applied.')
+            + ' ' + (result.categories.created || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_categories_created', 'categories created') + ', '
+            + (result.itemTypes.created || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_types_created', 'item types created') + ', '
+            + (result.itemTypes.existing || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_types_kept', 'existing types kept untouched');
+        $('<div class="small text-muted catalog-seed-summary"></div>').text(summary).appendTo(host);
+    }
+    $(document).on('shown.bs.tab', 'a[href="#inv-sub-catalog"]', loadCatalogTree);
+    $(document).on('click', '#catalog_seed_apply', function () {
+        /* Seeded rows render checked-but-disabled as a marker; a disabled
+           box is not a choice and must not ride along into the reseed. */
+        var selected = $('.catalog-seed-check:checked:not(:disabled)').map(function () { return $(this).val(); }).get();
+        if (!selected.length) {
+            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_catalog_pick_one', 'Choose at least one business subcategory to seed.'));
+            return;
+        }
+        var button = $(this).prop('disabled', true);
+        PosnicPro.post({ url: 'setup/seed-catalog', data: JSON.stringify({ subcategories: selected }) }, function (response) {
+            button.prop('disabled', false);
+            if (response.type !== 'success') {
+                PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
+                return;
+            }
+            PosnicPro.alert('success', PosnicPro.i18n.t('lang_catalog_seeded', 'Catalog seeding applied.'));
+            renderCatalogResult(response.data);
+            loadCatalogTree();
+            /* The seed just created item types: the branch table below the
+               tree must show them at once, not after the operator leaves
+               and reopens the tab. */
+            loadItemTypes();
+        }, function () {
+            button.prop('disabled', false);
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
+        });
+    });
     /* ---------------------------------------------------------------
        SKU schemes: ONE business default, prominent first, and exceptions
        only where a subcategory or item type genuinely differs. The Features
@@ -336,145 +482,6 @@
     });
 
     /* ---------------------------------------------------------------
-       Business catalog seeding. This tab is how a shop seeds the catalog -
-       a first vertical, a second vertical, a vertical added after starting
-       out. It lives here on the inventory settings page because that is
-       where item types belong, never in a Features card. The tree is the
-       catalog's own verticals and subcategories; a subcategory the branch
-       already carries is marked but left unselected and selectable. Catalog
-       growth is exactly what re-seeding is for: existing types stay untouched
-       and only missing ones are added, so the operator must opt in to the
-       additions explicitly. */
-    function catalogFailed() {
-        PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_load_failed', 'Could not load the business catalog. Please try again.'));
-    }
-    function disclosureArrow() {
-        return $('<span class="tree-disclosure" aria-hidden="true"></span>');
-    }
-    function renderCatalogTree(menu) {
-        /* Re-rendering after a seed must not collapse the tree the operator
-           just worked open - the seeded row and its marker are exactly what
-           they need to see. Expansion is remembered per vertical/subcategory
-           id and restored below. */
-        var openKeys = {};
-        $('#catalog_seed_tree details[data-tree-key][open]').each(function () {
-            openKeys[$(this).attr('data-tree-key')] = true;
-        });
-        var host = $('#catalog_seed_tree').empty();
-        (menu.verticals || []).forEach(function (vertical) {
-            /* Verticals expand to subcategories; each subcategory expands to
-               the item types it would seed - name, HSN hint, GST rule. At
-               most one vertical-level SKU suggestion is shown as advice;
-               scheme ownership and editing live in the SKU schemes tab above.
-               Native details/
-               summary keeps the disclosure keyboard-operable and
-               presentational: the checkbox is still the only thing the seed
-               reads, while the explicit leading arrow stays inline with the
-               row it expands. */
-            var box = $('<details class="catalog-vertical mb-2"></details>').attr('data-tree-key', 'v:' + vertical.id).appendTo(host);
-            if (openKeys['v:' + vertical.id]) box.attr('open', 'open');
-            $('<summary class="catalog-tree-summary font-weight-bold"></summary>').append(disclosureArrow(), document.createTextNode(vertical.label)).appendTo(box);
-            if (vertical.suggestedSkuScheme) {
-                $('<div class="small text-muted ml-4 mb-1 catalog-vertical-scheme"></div>')
-                    .text(PosnicPro.i18n.t('lang_catalog_suggested_sku_scheme', 'Suggested exception pattern') + ': ')
-                    .append($('<code></code>').text(vertical.suggestedSkuScheme))
-                    .appendTo(box);
-            }
-            (vertical.subcategories || []).forEach(function (sub) {
-                var subDetails = $('<details class="catalog-subcategory-details"></details>').attr('data-tree-key', 's:' + sub.id).appendTo(box);
-                if (openKeys['s:' + sub.id]) subDetails.attr('open', 'open');
-                var summary = $('<summary class="catalog-tree-summary"></summary>').appendTo(subDetails);
-                summary.append(disclosureArrow());
-                var label = $('<label class="catalog-subcategory mb-0"></label>').appendTo(summary);
-                /* Checking the box must not toggle the disclosure: stop the
-                   label's own click AND the synthetic click label activation
-                   fires on the input, both of which bubble through summary. */
-                label.on('click', function (event) { event.stopPropagation(); });
-                var checkbox = $('<input type="checkbox" class="catalog-seed-check">').val(sub.id).prependTo(label);
-                checkbox.on('click', function (event) { event.stopPropagation(); });
-                label.append(document.createTextNode(sub.label + ' (' + (sub.itemTypeCount || 0) + ')'));
-                if (sub.seeded) {
-                    label.addClass('catalog-seeded');
-                    label.append($('<small class="ml-1"></small>').text(PosnicPro.i18n.t('lang_catalog_already_seeded', 'already seeded')));
-                    if (sub.newTypesAvailable) {
-                        /* Seeded, but the catalog has grown since: the row
-                           stays marked AND reselectable, because reseeding
-                           is exactly how the additions arrive - additive,
-                           existing types untouched. The badge says why this
-                           one seeded row still offers a choice. */
-                        label.addClass('catalog-seeded-has-new');
-                        label.append($('<small class="ml-1 badge badge-info catalog-new-types"></small>')
-                            .text(PosnicPro.i18n.t('lang_catalog_new_types_available', 'new types available')
-                                + (sub.newTypeCount ? ' (' + sub.newTypeCount + ')' : '')));
-                    } else {
-                        /* Fully seeded reads as done, not as one more blank
-                           box inviting a pointless second application:
-                           checked and disabled, matching what the seed
-                           itself would conclude - every type of this
-                           subcategory exists. */
-                        checkbox.prop('checked', true).prop('disabled', true);
-                        label.addClass('text-muted');
-                    }
-                }
-                var body = $('<div class="small text-muted catalog-subcategory-body"></div>').appendTo(subDetails);
-                var types = sub.itemTypes || [];
-                if (types.length) {
-                    var list = $('<ul class="mb-1"></ul>').appendTo(body);
-                    types.forEach(function (type) {
-                        var text = type.name + (type.code ? ' (' + type.code + ')' : '');
-                        var hints = [];
-                        if (type.hsn) hints.push('HSN ' + type.hsn);
-                        if (type.gstRule) hints.push(type.gstRule);
-                        if (hints.length) text += ' - ' + hints.join(', ');
-                        $('<li></li>').text(text).appendTo(list);
-                    });
-                }
-            });
-        });
-    }
-    function loadCatalogTree() {
-        if (!$('#catalog_seed_tree').length) return;
-        $('#catalog_seed_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
-        PosnicPro.get({ url: 'setup/catalog' }, function (response) {
-            if (response.type !== 'success' || !response.data) { $('#catalog_seed_status').text(''); catalogFailed(); return; }
-            $('#catalog_seed_status').text('');
-            renderCatalogTree(response.data);
-        }, function () { $('#catalog_seed_status').text(''); catalogFailed(); });
-    }
-    function renderCatalogResult(result) {
-        var host = $('#catalog_seed_result').empty();
-        if (!result) return;
-        var summary = PosnicPro.i18n.t('lang_catalog_seed_summary', 'Seeding applied.')
-            + ' ' + (result.categories.created || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_categories_created', 'categories created') + ', '
-            + (result.itemTypes.created || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_types_created', 'item types created') + ', '
-            + (result.itemTypes.existing || 0) + ' ' + PosnicPro.i18n.t('lang_catalog_types_kept', 'existing types kept untouched');
-        $('<div class="small text-muted catalog-seed-summary"></div>').text(summary).appendTo(host);
-    }
-    $(document).on('shown.bs.tab', 'a[href="#inv-sub-catalog"]', loadCatalogTree);
-    $(document).on('click', '#catalog_seed_apply', function () {
-        /* Seeded rows render checked-but-disabled as a marker; a disabled
-           box is not a choice and must not ride along into the reseed. */
-        var selected = $('.catalog-seed-check:checked:not(:disabled)').map(function () { return $(this).val(); }).get();
-        if (!selected.length) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_catalog_pick_one', 'Choose at least one business subcategory to seed.'));
-            return;
-        }
-        var button = $(this).prop('disabled', true);
-        PosnicPro.post({ url: 'setup/seed-catalog', data: JSON.stringify({ subcategories: selected }) }, function (response) {
-            button.prop('disabled', false);
-            if (response.type !== 'success') {
-                PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
-                return;
-            }
-            PosnicPro.alert('success', PosnicPro.i18n.t('lang_catalog_seeded', 'Catalog seeding applied.'));
-            renderCatalogResult(response.data);
-            loadCatalogTree();
-        }, function () {
-            button.prop('disabled', false);
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
-        });
-    });
-    /* ---------------------------------------------------------------
        BC-008: branch item types with their live usage counts. Delete is
        only ever offered at zero usage - an in-use type shows its count as
        the reason it stays, and the server re-checks inside the write lock
@@ -504,7 +511,7 @@
         });
         if (!host.children().length) {
             host.append($('<tr></tr>').append($('<td colspan="4" class="text-muted"></td>')
-                .text(PosnicPro.i18n.t('lang_no_item_types_yet', 'No item types yet - seed the catalog above.'))));
+                .text(PosnicPro.i18n.t('lang_no_item_types_yet', 'No item types yet - seed the catalog above to create them.'))));
         }
     }
     function loadItemTypes() {
@@ -544,6 +551,7 @@
             loadItemTypes();
         });
     });
+
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', function () { loadIdentifierSetting(); refreshLegacySectionVisibility(); });
     /* A fresh shop has no legacy problem, so it never sees one: the repair
        section stays hidden unless the silent dry-run actually finds items
