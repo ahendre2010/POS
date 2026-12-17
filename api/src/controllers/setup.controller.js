@@ -36,8 +36,28 @@ function contextOf(req) {
       (Array.isArray(user.branch_access) && user.branch_access[0]?.branch_id) ||
       null,
     branchName: req.tenantContext?.branchName || user.branch_name || '',
-    licenseId: req.tenantContext?.licenseId || user.license || null,
+    licenseId: req.tenantContext?.licenseId || user.license || user.license_id || null,
     userName: user.username || user.email || '',
+  };
+}
+
+function validCatalogContext(req) {
+  /* Catalog rows are tenant-and-branch data. A malformed or absent scope must
+     refuse the operation: silently dropping either half of the wall is how a
+     branch read becomes another license's read. */
+  const { ObjectId } = require('mongodb');
+  const ctx = contextOf(req);
+  const branchText = ctx.branchId == null ? '' : String(ctx.branchId);
+  const licenseText = ctx.licenseId == null ? '' : String(ctx.licenseId);
+  if (!ObjectId.isValid(branchText) || !ObjectId.isValid(licenseText)) return null;
+  return { ...ctx, branchId: branchText, licenseId: licenseText };
+}
+
+function scopeWall(ctx) {
+  const { ObjectId } = require('mongodb');
+  return {
+    license: new ObjectId(String(ctx.licenseId)),
+    branch_id: new ObjectId(String(ctx.branchId)),
   };
 }
 
@@ -52,12 +72,9 @@ async function catalogMenu(req, res) {
      of letting a shop guess. Seed provenance is the subcategory id the
      seeder writes onto every item type it creates. */
   try {
-    const ctx = contextOf(req);
-    if (req.db && ctx.licenseId) {
-      const { ObjectId } = require('mongodb');
-      const wall = {};
-      if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
-      if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
+    const ctx = validCatalogContext(req);
+    if (req.db && ctx) {
+      const wall = scopeWall(ctx);
       const rows = await req.db
         .collection('item_types')
         .find(
@@ -133,7 +150,9 @@ async function seedCatalog(req, res) {
   if (!selection.length) return fail(res, 'Choose at least one business subcategory');
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
-  const result = await businessCatalog.applyCatalog(db, selection, contextOf(req));
+  const ctx = validCatalogContext(req);
+  if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
+  const result = await businessCatalog.applyCatalog(db, selection, ctx);
   if (!result.status) return fail(res, result.message);
   return ok(res, result, 'Catalog applied');
 }
@@ -190,11 +209,9 @@ async function usageCountsByType(db, wall, types) {
 async function itemTypes(req, res) {
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
-  const ctx = contextOf(req);
-  const { ObjectId } = require('mongodb');
-  const wall = {};
-  if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
-  if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
+  const ctx = validCatalogContext(req);
+  if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
+  const wall = scopeWall(ctx);
   const rows = await db
     .collection('item_types')
     .find(
@@ -305,15 +322,14 @@ async function deleteItemType(req, res) {
   }
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
-  const ctx = contextOf(req);
+  const ctx = validCatalogContext(req);
+  if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
   const { ObjectId } = require('mongodb');
   if (!ObjectId.isValid(String(req.params && req.params.id))) {
     return fail(res, 'Choose a valid item type to delete');
   }
   const id = new ObjectId(String(req.params.id));
-  const wall = {};
-  if (ctx.licenseId) wall.license = new ObjectId(String(ctx.licenseId));
-  if (ctx.branchId) wall.branch_id = new ObjectId(String(ctx.branchId));
+  const wall = scopeWall(ctx);
   const itemBarcodes = require('../utils/item-barcodes');
   const result = await itemBarcodes.withWriteLock(
     { licenseId: ctx.licenseId, branchId: ctx.branchId },

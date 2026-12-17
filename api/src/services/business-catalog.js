@@ -100,11 +100,16 @@ async function findByName(collection, wall, name) {
   });
 }
 
+function validId(value) {
+  const text = value == null ? '' : String(value);
+  return ObjectId.isValid(text) ? new ObjectId(text) : null;
+}
+
 function wallFor(context) {
-  const wall = {};
-  if (context.licenseId) wall.license = new ObjectId(String(context.licenseId));
-  if (context.branchId) wall.branch_id = new ObjectId(String(context.branchId));
-  return wall;
+  const license = validId(context.licenseId);
+  const branch = validId(context.branchId);
+  if (!license || !branch) return null;
+  return { license, branch_id: branch };
 }
 
 /*
@@ -126,15 +131,21 @@ function wallFor(context) {
  * remains possible for a future cleanup migration, not for this one.
  */
 async function applyCatalog(db, selection, context = {}) {
+  if (!wallFor(context)) {
+    return { status: false, message: 'A valid branch and license context is required' };
+  }
   const itemBarcodes = require('../utils/item-barcodes');
-  const key = { licenseId: context.licenseId || 'no-license' };
+  const key = { licenseId: String(context.licenseId) };
   return itemBarcodes.withWriteLock(key, () => applyCatalogUnlocked(db, selection, context));
 }
 
 async function applyCatalogUnlocked(db, selection, context = {}) {
   const wall = wallFor(context);
-  const branchId = context.branchId ? new ObjectId(String(context.branchId)) : null;
-  const licenseId = context.licenseId ? new ObjectId(String(context.licenseId)) : null;
+  if (!wall) {
+    return { status: false, message: 'A valid branch and license context is required' };
+  }
+  const branchId = wall.branch_id;
+  const licenseId = wall.license;
   const branchName = context.branchName || '';
   const userName = context.userName || 'setup';
   const cat = catalog();
