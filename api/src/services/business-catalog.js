@@ -112,6 +112,39 @@ function wallFor(context) {
   return { license, branch_id: branch };
 }
 
+
+function annotateMenuForBranch(menu, rows) {
+  /* A seeded subcategory is only DONE when it carries every type the catalog
+     now lists for it. Catalogs grow: a vertical seeded last year can have
+     additions in a newer catalog version, and reseeding is how the shop picks
+     them up - additive, existing types untouched. Presence is branch-wide
+     because shared names intentionally seed once, and complete preexisting
+     coverage counts even when old rows carry no subcategory provenance. */
+  const seededSet = new Set(
+    (rows || [])
+      .filter((row) => row.subcategory_id)
+      .map((row) => String(row.subcategory_id))
+  );
+  const branchNames = new Set((rows || []).map((row) => norm(row.name)));
+  for (const vertical of menu.verticals) {
+    for (const sub of vertical.subcategories) {
+      const missing = (sub.itemTypes || []).filter((type) => !branchNames.has(norm(type.name)));
+      sub.seeded = seededSet.has(sub.id) || ((sub.itemTypes || []).length > 0 && missing.length === 0);
+      if (sub.seeded) {
+        sub.newTypeCount = missing.length;
+        sub.newTypesAvailable = missing.length > 0;
+      }
+    }
+  }
+  return menu;
+}
+
+async function menuForBranch(db, wall) {
+  const repository = require('../repositories/item-type.repository');
+  const rows = await repository.catalogPresenceRows(db, wall);
+  return annotateMenuForBranch(listVerticals(), rows);
+}
+
 /*
  * Apply a subcategory selection. `db` is the tenant database. Returns counts
  * per entity, separating created from already-present so the UI can say
@@ -278,28 +311,21 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
         result.itemTypes.names.push({ name: t.name, status: 'existing' });
         continue;
       }
-      await itemTypesCol.insertOne({
-        name: t.name,
-        code: t.code,
-        variant_fields: t.variantFields || [],
-        sizes: t.sizes || [],
-        hsn: t.hsn || '',
-        gst_rule: t.gstRule || '',
-        subcategory_id: s.id,
-        subcategory_label: s.label,
-        vertical_id: s.vertical.id,
-        categories: s.categories || [],
-        branch_id: branchId,
-        branch_name: branchName,
-        license: licenseId,
-        del_status: 0,
-        seeded_by: 'business-catalog',
-        catalog_version: cat.version,
-        created_date: new Date(),
-        updated_date: new Date(),
-        created_by: userName,
-        updated_by: userName,
-      });
+      const itemTypeRepository = require('../repositories/item-type.repository');
+      await itemTypeRepository.insertSeed(
+        db,
+        itemTypeRepository.seedDocument(
+          t,
+          s,
+          {
+            branchObjectId: branchId,
+            branchName,
+            licenseObjectId: licenseId,
+            userName,
+          },
+          cat.version
+        )
+      );
       result.itemTypes.created += 1;
       result.itemTypes.names.push({ name: t.name, status: 'created' });
     }
@@ -308,4 +334,11 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
   return result;
 }
 
-module.exports = { catalog, listVerticals, selectedSubcategories, applyCatalog };
+module.exports = {
+  catalog,
+  listVerticals,
+  selectedSubcategories,
+  annotateMenuForBranch,
+  menuForBranch,
+  applyCatalog,
+};

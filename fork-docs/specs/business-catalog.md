@@ -180,7 +180,7 @@ Representative item type:
 
 ### 5.3 What seeding writes
 
-All writes are scoped by `license` and `branch_id`, use `del_status: 0`, and carry `seeded_by: 'business-catalog'`, `catalog_version`, and creation metadata:
+Item-type persistence is owned by `api/src/models/item-type.model.js` and `api/src/repositories/item-type.repository.js`; `setup.controller.js` performs no direct collection reads or writes. The model declares tenant+branch name, subcategory, and `updated_date` sync indexes plus schema defaults. All writes are scoped by `license` and `branch_id`, use `del_status: 0`, and carry `seeded_by: 'business-catalog'`, `catalog_version`, and creation metadata:
 
 - `categories`: exact-name union of categories from selected subcategories.
 - `variants`: `Size` (union of selected types' `sizes`) and `Colour` (from `colourMaster`); appends only missing values to existing `fields` arrays.
@@ -199,7 +199,7 @@ Idempotency is exact case-insensitive name match inside `(license, branch_id)` w
 - Local name-based idempotency does not prevent duplicate synced rows if two offline installations seed the same subcategory independently.
 - Taxonomy is static committed data requiring a release to update.
 - HSN/GST fields are operator hints only, not automatic item tax writes.
-- Seeding writes directly to collections rather than upstream repository write paths.
+- Category and variant seeding remain composer-owned additive writes in `services/business-catalog.js`; item-type shape, indexes, checkpoint fields, reads, usage counts, and tombstones are owned by the item-type model/repository/service rather than the controller.
 - The `GET /api/setup/item-types` scheme resolution is the virtual-default seam (open question 3) until the sku-schemes port lands.
 - `api/src/data/gst-rate-table.json` ships as data-only reference so the taxonomy's `gstRule` hints resolve; the HSN/GST suggestion engine that consumes it is a later port.
 - `BC-008` usage counting leans on the intake naming convention (`<Type> …`) for items written before any explicit type link existed: an item the operator renamed so it no longer starts with the type name is invisible to the count. Counting itself is an exact MongoDB `countDocuments` query with no result cap, verified past the former 100,000-row scan boundary; the remaining inference gap is a future schema change persisting `item_type` on items, not a bounded-scan problem.
