@@ -35,7 +35,7 @@ test('setup item types expose scheme attribute segments even when variant_fields
   await controller.itemTypes({
     db: { collection: (name) => ({ find: () => collections[name], countDocuments: async () => 0 }) },
     tenantContext: { branchId: String(branch), licenseId: String(license) },
-    user: {},
+    user: { usertype: 'admin', access: {} },
   }, res);
   assert.equal(res.payload.type, 'success');
   assert.equal(res.payload.data.length, 1);
@@ -66,7 +66,7 @@ test('setup item types present the business fallback without writing schemes on 
   await controller.itemTypes({
     db: { collection: (name) => ({ find: () => collections[name], countDocuments: async () => 0 }) },
     tenantContext: { branchId: String(branch), licenseId: String(license) },
-    user: {},
+    user: { usertype: 'admin', access: {} },
   }, res);
   assert.equal(res.payload.type, 'success');
   /* The virtual fallback is the catalog default (SKU-010), presented

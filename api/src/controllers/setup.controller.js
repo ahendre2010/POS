@@ -207,6 +207,9 @@ async function usageCountsByType(db, wall, types) {
 }
 
 async function itemTypes(req, res) {
+  if (!matrix.checkPermission('branch', 'read', req.user)) {
+    return fail(res, 'You do not have permission to read item types', 403);
+  }
   const db = req.db;
   if (!db) return fail(res, 'Database unavailable', 503);
   const ctx = validCatalogContext(req);

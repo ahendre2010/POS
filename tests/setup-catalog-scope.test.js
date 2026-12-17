@@ -132,3 +132,35 @@ test('the seeding service itself refuses an incomplete scope before writing', as
   assert.equal(await db.collection('variants').countDocuments(), 0);
   assert.equal(await db.collection('item_types').countDocuments(), 0);
 });
+
+test('branch item types require branch read, while the static catalog menu remains broadly readable', async (t) => {
+  const db = await memoryDb(t);
+  const sc = scope();
+  await insertType(db, sc, 'Permissioned Type');
+  const staff = (branchRead) => ({
+    usertype: 'staff',
+    access: { branch: { read: branchRead, write: false, delete: false } },
+  });
+
+  const denied = resCapture();
+  await controller.itemTypes(reqFor(db, sc, { user: staff(false) }), denied);
+  assert.equal(denied.statusCode, 403);
+  assert.match(denied.payload.message, /permission/i);
+
+  const granted = resCapture();
+  await controller.itemTypes(reqFor(db, sc, { user: staff(true) }), granted);
+  assert.equal(granted.payload.type, 'success');
+  assert.deepEqual(granted.payload.data.map((row) => row.name), ['Permissioned Type']);
+
+  /* The catalog taxonomy is static reference data and remains available so an
+     operator can inspect verticals; only the branch's own item-type rows and
+     usage counts are behind branch read. */
+  const menu = await new Promise((resolve) => {
+    controller.catalogMenu(reqFor(db, sc, { user: staff(false) }), {
+      json: resolve,
+      status: () => ({ json: resolve }),
+    });
+  });
+  assert.equal(menu.type, 'success');
+  assert.ok(Array.isArray(menu.data.verticals));
+});
