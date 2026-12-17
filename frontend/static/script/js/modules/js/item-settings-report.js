@@ -274,7 +274,7 @@
         });
         if (!host.children().length) {
             host.append($('<tr></tr>').append($('<td colspan="4" class="text-muted"></td>')
-                .text(PosnicPro.i18n.t('lang_no_item_types_yet', 'No item types yet - seed the catalog above or intake creates them.'))));
+                .text(PosnicPro.i18n.t('lang_no_item_types_yet', 'No item types yet - seed the catalog above to create them.'))));
         }
     }
     function loadItemTypes() {
