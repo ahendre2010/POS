@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ผลิตภัณฑ์สาธิตและการขายที่เกี่ยวข้องถูกนำออก รวมถึงการขายแบบผสมผสานคุณสามารถเริ่มต้นด้วยผลิตภัณฑ์ของคุณเอง",
   "Enter a valid non-negative purchase rate.": "ป้อนอัตราการซื้อที่ไม่ใช่เชิงลบที่ถูกต้อง",
   "Purchase not found in this branch.": "ไม่พบการซื้อในสาขานี้",
-  "Branch unavailable": "สาขาไม่สามารถใช้งานได้",
-  "Choose a valid number format.": "เลือกรูปแบบตัวเลขที่ถูกต้อง",
-  "Company role administration required.": "จำเป็นต้องมีการบริหารบทบาทของบริษัท",
-  "Company settings access required.": "จำเป็นต้องเข้าถึงการตั้งค่าของบริษัท",
-  "Employee unavailable.": "พนักงานไม่ว่าง",
-  "Invalid customer tax number": "หมายเลขภาษีของลูกค้าไม่ถูกต้อง",
-  "No matching catalog subcategories in the selection": "ไม่มีหมวดหมู่ย่อยของแคตตาล็อกที่ตรงกันในรายการที่เลือก",
-  "The item type was not found in this branch.": "ไม่พบประเภทรายการในสาขานี้",
-  "The signed-in owner must remain active.": "เจ้าของที่ลงชื่อเข้าใช้จะต้องคงสถานะใช้งานอยู่",
-  "This account is disabled.": "บัญชีนี้ถูกปิดใช้งาน",
-  "This account or branch assignment requires the company owner.": "การมอบหมายบัญชีหรือสาขานี้จำเป็นต้องมีเจ้าของบริษัท",
-  "Your role cannot change goods receipts.": "บทบาทของคุณไม่สามารถเปลี่ยนการรับสินค้าได้",
-  "That item was not found in this branch.": "ไม่พบรายการนั้นในสาขานี้",
   "A row key can appear only once in one identifier generation call.": "คีย์แถวสามารถปรากฏได้เพียงครั้งเดียวในการเรียกการสร้างตัวระบุครั้งเดียว",
-  "Each identifier request needs a row key and kind barcode or sku.": "คำขอตัวระบุแต่ละรายการจำเป็นต้องมีคีย์แถวและบาร์โค้ดหรือ SKU"
+  "Each identifier request needs a row key and kind barcode or sku.": "คำขอตัวระบุแต่ละรายการจำเป็นต้องมีคีย์แถวและบาร์โค้ดหรือ SKU",
+  "That item was not found in this branch.": "ไม่พบรายการนั้นในสาขานี้"
 }

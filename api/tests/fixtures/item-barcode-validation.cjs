@@ -456,7 +456,7 @@ test('consented creation generates a scheme SKU and internal barcode without ove
     ctx
   );
   expect(created.status).toBe(true);
-  expect(created.data.itemid).toBe('BRA-WH-32C-001');
+  expect(created.data.itemid).toBe('WH-32C-001', 'ordinary creation does not infer a structured type from the item name');
   expect(created.data.barcode_id).toMatch(/^2\d{7}$/);
   expect(created.data.identifier_provenance).toEqual({ sku: 'generated-internal', barcode: 'generated-internal' });
 
@@ -484,9 +484,16 @@ test('consented creation generates a scheme SKU and internal barcode without ove
   );
   expect(namedType.status).toBe(true);
   expect(namedType.data.itemid).toBe('BRA-WH-32C-002', 'a type name resolves to the same scheme as a type id');
+
+  const saleSearch = await repo.getOnlineItemsAjaxList({ query: 'BRA-WH-32C-002' }, ctx);
+  expect(saleSearch.status).toBe(true);
+  expect(saleSearch.data.some((item) => item.itemid === 'BRA-WH-32C-002')).toBe(true);
+  const barcodeSearch = await repo.getOnlineItemsAjaxList({ query: created.data.barcode_id }, ctx);
+  expect(barcodeSearch.status).toBe(true);
+  expect(barcodeSearch.data.some((item) => item.itemid === created.data.itemid)).toBe(true);
 });
 
-test('long identifier fragments compress adaptively on item creation while blank brand collapses', async () => {
+test('long identifier fragments stay readable on item creation while blank brand collapses', async () => {
   await db.collection('branches').updateOne(
     { _id: ctx.branchId },
     {
@@ -507,9 +514,10 @@ test('long identifier fragments compress adaptively on item creation while blank
     defaultTemplate: '{type}-{brand}-{colour}-{size}-{seq:3}',
     overrides: {},
   });
-  const compressed = await repo.upsertItem(
+  const longValue = await repo.upsertItem(
     input({
       name: 'Bra Amanté White 32-C',
+      item_type: 'Bra',
       sku_id: '',
       barcode_id: '',
       brand: 'Amanté',
@@ -518,11 +526,11 @@ test('long identifier fragments compress adaptively on item creation while blank
     '',
     ctx
   );
-  expect(compressed.status).toBe(true);
-  expect(compressed.data.itemid).toBe('BRAAMNWH32C001');
+  expect(longValue.status).toBe(true);
+  expect(longValue.data.itemid).toBe('BRA-AMAN-WH-32C-001');
 
   const unbranded = await repo.upsertItem(
-    input({ name: 'Bra White 34-C', sku_id: '', barcode_id: '', brand: '', attributes: {} }),
+    input({ name: 'Bra White 34-C', item_type: 'Bra', sku_id: '', barcode_id: '', brand: '', attributes: {} }),
     '',
     ctx
   );

@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demonstrācijas produkti un ar to saistītie pārdošanas apjomi ir noņemti, ieskaitot jaukto pārdošanu. Jūs varat sākt ar saviem produktiem.",
   "Enter a valid non-negative purchase rate.": "Ievadiet derīgu ne-negatīvu pirkuma likmi.",
   "Purchase not found in this branch.": "Pirkums šajā filiālē nav atrodams.",
-  "Branch unavailable": "Filiāle nav pieejama",
-  "Choose a valid number format.": "Izvēlieties derīgu skaitļu formātu.",
-  "Company role administration required.": "Nepieciešama uzņēmuma lomu administrēšana.",
-  "Company settings access required.": "Nepieciešama piekļuve uzņēmuma iestatījumiem.",
-  "Employee unavailable.": "Darbinieks nav pieejams.",
-  "Invalid customer tax number": "Nederīgs klienta nodokļu maksātāja numurs",
-  "No matching catalog subcategories in the selection": "Atlasē nav atbilstošu kataloga apakškategoriju",
-  "The item type was not found in this branch.": "Preces veids šajā filiālē netika atrasts.",
-  "The signed-in owner must remain active.": "Pierakstītajam īpašniekam ir jāpaliek aktīvam.",
-  "This account is disabled.": "Šis konts ir atspējots.",
-  "This account or branch assignment requires the company owner.": "Šim kontam vai filiāles uzdevumam ir nepieciešams uzņēmuma īpašnieks.",
-  "Your role cannot change goods receipts.": "Jūsu loma nevar mainīt preču kvītis.",
-  "That item was not found in this branch.": "Šī prece netika atrasta šajā filiālē.",
   "A row key can appear only once in one identifier generation call.": "Rindas taustiņš var parādīties tikai vienu reizi vienā identifikatora ģenerēšanas izsaukumā.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Katram identifikatora pieprasījumam ir nepieciešama rindas atslēga un veida svītrkods vai SKU."
+  "Each identifier request needs a row key and kind barcode or sku.": "Katram identifikatora pieprasījumam ir nepieciešama rindas atslēga un veida svītrkods vai SKU.",
+  "That item was not found in this branch.": "Šī prece netika atrasta šajā filiālē."
 }

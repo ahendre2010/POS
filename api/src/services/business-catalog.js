@@ -301,9 +301,9 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
     result.variants.names.push({ name: label, status: 'created' });
   }
 
-  /* 3. Item types. Types deliberately carry no SKU template. This slice only
-        presents the catalog default virtually when listing types; no future
-        scheme-engine rows are written or probed by catalog seeding. */
+  /* 3. Item types. Types deliberately carry no SKU template of their own.
+        Scheme ownership remains centralized in sku_schemes; catalog seeding
+        only materializes the branch default through the setup controller. */
   for (const s of subs) {
     for (const t of s.itemTypes || []) {
       const found = await findByName(itemTypesCol, wall, t.name);

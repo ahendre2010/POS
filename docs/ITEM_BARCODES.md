@@ -42,10 +42,12 @@ code, or SKU typed by an operator is never overwritten because generation is
 enabled. SKU and barcode remain separate identities: enabling one does not
 imply the other.
 
-Generated SKUs are scheme SKUs, not random numbers: the item type is explicit
-when supplied and otherwise inferred from the leading item-name token against
-the branch's seeded item types, and `{brand}`, `{colour}` and `{size}` come
-from the item payload where present. Generated barcodes are eight digits
+Generated SKUs are scheme SKUs, not random numbers: the item type is used only
+when the caller supplies that structured value. Ordinary Add Item cannot yet
+persist a catalog item type, so creation does not guess one from inconsistent
+supplier or operator naming; the `{type}` segment is honestly blank in that
+case. `{brand}`, `{colour}` and `{size}` come from the item payload where
+present. Generated barcodes are eight digits
 beginning `2`, intended for Code 128 internal-use labels; their remaining
 digits are random (`crypto.randomInt`), not sequential. Candidates are
 collision-checked in the current license/branch before use, barcode generation

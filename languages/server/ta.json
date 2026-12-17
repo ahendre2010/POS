@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "கலப்பு விற்பனை உட்பட டெமோ தயாரிப்புகள் மற்றும் தொடர்புடைய விற்பனை அகற்றப்பட்டுள்ளன. உங்கள் சொந்த தயாரிப்புகளுடன் நீங்கள் தொடங்கலாம்.",
   "Enter a valid non-negative purchase rate.": "செல்லுபடியாகும் எதிர்மறை அல்லாத கொள்முதல் வீதத்தை",
   "Purchase not found in this branch.": "இந்த கிளையில் கொள்முதல் காணப்படவில்லை.",
-  "Branch unavailable": "கிளை கிடைக்கவில்லை",
-  "Choose a valid number format.": "சரியான எண் வடிவமைப்பைத் தேர்வு செய்யவும்.",
-  "Company role administration required.": "நிறுவனத்தின் பங்கு நிர்வாகம் தேவை.",
-  "Company settings access required.": "நிறுவன அமைப்புகளுக்கான அணுகல் தேவை.",
-  "Employee unavailable.": "பணியாளர் கிடைக்கவில்லை.",
-  "Invalid customer tax number": "தவறான வாடிக்கையாளர் வரி எண்",
-  "No matching catalog subcategories in the selection": "தேர்வில் பொருந்தக்கூடிய அட்டவணை துணைப்பிரிவுகள் இல்லை",
-  "The item type was not found in this branch.": "இந்த கிளையில் உருப்படி வகை காணப்படவில்லை.",
-  "The signed-in owner must remain active.": "உள்நுழைந்த உரிமையாளர் செயலில் இருக்க வேண்டும்.",
-  "This account is disabled.": "இந்தக் கணக்கு முடக்கப்பட்டுள்ளது.",
-  "This account or branch assignment requires the company owner.": "இந்தக் கணக்கு அல்லது கிளை ஒதுக்கீட்டிற்கு நிறுவனத்தின் உரிமையாளர் தேவை.",
-  "Your role cannot change goods receipts.": "உங்கள் பங்கு பொருட்கள் ரசீதுகளை மாற்ற முடியாது.",
-  "That item was not found in this branch.": "இந்தக் கிளையில் அந்தப் பொருள் கிடைக்கவில்லை.",
   "A row key can appear only once in one identifier generation call.": "ஒரு அடையாளங்காட்டி தலைமுறை அழைப்பில் ஒரு முறை மட்டுமே வரிசை விசை தோன்றும்.",
-  "Each identifier request needs a row key and kind barcode or sku.": "ஒவ்வொரு அடையாளங்காட்டி கோரிக்கைக்கும் ஒரு வரிசை விசை மற்றும் வகையான பார்கோடு அல்லது sku தேவை."
+  "Each identifier request needs a row key and kind barcode or sku.": "ஒவ்வொரு அடையாளங்காட்டி கோரிக்கைக்கும் ஒரு வரிசை விசை மற்றும் வகையான பார்கோடு அல்லது sku தேவை.",
+  "That item was not found in this branch.": "இந்தக் கிளையில் அந்தப் பொருள் கிடைக்கவில்லை."
 }

@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo-produkter och relaterad försäljning har tagits bort, inklusive blandad försäljning. Du kan börja med dina egna produkter.",
   "Enter a valid non-negative purchase rate.": "Ange en giltig icke-negativ köpkurs.",
   "Purchase not found in this branch.": "Köpet hittades inte i den här filialen.",
-  "Branch unavailable": "Filial inte tillgänglig",
-  "Choose a valid number format.": "Välj ett giltigt talformat.",
-  "Company role administration required.": "Företagsrollsadministration krävs.",
-  "Company settings access required.": "Åtkomst till företagsinställningar krävs.",
-  "Employee unavailable.": "Anställd otillgänglig.",
-  "Invalid customer tax number": "Ogiltigt kundskattnummer",
-  "No matching catalog subcategories in the selection": "Inga matchande katalogunderkategorier i urvalet",
-  "The item type was not found in this branch.": "Artikeltypen hittades inte i den här grenen.",
-  "The signed-in owner must remain active.": "Den inloggade ägaren måste förbli aktiv.",
-  "This account is disabled.": "Detta konto är inaktiverat.",
-  "This account or branch assignment requires the company owner.": "Detta konto eller filialtilldelning kräver företagsägaren.",
-  "Your role cannot change goods receipts.": "Din roll kan inte ändra varukvitton.",
-  "That item was not found in this branch.": "Den artikeln hittades inte i den här grenen.",
   "A row key can appear only once in one identifier generation call.": "En radknapp kan endast visas en gång i ett anrop för generering av identifierare.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Varje identifieringsbegäran behöver en radnyckel och typ streckkod eller sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Varje identifieringsbegäran behöver en radnyckel och typ streckkod eller sku.",
+  "That item was not found in this branch.": "Den artikeln hittades inte i den här grenen."
 }

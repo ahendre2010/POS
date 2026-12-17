@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "मिश्रित विक्रीसह डेमो उत्पादने आणि संबंधित विक्री काढण्यात आपण आपल्या स्वतःच्या उत्पादनांसह प्रारंभ कर",
   "Enter a valid non-negative purchase rate.": "वैध नॉन-नकारात्मक खरेदी दर",
   "Purchase not found in this branch.": "या शाखेत खरेदी आढळली नाही.",
-  "Branch unavailable": "शाखा अनुपलब्ध",
-  "Choose a valid number format.": "वैध क्रमांक स्वरूप निवडा.",
-  "Company role administration required.": "कंपनी भूमिका प्रशासन आवश्यक.",
-  "Company settings access required.": "कंपनी सेटिंग्जमध्ये प्रवेश आवश्यक आहे.",
-  "Employee unavailable.": "कर्मचारी अनुपलब्ध.",
-  "Invalid customer tax number": "अवैध ग्राहक कर क्रमांक",
-  "No matching catalog subcategories in the selection": "निवडीमध्ये जुळणारे कॅटलॉग उपश्रेणी नाहीत",
-  "The item type was not found in this branch.": "या शाखेत आयटम प्रकार आढळला नाही.",
-  "The signed-in owner must remain active.": "साइन इन केलेल्या मालकाने सक्रिय राहणे आवश्यक आहे.",
-  "This account is disabled.": "हे खाते अक्षम केले आहे.",
-  "This account or branch assignment requires the company owner.": "हे खाते किंवा शाखा असाइनमेंट कंपनी मालक आवश्यक आहे.",
-  "Your role cannot change goods receipts.": "तुमची भूमिका मालाच्या पावत्या बदलू शकत नाही.",
-  "That item was not found in this branch.": "ती वस्तू या शाखेत आढळली नाही.",
   "A row key can appear only once in one identifier generation call.": "एका अभिज्ञापक जनरेशन कॉलमध्ये पंक्ती की फक्त एकदाच दिसू शकते.",
-  "Each identifier request needs a row key and kind barcode or sku.": "प्रत्येक अभिज्ञापक विनंतीला एक पंक्ती की आणि प्रकारचा बारकोड किंवा sku आवश्यक आहे."
+  "Each identifier request needs a row key and kind barcode or sku.": "प्रत्येक अभिज्ञापक विनंतीला एक पंक्ती की आणि प्रकारचा बारकोड किंवा sku आवश्यक आहे.",
+  "That item was not found in this branch.": "ती वस्तू या शाखेत आढळली नाही."
 }

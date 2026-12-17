@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produk demo dan penjualan terkait telah dihapus, termasuk penjualan campuran. Anda bisa mulai dengan produk Anda sendiri.",
   "Enter a valid non-negative purchase rate.": "Masukkan tarif pembelian non-negatif yang valid.",
   "Purchase not found in this branch.": "Pembelian tidak ditemukan di cabang ini.",
-  "Branch unavailable": "Cabang tidak tersedia",
-  "Choose a valid number format.": "Pilih format angka yang valid.",
-  "Company role administration required.": "Diperlukan administrasi peran perusahaan.",
-  "Company settings access required.": "Akses pengaturan perusahaan diperlukan.",
-  "Employee unavailable.": "Karyawan tidak tersedia.",
-  "Invalid customer tax number": "Nomor pajak pelanggan tidak valid",
-  "No matching catalog subcategories in the selection": "Tidak ada subkategori katalog yang cocok dalam pilihan",
-  "The item type was not found in this branch.": "Jenis item tidak ditemukan di cabang ini.",
-  "The signed-in owner must remain active.": "Pemilik yang masuk harus tetap aktif.",
-  "This account is disabled.": "Akun ini dinonaktifkan.",
-  "This account or branch assignment requires the company owner.": "Penugasan rekening atau cabang ini memerlukan pemilik perusahaan.",
-  "Your role cannot change goods receipts.": "Peran Anda tidak dapat mengubah penerimaan barang.",
-  "That item was not found in this branch.": "Item itu tidak ditemukan di cabang ini.",
   "A row key can appear only once in one identifier generation call.": "Kunci baris hanya dapat muncul sekali dalam satu panggilan pembuatan pengidentifikasi.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengenal memerlukan kunci baris dan jenis kode batang atau sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengenal memerlukan kunci baris dan jenis kode batang atau sku.",
+  "That item was not found in this branch.": "Item itu tidak ditemukan di cabang ini."
 }

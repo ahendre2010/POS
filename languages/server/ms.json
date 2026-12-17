@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produk demo dan penjualan berkaitan telah dikeluarkan, termasuk penjualan campuran. Anda boleh bermula dengan produk anda sendiri.",
   "Enter a valid non-negative purchase rate.": "Masukkan kadar pembelian bukan negatif yang sah.",
   "Purchase not found in this branch.": "Pembelian tidak dijumpai di cawangan ini.",
-  "Branch unavailable": "Cawangan tidak tersedia",
-  "Choose a valid number format.": "Pilih format nombor yang sah.",
-  "Company role administration required.": "Pentadbiran peranan syarikat diperlukan.",
-  "Company settings access required.": "Akses tetapan syarikat diperlukan.",
-  "Employee unavailable.": "Pekerja tidak tersedia.",
-  "Invalid customer tax number": "Nombor cukai pelanggan tidak sah",
-  "No matching catalog subcategories in the selection": "Tiada subkategori katalog yang sepadan dalam pemilihan",
-  "The item type was not found in this branch.": "Jenis item tidak ditemui di cawangan ini.",
-  "The signed-in owner must remain active.": "Pemilik yang log masuk mesti kekal aktif.",
-  "This account is disabled.": "Akaun ini dilumpuhkan.",
-  "This account or branch assignment requires the company owner.": "Tugasan akaun atau cawangan ini memerlukan pemilik syarikat.",
-  "Your role cannot change goods receipts.": "Peranan anda tidak boleh mengubah resit barangan.",
-  "That item was not found in this branch.": "Item itu tidak ditemui di cawangan ini.",
   "A row key can appear only once in one identifier generation call.": "Kunci baris boleh muncul sekali sahaja dalam satu panggilan penjanaan pengecam.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengecam memerlukan kunci baris dan jenis kod bar atau sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengecam memerlukan kunci baris dan jenis kod bar atau sku.",
+  "That item was not found in this branch.": "Item itu tidak ditemui di cawangan ini."
 }

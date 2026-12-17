@@ -1785,11 +1785,13 @@ class ItemRepository extends BaseModel {
    * The branch settings are the consent boundary: nothing generates merely
    * because the server is capable of it, and generation fills only fields
    * the operator left blank. A typed SKU/barcode is always honoured first.
-   * Type selection is explicit when a caller supplies item_type; otherwise
-   * the established leading-name-token inference is used ("Bra White 32-C"
-   * resolves the seeded Bra type), exactly like legacy repair. Failure never
-   * blocks the item write - the legacy unique fallback remains the safe
-   * degraded answer, and repair tooling can heal the row explicitly later.
+   * Type selection is explicit when a caller supplies item_type. Ordinary
+   * Add Item cannot yet persist that structured field, so no type is guessed
+   * from the item name: supplier and operator naming are inconsistent, and a
+   * wrong permanent prefix is worse than an honestly blank {type} segment.
+   * Failure never blocks the item write - the legacy unique fallback remains
+   * the safe degraded answer, and repair tooling can heal the row explicitly
+   * later.
    */
   async _applyCreateIdentifierPolicy(collection, data, branch, branchObjectId, licenseObjectId) {
     if (!branch || !branch.inventory_internal_identifiers) return {};
@@ -1806,17 +1808,18 @@ class ItemRepository extends BaseModel {
       try {
         const db = await BaseModel.getDb();
         const skuSchemes = require('../services/sku-schemes');
-        const repair = require('../services/identifier-repair');
         let itemType = String(data.item_type || data.item_type_id || '').trim();
-        const types = await db
-          .collection('item_types')
-          .find({
-            license: licenseObjectId,
-            branch_id: branchObjectId,
-            del_status: { $nin: [1, '1', true] },
-          })
-          .limit(1000)
-          .toArray();
+        const types = itemType
+          ? await db
+              .collection('item_types')
+              .find({
+                license: licenseObjectId,
+                branch_id: branchObjectId,
+                del_status: { $nin: [1, '1', true] },
+              })
+              .limit(1000)
+              .toArray()
+          : [];
         if (itemType) {
           /* Type-aware callers have used both ids and names for this field
              historically. Resolve either to the canonical id before scheme
@@ -1829,9 +1832,6 @@ class ItemRepository extends BaseModel {
                 .toLowerCase() === itemType.toLowerCase()
           );
           if (explicit) itemType = String(explicit._id);
-        } else {
-          const inferred = repair.inferTypeFromName(data.name, types);
-          itemType = inferred ? String(inferred._id) : '';
         }
         const attributes =
           data.attributes && typeof data.attributes === 'object' && !Array.isArray(data.attributes)

@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demotuotteet ja niihin liittyvä myynti on poistettu, mukaan lukien sekalainen myynti. Voit aloittaa omilla tuotteillasi.",
   "Enter a valid non-negative purchase rate.": "Anna kelvollinen ei-negatiivinen ostohinta.",
   "Purchase not found in this branch.": "Ostoa ei löydy tästä haarasta.",
-  "Branch unavailable": "Haara ei ole käytettävissä",
-  "Choose a valid number format.": "Valitse kelvollinen numeromuoto.",
-  "Company role administration required.": "Vaatii yrityksen roolihallinnon.",
-  "Company settings access required.": "Yrityksen asetusten käyttöoikeus vaaditaan.",
-  "Employee unavailable.": "Työntekijä ei tavoitettavissa.",
-  "Invalid customer tax number": "Virheellinen asiakkaan veronumero",
-  "No matching catalog subcategories in the selection": "Ei vastaavia luettelon alaluokkia valinnassa",
-  "The item type was not found in this branch.": "Tuotetyyppiä ei löytynyt tästä haarasta.",
-  "The signed-in owner must remain active.": "Kirjautuneen omistajan on pysyttävä aktiivisena.",
-  "This account is disabled.": "Tämä tili on poistettu käytöstä.",
-  "This account or branch assignment requires the company owner.": "Tämä tili- tai sivuliikkeen toimeksianto edellyttää yrityksen omistajaa.",
-  "Your role cannot change goods receipts.": "Roolisi ei voi muuttaa tavarakuittauksia.",
-  "That item was not found in this branch.": "Tätä tuotetta ei löytynyt tästä haarasta.",
   "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Jokainen tunnistepyyntö vaatii riviavaimen ja tyyppisen viivakoodin tai SKU:n."
+  "Each identifier request needs a row key and kind barcode or sku.": "Jokainen tunnistepyyntö vaatii riviavaimen ja tyyppisen viivakoodin tai SKU:n.",
+  "That item was not found in this branch.": "Tätä tuotetta ei löytynyt tästä haarasta."
 }

@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "演示产品和相关销售已删除，包括混合销售。你可以从自己的产品开始。",
   "Enter a valid non-negative purchase rate.": "输入有效的非负购买率。",
   "Purchase not found in this branch.": "在此分支机构找不到购买的商品。",
-  "Branch unavailable": "分行不可用",
-  "Choose a valid number format.": "选择有效的数字格式。",
-  "Company role administration required.": "需要公司角色管理。",
-  "Company settings access required.": "需要公司设置访问权限。",
-  "Employee unavailable.": "员工不可用。",
-  "Invalid customer tax number": "客户税号无效",
-  "No matching catalog subcategories in the selection": "选择中没有匹配的目录子类别",
-  "The item type was not found in this branch.": "在此分支中找不到该项目类型。",
-  "The signed-in owner must remain active.": "登录的所有者必须保持活动状态。",
-  "This account is disabled.": "该帐户已被禁用。",
-  "This account or branch assignment requires the company owner.": "此帐户或分支机构分配需要公司所有者。",
-  "Your role cannot change goods receipts.": "您的角色无法更改收货。",
-  "That item was not found in this branch.": "在此分支中未找到该项目。",
   "A row key can appear only once in one identifier generation call.": "行键在一次标识符生成调用中只能出现一次。",
-  "Each identifier request needs a row key and kind barcode or sku.": "每个标识符请求都需要一个行键和种类条形码或 SKU。"
+  "Each identifier request needs a row key and kind barcode or sku.": "每个标识符请求都需要一个行键和种类条形码或 SKU。",
+  "That item was not found in this branch.": "在此分支中未找到该项目。"
 }

@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ڈیمو مصنوعات اور متعلقہ فروخت کو ہٹا دیا گیا ہے، جس میں مخلوط فروخت بھی شامل ہے۔ آپ اپنی مصنوعات سے شروع کرسکتے ہیں۔",
   "Enter a valid non-negative purchase rate.": "ایک درست غیر منفی خریداری کی شرح درج کریں۔",
   "Purchase not found in this branch.": "خریداری اس برانچ میں نہیں ملتی ہے۔",
-  "Branch unavailable": "برانچ دستیاب نہیں ہے۔",
-  "Choose a valid number format.": "ایک درست نمبر فارمیٹ منتخب کریں۔",
-  "Company role administration required.": "کمپنی کے رول ایڈمنسٹریشن کی ضرورت ہے۔",
-  "Company settings access required.": "کمپنی کی ترتیبات تک رسائی درکار ہے۔",
-  "Employee unavailable.": "ملازم دستیاب نہیں ہے۔",
-  "Invalid customer tax number": "غلط کسٹمر ٹیکس نمبر",
-  "No matching catalog subcategories in the selection": "انتخاب میں کوئی مماثل کیٹلاگ ذیلی زمرہ جات نہیں ہیں۔",
-  "The item type was not found in this branch.": "اس برانچ میں آئٹم کی قسم نہیں ملی۔",
-  "The signed-in owner must remain active.": "سائن ان کردہ مالک کو فعال رہنا چاہیے۔",
-  "This account is disabled.": "یہ اکاؤنٹ غیر فعال ہے۔",
-  "This account or branch assignment requires the company owner.": "یہ اکاؤنٹ یا برانچ اسائنمنٹ کمپنی کے مالک کی ضرورت ہے۔",
-  "Your role cannot change goods receipts.": "آپ کا کردار سامان کی رسیدوں کو تبدیل نہیں کر سکتا۔",
-  "That item was not found in this branch.": "وہ چیز اس برانچ میں نہیں ملی۔",
   "A row key can appear only once in one identifier generation call.": "ایک قطار کی کلید ایک شناخت کنندہ نسل کال میں صرف ایک بار ظاہر ہو سکتی ہے۔",
-  "Each identifier request needs a row key and kind barcode or sku.": "ہر شناخت کنندہ کی درخواست کو ایک قطار کی کلید اور قسم کے بارکوڈ یا sku کی ضرورت ہوتی ہے۔"
+  "Each identifier request needs a row key and kind barcode or sku.": "ہر شناخت کنندہ کی درخواست کو ایک قطار کی کلید اور قسم کے بارکوڈ یا sku کی ضرورت ہوتی ہے۔",
+  "That item was not found in this branch.": "وہ چیز اس برانچ میں نہیں ملی۔"
 }

@@ -166,3 +166,23 @@ test('branch item types require branch read, while the static catalog menu remai
   const organic = menu.data.verticals.flatMap((vertical) => vertical.subcategories).find((sub) => sub.id === 'organic-food');
   assert.equal(organic.seeded, undefined, 'branch presence annotations do not leak without branch read');
 });
+
+test('successful catalog seeding materializes the checkpoint-visible default SKU scheme in the same write path', async (t) => {
+  const db = await memoryDb(t);
+  const sc = scope();
+  await db.collection('branches').insertOne({ _id: sc.branch, license: sc.license, branch_name: 'Scoped' });
+  const res = resCapture();
+  await controller.seedCatalog(
+    reqFor(db, sc, { body: { subcategories: ['organic-food'] } }),
+    res
+  );
+  assert.equal(res.payload.type, 'success');
+  assert.ok(await db.collection('item_types').countDocuments({ license: sc.license, branch_id: sc.branch }) > 0);
+  const schemes = await db.collection('sku_schemes').find({ license: sc.license, branch_id: sc.branch }).toArray();
+  assert.equal(schemes.length, 1, 'only the business default materializes');
+  assert.equal(schemes[0].item_type, null);
+  assert.equal(schemes[0].subcategory_id, null);
+  assert.equal(schemes[0].template, catalog.catalog().defaultSkuScheme);
+  assert.equal(schemes[0].del_status, 0);
+  assert.ok(schemes[0].updated_date instanceof Date, 'the scheme is visible to checkpointed synchronization');
+});

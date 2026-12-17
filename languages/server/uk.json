@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо-продукти та пов'язані з цим продажі були видалені, включаючи змішані продажі. Почати можна з власних продуктів.",
   "Enter a valid non-negative purchase rate.": "Введіть дійсну невід'ємну ставку покупки.",
   "Purchase not found in this branch.": "Придбання не знайдено в цій філії.",
-  "Branch unavailable": "Відділення недоступне",
-  "Choose a valid number format.": "Виберіть дійсний формат числа.",
-  "Company role administration required.": "Потрібне адміністрування ролі компанії.",
-  "Company settings access required.": "Потрібен доступ до налаштувань компанії.",
-  "Employee unavailable.": "Співробітник недоступний.",
-  "Invalid customer tax number": "Недійсний податковий номер клієнта",
-  "No matching catalog subcategories in the selection": "У виборі немає відповідних підкатегорій каталогу",
-  "The item type was not found in this branch.": "Тип елемента не знайдено в цій гілці.",
-  "The signed-in owner must remain active.": "Власник, який увійшов у систему, має залишатися активним.",
-  "This account is disabled.": "Цей обліковий запис вимкнено.",
-  "This account or branch assignment requires the company owner.": "Для цього облікового запису або філії потрібен власник компанії.",
-  "Your role cannot change goods receipts.": "Ваша роль не може змінювати товарні чеки.",
-  "That item was not found in this branch.": "Цей елемент не знайдено в цій гілці.",
   "A row key can appear only once in one identifier generation call.": "Ключ рядка може з'явитися лише один раз в одному виклику генерації ідентифікатора.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Для кожного запиту на ідентифікатор потрібен ключ рядка та тип штрих-коду або інвентарного номера."
+  "Each identifier request needs a row key and kind barcode or sku.": "Для кожного запиту на ідентифікатор потрібен ключ рядка та тип штрих-коду або інвентарного номера.",
+  "That item was not found in this branch.": "Цей елемент не знайдено в цій гілці."
 }

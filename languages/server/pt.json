@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Os produtos de demonstração e as vendas relacionadas foram removidos, incluindo vendas mistas. Você pode começar com seus próprios produtos.",
   "Enter a valid non-negative purchase rate.": "Insira uma taxa de compra não negativa válida.",
   "Purchase not found in this branch.": "Compra não encontrada nesta filial.",
-  "Branch unavailable": "Filial indisponível",
-  "Choose a valid number format.": "Escolha um formato de número válido.",
-  "Company role administration required.": "Administração de função da empresa necessária.",
-  "Company settings access required.": "É necessário acesso às configurações da empresa.",
-  "Employee unavailable.": "Funcionário indisponível.",
-  "Invalid customer tax number": "Número fiscal do cliente inválido",
-  "No matching catalog subcategories in the selection": "Nenhuma subcategoria de catálogo correspondente na seleção",
-  "The item type was not found in this branch.": "O tipo de item não foi encontrado nesta ramificação.",
-  "The signed-in owner must remain active.": "O proprietário conectado deve permanecer ativo.",
-  "This account is disabled.": "Esta conta está desativada.",
-  "This account or branch assignment requires the company owner.": "Esta atribuição de conta ou filial exige o proprietário da empresa.",
-  "Your role cannot change goods receipts.": "Sua função não pode alterar as entradas de mercadorias.",
-  "That item was not found in this branch.": "Esse item não foi encontrado neste ramo.",
   "A row key can appear only once in one identifier generation call.": "Uma chave de linha pode aparecer apenas uma vez em uma chamada de geração de identificador.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Cada solicitação de identificador precisa de uma chave de linha e um código de barras ou sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Cada solicitação de identificador precisa de uma chave de linha e um código de barras ou sku.",
+  "That item was not found in this branch.": "Esse item não foi encontrado neste ramo."
 }

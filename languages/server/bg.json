@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо продуктите и свързаните с тях продажби са премахнати, включително смесени продажби. Можете да започнете със собствените си продукти.",
   "Enter a valid non-negative purchase rate.": "Въведете валиден неотрицателен процент на покупка.",
   "Purchase not found in this branch.": "Покупката не е намерена в този клон.",
-  "Branch unavailable": "Клонът е недостъпен",
-  "Choose a valid number format.": "Изберете валиден числов формат.",
-  "Company role administration required.": "Изисква се администриране на фирмена роля.",
-  "Company settings access required.": "Изисква се достъп до фирмените настройки.",
-  "Employee unavailable.": "Служителят е недостъпен.",
-  "Invalid customer tax number": "Невалиден данъчен номер на клиента",
-  "No matching catalog subcategories in the selection": "Няма съответстващи каталожни подкатегории в селекцията",
-  "The item type was not found in this branch.": "Типът елемент не е намерен в този клон.",
-  "The signed-in owner must remain active.": "Влезлият собственик трябва да остане активен.",
-  "This account is disabled.": "Този акаунт е деактивиран.",
-  "This account or branch assignment requires the company owner.": "Това присвояване на акаунт или клон изисква собственик на компанията.",
-  "Your role cannot change goods receipts.": "Вашата роля не може да променя разписките за стоки.",
-  "That item was not found in this branch.": "Този артикул не беше намерен в този клон.",
   "A row key can appear only once in one identifier generation call.": "Ключ за ред може да се появи само веднъж в едно извикване за генериране на идентификатор.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Всяка заявка за идентификатор се нуждае от ключ на ред и тип баркод или sku."
+  "Each identifier request needs a row key and kind barcode or sku.": "Всяка заявка за идентификатор се нуждае от ключ на ред и тип баркод или sku.",
+  "That item was not found in this branch.": "Този артикул не беше намерен в този клон."
 }

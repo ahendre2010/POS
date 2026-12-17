@@ -21,7 +21,11 @@ const repairHandler = (fn) => async (req, res, next) => {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     res.json({
       type: 'success',
-      data: await fn(req.db, { branchId: c.branchId, licenseId: c.license }, body),
+      data: await fn(req.db, {
+        branchId: c.branchId,
+        licenseId: c.license,
+        userName: (req.user && (req.user.username || req.user.email)) || '',
+      }, body),
     });
   } catch (error) {
     next(error);

@@ -37,17 +37,18 @@ describe('sku-template', () => {
     ).toBe('BRA-001');
   });
 
-  test('adaptive compression keeps realistic garment SKUs inside the scanning guidance', () => {
+  test('long realistic garment SKUs stay readable while length remains a soft warning', () => {
     const sku = render('{type}-{brand}-{colour}-{size}-{seq:3}', {
       typeCode: 'BRA',
       attributes: { brand: 'Amanté', colour: 'White', size: '32-C' },
       seq: 1,
     });
-    expect(sku).toBe('BRAAMNWH32C001');
-    expect(sku.length).toBeLessThanOrEqual(LENGTH_GUIDANCE);
+    expect(sku).toBe('BRA-AMAN-WH-32C-001');
+    expect(sku.length).toBeGreaterThan(LENGTH_GUIDANCE);
+    expect(lengthWarning(sku)).toContain('scanning guidance');
   });
 
-  test('compression does not alter a natural render that already fits, and length remains a warning', () => {
+  test('a render inside the guidance uses the same predictable caps', () => {
     const sku = render('{type}-{brand}-{seq:3}', {
       typeCode: 'SHT',
       attributes: { brand: 'Nike' },

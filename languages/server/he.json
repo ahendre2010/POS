@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "מוצרי הדגמה ומכירות נלוות הוסרו, כולל מכירות מעורבות. אתה יכול להתחיל עם מוצרים משלך.",
   "Enter a valid non-negative purchase rate.": "הזן תעריף רכישה חוקי שאינו שלילי.",
   "Purchase not found in this branch.": "רכישה לא נמצאה בסניף זה.",
-  "Branch unavailable": "הסניף אינו זמין",
-  "Choose a valid number format.": "בחר פורמט מספר חוקי.",
-  "Company role administration required.": "נדרש ניהול תפקיד בחברה.",
-  "Company settings access required.": "נדרשת גישה להגדרות החברה.",
-  "Employee unavailable.": "עובד לא זמין.",
-  "Invalid customer tax number": "מספר מס לקוח לא חוקי",
-  "No matching catalog subcategories in the selection": "אין קטגוריות משנה קטלוגיות תואמות בבחירה",
-  "The item type was not found in this branch.": "סוג הפריט לא נמצא בסניף זה.",
-  "The signed-in owner must remain active.": "הבעלים המחובר חייב להישאר פעיל.",
-  "This account is disabled.": "חשבון זה מושבת.",
-  "This account or branch assignment requires the company owner.": "הקצאת חשבון או סניף זה מחייבת את בעל החברה.",
-  "Your role cannot change goods receipts.": "התפקיד שלך לא יכול לשנות את קבלות הסחורה.",
-  "That item was not found in this branch.": "פריט זה לא נמצא בסניף זה.",
   "A row key can appear only once in one identifier generation call.": "מקש שורה יכול להופיע רק פעם אחת בקריאה אחת ליצירת מזהים.",
-  "Each identifier request needs a row key and kind barcode or sku.": "כל בקשת מזהה צריכה מפתח שורה וברקוד חביב או מק\"ט."
+  "Each identifier request needs a row key and kind barcode or sku.": "כל בקשת מזהה צריכה מפתח שורה וברקוד חביב או מק\"ט.",
+  "That item was not found in this branch.": "פריט זה לא נמצא בסניף זה."
 }

@@ -29,11 +29,13 @@
  * tills offline at once can still render the same number from the same
  * template, because neither can see the other's items. Correctness there is
  * exactly what it always was: the branch-scoped uniqueness check inside
- * generation (a collision burns the number and retries), and the startup
- * health scan of barcodes/SKUs after catalogues converge. What the split
- * removes is the certain, systematic re-collision that a synced counter
- * guaranteed on every convergence. Gaps in a sequence cost nothing; a
- * duplicated SKU costs a miscounted shelf.
+ * generation (a collision burns the number and retries) on the writing
+ * installation. Cross-offline convergence still has no automatic duplicate
+ * SKU arbiter; this slice states that boundary honestly instead of claiming
+ * reconciliation it does not have. What the split removes is the certain,
+ * systematic re-collision that a synced counter guaranteed on every
+ * convergence. Gaps in a sequence cost nothing; a duplicated SKU costs a
+ * miscounted shelf.
  *
  * The legacy embedded `next_seq` field is still written on new scheme docs
  * (mixed-version installations read it) and serves once as the seed value
@@ -91,7 +93,9 @@ function defaultTemplate() {
 }
 
 const isDefaultScheme = (scheme) => !scheme.item_type && !scheme.subcategory_id;
-const activeScheme = (scheme) => scheme && scheme.active !== false;
+const isDeleted = (scheme) => [1, '1', true].includes(scheme && scheme.del_status);
+const activeScheme = (scheme) => scheme && scheme.active !== false && !isDeleted(scheme);
+const notDeleted = { del_status: { $nin: [1, '1', true] } };
 const normalizeTemplate = (template) => String(template || '').trim();
 
 /*
@@ -115,7 +119,7 @@ async function seedSchemes(db, context) {
 async function seedSchemesUnlocked(db, context, template) {
   const wall = schemeWall(context);
   const schemes = db.collection(COLLECTION);
-  const existing = await schemes.find(wall).toArray();
+  const existing = await schemes.find({ ...wall, ...notDeleted }).toArray();
   let branchDefault = existing.find(isDefaultScheme);
   if (!branchDefault) {
     const doc = {
@@ -130,7 +134,9 @@ async function seedSchemesUnlocked(db, context, template) {
       next_seq: 1,
       active: true,
       seeded_by: 'sku-scheme-default',
+      del_status: 0,
       created_date: new Date(),
+      updated_date: new Date(),
     };
     try {
       const inserted = await schemes.insertOne(doc);
@@ -152,12 +158,21 @@ async function seedSchemesUnlocked(db, context, template) {
    then the type's subcategory override, then the business default. */
 async function resolveScheme(db, context, itemType, schemes) {
   const wall = schemeWall(context);
-  const rows = schemes || (await db.collection(COLLECTION).find(wall).toArray());
+  const rows = schemes || (await db.collection(COLLECTION).find({ ...wall, ...notDeleted }).toArray());
   const key = String(itemType || '');
   const typeDoc = key
-    ? await db.collection('item_types').findOne({ _id: objectId(key), ...wall })
+    ? await db.collection('item_types').findOne({
+        _id: objectId(key),
+        ...wall,
+        del_status: { $nin: [1, '1', true] },
+      })
     : null;
-  let scheme = rows.find((s) => s.item_type && String(s.item_type) === key && activeScheme(s));
+  /* An override is authority only while its item type is alive. Tombstoning
+     an unused type must not let a stale override keep shaping later items
+     merely because a caller still has the old id. */
+  let scheme = typeDoc
+    ? rows.find((s) => s.item_type && String(s.item_type) === key && activeScheme(s))
+    : null;
   if (!scheme && typeDoc && typeDoc.subcategory_id) {
     scheme = rows.find(
       (s) =>
@@ -220,46 +235,49 @@ function presentScheme(scheme, laneNext) {
  */
 async function generateSku(db, context, { itemType, attributes } = {}) {
   const wall = schemeWall(context);
-  const schemes = await seedSchemes(db, context);
   const key = String(itemType || '');
-  const resolved = await resolveScheme(db, context, key, schemes);
-  let scheme = resolved.scheme;
-  if (!scheme) {
-    const error = new Error('No active SKU scheme exists for this item type or branch.');
-    error.code = 'no-scheme';
-    throw error;
-  }
-
-  /* A stored template that fails current validation can never mint honest
-     SKUs - one without a {seq} segment hands every item the same code.
-     Legacy rows like that existed before validation was enforced at save
-     time (migration 007 removes them); until a database is migrated, an
-     invalid override must not win over a valid default, and an invalid
-     default is a hard error rather than a colliding render. */
-  if (!validateTemplate(scheme.template).ok) {
-    const fallback = schemes.find(
-      (s) => isDefaultScheme(s) && activeScheme(s) && validateTemplate(s.template).ok
-    );
-    if (fallback && String(fallback._id) !== String(scheme._id)) {
-      scheme = fallback;
-    } else {
-      const error = new Error(
-        'The SKU scheme template for this item type is not usable - repair it in item settings before generating.'
-      );
-      error.code = 'scheme-invalid';
+  return itemBarcodes.withWriteLock(context, async () => {
+    /* Resolution, template validation, lane allocation and uniqueness all
+       read inside the same write ordering used by scheme settings and item
+       writes. Resolving before the lock could mint a value from a scheme an
+       administrator had just deactivated or replaced. */
+    const schemes = await seedSchemes(db, context);
+    const resolved = await resolveScheme(db, context, key, schemes);
+    let scheme = resolved.scheme;
+    if (!scheme) {
+      const error = new Error('No active SKU scheme exists for this item type or branch.');
+      error.code = 'no-scheme';
       throw error;
     }
-  }
 
-  /* The type's code is read off the type being generated for, even when the
-     business default or a wider subcategory override is what renders: a rice
-     type without its own scheme still earns its RIC prefix. */
-  const typeDoc = resolved.typeDoc;
-  const typeCode =
-    (typeDoc && typeDoc.code) || (scheme.item_type === key ? scheme.item_type_code : '') || '';
-  const collection = db.collection('items');
+    /* A stored template that fails current validation can never mint honest
+       SKUs - one without a {seq} segment hands every item the same code.
+       If an unreleased or hand-edited row like that exists, an invalid
+       override must not win over a valid default, and an invalid default is a
+       hard error rather than a colliding render. */
+    if (!validateTemplate(scheme.template).ok) {
+      const fallback = schemes.find(
+        (s) => isDefaultScheme(s) && activeScheme(s) && validateTemplate(s.template).ok
+      );
+      if (fallback && String(fallback._id) !== String(scheme._id)) {
+        scheme = fallback;
+      } else {
+        const error = new Error(
+          'The SKU scheme template for this item type is not usable - repair it in item settings before generating.'
+        );
+        error.code = 'scheme-invalid';
+        throw error;
+      }
+    }
 
-  return itemBarcodes.withWriteLock(context, async () => {
+    /* The type's code is read off the type being generated for, even when the
+       business default or a wider subcategory override is what renders: a rice
+       type without its own scheme still earns its RIC prefix. */
+    const typeDoc = resolved.typeDoc;
+    const typeCode =
+      (typeDoc && typeDoc.code) || (scheme.item_type === key ? scheme.item_type_code : '') || '';
+    const collection = db.collection('items');
+
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       /* The sequence comes from the installation-local lane, never from the
          synced scheme document - see the module header for why. */
@@ -321,7 +339,10 @@ async function upsertSubcategoryOverrideUnlocked(db, wall, subcategoryId, templa
   if (existing) {
     await schemes.updateOne(
       { _id: existing._id },
-      { $set: { template, active: true, updated_date: new Date() } }
+      {
+        $set: { template, active: true, del_status: 0, updated_date: new Date() },
+        $unset: { deleted_date: '', deleted_by: '' },
+      }
     );
     return { ...existing, template, active: true };
   }
@@ -344,7 +365,9 @@ async function upsertSubcategoryOverrideUnlocked(db, wall, subcategoryId, templa
     next_seq: 1,
     active: true,
     seeded_by: seededBy || 'subcategory-override',
+    del_status: 0,
     created_date: new Date(),
+    updated_date: new Date(),
   };
   const inserted = await schemes.insertOne(doc);
   return { ...doc, _id: inserted.insertedId };
@@ -414,8 +437,15 @@ async function list(req) {
   if (!req.user || !canRead(req.user)) fail('Item permission is required.', 403);
   const c = await require('../utils/branch-access').context(req);
   const context = { branchId: c.branchId, licenseId: c.license };
-  const schemes = await seedSchemes(req.db, context);
   const wall = schemeWall(context);
+  /* Reads do not lazily write configuration: migration 005 creates the
+     default before the API serves production traffic, while generation and
+     explicit saves still self-seed inside their write paths. A GET must stay
+     retry/cache safe and must not become a checkpoint-visible write. */
+  const schemes = await req.db
+    .collection(COLLECTION)
+    .find({ ...wall, ...notDeleted })
+    .toArray();
   const lanes = await laneValues(req.db, wall, schemes);
   const presented = schemes
     .map((s) => presentScheme(s, lanes.get(String(s._id))))
@@ -446,7 +476,16 @@ async function list(req) {
       subcategory_id: type.subcategory_id || '',
       subcategory_label: type.subcategory_label || '',
     })),
-    defaultScheme: presented.find((s) => s.scope === 'default') || null,
+    defaultScheme:
+      presented.find((s) => s.scope === 'default') ||
+      presentScheme({
+        _id: stableSchemeId(wall),
+        item_type: null,
+        subcategory_id: null,
+        template: defaultTemplate(),
+        next_seq: 1,
+        active: true,
+      }),
     canManage: canWrite(req.user),
   };
 }
@@ -485,7 +524,24 @@ async function create(req) {
       });
       if (!type) fail('The item type was not found in this branch.', 404);
       const duplicate = await schemes.findOne({ ...wall, item_type: itemType });
-      if (duplicate) fail('This item type already has a SKU scheme override.', 409);
+      if (duplicate && !isDeleted(duplicate)) fail('This item type already has a SKU scheme override.', 409);
+      if (duplicate && isDeleted(duplicate)) {
+        const revived = {
+          template,
+          active: input.active !== false,
+          item_type_name: type.name || '',
+          item_type_code: type.code || '',
+          subcategory_label: type.subcategory_label || '',
+          del_status: 0,
+          updated_date: new Date(),
+          updated_by: (req.user && (req.user.username || req.user.email)) || '',
+        };
+        await schemes.updateOne(
+          { _id: duplicate._id },
+          { $set: revived, $unset: { deleted_date: '', deleted_by: '' } }
+        );
+        return { ...duplicate, ...revived };
+      }
       insert = {
         ...wall,
         item_type: itemType,
@@ -506,7 +562,22 @@ async function create(req) {
         item_type: null,
         subcategory_id: subcategoryId,
       });
-      if (duplicate) fail('This subcategory already has a SKU scheme override.', 409);
+      if (duplicate && !isDeleted(duplicate)) fail('This subcategory already has a SKU scheme override.', 409);
+      if (duplicate && isDeleted(duplicate)) {
+        const revived = {
+          template,
+          active: input.active !== false,
+          subcategory_label: type.subcategory_label || subcategoryCatalogLabel(subcategoryId),
+          del_status: 0,
+          updated_date: new Date(),
+          updated_by: (req.user && (req.user.username || req.user.email)) || '',
+        };
+        await schemes.updateOne(
+          { _id: duplicate._id },
+          { $set: revived, $unset: { deleted_date: '', deleted_by: '' } }
+        );
+        return { ...duplicate, ...revived };
+      }
       insert = {
         ...wall,
         item_type: null,
@@ -523,7 +594,11 @@ async function create(req) {
       next_seq: 1,
       active: input.active !== false,
       seeded_by: 'manual-override',
+      del_status: 0,
       created_date: new Date(),
+      updated_date: new Date(),
+      created_by: (req.user && (req.user.username || req.user.email)) || '',
+      updated_by: (req.user && (req.user.username || req.user.email)) || '',
     };
     try {
       const inserted = await schemes.insertOne(insert);
@@ -554,8 +629,44 @@ async function update(req) {
   const normalized = { licenseId: c.license, branchId: c.branchId };
   const doc = await itemBarcodes.withWriteLock(normalized, async () => {
     const schemes = req.db.collection(COLLECTION);
-    const existing = await schemes.findOne({ _id: id, ...wall });
-    if (!existing || !existing._id) fail('The SKU scheme was not found in this branch.', 404);
+    let existing = await schemes.findOne({ _id: id, ...wall, ...notDeleted });
+    if (!existing || !existing._id) {
+      /* A branch that has never seeded/generated still needs an explicit
+         settings save path. GET presents the deterministic default virtually
+         without writing; this PUT is the operator's write that materializes
+         exactly that row. No other missing id may be invented. */
+      const virtualDefaultId = stableSchemeId(wall);
+      if (String(id) !== String(virtualDefaultId)) {
+        fail('The SKU scheme was not found in this branch.', 404);
+      }
+      const now = new Date();
+      existing = {
+        _id: virtualDefaultId,
+        ...wall,
+        item_type: null,
+        item_type_name: '',
+        item_type_code: '',
+        subcategory_id: null,
+        subcategory_label: '',
+        template,
+        next_seq: 1,
+        active: input.active !== false,
+        seeded_by: 'settings-default',
+        del_status: 0,
+        created_date: now,
+        updated_date: now,
+        created_by: (req.user && (req.user.username || req.user.email)) || '',
+        updated_by: (req.user && (req.user.username || req.user.email)) || '',
+      };
+      try {
+        await schemes.insertOne(existing);
+        return existing;
+      } catch (error) {
+        if (!error || error.code !== 11000) throw error;
+        existing = await schemes.findOne({ _id: virtualDefaultId, ...wall, ...notDeleted });
+        if (!existing) throw error;
+      }
+    }
     if (!isDefaultScheme(existing)) {
       const branchDefault = await schemes.findOne({
         ...wall,
@@ -576,6 +687,7 @@ async function update(req) {
           template,
           active: input.active !== false,
           updated_date: new Date(),
+          updated_by: (req.user && (req.user.username || req.user.email)) || '',
         },
       },
       { returnDocument: 'after' }
@@ -590,10 +702,11 @@ async function update(req) {
  * Remove one explicit override. The business default is the one row that
  * can never go away - exactly one must exist for generation to fall back
  * to - so it is refused with the honest alternative: deactivate it. Before
- * the row goes, its sequence high-water mark is folded into the default's
- * local lane: the default is what governs the type afterwards, and where
- * the two templates overlap a reused number is a duplicated SKU on two
- * different products. Gaps cost nothing; collisions cost a shelf.
+ * the row goes, its sequence high-water mark is folded into the local lane
+ * of the scheme that governs the type afterwards (its subcategory override
+ * when one exists, otherwise the business default). Where the templates
+ * overlap a reused number is a duplicated SKU on two different products.
+ * Gaps cost nothing; collisions cost a shelf.
  */
 async function remove(req) {
   if (!req.user || !canWrite(req.user)) {
@@ -605,7 +718,7 @@ async function remove(req) {
   const normalized = { licenseId: c.license, branchId: c.branchId };
   const removed = await itemBarcodes.withWriteLock(normalized, async () => {
     const schemes = req.db.collection(COLLECTION);
-    const existing = await schemes.findOne({ _id: id, ...wall });
+    const existing = await schemes.findOne({ _id: id, ...wall, ...notDeleted });
     if (!existing || !existing._id) fail('The SKU scheme was not found in this branch.', 404);
     if (isDefaultScheme(existing)) {
       fail(
@@ -614,7 +727,25 @@ async function remove(req) {
       );
     }
     const branchDefault = await schemes.findOne({ ...wall, item_type: null, subcategory_id: null });
-    if (branchDefault) {
+    let inheritedScheme = branchDefault;
+    if (existing.item_type) {
+      const type = await req.db.collection('item_types').findOne({
+        _id: objectId(existing.item_type),
+        ...wall,
+        del_status: { $nin: [1, '1', true] },
+      });
+      if (type && type.subcategory_id) {
+        inheritedScheme =
+          (await schemes.findOne({
+            ...wall,
+            item_type: null,
+            subcategory_id: type.subcategory_id,
+            active: { $ne: false },
+            ...notDeleted,
+          })) || branchDefault;
+      }
+    }
+    if (inheritedScheme) {
       const counters = req.db.collection(COUNTERS_COLLECTION);
       const laneKey = { license: wall.license, branch_id: wall.branch_id, scheme_id: existing._id };
       const doomedLane = await counters.findOne(laneKey);
@@ -622,28 +753,41 @@ async function remove(req) {
         Number(doomedLane && doomedLane.next_seq) || 0,
         Number(existing.next_seq) || 1
       );
-      const defaultKey = {
+      const inheritedKey = {
         license: wall.license,
         branch_id: wall.branch_id,
-        scheme_id: branchDefault._id,
+        scheme_id: inheritedScheme._id,
       };
-      const defaultLane = await counters.findOne(defaultKey);
-      if (!defaultLane) {
+      const inheritedLane = await counters.findOne(inheritedKey);
+      if (!inheritedLane) {
         await counters.insertOne({
-          ...defaultKey,
-          next_seq: Math.max(highWater, Number(branchDefault.next_seq) || 1),
+          ...inheritedKey,
+          next_seq: Math.max(highWater, Number(inheritedScheme.next_seq) || 1),
           seeded_from: 'override-removal',
           created_date: new Date(),
         });
-      } else if ((Number(defaultLane.next_seq) || 1) < highWater) {
-        await counters.updateOne(defaultKey, {
+      } else if ((Number(inheritedLane.next_seq) || 1) < highWater) {
+        await counters.updateOne(inheritedKey, {
           $set: { next_seq: highWater, updated_date: new Date() },
         });
       }
       await counters.deleteMany(laneKey);
     }
-    await schemes.deleteOne({ _id: existing._id });
-    return existing;
+    const now = new Date();
+    await schemes.updateOne(
+      { _id: existing._id },
+      {
+        $set: {
+          del_status: 1,
+          active: false,
+          deleted_date: now,
+          deleted_by: (req.user && (req.user.username || req.user.email)) || '',
+          updated_date: now,
+          updated_by: (req.user && (req.user.username || req.user.email)) || '',
+        },
+      }
+    );
+    return { ...existing, del_status: 1, active: false };
   });
   return { removed: presentScheme(removed) };
 }

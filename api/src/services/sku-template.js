@@ -138,48 +138,21 @@ function colourFragment(value, cap) {
 }
 
 /*
- * Conservative compression (SKU-012). The 16-character guidance is a
- * scanning-density budget, so when an honestly-rendered SKU would exceed it
- * the renderer retries with tighter fragments - never touching {type} or
- * {seq}, which carry identity and uniqueness:
- *
- *   pass 1 - natural caps (brand 4, colour 4, size 5): unchanged legacy
- *            behaviour, and what most inputs produce;
- *   pass 2 - compressed caps (brand 3, colour 2, size 3). A brand fragment
- *            longer than its cap sheds interior vowels before truncation:
- *            consonants are what a reader recognises ("Amanté" -> AMN,
- *            not AMA), and O/I are already gone as ambiguous letters;
- *   pass 3 - the compressed fragments without the dash separators. Only
- *            the template's own dashes go - fragments never contain any.
- *
- * Compression only ever applies at generation time. A SKU once generated is
- * immutable - nothing here rewrites stored values - and findability does not
- * depend on the fragments: sale search matches the item NAME (which carries
- * the brand and attribute text) and the barcode, so a compressed SKU still
- * finds its item.
+ * Rendering uses one conservative, predictable profile: brand four
+ * characters, colour four, size five. Values longer than those caps are
+ * truncated, but the renderer never rewrites punctuation or strips vowels
+ * adaptively. A generated SKU beyond 16 characters remains valid and earns
+ * the soft scanning warning; readability and operator recognition are more
+ * important than squeezing every combination into an arbitrary text length,
+ * especially because scannable internal barcodes are separate values.
  */
-const RENDER_PASSES = [
-  { brand: 4, colour: 4, size: 5, other: 4, compress: false, dashes: true },
-  { brand: 3, colour: 2, size: 3, other: 3, compress: true, dashes: true },
-  { brand: 3, colour: 2, size: 3, other: 3, compress: true, dashes: false },
-];
+const RENDER_PROFILE = { brand: 4, colour: 4, size: 5, other: 4 };
 
-function vowelCompress(text, cap) {
-  if (text.length <= cap) return text;
-  const squashed = text[0] + text.slice(1).replace(/[AEU]/g, '');
-  /* If vowels alone do not bring it inside the cap, truncation of the
-     squashed consonant form is still a better abbreviation than chopping
-     the original - the leading letters a reader scans for survive. */
-  return (squashed || text).slice(0, cap);
-}
-
-function renderSegments(segments, { typeCode, attributes = {}, seq }, profile = RENDER_PASSES[0]) {
+function renderSegments(segments, { typeCode, attributes = {}, seq }, profile = RENDER_PROFILE) {
   const parts = [];
   for (const segment of segments) {
     if (segment.kind === 'text') {
-      parts.push(
-        profile.dashes ? segment.text.toUpperCase() : segment.text.toUpperCase().replace(/-/g, '')
-      );
+      parts.push(segment.text.toUpperCase());
     } else if (segment.kind === 'type') {
       parts.push(fragment(typeCode || '', 0));
     } else if (segment.kind === 'seq') {
@@ -192,8 +165,7 @@ function renderSegments(segments, { typeCode, attributes = {}, seq }, profile = 
         parts.push(fragment(raw, profile.size));
       } else {
         const cap = segment.name === 'brand' ? profile.brand : profile.other;
-        const plain = fragment(raw, 0);
-        parts.push(profile.compress ? vowelCompress(plain, cap) : plain.slice(0, cap));
+        parts.push(fragment(raw, cap));
       }
     }
   }
@@ -209,17 +181,7 @@ function collapseBlanks(rendered) {
 
 function render(template, input) {
   const segments = parseTemplate(template);
-  const natural = collapseBlanks(renderSegments(segments, input, RENDER_PASSES[0]));
-  /* Inside the scanning budget the natural render wins untouched. Only an
-     over-length result earns compression, and each pass applies wholesale -
-     never per item beyond the input's own need - so two identical pieces
-     always mint the same shape. */
-  if (natural.length <= LENGTH_GUIDANCE) return natural;
-  for (let pass = 1; pass < RENDER_PASSES.length; pass += 1) {
-    const compressed = collapseBlanks(renderSegments(segments, input, RENDER_PASSES[pass]));
-    if (compressed.length <= LENGTH_GUIDANCE) return compressed;
-  }
-  return collapseBlanks(renderSegments(segments, input, RENDER_PASSES[RENDER_PASSES.length - 1]));
+  return collapseBlanks(renderSegments(segments, input, RENDER_PROFILE));
 }
 
 function lengthWarning(sku) {

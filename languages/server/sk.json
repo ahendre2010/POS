@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo produkty a súvisiace predaje boli odstránené vrátane zmiešaného predaja. Môžete začať s vlastnými výrobkami.",
   "Enter a valid non-negative purchase rate.": "Zadajte platnú negatívnu nákupnú sadzbu.",
   "Purchase not found in this branch.": "Nákup sa nenašiel v tejto pobočke.",
-  "Branch unavailable": "Pobočka nedostupná",
-  "Choose a valid number format.": "Vyberte platný formát čísla.",
-  "Company role administration required.": "Vyžaduje sa správa firemných rolí.",
-  "Company settings access required.": "Vyžaduje sa prístup k nastaveniam spoločnosti.",
-  "Employee unavailable.": "Zamestnanec nedostupný.",
-  "Invalid customer tax number": "Neplatné daňové číslo zákazníka",
-  "No matching catalog subcategories in the selection": "Vo výbere nie sú žiadne zodpovedajúce podkategórie katalógu",
-  "The item type was not found in this branch.": "Typ položky sa v tejto pobočke nenašiel.",
-  "The signed-in owner must remain active.": "Prihlásený vlastník musí zostať aktívny.",
-  "This account is disabled.": "Tento účet je zakázaný.",
-  "This account or branch assignment requires the company owner.": "Toto pridelenie účtu alebo pobočky vyžaduje vlastníka spoločnosti.",
-  "Your role cannot change goods receipts.": "Vaša rola nemôže meniť príjemky tovaru.",
-  "That item was not found in this branch.": "Táto položka sa v tejto pobočke nenašla.",
   "A row key can appear only once in one identifier generation call.": "Kľúč riadka sa môže objaviť iba raz v jednom volaní na generovanie identifikátorov.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Každá požiadavka na identifikátor potrebuje kľúč riadka a druh čiarového kódu alebo SKU."
+  "Each identifier request needs a row key and kind barcode or sku.": "Každá požiadavka na identifikátor potrebuje kľúč riadka a druh čiarového kódu alebo SKU.",
+  "That item was not found in this branch.": "Táto položka sa v tejto pobočke nenašla."
 }

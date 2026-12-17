@@ -47,6 +47,22 @@
     ['Dashboard', 'dashboard', ['dashboard', 'read'], 'home overview charts'],
   ];
 
+  function openInventorySettingsTab(nestedSelector) {
+    return function () {
+      hasher.setHash('settings/general');
+      let attempts = 0;
+      const timer = setInterval(function () {
+        if (++attempts > 50) { clearInterval(timer); return; }
+        const core = document.querySelector('a[href="#core-tab-inventory"]');
+        const nested = document.querySelector('a[href="' + nestedSelector + '"]');
+        if (!core || !nested) return;
+        if (!core.classList.contains('active')) { core.click(); return; }
+        if (!nested.classList.contains('active')) { nested.click(); return; }
+        clearInterval(timer);
+      }, 120);
+    };
+  }
+
   var ACTIONS = [
     {
       name: 'Print shelf / product labels', nameKey: 'lang_print_shelf_labels', group: 'Inventory',
@@ -86,6 +102,24 @@
           clearInterval(timer);
         }, 120);
       },
+    },
+    {
+      /* Scheme viewing is intentionally item-read: operators creating items
+         need to know the format even when only a branch administrator may
+         change it. The click path opens the exact nested inventory tab;
+         write controls on that page enforce their own branch-write gate. */
+      name: 'SKU schemes', nameKey: 'lang_sku_schemes', group: 'Settings',
+      keywords: 'SKU template pattern business default SKU subcategory override item type sequence numbering stock keeping unit format inventory settings',
+      phrases: ['SKU schemes', 'SKU template', 'SKU pattern', 'business default SKU', 'subcategory SKU override', 'item type SKU', 'sequence numbering'],
+      visible: function () { return aclCan('item', 'read'); },
+      run: openInventorySettingsTab('#inv-sub-sku-schemes'),
+    },
+    {
+      name: 'Item identifiers', nameKey: 'lang_item_identifiers', group: 'Settings',
+      keywords: 'internal SKU generation internal barcode generation SKU barcode settings legacy numeric SKU repair inventory settings',
+      phrases: ['Item identifiers', 'internal SKU generation', 'internal barcode generation', 'SKU barcode settings', 'legacy numeric SKUs'],
+      visible: function () { return aclCan('item', 'read'); },
+      run: openInventorySettingsTab('#inv-sub-identifiers'),
     },
     {
       name: 'Add customer to current sale', keywords: 'new customer client birthday F3',

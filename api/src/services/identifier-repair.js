@@ -15,6 +15,7 @@
 const { ObjectId } = require('mongodb');
 const itemBarcodes = require('../utils/item-barcodes');
 const internalIdentifiers = require('./internal-identifiers');
+const { fail } = require('../utils/branch-access');
 
 const MAX_ITEMS = 200;
 
@@ -61,6 +62,15 @@ function normalizeIds(input) {
     .map((id) => new ObjectId(id));
 }
 
+function blankBarcodePredicate() {
+  return {
+    $and: [
+      { $or: [{ barcode_id: { $exists: false } }, { barcode_id: null }, { barcode_id: '' }] },
+      { $or: [{ barcodes: { $exists: false } }, { barcodes: null }, { barcodes: { $size: 0 } }] },
+    ],
+  };
+}
+
 /*
  * Generate barcodes for existing items that have none. Items already
  * carrying a barcode are reported unchanged, never rewritten. The caller
@@ -68,14 +78,18 @@ function normalizeIds(input) {
  */
 async function generateMissingBarcodes(db, context, rawIds) {
   const ids = normalizeIds(rawIds);
-  if (!ids.length) return { error: 'Choose the items to generate barcodes for.', code: 'no-items' };
-  if (ids.length > MAX_ITEMS) {
-    return { error: `At most ${MAX_ITEMS} items can be repaired in one go.`, code: 'too-many' };
-  }
+  if (!ids.length) fail('Choose the items to generate barcodes for.', 400);
+  if (ids.length > MAX_ITEMS) fail(`At most ${MAX_ITEMS} items can be repaired in one go.`, 400);
+  const license = objectId(context.licenseId || context.license);
+  const branch = objectId(context.branchId);
   const collection = db.collection('items');
-  const items = await loadItems(db, context, ids);
   const results = [];
+  let items = [];
   await itemBarcodes.withWriteLock(context, async () => {
+    /* Read inside the same write ordering ordinary item saves use. The dry
+       candidate list outside the lock is only a hint; the locked re-read is
+       the row being decided on. */
+    items = await loadItems(db, context, ids);
     for (const item of items) {
       if (itemBarcodes.codes(item).length) {
         results.push({
@@ -104,10 +118,33 @@ async function generateMissingBarcodes(db, context, rawIds) {
         });
         continue;
       }
-      await collection.updateOne(
-        { _id: item._id },
-        { $set: { barcode_id: value, updated_date: new Date() } }
+      const written = await collection.updateOne(
+        {
+          _id: item._id,
+          license,
+          $and: [itemBarcodes.branchScope(branch), blankBarcodePredicate()],
+        },
+        {
+          $set: {
+            barcode_id: value,
+            'identifier_provenance.barcode': 'generated-internal',
+            updated_date: new Date(),
+            updated_by: context.userName || '',
+          },
+        }
       );
+      if (!written.matchedCount) {
+        const current = await collection.findOne(
+          { _id: item._id },
+          { projection: { barcode_id: 1, barcodes: 1 } }
+        );
+        results.push({
+          item_id: String(item._id),
+          barcode: current ? itemBarcodes.codes(current)[0] || '' : '',
+          status: 'unchanged',
+        });
+        continue;
+      }
       results.push({ item_id: String(item._id), barcode: value, status: 'generated' });
     }
   });
@@ -209,20 +246,43 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
   const skuSchemes = require('./sku-schemes');
   const results = [];
   await itemBarcodes.withWriteLock(context, async () => {
-    for (const item of eligible.slice(0, MAX_ITEMS)) {
-      const update = { updated_date: new Date() };
+    /* The dry-run/candidate scan happened before the lock. Re-read inside it
+       and make the eventual write conditional on the same legacy SKU, so a
+       concurrent operator edit or synchronized write always wins over repair. */
+    const current = await collection
+      .find(
+        {
+          _id: { $in: eligible.map((item) => item._id) },
+          license,
+          del_status: { $nin: [1, '1', true] },
+          $and: [itemBarcodes.branchScope(branch)],
+        },
+        {
+          projection: {
+            name: 1,
+            itemid: 1,
+            barcode_id: 1,
+            barcodes: 1,
+            brand: 1,
+          },
+        }
+      )
+      .toArray();
+    const lockedEligible = current.filter((item) => {
+      if (isLegacyIntegerSku(item.itemid)) return true;
+      return /^0[0-9]{2,}$/.test(String(item.itemid || '').trim()) && !!infer(item);
+    });
+    for (const item of lockedEligible.slice(0, MAX_ITEMS)) {
+      let rendered;
       try {
-        /* The type inference above recovers what the operator always knew
-           from the item's own name; brand survives on item rows
-           and feeds the {brand} fragment. Whatever cannot be recovered
-           simply does not render - the padded sequence still guarantees
-           the uniqueness the fallback integer never honestly had. */
+        /* Legacy repair may use the leading type token because the operator
+           reviews the inference before confirming. Ordinary creation does not
+           use this heuristic. */
         const inferred = infer(item);
-        const rendered = await skuSchemes.generateSku(db, context, {
+        rendered = await skuSchemes.generateSku(db, context, {
           itemType: inferred ? String(inferred._id) : '',
           attributes: { brand: item.brand || '' },
         });
-        update.itemid = rendered.sku;
       } catch (error) {
         results.push({
           item_id: String(item._id),
@@ -232,6 +292,33 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
         });
         continue;
       }
+      const skuWrite = await collection.updateOne(
+        {
+          _id: item._id,
+          license,
+          itemid: item.itemid,
+          $and: [itemBarcodes.branchScope(branch)],
+        },
+        {
+          $set: {
+            itemid: rendered.sku,
+            'identifier_provenance.sku': 'generated-internal',
+            updated_date: new Date(),
+            updated_by: context.userName || '',
+          },
+        }
+      );
+      if (!skuWrite.matchedCount) {
+        results.push({
+          item_id: String(item._id),
+          name: item.name || '',
+          status: 'unchanged',
+          sku: item.itemid,
+          previous_sku: item.itemid,
+        });
+        continue;
+      }
+      let generatedBarcode = '';
       if (!itemBarcodes.codes(item).length) {
         const part = await internalIdentifiers.generateValues({
           collection,
@@ -241,15 +328,31 @@ async function relabelLegacySkus(db, context, { confirm } = {}) {
           exclude: results.filter((r) => r.barcode).map((r) => r.barcode),
         });
         const value = part.values[String(item._id)] && part.values[String(item._id)].value;
-        if (value) update.barcode_id = value;
+        if (value) {
+          const barcodeWrite = await collection.updateOne(
+            {
+              _id: item._id,
+              license,
+              $and: [itemBarcodes.branchScope(branch), blankBarcodePredicate()],
+            },
+            {
+              $set: {
+                barcode_id: value,
+                'identifier_provenance.barcode': 'generated-internal',
+                updated_date: new Date(),
+                updated_by: context.userName || '',
+              },
+            }
+          );
+          if (barcodeWrite.matchedCount) generatedBarcode = value;
+        }
       }
-      await collection.updateOne({ _id: item._id }, { $set: update });
       results.push({
         item_id: String(item._id),
         name: item.name || '',
         status: 'relabeled',
-        sku: update.itemid,
-        barcode: update.barcode_id || '',
+        sku: rendered.sku,
+        barcode: generatedBarcode,
         previous_sku: item.itemid,
       });
     }

@@ -1,20 +1,21 @@
 'use strict';
 
-/*
- * Migration 005 (sku-scheme-backstops): duplicate collapse, unique index
- * backstops, one-off counter-lane seeding, idempotency. Against a real
- * in-memory MongoDB.
- */
+/* Migration 005: one correct business default, synchronization timestamps,
+   unique backstops, installation-local lane seeding, and no identifier
+   consent backfill. Real in-memory MongoDB, including partial indexes. */
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 
 const migrate = require('../src/db/migrations/sku-scheme-backstops');
+const { stableSchemeId } = require('../src/services/sku-scheme-identity');
+const { defaultTemplate } = require('../src/services/sku-schemes');
 
 let mongo, client, db;
 const branch = new ObjectId();
 const license = new ObjectId();
+const wall = { license, branch_id: branch };
 
 before(async () => {
   mongo = await MongoMemoryServer.create();
@@ -29,81 +30,103 @@ after(async () => {
 });
 
 beforeEach(async () => {
-  for (const name of ['sku_schemes', 'sku_scheme_counters']) {
+  for (const name of ['sku_schemes', 'sku_scheme_counters', 'item_types', 'branches']) {
     await db.collection(name).deleteMany({});
     try { await db.collection(name).dropIndexes(); } catch (e) { /* no indexes yet */ }
   }
 });
 
-const typeId = new ObjectId();
-function schemeDoc(overrides = {}) {
+function itemType(id = new ObjectId()) {
   return {
-    license,
-    branch_id: branch,
-    item_type: String(typeId),
-    template: '{type}-{seq:3}',
-    next_seq: 7,
-    active: true,
-    created_date: new Date('2024-01-01'),
-    ...overrides,
+    _id: id,
+    ...wall,
+    name: 'Formal Shirt',
+    code: 'FSH',
+    subcategory_id: 'readymade-store',
+    subcategory_label: 'Readymade Store',
+    del_status: 0,
   };
 }
 
-test('lanes seed from embedded counters and the unique indexes appear', async () => {
-  await db.collection('sku_schemes').insertOne(schemeDoc());
+test('a branch with item types gets the catalog default, sync timestamp, lane, and no consent backfill', async () => {
+  await db.collection('item_types').insertOne(itemType());
+  await db.collection('branches').insertOne({ _id: branch, license, branch_name: 'Main' });
+
   await migrate(db);
-  const scheme = await db.collection('sku_schemes').findOne({});
-  const lane = await db.collection('sku_scheme_counters').findOne({ scheme_id: scheme._id });
-  assert.ok(lane, 'lane seeded');
-  assert.equal(lane.next_seq, 7, 'the sequence continues where the embedded counter stopped');
-  const schemeIndexes = await db.collection('sku_schemes').indexes();
-  assert.ok(schemeIndexes.some((i) => i.unique && i.key.item_type), 'unique type-per-branch index exists');
-  const laneIndexes = await db.collection('sku_scheme_counters').indexes();
-  assert.ok(laneIndexes.some((i) => i.unique && i.key.scheme_id), 'unique lane index exists');
+
+  const scheme = await db.collection('sku_schemes').findOne({
+    ...wall,
+    item_type: null,
+    subcategory_id: null,
+  });
+  assert.ok(scheme, 'business default exists');
+  assert.equal(String(scheme._id), String(stableSchemeId(wall)));
+  assert.equal(scheme.template, defaultTemplate());
+  assert.equal(scheme.del_status, 0);
+  assert.ok(scheme.created_date instanceof Date);
+  assert.ok(scheme.updated_date instanceof Date, 'checkpoint-visible write timestamp');
+  const lane = await db.collection('sku_scheme_counters').findOne({
+    ...wall,
+    scheme_id: scheme._id,
+  });
+  assert.equal(lane.next_seq, 1);
+  const branchRow = await db.collection('branches').findOne({ _id: branch });
+  assert.equal(branchRow.inventory_internal_identifiers, undefined, 'migration never opts a branch into generation');
 });
 
-test('the unique index enforces one scheme per type including the null default', async () => {
-  await db.collection('sku_schemes').insertOne(schemeDoc());
+test('migration is idempotent and preserves an existing sequence high-water mark', async () => {
+  const typeId = new ObjectId();
+  await db.collection('item_types').insertOne(itemType(typeId));
+  await migrate(db);
+  const first = await db.collection('sku_schemes').findOne({ ...wall, item_type: null });
+  await db.collection('sku_scheme_counters').updateOne(
+    { ...wall, scheme_id: first._id },
+    { $set: { next_seq: 42 } }
+  );
+
+  await migrate(db);
+
+  assert.equal(await db.collection('sku_schemes').countDocuments({ ...wall, item_type: null }), 1);
+  const lane = await db.collection('sku_scheme_counters').findOne({ ...wall, scheme_id: first._id });
+  assert.equal(lane.next_seq, 42, 'lane seeding never rewinds the local sequence');
+});
+
+test('unique indexes enforce one row per default, item type, subcategory, and lane', async () => {
+  const typeId = new ObjectId();
+  await db.collection('item_types').insertOne(itemType(typeId));
   await migrate(db);
   await assert.rejects(
-    db.collection('sku_schemes').insertOne(schemeDoc()),
+    db.collection('sku_schemes').insertOne({
+      ...wall,
+      item_type: null,
+      subcategory_id: null,
+      template: '{type}-{seq:3}',
+    }),
     /duplicate key/
   );
-  await db.collection('sku_schemes').insertOne(schemeDoc({ item_type: null }));
+  const override = {
+    ...wall,
+    item_type: String(typeId),
+    subcategory_id: null,
+    template: '{type}-{seq:3}',
+  };
+  await db.collection('sku_schemes').insertOne(override);
+  await assert.rejects(db.collection('sku_schemes').insertOne(override), /duplicate key/);
+  const subcategory = {
+    ...wall,
+    item_type: null,
+    subcategory_id: 'readymade-store',
+    template: '{type}-{seq:3}',
+  };
+  await db.collection('sku_schemes').insertOne(subcategory);
+  await assert.rejects(db.collection('sku_schemes').insertOne(subcategory), /duplicate key/);
+  const scheme = await db.collection('sku_schemes').findOne({ ...wall, item_type: null });
   await assert.rejects(
-    db.collection('sku_schemes').insertOne(schemeDoc({ item_type: null })),
-    /duplicate key/,
-    'null item_type is indexed as a value: one branch default, no sentinel needed'
+    db.collection('sku_scheme_counters').insertOne({
+      ...wall,
+      scheme_id: scheme._id,
+      next_seq: 9,
+    }),
+    /duplicate key/
   );
-});
-
-test('legacy duplicates collapse to the scheme that did the most work', async () => {
-  await db.collection('sku_schemes').insertMany([
-    schemeDoc({ next_seq: 3, template: '{type}-{seq:3}', created_date: new Date('2024-01-01') }),
-    schemeDoc({ next_seq: 41, template: '{type}-{seq:4}', created_date: new Date('2024-06-01') }),
-  ]);
-  await migrate(db);
-  const survivors = await db.collection('sku_schemes').find({ item_type: String(typeId) }).toArray();
-  assert.equal(survivors.length, 1, 'duplicates collapsed');
-  assert.equal(survivors[0].next_seq, 41, 'the survivor is the most-allocated scheme, so the fewest existing SKUs re-collide');
-  const lane = await db.collection('sku_scheme_counters').findOne({ scheme_id: survivors[0]._id });
-  assert.equal(lane.next_seq, 41);
-});
-
-test('the migration is idempotent', async () => {
-  await db.collection('sku_schemes').insertOne(schemeDoc());
-  await migrate(db);
-  await migrate(db);
-  assert.equal(await db.collection('sku_schemes').countDocuments({}), 1);
-  assert.equal(await db.collection('sku_scheme_counters').countDocuments({}), 1);
-});
-
-test('lane seeding never overwrites a lane the installation already uses', async () => {
-  const inserted = await db.collection('sku_schemes').insertOne(schemeDoc({ next_seq: 7 }));
-  await db.collection('sku_scheme_counters').insertOne({
-    license, branch_id: branch, scheme_id: inserted.insertedId, next_seq: 90,
-  });
-  await migrate(db);
-  const lane = await db.collection('sku_scheme_counters').findOne({ scheme_id: inserted.insertedId });
-  assert.equal(lane.next_seq, 90, '$setOnInsert upsert leaves a live lane alone');
 });

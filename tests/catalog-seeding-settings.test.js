@@ -62,7 +62,13 @@ function boot() {
   const posts = [];
   const puts = [];
   const alerts = [];
-  const state = { types: [], itemTypeLoads: 0 };
+  const state = {
+    types: [], itemTypeLoads: 0,
+    schemeCanManage: true,
+    identifier: { enabled: true, generate_barcode: true, generate_sku: false },
+    repair: { eligible: 1, preview: [{ name: 'Bra White 32-C', sku: '3', inferred_type: 'Bra' }] },
+    repairResults: [{ status: 'relabeled' }],
+  };
   const PosnicPro = {
     local: { get: () => null },
     alert: (type, message) => alerts.push(type + ': ' + message),
@@ -80,7 +86,7 @@ function boot() {
         return ok({
           type: 'success',
           data: {
-            canManage: true,
+            canManage: state.schemeCanManage,
             defaultScheme: { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
             schemes: [
               { id: 'default1', scope: 'default', template: '{type}-{seq:4}', next_seq: 7, active: true },
@@ -93,10 +99,19 @@ function boot() {
           },
         });
       }
+      if (url === 'items/internalIdentifierSettings') {
+        return ok({ type: 'success', data: { values: { ...state.identifier }, canManage: true } });
+      }
       return ok({ type: 'success', data: { canManage: true, enabled: false, days: 3, values: {}, schemes: [] } });
     },
     post: (params, ok) => {
       posts.push({ url: params.url, body: JSON.parse(params.data) });
+      if (params.url === 'items/repair-legacy-skus') {
+        const body = JSON.parse(params.data);
+        if (body.confirm === true) return ok({ type: 'success', data: { confirmed: true, results: state.repairResults.map((row) => ({ ...row })) } });
+        return ok({ type: 'success', data: { confirmed: false, eligible: state.repair.eligible, preview: state.repair.preview.map((row) => ({ ...row })) } });
+      }
+      if (params.url === 'items/skuSchemes') return ok({ type: 'success', data: { warnings: [] } });
       return ok({
         type: 'success',
         data: { categories: { created: 2, existing: 1 }, variants: { created: 1, existing: 0 }, itemTypes: { created: 5, existing: 2 } },
@@ -104,8 +119,12 @@ function boot() {
     },
     put: (params, ok) => {
       puts.push({ url: params.url, body: JSON.parse(params.data) });
+      if (params.url === 'items/internalIdentifierSettings') {
+        return ok({ type: 'success', data: { values: JSON.parse(params.data), canManage: true } });
+      }
       return ok({ type: 'success', data: { warnings: [] } });
     },
+    delete: (params, ok) => ok({ type: 'success', data: {} }),
   };
   dom.window.PosnicPro = PosnicPro;
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
@@ -284,5 +303,89 @@ test('a successful seed reloads the branch item-type table immediately', async (
     assert.match(rows, /Bra/, 'the seeded type is visible immediately');
     assert.match(rows, /Shorts/, 'every seeded type is visible immediately');
     assert.ok(!/No item types yet/.test(rows), 'the empty state is gone once types exist');
+  } finally { dom.window.close(); }
+});
+
+
+test('SKU schemes render, edit the default, add an override and respect read-only access', async () => {
+  const { dom, $, posts, puts } = boot();
+  try {
+    $('a[href="#inv-sub-sku-schemes"]').trigger('shown.bs.tab');
+    await wait(10);
+    assert.equal($('#sku_default_template').val(), '{type}-{seq:4}');
+    assert.equal($('#sku_default_next').text(), '7');
+    assert.equal($('#sku_scheme_rows tr').length, 1, 'one existing override renders');
+    assert.match($('#sku_scheme_rows').text(), /Kids wear/);
+    assert.equal($('#sku_override_target option[value="subcategory:kids-wear"]').length, 0, 'an existing subcategory override is not offered twice');
+    assert.equal($('#sku_override_target option[value="item-type:type1"]').length, 1, 'an item-type override target remains available');
+
+    $('#sku_default_template').val('{type}-{brand}-{seq:3}').trigger('input');
+    assert.match($('#sku_default_example').text(), /BRA-BRND-001/);
+    assert.match($('#sku_default_example_blank').text(), /BRA-001/);
+    $('#sku_default_active').prop('checked', false);
+    $('#sku_default_save').trigger('click');
+    await wait(10);
+    const saveDefault = puts.find((row) => row.url === 'items/skuSchemes/default1');
+    assert.deepEqual(saveDefault.body, { template: '{type}-{brand}-{seq:3}', active: false });
+
+    $('#sku_override_target').val('item-type:type1');
+    $('#sku_override_template').val('{type}-{size}-{seq:2}');
+    $('#sku_override_add').trigger('click');
+    await wait(10);
+    const add = posts.find((row) => row.url === 'items/skuSchemes');
+    assert.deepEqual(add.body, { template: '{type}-{size}-{seq:2}', active: true, item_type: 'type1' });
+  } finally { dom.window.close(); }
+});
+
+test('SKU scheme controls are disabled for a read-only item operator', async () => {
+  const { dom, $ } = boot();
+  try {
+    dom.window.PosnicPro.get = ((original) => (params, ok, fail) => {
+      const url = typeof params === 'string' ? params : params.url;
+      if (url === 'items/skuSchemes') {
+        return original(params, (response) => {
+          response.data.canManage = false;
+          return ok(response);
+        }, fail);
+      }
+      return original(params, ok, fail);
+    })(dom.window.PosnicPro.get);
+    $('a[href="#inv-sub-sku-schemes"]').trigger('shown.bs.tab');
+    await wait(10);
+    assert.equal($('#sku_default_template').prop('disabled'), true);
+    assert.equal($('#sku_default_save').prop('disabled'), true);
+    assert.equal($('#sku_override_add').prop('disabled'), true);
+    assert.equal($('.sku-scheme-save').prop('disabled'), true);
+    assert.match($('#sku_scheme_status').text(), /administrator/i);
+  } finally { dom.window.close(); }
+});
+
+test('item identifier settings save explicit consent and legacy repair stays a two-step operator choice', async () => {
+  const { dom, $, posts, puts } = boot();
+  try {
+    $('a[href="#inv-sub-identifiers"]').trigger('shown.bs.tab');
+    await wait(10);
+    assert.equal($('#internal_identifiers_enabled').prop('checked'), true);
+    assert.equal($('#internal_generate_barcode').prop('checked'), true);
+    assert.equal($('#internal_generate_sku').prop('checked'), false);
+    assert.equal($('#legacy_sku_section').prop('hidden'), false, 'eligible legacy rows reveal the repair section');
+
+    $('#internal_generate_sku').prop('checked', true);
+    $('#internal_identifiers_save').trigger('click');
+    await wait(10);
+    const saved = puts.find((row) => row.url === 'items/internalIdentifierSettings');
+    assert.deepEqual(saved.body, { enabled: true, generate_barcode: true, generate_sku: true });
+
+    $('#legacy_sku_review').trigger('click');
+    await wait(10);
+    assert.match($('#legacy_sku_review_result').text(), /1 item\(s\) carry/);
+    assert.match($('#legacy_sku_review_result').text(), /Bra White 32-C/);
+    assert.match($('#legacy_sku_review_result').text(), /Inferred type: Bra/);
+    assert.equal(posts.filter((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm !== true).length >= 2, true,
+      'visibility and review are dry runs only');
+    $('#legacy_sku_confirm').trigger('click');
+    await wait(10);
+    assert.ok(posts.some((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm === true), 'only the second click confirms writes');
+    assert.match($('#legacy_sku_review_result').text(), /1 item\(s\) relabeled/);
   } finally { dom.window.close(); }
 });

@@ -14,16 +14,25 @@ function fieldsInScheme(template) {
   return fields;
 }
 
-function effectiveTemplates(rows) {
-  /* The business catalog has exactly one read-only presentation in this
-     slice: the catalog default template. No scheme engine exists here, so the
-     endpoint deliberately does not probe or lazily activate future override
-     machinery. */
+async function effectiveTemplates(db, wall, rows) {
+  /* Read the actual scheme configuration without creating it. Before the
+     migration-visible default exists, the catalog default remains a virtual
+     presentation; generation/settings writes own materialization. */
+  const schemes = await db
+    .collection('sku_schemes')
+    .find({ ...wall, del_status: { $nin: [1, '1', true] } })
+    .toArray();
+  const effective = require('./sku-schemes').effectiveTemplates(rows, schemes);
   const fallback = businessCatalog.catalog().defaultSkuScheme || '';
   return new Map(
     rows.map((row) => [
       String(row._id),
-      { item_type: null, subcategory_id: null, template: fallback, active: true },
+      effective.get(String(row._id)) || {
+        item_type: null,
+        subcategory_id: null,
+        template: fallback,
+        active: true,
+      },
     ])
   );
 }
@@ -31,7 +40,7 @@ function effectiveTemplates(rows) {
 async function list(db, wall) {
   const rows = await repository.listActive(db, wall);
   const usageCounts = await repository.usageCounts(db, wall, rows);
-  const effective = effectiveTemplates(rows);
+  const effective = await effectiveTemplates(db, wall, rows);
   return rows.map((row) => {
     const scheme = effective.get(String(row._id));
     const template = scheme ? scheme.template : '';
@@ -59,9 +68,9 @@ async function list(db, wall) {
  * re-checked inside the shared write lock - the same ordering item writes
  * observe - so a type cannot vanish under a row being committed at the same
  * moment. Deletion is the established tombstone (`del_status: 1`) so sync
- * propagates it cleanly. No SKU-scheme override cleanup is attempted here:
- * that engine does not exist in this branch, and speculative writes to its
- * future collection would be dead machinery rather than correctness.
+ * propagates it cleanly. A SKU override targeting the deleted type becomes
+ * inert with it; the operator can remove that visible override separately
+ * from SKU scheme settings, where the sequence high-water merge is owned.
  */
 async function remove(db, wall, context, id) {
   const itemBarcodes = require('../utils/item-barcodes');

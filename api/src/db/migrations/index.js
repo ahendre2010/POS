@@ -38,19 +38,7 @@ module.exports = [
   },
   {
     id: '005-sku-scheme-backstops',
-    description: 'Collapse duplicate SKU schemes, add unique backstops, seed local sequence lanes',
+    description: 'Create SKU scheme defaults, unique backstops, and local sequence lanes',
     up: require('./sku-scheme-backstops'),
-  },
-  {
-    id: '006-sku-scheme-business-default',
-    description:
-      'Collapse redundant item-type SKU schemes into the business default or subcategory overrides',
-    up: require('./sku-scheme-business-default'),
-  },
-  {
-    id: '007-identifier-generation-repair',
-    description:
-      'Preserve pre-consent scheme generation where consent is absent and remove invalid scheme templates',
-    up: require('./identifier-generation-repair'),
   },
 ];

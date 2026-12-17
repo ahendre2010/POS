@@ -282,7 +282,7 @@
     function skuSchemeExample(template, typeCode, brand) {
         /* A preview of the same collapse the server renders: a blank optional
            segment leaves no doubled or trailing dash behind (SKU-011). The
-           server is authoritative - compression, colour-master codes and the
+           server is authoritative - colour-master codes and the
            sequence are its own - this is the operator-facing illustration. */
         return String(template || '')
             .replace(/\{type\}/g, typeCode || 'ABC')
@@ -587,7 +587,10 @@
             host.append($('<p></p>').text(PosnicPro.i18n.t('lang_legacy_sku_count', '{count} item(s) carry a legacy numeric SKU.').replace('{count}', data.eligible)));
             var preview = $('<ul class="small text-muted"></ul>').appendTo(host);
             (data.preview || []).forEach(function (row) {
-                preview.append($('<li></li>').text(row.name + ' - ' + PosnicPro.i18n.t('lang_sku_title', 'SKU') + ' ' + row.sku));
+                var inference = row.inferred_type
+                    ? PosnicPro.i18n.t('lang_legacy_sku_inferred_type', 'Inferred type: {type}').replace('{type}', row.inferred_type)
+                    : PosnicPro.i18n.t('lang_legacy_sku_no_inferred_type', 'No item type inferred');
+                preview.append($('<li></li>').text(row.name + ' - ' + PosnicPro.i18n.t('lang_sku_title', 'SKU') + ' ' + row.sku + ' - ' + inference));
             });
             var confirmButton = $('<button type="button" class="btn btn-danger" id="legacy_sku_confirm"></button>')
                 .text(PosnicPro.i18n.t('lang_legacy_sku_confirm', 'Relabel them now - this cannot be undone'));

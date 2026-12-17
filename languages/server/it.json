@@ -991,19 +991,7 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "I prodotti dimostrativi e le vendite correlate sono stati rimossi, comprese le vendite miste. Puoi iniziare con i tuoi prodotti.",
   "Enter a valid non-negative purchase rate.": "Inserisci un tasso di acquisto valido e non negativo.",
   "Purchase not found in this branch.": "Acquisto non trovato in questa filiale.",
-  "Branch unavailable": "Filiale non disponibile",
-  "Choose a valid number format.": "Scegli un formato numerico valido.",
-  "Company role administration required.": "È richiesta l'amministrazione del ruolo aziendale.",
-  "Company settings access required.": "È richiesto l'accesso alle impostazioni aziendali.",
-  "Employee unavailable.": "Dipendente non disponibile.",
-  "Invalid customer tax number": "Codice fiscale del cliente non valido",
-  "No matching catalog subcategories in the selection": "Nessuna sottocategoria del catalogo corrispondente nella selezione",
-  "The item type was not found in this branch.": "Il tipo di articolo non è stato trovato in questo ramo.",
-  "The signed-in owner must remain active.": "Il proprietario che ha effettuato l'accesso deve rimanere attivo.",
-  "This account is disabled.": "Questo account è disabilitato.",
-  "This account or branch assignment requires the company owner.": "Questo account o assegnazione di filiale richiede il proprietario dell'azienda.",
-  "Your role cannot change goods receipts.": "Il tuo ruolo non può modificare le entrate merci.",
-  "That item was not found in this branch.": "L'articolo non è stato trovato in questo ramo.",
   "A row key can appear only once in one identifier generation call.": "Una chiave di riga può essere visualizzata solo una volta in una chiamata di generazione dell'identificatore.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Ogni richiesta di identificatore necessita di una chiave di riga e di un codice a barre o sku di tipo."
+  "Each identifier request needs a row key and kind barcode or sku.": "Ogni richiesta di identificatore necessita di una chiave di riga e di un codice a barre o sku di tipo.",
+  "That item was not found in this branch.": "L'articolo non è stato trovato in questo ramo."
 }
