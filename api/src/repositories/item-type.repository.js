@@ -84,7 +84,6 @@ function escapeRegex(value) {
 }
 
 function usageQueryForType(type, wall) {
-  const itemBarcodes = require('../utils/item-barcodes');
   const escapedName = escapeRegex(type.name);
   const id = String(type._id);
   const references = [];
@@ -95,10 +94,22 @@ function usageQueryForType(type, wall) {
   if (escapedName) {
     references.push({ name: { $regex: `^${escapedName}([\\s\\-/].*)?$`, $options: 'i' } });
   }
+  /* Legacy item rows are not perfectly typed: some predate ObjectId
+     normalization and store the same license/branch as strings. Counting both
+     representations of THIS SAME validated id preserves those references
+     without widening by a single id; rows with no license still fail closed. */
+  const licenseIds = [wall.license, String(wall.license)];
+  const branchIds = [wall.branch_id, String(wall.branch_id)];
+  const branchScope = {
+    $or: [
+      { 'branch_access.branch_id': { $in: branchIds } },
+      { 'branch_access.0': { $exists: false }, branch_id: { $in: branchIds } },
+    ],
+  };
   return {
     del_status: { $nin: [1, '1', true] },
-    license: wall.license,
-    $and: [itemBarcodes.branchScope(wall.branch_id), { $or: references }],
+    license: { $in: licenseIds },
+    $and: [branchScope, { $or: references }],
   };
 }
 

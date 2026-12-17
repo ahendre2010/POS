@@ -202,3 +202,20 @@ test('BC-008: usage counting has no 100000-row cap - a reference after the old c
   assert.equal(res.statusCode, 409);
   assert.match(res.payload.message, /1 item[^s]/);
 });
+
+test('BC-008: legacy string-encoded license and branch references still count within the same validated scope', async (t) => {
+  const db = await memoryDb(t);
+  const w = wall();
+  const typeId = await seedType(db, w, 'Saree', 'SAR');
+  await db.collection('items').insertOne({
+    license: String(w.license),
+    branch_id: String(w.branch_id),
+    branch_access: [{ branch_id: String(w.branch_id) }],
+    name: 'Saree Legacy Row',
+    del_status: 0,
+  });
+  const res = resCapture();
+  await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
+  assert.equal(res.statusCode, 409);
+  assert.match(res.payload.message, /1 item[^s]/);
+});
