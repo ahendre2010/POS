@@ -191,7 +191,7 @@ Idempotency is exact case-insensitive name match inside `(license, branch_id)` w
 
 - `applyCatalog` wraps `applyCatalogUnlocked` in the process-local license-scoped write lock (`api/src/utils/item-barcodes.js`). Seeding is non-transactional across collections; additive retry is safe on one installation.
 - Inventory Settings owns the **Business catalog** tab; no Features-card switch exists.
-- Sync (`api/src/sync/collections.json`): `categories`, `variants`, `item_types` (`branch` lanes); `branches` (`global`); static JSON is not synced. Gateway/sync-agent delivery is unverified in this checkout.
+- Sync (`api/src/sync/collections.json`): `categories`, `variants`, `item_types` (`branch` lanes); `branches` (`global`); static JSON is not synced. Every catalog write and item-type tombstone stamps `updated_date` so the branch checkpoint walker can observe create/update/delete. The private Gateway scope map and signed sync-agent payload are not present in this public checkout and were not modified or execution-verified here; live cloud-to-till/till-to-cloud delivery remains a release handoff verification, not something this PR can claim.
 
 ### 5.5 Known limitations
 

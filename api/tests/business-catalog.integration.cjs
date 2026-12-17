@@ -203,6 +203,10 @@ test('seeding creates categories, variant masters and item types', async () => {
   assert.ok(result.itemTypes.created >= 7, 'bra/panty/vest etc');
   const bra = await db.collection('item_types').findOne({ name: 'Bra' });
   assert.equal(bra.code, 'BRA');
+  assert.ok(bra.updated_date instanceof Date, 'item-type create advances the sync checkpoint');
+  const seededCategory = await db.collection('categories').findOne({ name: 'Hosiery' });
+  assert.equal(seededCategory.is_active, true, 'seeded categories satisfy the category model shape');
+  assert.ok(seededCategory.updated_date instanceof Date, 'category create advances the sync checkpoint');
   assert.equal(bra.hsn, '6212');
   assert.deepEqual(bra.variant_fields, ['brand', 'size', 'colour']);
   const size = await db.collection('variants').findOne({ name: 'Size' });
@@ -259,6 +263,21 @@ test('a second vertical adds only its own types and shared masters extend', asyn
   const size = await db.collection('variants').findOne({ name: 'Size' });
   const names = size.fields.map((f) => f.name);
   assert.ok(names.includes('5') && names.includes('75'), 'size master extended, not duplicated');
+});
+
+
+test('variant extension advances updated_date for synchronization', async () => {
+  const size = await db.collection('variants').findOne({ name: 'Size' });
+  assert.ok(size, 'the earlier seed created the size master');
+  const checkpoint = new Date('2020-01-01T00:00:00.000Z');
+  await db.collection('variants').updateOne(
+    { _id: size._id },
+    { $set: { updated_date: checkpoint, fields: size.fields.filter((field) => field.name !== '75') } }
+  );
+  const result = await catalog.applyCatalog(db, ['inner-wear'], context);
+  assert.equal(result.status, true);
+  const extended = await db.collection('variants').findOne({ _id: size._id });
+  assert.ok(extended.updated_date > checkpoint, 'the extension write stamps a fresh sync checkpoint');
 });
 
 test('an empty or unknown selection refuses without writes', async () => {

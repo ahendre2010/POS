@@ -66,11 +66,14 @@ test('BC-008: an unused item type deletes cleanly and deactivates its SKU overri
     template: '{type}-{seq:3}',
     active: true,
   });
+  await db.collection('item_types').updateOne({ _id: typeId }, { $set: { updated_date: new Date('2020-01-01T00:00:00.000Z') } });
   const res = resCapture();
   await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
   assert.equal(res.payload.type, 'success');
   const row = await db.collection('item_types').findOne({ _id: typeId });
   assert.equal(row.del_status, 1, 'tombstoned, never hard-deleted, so sync propagates');
+  assert.ok(row.updated_date > new Date('2020-01-01T00:00:00.000Z'), 'the tombstone advances the sync checkpoint');
+  assert.ok(row.deleted_date instanceof Date, 'the tombstone carries deletion metadata');
   const override = await db.collection('sku_schemes').findOne({ item_type: String(typeId) });
   assert.equal(override.active, false, 'orphaned item-type override is deactivated');
 });

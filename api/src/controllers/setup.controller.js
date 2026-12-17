@@ -343,7 +343,7 @@ async function deleteItemType(req, res) {
         .collection('item_types')
         .updateOne(
           { _id: id },
-          { $set: { del_status: 1, deleted_date: new Date(), deleted_by: ctx.userName || '' } }
+          { $set: { del_status: 1, deleted_date: new Date(), updated_date: new Date(), deleted_by: ctx.userName || '', updated_by: ctx.userName || '' } }
         );
       const override = await db
         .collection('sku_schemes')

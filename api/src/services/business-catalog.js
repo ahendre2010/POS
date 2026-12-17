@@ -178,10 +178,13 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
       branch_name: branchName,
       license: licenseId,
       del_status: 0,
+      is_active: true,
       seeded_by: 'business-catalog',
       catalog_version: cat.version,
       created_date: new Date(),
+      updated_date: new Date(),
       created_by: userName,
+      updated_by: userName,
     });
     result.categories.created += 1;
     result.categories.names.push({ name, status: 'created' });
@@ -244,6 +247,9 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
       seeded_by: 'business-catalog',
       catalog_version: cat.version,
       created_date: new Date(),
+      updated_date: new Date(),
+      created_by: userName,
+      updated_by: userName,
     });
     result.variants.created += 1;
     result.variants.names.push({ name: label, status: 'created' });
@@ -279,6 +285,9 @@ async function applyCatalogUnlocked(db, selection, context = {}) {
         seeded_by: 'business-catalog',
         catalog_version: cat.version,
         created_date: new Date(),
+        updated_date: new Date(),
+        created_by: userName,
+        updated_by: userName,
       });
       result.itemTypes.created += 1;
       result.itemTypes.names.push({ name: t.name, status: 'created' });
