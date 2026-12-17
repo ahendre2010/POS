@@ -239,6 +239,10 @@
             PosnicPro.alert('success', PosnicPro.i18n.t('lang_catalog_seeded', 'Catalog seeding applied.'));
             renderCatalogResult(response.data);
             loadCatalogTree();
+            /* The seed just created item types: the branch table below the
+               tree must show them at once, not after the operator leaves
+               and reopens the tab. */
+            loadItemTypes();
         }, function () {
             button.prop('disabled', false);
             PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));

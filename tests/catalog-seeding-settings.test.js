@@ -62,6 +62,7 @@ function boot() {
   const posts = [];
   const puts = [];
   const alerts = [];
+  const state = { types: [], itemTypeLoads: 0 };
   const PosnicPro = {
     local: { get: () => null },
     alert: (type, message) => alerts.push(type + ': ' + message),
@@ -71,6 +72,10 @@ function boot() {
     get: (params, ok) => {
       const url = typeof params === 'string' ? params : params.url;
       if (url === 'setup/catalog') return ok({ type: 'success', data: JSON.parse(JSON.stringify(MENU)) });
+      if (url === 'setup/item-types') {
+        state.itemTypeLoads += 1;
+        return ok({ type: 'success', data: state.types.map((type) => ({ ...type })) });
+      }
       if (url === 'items/skuSchemes') {
         return ok({
           type: 'success',
@@ -105,7 +110,7 @@ function boot() {
   dom.window.PosnicPro = PosnicPro;
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
-  return { dom, $, PosnicPro, posts, puts, alerts };
+  return { dom, $, PosnicPro, posts, puts, alerts, state };
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -254,5 +259,30 @@ test('applying with nothing new selected is a warning, never a post', async () =
     await wait(10);
     assert.equal(posts.length, 0, 'an empty selection never reaches the server');
     assert.ok(alerts.some((a) => a.startsWith('warning')), 'the operator is told to choose');
+  } finally { dom.window.close(); }
+});
+
+test('a successful seed reloads the branch item-type table immediately', async () => {
+  const { dom, $, state } = boot();
+  try {
+    openTab($);
+    await wait(10);
+    const loadsOnOpen = state.itemTypeLoads;
+    assert.ok(loadsOnOpen >= 1, 'opening the tab loads the item types');
+    assert.match($('#item_type_rows').text(), /No item types yet/, 'the table starts empty before any seed');
+    /* The seed creates types on the server; the operator must see them in
+       the table at once, not after leaving and reopening the tab. */
+    state.types = [
+      { _id: 'type1', name: 'Bra', code: 'BRA', subcategory_label: 'Innerwear', usage_count: 0 },
+      { _id: 'type2', name: 'Shorts', code: 'SHR', subcategory_label: 'Kids wear', usage_count: 3 },
+    ];
+    $('.catalog-seed-check[value="kids-wear"]').prop('checked', true);
+    $('#catalog_seed_apply').trigger('click');
+    await wait(10);
+    assert.ok(state.itemTypeLoads > loadsOnOpen, 'the item types are reloaded after the successful seed');
+    const rows = $('#item_type_rows').text();
+    assert.match(rows, /Bra/, 'the seeded type is visible immediately');
+    assert.match(rows, /Shorts/, 'every seeded type is visible immediately');
+    assert.ok(!/No item types yet/.test(rows), 'the empty state is gone once types exist');
   } finally { dom.window.close(); }
 });
