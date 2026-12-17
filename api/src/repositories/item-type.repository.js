@@ -28,7 +28,6 @@ function collection(db) {
   return db.collection('item_types');
 }
 
-
 function seedDocument(type, subcategory, context, catalogVersion) {
   const now = new Date();
   return {
@@ -122,10 +121,12 @@ async function usageCounts(db, wall, types) {
   for (let start = 0; start < types.length; start += batchSize) {
     entries.push(
       ...(await Promise.all(
-        types.slice(start, start + batchSize).map(async (type) => [
-          String(type._id),
-          await db.collection('items').countDocuments(usageQueryForType(type, wall)),
-        ])
+        types
+          .slice(start, start + batchSize)
+          .map(async (type) => [
+            String(type._id),
+            await db.collection('items').countDocuments(usageQueryForType(type, wall)),
+          ])
       ))
     );
   }

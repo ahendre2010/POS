@@ -112,7 +112,6 @@ function wallFor(context) {
   return { license, branch_id: branch };
 }
 
-
 function annotateMenuForBranch(menu, rows) {
   /* A seeded subcategory is only DONE when it carries every type the catalog
      now lists for it. Catalogs grow: a vertical seeded last year can have
@@ -121,15 +120,14 @@ function annotateMenuForBranch(menu, rows) {
      because shared names intentionally seed once, and complete preexisting
      coverage counts even when old rows carry no subcategory provenance. */
   const seededSet = new Set(
-    (rows || [])
-      .filter((row) => row.subcategory_id)
-      .map((row) => String(row.subcategory_id))
+    (rows || []).filter((row) => row.subcategory_id).map((row) => String(row.subcategory_id))
   );
   const branchNames = new Set((rows || []).map((row) => norm(row.name)));
   for (const vertical of menu.verticals) {
     for (const sub of vertical.subcategories) {
       const missing = (sub.itemTypes || []).filter((type) => !branchNames.has(norm(type.name)));
-      sub.seeded = seededSet.has(sub.id) || ((sub.itemTypes || []).length > 0 && missing.length === 0);
+      sub.seeded =
+        seededSet.has(sub.id) || ((sub.itemTypes || []).length > 0 && missing.length === 0);
       if (sub.seeded) {
         sub.newTypeCount = missing.length;
         sub.newTypesAvailable = missing.length > 0;
