@@ -61,7 +61,7 @@ async function catalogMenu(req, res) {
      rather than produced by a widened query. */
   try {
     const ctx = validCatalogContext(req);
-    if (req.db && ctx) {
+    if (req.db && ctx && matrix.checkPermission('branch', 'read', req.user)) {
       return ok(res, await businessCatalog.menuForBranch(req.db, scopeWall(ctx)));
     }
   } catch (error) {

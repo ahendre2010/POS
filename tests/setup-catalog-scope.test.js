@@ -163,4 +163,6 @@ test('branch item types require branch read, while the static catalog menu remai
   });
   assert.equal(menu.type, 'success');
   assert.ok(Array.isArray(menu.data.verticals));
+  const organic = menu.data.verticals.flatMap((vertical) => vertical.subcategories).find((sub) => sub.id === 'organic-food');
+  assert.equal(organic.seeded, undefined, 'branch presence annotations do not leak without branch read');
 });
