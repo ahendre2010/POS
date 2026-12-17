@@ -1,0 +1,84 @@
+/*
+ * Shared disclosure-tree rows for the business catalog (first-run wizard and
+ * inventory settings). The arrow is a real leading cell in the summary row,
+ * not the browser's detached list marker: it sits before the checkbox and
+ * rotates with the details element's open state. The summary itself stays the
+ * keyboard-operable disclosure control.
+ */
+.catalog-tree details {
+    margin-bottom: 4px;
+}
+.catalog-tree summary.catalog-tree-summary {
+    align-items: center;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    font-weight: 600;
+    gap: 4px;
+    list-style: none;
+    min-height: 28px;
+    padding: 2px 6px 2px 0;
+}
+.catalog-tree summary.catalog-tree-summary::-webkit-details-marker {
+    display: none;
+}
+.catalog-tree summary.catalog-tree-summary:focus-visible {
+    outline: 2px solid #506fe4;
+    outline-offset: 1px;
+}
+.catalog-tree summary.catalog-tree-summary:hover {
+    background: #f6f8fc;
+}
+.catalog-tree .tree-disclosure {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 0 18px;
+    height: 18px;
+    justify-content: center;
+    transition: transform 120ms ease-in-out;
+    width: 18px;
+}
+.catalog-tree .tree-disclosure::before {
+    border-bottom: 4px solid transparent;
+    border-left: 6px solid #68748c;
+    border-top: 4px solid transparent;
+    content: "";
+    display: block;
+}
+.catalog-tree details[open] > summary.catalog-tree-summary > .tree-disclosure {
+    transform: rotate(90deg);
+}
+.catalog-tree .sub-details,
+.catalog-tree .catalog-subcategory-details {
+    margin-left: 20px;
+}
+.catalog-tree .sub-details > summary.catalog-tree-summary,
+.catalog-tree .catalog-subcategory-details > summary.catalog-tree-summary {
+    font-weight: 400;
+}
+.catalog-tree .sub,
+.catalog-tree .catalog-subcategory {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 1 auto;
+    font-weight: 400;
+    gap: 7px;
+    margin: 0;
+    min-height: 24px;
+}
+.catalog-tree .sub input[type="checkbox"],
+.catalog-tree .catalog-subcategory input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin: 0;
+}
+.catalog-tree .sub-detail-body,
+.catalog-tree .catalog-subcategory-body {
+    font-size: 13.5px;
+    margin: 4px 0 10px 43px;
+}
+.catalog-tree .sub-detail-body ul,
+.catalog-tree .catalog-subcategory-body ul {
+    color: #444;
+    margin: 4px 0 8px;
+    padding-left: 18px;
+}
