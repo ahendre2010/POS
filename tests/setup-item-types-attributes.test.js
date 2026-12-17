@@ -33,7 +33,7 @@ test('setup item types expose scheme attribute segments even when variant_fields
     json(value) { this.payload = value; return this; },
   };
   await controller.itemTypes({
-    db: { collection: (name) => ({ find: () => collections[name] }) },
+    db: { collection: (name) => ({ find: () => collections[name], countDocuments: async () => 0 }) },
     tenantContext: { branchId: String(branch), licenseId: String(license) },
     user: {},
   }, res);
@@ -64,7 +64,7 @@ test('setup item types present the business fallback without writing schemes on 
     json(value) { this.payload = value; return this; },
   };
   await controller.itemTypes({
-    db: { collection: (name) => ({ find: () => collections[name] }) },
+    db: { collection: (name) => ({ find: () => collections[name], countDocuments: async () => 0 }) },
     tenantContext: { branchId: String(branch), licenseId: String(license) },
     user: {},
   }, res);

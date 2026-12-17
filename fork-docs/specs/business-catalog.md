@@ -202,7 +202,7 @@ Idempotency is exact case-insensitive name match inside `(license, branch_id)` w
 - Seeding writes directly to collections rather than upstream repository write paths.
 - The `GET /api/setup/item-types` scheme resolution is the virtual-default seam (open question 3) until the sku-schemes port lands.
 - `api/src/data/gst-rate-table.json` ships as data-only reference so the taxonomy's `gstRule` hints resolve; the HSN/GST suggestion engine that consumes it is a later port.
-- `BC-008` usage counting leans on the intake naming convention (`<Type> …`) for items written before any explicit type link existed: an item the operator renamed so it no longer starts with the type name is invisible to the count. The direction of the remaining error is safe-ish (deletion of a type harms no existing item because items never carried a hard reference), but a future schema change persisting `item_type` on items would tighten the guard.
+- `BC-008` usage counting leans on the intake naming convention (`<Type> …`) for items written before any explicit type link existed: an item the operator renamed so it no longer starts with the type name is invisible to the count. Counting itself is an exact MongoDB `countDocuments` query with no result cap, verified past the former 100,000-row scan boundary; the remaining inference gap is a future schema change persisting `item_type` on items, not a bounded-scan problem.
 
 ### 5.6 Tests
 

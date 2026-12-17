@@ -152,49 +152,39 @@ async function seedCatalog(req, res) {
  * Matching is case-insensitive exact-prefix with a [\s-/] boundary, so
  * "Bralette X" never counts against "Bra".
  */
-function typeNamePattern(typeName) {
-  const escaped = String(typeName || '')
+function usageQueryForType(type, wall) {
+  const itemBarcodes = require('../utils/item-barcodes');
+  const escapedName = String(type.name || '')
     .trim()
     .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return escaped ? new RegExp(`^${escaped}(?=[\\s\\-/]|$)`, 'i') : null;
-}
-
-function itemReferencesType(item, type) {
   const id = String(type._id);
-  const name = String(type.name || '')
-    .trim()
-    .toLowerCase();
+  const references = [];
   for (const field of ['item_type', 'item_type_id']) {
-    const value = item[field];
-    if (value == null || value === '') continue;
-    const text = String(value).trim().toLowerCase();
-    if (text === id.toLowerCase() || (name && text === name)) return true;
+    references.push({ [field]: { $in: [type._id, id] } });
+    if (escapedName) references.push({ [field]: { $regex: `^${escapedName}$`, $options: 'i' } });
   }
-  const pattern = typeNamePattern(type.name);
-  return pattern ? pattern.test(String(item.name || '').trim()) : false;
+  if (escapedName) {
+    references.push({ name: { $regex: `^${escapedName}([\\s\\-/].*)?$`, $options: 'i' } });
+  }
+  const query = { del_status: { $nin: [1, '1', true] } };
+  if (wall.license) query.license = wall.license;
+  query.$and = [itemBarcodes.branchScope(wall.branch_id), { $or: references }];
+  return query;
 }
 
 async function usageCountsByType(db, wall, types) {
-  /* Items are branch-scoped through branch_access exactly like barcode and
-     SKU conflict checks, not through a bare branch_id equality. */
-  const itemBarcodes = require('../utils/item-barcodes');
-  const scope = { del_status: { $nin: [1, '1', true] } };
-  if (wall.license) scope.license = wall.license;
-  if (wall.branch_id) scope.$and = [itemBarcodes.branchScope(wall.branch_id)];
-  const items = await db
-    .collection('items')
-    .find(scope, { projection: { name: 1, item_type: 1, item_type_id: 1 } })
-    .limit(100000)
-    .toArray();
-  const counts = new Map(types.map((type) => [String(type._id), 0]));
-  for (const item of items || []) {
-    for (const type of types) {
-      if (itemReferencesType(item, type)) {
-        counts.set(String(type._id), (counts.get(String(type._id)) || 0) + 1);
-      }
-    }
-  }
-  return counts;
+  /* Ask MongoDB for exact counts instead of materializing the branch's item
+     collection and multiplying it by every type. There is deliberately no
+     result cap: a delete guard that stops at 100,000 rows would undercount
+     exactly the large catalogs most likely to depend on it. Each count uses
+     the same branch_access scope as item barcode/SKU conflict checks. */
+  const entries = await Promise.all(
+    types.map(async (type) => [
+      String(type._id),
+      await db.collection('items').countDocuments(usageQueryForType(type, wall)),
+    ])
+  );
+  return new Map(entries);
 }
 
 async function itemTypes(req, res) {

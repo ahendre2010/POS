@@ -177,3 +177,37 @@ test('BC-008: a deleted type is seedable again - catalog presence only counts ac
   });
   assert.equal(active, 0);
 });
+
+test('BC-008: usage counting has no 100000-row cap - a reference after the old cap still blocks deletion', async (t) => {
+  const db = await memoryDb(t);
+  const w = wall();
+  const typeId = await seedType(db, w, 'Bra', 'BRA');
+  /* 100,000 non-matching rows followed by the one live reference. The old
+     implementation materialized only `.limit(100000)` rows and would report
+     zero here. Bulk insertion keeps this regression inexpensive while proving
+     the delete guard now asks MongoDB for the exact count. */
+  for (let batch = 0; batch < 20; batch += 1) {
+    const rows = [];
+    for (let index = 0; index < 5000; index += 1) {
+      rows.push({
+        license: w.license,
+        branch_id: w.branch_id,
+        branch_access: [{ branch_id: w.branch_id }],
+        name: `Other ${batch}-${index}`,
+        del_status: 0,
+      });
+    }
+    await db.collection('items').insertMany(rows);
+  }
+  await db.collection('items').insertOne({
+    license: w.license,
+    branch_id: w.branch_id,
+    branch_access: [{ branch_id: w.branch_id }],
+    name: 'Bra reference after the old cap',
+    del_status: 0,
+  });
+  const res = resCapture();
+  await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
+  assert.equal(res.statusCode, 409);
+  assert.match(res.payload.message, /1 item[^s]/);
+});
