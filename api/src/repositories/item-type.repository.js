@@ -114,13 +114,21 @@ function usageQueryForType(type, wall) {
 }
 
 async function usageCounts(db, wall, types) {
-  /* Exact server-side counts, never a materialized scan with a large-row cap. */
-  const entries = await Promise.all(
-    types.map(async (type) => [
-      String(type._id),
-      await db.collection('items').countDocuments(usageQueryForType(type, wall)),
-    ])
-  );
+  /* Exact server-side counts, never a materialized scan with a large-row cap.
+     Bound concurrency as well: 500 simultaneous count scans are still a scan
+     storm, even though each individual query is exact. */
+  const entries = [];
+  const batchSize = 10;
+  for (let start = 0; start < types.length; start += batchSize) {
+    entries.push(
+      ...(await Promise.all(
+        types.slice(start, start + batchSize).map(async (type) => [
+          String(type._id),
+          await db.collection('items').countDocuments(usageQueryForType(type, wall)),
+        ])
+      ))
+    );
+  }
   return new Map(entries);
 }
 
