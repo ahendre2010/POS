@@ -62,12 +62,12 @@ A retail shop should not have to invent its basic taxonomy before entering stock
   - Genuine catalog-version additions report `newTypesAvailable: true` with accurate `newTypeCount`.
 - **Verification:** `tests/catalog-seeding-settings.test.js`, commit `7dc743e3`
 
-### `BC-004`: Read-only effective item-types endpoint with scheme/attribute presentation
+### `BC-004`: Read-only item-types endpoint with catalog scheme/attribute presentation
 
 - **Status:** `verified`
-- **Requirement:** `GET /api/setup/item-types` returns active branch item types with their computed effective `sku_scheme`, `sku_scheme_scope`, and `attribute_fields` without performing lazy database writes.
+- **Requirement:** `GET /api/setup/item-types` returns active branch item types with the catalog-default `sku_scheme` presentation, `sku_scheme_scope`, and `attribute_fields` without performing lazy database writes or probing a future scheme engine.
 - **Acceptance criteria:**
-  - `attribute_fields` is the union of attributes in the effective SKU template and declared `variant_fields`.
+  - `attribute_fields` is the union of attributes in the catalog-default SKU template and declared `variant_fields`.
   - Endpoint returns up to 500 active branch item types sorted by name and writes nothing.
 - **Verification:** `tests/setup-item-types-attributes.test.js`
 
@@ -105,11 +105,11 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 - **Acceptance criteria:**
   - `GET /api/setup/item-types` (or a dedicated settings listing payload) includes the active referencing item count (`usage_count` / `item_count`) per item type in the current license/branch so the operator sees which rows are unused (`0 items`) vs in use (`N items`).
   - A delete endpoint (e.g. `DELETE /api/setup/item-types/:id`, requiring branch write permission and scoped to license/branch) checks live item references inside the write lock:
-    - when `0` active items reference the item type, it soft-deletes the row (`del_status: 1`) using the established tombstone convention so sync propagates deletion cleanly, and cleans up or deactivates any orphaned item-type-specific SKU override if present;
+    - when `0` active items reference the item type, it soft-deletes the row (`del_status: 1`) using the established tombstone convention so sync propagates deletion cleanly; no SKU-scheme override cleanup is claimed because that engine and collection are outside this slice;
     - when `>= 1` active items reference the item type, it refuses deletion with HTTP 409 and a clear message naming the referencing item count.
   - Inventory Settings displays the usage count beside each item type and enables the Delete action only when usage count is `0` (with clear disabled/explanatory state when `> 0`).
   - Deleting a catalog-seeded item type updates catalog menu annotations honestly (the subcategory may again show that type as seedable if the operator chooses to re-add it later, without automatically re-seeding it).
-- **Verification:** `tests/item-type-delete.test.js` (in-memory MongoDB: unused delete tombstones + deactivates override, name-inference refusal with count, explicit-field refusal, `usage_count` presentation, permission denial, no cascade), round-7 browser QA on the Business catalog settings tab: `Bra` showed `1 items` with the Delete button disabled and titled, unused types showed `0 items` with Delete enabled; deleting `Camisole` removed it from the list immediately; `DELETE /api/setup/item-types/<bra>` returned HTTP 409 `"Bra" is used by 1 item in this branch and cannot be deleted.`
+- **Verification:** `tests/item-type-delete.test.js` (in-memory MongoDB: unused delete tombstones, name-inference refusal with count, explicit-field refusal, `usage_count` presentation, permission denial, no cascade), round-7 browser QA on the Business catalog settings tab: `Bra` showed `1 items` with the Delete button disabled and titled, unused types showed `0 items` with Delete enabled; deleting `Camisole` removed it from the list immediately; `DELETE /api/setup/item-types/<bra>` returned HTTP 409 `"Bra" is used by 1 item in this branch and cannot be deleted.`
 
 ## 3. Non-goals
 
@@ -123,8 +123,7 @@ A retail shop should not have to invent its basic taxonomy before entering stock
 
 1. **Scope of "catalog-seeded rows" for `BC-008`:** `BC-008` covers `item_types` deletion with usage-count guard. Should unused catalog-seeded `categories` or `variants` also surface a similar unused-delete helper inside the Business Catalog tab, or stay managed on their existing Categories/Variants pages?
 2. **Item-type reference matching (`BC-008`):** Resolved in round 7 — items currently carry no persisted type link on legacy rows, so usage counting combines (a) explicit `item_type` / `item_type_id` fields matching the type id or name where present, and (b) the established leading-name-token inference the legacy SKU repair already uses (`<Type> <brand> …` with a `[\s-/]` word boundary). The inference deliberately over-counts rather than under-counts; the residual gap (an operator-renamed item that no longer starts with its type name) is a known limitation — see `## 5.5`.
-3. **SKU-scheme resolution seam:** until the sku-schemes port lands, `GET /api/setup/item-types` presents the catalog default template virtually for every type and ignores any rows in `sku_schemes` (none can exist without the engine). The controller already contains the full resolution path behind a `require` seam (`services/sku-schemes`); when the engine port lands the seam activates without further catalog changes. Confirm the engine port re-enables the override-resolution tests adapted in `tests/setup-item-types-attributes.test.js` and `api/tests/business-catalog.integration.cjs`.
-4. **Offline multi-installation seeding convergence:** Two offline installations seeding the same subcategory independently currently create distinct ObjectIds that sync as duplicates. Should future work introduce deterministic seed IDs (like `sku-scheme-identity.js`) or a cloud-authoritative seeding gate?
+3. **Offline multi-installation seeding convergence:** Two offline installations seeding the same subcategory independently currently create distinct ObjectIds that sync as duplicates. Should future work introduce deterministic seed IDs (like `sku-scheme-identity.js`) or a cloud-authoritative seeding gate?
 
 ---
 
@@ -144,7 +143,7 @@ _Everything below describes the currently implemented behavior on this branch, i
 
 Data-quality decisions baked into the taxonomy:
 
-- **One code, one type.** A type code names exactly one type across the whole catalog (locked by `api/tests/business-catalog.integration.cjs`). Cross-vertical collisions where unrelated types shared a code were corrected: Fish `FIS` (was `FSH`, colliding with Formal Shirt), Fruit `FRU` (was `FRT`, colliding with Fertilizer), Camphor & Wicks `CMW` (was `CMP`, colliding with Computer Part), Milk Product `MLP` (was `MLK`, colliding with Milk). Codes are not consumed by any engine in this branch, but they become SKU prefixes once the sku-schemes port lands, so the collision is a data defect rather than dead text.
+- **One code, one type.** A type code names exactly one type across the whole catalog (locked by `api/tests/business-catalog.integration.cjs`). Cross-vertical collisions where unrelated types shared a code were corrected: Fish `FIS` (was `FSH`, colliding with Formal Shirt), Fruit `FRU` (was `FRT`, colliding with Fertilizer), Camphor & Wicks `CMW` (was `CMP`, colliding with Computer Part), Milk Product `MLP` (was `MLK`, colliding with Milk). Codes are stable compact taxonomy identifiers and would become SKU prefixes if a scheme engine is introduced later, so the collision is a data defect rather than dead text.
 - **Repeated type names across subcategories are intentional sharing, not duplicates.** The same type (e.g. `Kurta` in `mens-clothing` and `mens-ethnic-wear`) appears in each subcategory where a shopkeeper would look for it, with an identical definition; seeding dedupes by name so exactly one branch row results.
 - **Twelve generic catch-all types deliberately carry no HSN hint** (`Grocery Item`, `Packaged Food`, `Personal Care`, `Household Item`, `Organic Product`, `Gift Item`, `Packed Food`, `Frozen Food`, `Pet Accessory`, `Decor Item`, `Pooja Article`, `Pooja Kit`): each spans many HSN chapters, so any single hint would be wrong rather than helpful and the operator classifies the actual item. Every specific type carries a hint. The exact list is locked by the integration test so an accidental omission on a specific type fails loudly.
 
@@ -175,8 +174,8 @@ Representative item type:
 
 - `GET /api/setup/catalog` (authenticated; the static taxonomy is intentionally broad reference data): returns `businessCatalog.listVerticals()` annotated per subcategory with `seeded`, `newTypeCount`, and `newTypesAvailable`. Presence checks active branch `item_types` by case-insensitive trimmed name across the whole branch (`7dc743e3`).
 - `POST /api/setup/seed-catalog` (branch write): accepts `{ "subcategories": ["readymade-store", ...] }` and returns `{ status, catalog_version, applied, categories, variants, itemTypes }` with created/existing/extended counts and names. Errors: 403 no branch write or missing/malformed license+branch context, 400 empty/unmatched selection, 503 missing tenant DB.
-- `GET /api/setup/item-types` (authenticated, branch read permission, exactly scoped by valid license and branch): returns up to 500 active branch item types sorted by name with computed `sku_scheme`, `sku_scheme_scope`, `attribute_fields`, and the live `usage_count` per type (`BC-008`).
-- `DELETE /api/setup/item-types/:id` (branch write, `BC-008`): inside the shared license-scoped write lock, re-counts active items referencing the type — explicit `item_type`/`item_type_id` fields plus the leading-name-token inference — and (a) refuses with HTTP 409 naming the live count when any item references it, or (b) soft-deletes the row (`del_status: 1` tombstone so sync propagates) and deactivates any active item-type-specific SKU scheme override. Never cascades to items. A deleted catalog-seeded type no longer counts as present in the catalog menu annotations, so its subcategory offers it as seedable again without reseeding anything automatically.
+- `GET /api/setup/item-types` (authenticated, branch read permission, exactly scoped by valid license and branch): returns up to 500 active branch item types sorted by name with the catalog-default `sku_scheme`, `sku_scheme_scope`, `attribute_fields`, and the live `usage_count` per type (`BC-008`).
+- `DELETE /api/setup/item-types/:id` (branch write, `BC-008`): inside the shared license-scoped write lock, re-counts active items referencing the type — explicit `item_type`/`item_type_id` fields plus the leading-name-token inference — and (a) refuses with HTTP 409 naming the live count when any item references it, or (b) soft-deletes the row (`del_status: 1` tombstone so sync propagates). Never cascades to items or writes speculative future scheme rows. A deleted catalog-seeded type no longer counts as present in the catalog menu annotations, so its subcategory offers it as seedable again without reseeding anything automatically.
 
 ### 5.3 What seeding writes
 
@@ -200,7 +199,7 @@ Idempotency is exact case-insensitive name match inside `(license, branch_id)` w
 - Taxonomy is static committed data requiring a release to update.
 - HSN/GST fields are operator hints only, not automatic item tax writes.
 - Category and variant seeding remain composer-owned additive writes in `services/business-catalog.js`; item-type shape, indexes, checkpoint fields, reads, usage counts, and tombstones are owned by the item-type model/repository/service rather than the controller.
-- The `GET /api/setup/item-types` scheme resolution is the virtual-default seam (open question 3) until the sku-schemes port lands.
+- The `GET /api/setup/item-types` scheme presentation is intentionally only the virtual catalog default in this slice. No hidden `services/sku-schemes` require seam, override-resolution path, or `sku_schemes` write is kept as dead machinery; a future scheme engine must introduce its own owned behavior and sync classification explicitly.
 - `api/src/data/gst-rate-table.json` ships as data-only reference so the taxonomy's `gstRule` hints resolve; the HSN/GST suggestion engine that consumes it is a later port.
 - `BC-008` usage counting leans on the intake naming convention (`<Type> …`) for items written before any explicit type link existed: an item the operator renamed so it no longer starts with the type name is invisible to the count. Counting itself is an exact MongoDB `countDocuments` query with no result cap, verified past the former 100,000-row scan boundary; the remaining inference gap is a future schema change persisting `item_type` on items, not a bounded-scan problem.
 

@@ -55,17 +55,10 @@ function wall() {
   return { license: new ObjectId(), branch_id: new ObjectId() };
 }
 
-test('BC-008: an unused item type deletes cleanly and deactivates its SKU override', async (t) => {
+test('BC-008: an unused item type deletes cleanly', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   const typeId = await seedType(db, w, 'Camisole', 'CAM');
-  await db.collection('sku_schemes').insertOne({
-    license: w.license,
-    branch_id: w.branch_id,
-    item_type: String(typeId),
-    template: '{type}-{seq:3}',
-    active: true,
-  });
   await db.collection('item_types').updateOne({ _id: typeId }, { $set: { updated_date: new Date('2020-01-01T00:00:00.000Z') } });
   const res = resCapture();
   await controller.deleteItemType(reqFor(db, w, { params: { id: String(typeId) } }), res);
@@ -74,8 +67,6 @@ test('BC-008: an unused item type deletes cleanly and deactivates its SKU overri
   assert.equal(row.del_status, 1, 'tombstoned, never hard-deleted, so sync propagates');
   assert.ok(row.updated_date > new Date('2020-01-01T00:00:00.000Z'), 'the tombstone advances the sync checkpoint');
   assert.ok(row.deleted_date instanceof Date, 'the tombstone carries deletion metadata');
-  const override = await db.collection('sku_schemes').findOne({ item_type: String(typeId) });
-  assert.equal(override.active, false, 'orphaned item-type override is deactivated');
 });
 
 test('BC-008: a type referenced by items through the intake naming convention is refused with the count', async (t) => {

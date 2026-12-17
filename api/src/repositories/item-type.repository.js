@@ -19,7 +19,6 @@ const LIST_PROJECTION = {
   sizes: 1,
   hsn: 1,
   gst_rule: 1,
-  sku_scheme: 1,
   subcategory_id: 1,
   subcategory_label: 1,
   categories: 1,
@@ -130,21 +129,6 @@ async function tombstone(db, id, userName) {
   );
 }
 
-async function deactivateSkuOverrides(db, wall, id) {
-  return db.collection('sku_schemes').updateMany(
-    { ...wall, item_type: String(id), active: { $ne: false } },
-    { $set: { active: false, updated_date: new Date(), deactivated_by: 'item-type-delete' } }
-  );
-}
-
-async function listSkuSchemes(db, wall) {
-  return db
-    .collection('sku_schemes')
-    .find(wall, { projection: { item_type: 1, subcategory_id: 1, template: 1, active: 1 } })
-    .limit(1000)
-    .toArray();
-}
-
 module.exports = {
   ACTIVE,
   LIST_PROJECTION,
@@ -156,6 +140,4 @@ module.exports = {
   usageQueryForType,
   usageCounts,
   tombstone,
-  deactivateSkuOverrides,
-  listSkuSchemes,
 };

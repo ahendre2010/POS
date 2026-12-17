@@ -138,7 +138,7 @@ test('apparel and footwear types carry brand attributes and their vertical sugge
 });
 
 test('a type code names exactly one type across the whole catalog', () => {
-  /* Codes become SKU prefixes once the sku-schemes port lands, so two
+  /* Codes become SKU prefixes if a SKU-scheme engine is introduced later, so two
      unrelated types sharing one code (Fish vs Formal Shirt both claiming
      FSH) is a data defect even before any engine consumes it. The same
      type name repeating across subcategories with the same code is the
@@ -477,11 +477,9 @@ test('every seeded garment and footwear type exposes brand to purchase intake th
   const selection = garment.subcategories.map((s) => s.id).concat(['footwear-store']);
   const seeded = await catalog.applyCatalog(db, selection, context);
   assert.equal(seeded.status, true);
-  /* Catalog-only slice seam: the full sku-schemes engine (which would let
-     the wizard or settings write an explicit business default) arrives with
-     the later sku-schemes port. Until then the item-types endpoint presents
-     the catalog default template virtually - and that default carries
-     {brand}, which is what this test proves reaches intake. */
+  /* The item-types endpoint presents the catalog default template virtually;
+     that default carries {brand}, which is what this test proves reaches
+     intake without any future scheme-engine machinery. */
   assert.ok(String(catalog.catalog().defaultSkuScheme).includes('{brand}'),
     'the catalog default scheme carries brand');
   const res = {

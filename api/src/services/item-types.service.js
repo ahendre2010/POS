@@ -6,20 +6,6 @@
 const repository = require('../repositories/item-type.repository');
 const businessCatalog = require('./business-catalog');
 
-/*
- * SKU-scheme resolution seam. The full scheme engine (explicit overrides,
- * effective template resolution, sequence lanes) arrives with the later
- * sku-schemes port. Until it lands, every type presents the catalog default
- * template virtually as the business default - read-only, exactly like the
- * full endpoint's fallback path.
- */
-let skuSchemesService = null;
-try {
-  skuSchemesService = require('./sku-schemes');
-} catch (error) {
-  skuSchemesService = null;
-}
-
 function fieldsInScheme(template) {
   const fields = [];
   for (const match of String(template || '').matchAll(/\{([a-z]+)(?::\d+)?\}/g)) {
@@ -28,23 +14,11 @@ function fieldsInScheme(template) {
   return fields;
 }
 
-async function effectiveTemplates(db, wall, rows) {
-  if (skuSchemesService) {
-    const schemes = await repository.listSkuSchemes(db, wall);
-    /* A read endpoint must not lazily write configuration. Before the wizard
-       or migration has materialized the default row, present the catalog
-       fallback virtually; the first actual generation still owns creating the
-       persistent scheme under its write lock. */
-    if (!schemes.some((scheme) => !scheme.item_type && !scheme.subcategory_id)) {
-      schemes.push({
-        item_type: null,
-        subcategory_id: null,
-        template: skuSchemesService.defaultTemplate(),
-        active: true,
-      });
-    }
-    return skuSchemesService.effectiveTemplates(rows, schemes);
-  }
+function effectiveTemplates(rows) {
+  /* The business catalog has exactly one read-only presentation in this
+     slice: the catalog default template. No scheme engine exists here, so the
+     endpoint deliberately does not probe or lazily activate future override
+     machinery. */
   const fallback = businessCatalog.catalog().defaultSkuScheme || '';
   return new Map(
     rows.map((row) => [
@@ -57,7 +31,7 @@ async function effectiveTemplates(db, wall, rows) {
 async function list(db, wall) {
   const rows = await repository.listActive(db, wall);
   const usageCounts = await repository.usageCounts(db, wall, rows);
-  const effective = await effectiveTemplates(db, wall, rows);
+  const effective = effectiveTemplates(rows);
   return rows.map((row) => {
     const scheme = effective.get(String(row._id));
     const template = scheme ? scheme.template : '';
@@ -85,9 +59,9 @@ async function list(db, wall) {
  * re-checked inside the shared write lock - the same ordering item writes
  * observe - so a type cannot vanish under a row being committed at the same
  * moment. Deletion is the established tombstone (`del_status: 1`) so sync
- * propagates it cleanly. A type-specific SKU override is deactivated rather
- * than deleted: the lane high-water mark it minted SKUs from must never
- * rewind, and a re-added type can reactivate cleanly.
+ * propagates it cleanly. No SKU-scheme override cleanup is attempted here:
+ * that engine does not exist in this branch, and speculative writes to its
+ * future collection would be dead machinery rather than correctness.
  */
 async function remove(db, wall, context, id) {
   const itemBarcodes = require('../utils/item-barcodes');
@@ -108,11 +82,9 @@ async function remove(db, wall, context, id) {
         };
       }
       await repository.tombstone(db, id, context.userName);
-      const override = await repository.deactivateSkuOverrides(db, wall, id);
       return {
         status: 200,
         removed: { _id: String(type._id), name: type.name || '', usage_count: 0 },
-        overrides_deactivated: (override && override.modifiedCount) || 0,
       };
     }
   );

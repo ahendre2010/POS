@@ -32,11 +32,10 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `categories` (`existing branch lane`): exact-name additive seed rows.
   - `variants` (`existing branch lane`): shared Colour/Size masters and values.
   - `item_types` (`branch`): type records with variant fields, HSN and GST rule metadata.
-  - `sku_schemes` (`branch`): classified with this slice because the item-type delete path deactivates type-specific overrides; the scheme engine that owns the collection arrives with the later sku-schemes port.
 - **Settings introduced:** Inventory Settings -> Business catalog seeding tree and branch item-type list. No independent feature switch; applying a selected subcategory is the operator action.
 - **Permissions and routes:** authenticated `GET /api/setup/catalog` and `GET /api/setup/item-types`; `POST /api/setup/seed-catalog` and `DELETE /api/setup/item-types/:id` require branch write.
 - **External dependencies:** static committed JSON and MongoDB. The taxonomy itself has no live external dependency.
-- **Upstream files touched:** `api/src/routes/index.js` (router mount), `api/src/sync/collections.json` (two lane decisions), inventory settings markup/script, `frontend/pages_css_js_map.json` (stylesheet registration), wording catalog and language packs.
+- **Upstream files touched:** `api/src/routes/index.js` (router mount), `api/src/sync/collections.json` (the `item_types` lane decision), inventory settings markup/script, `frontend/pages_css_js_map.json` (stylesheet registration), wording catalog and language packs.
 - **Test coverage pointers:** `api/tests/business-catalog.integration.cjs`, `tests/catalog-seeding-settings.test.js`, `tests/setup-item-types-attributes.test.js`, `tests/item-type-delete.test.js`.
 - **Known limitations / maintenance notes:**
   - Seeding is additive and case-insensitive by name; renamed operator records are deliberately respected.
@@ -44,4 +43,4 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Name-based idempotency is local to one database view. Two independently offline installations can seed the same catalog rows and synchronize duplicates; the authority/convergence model must be fixed before treating offline reseeding as complete.
   - Shared type names across subcategories rely on exact-name reuse; each type code names exactly one type catalog-wide (locked by the integration test), so keep that invariant when editing the taxonomy.
   - The JSON taxonomy is large reference data. Keep it data-only and review upstream translation/search implications whenever it changes.
-  - Until the sku-schemes port lands, `GET /api/setup/item-types` presents the catalog default template virtually for every type; the resolution seam is documented in the spec's open questions.
+  - `GET /api/setup/item-types` presents only the catalog default template virtually. No dead backend seam for a future scheme engine is kept in this slice.

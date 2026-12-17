@@ -17,9 +17,9 @@ A one-line reason is intentionally terse. It answers "why does the fork need to 
 Data-only retail taxonomy, additive catalog seeding and branch item types owned by Inventory Settings. Specification: [specs/business-catalog.md](specs/business-catalog.md) (`BC-###`).
 
 - `api/src/routes/index.js` — Mount the isolated `setup.routes.js` router at `/setup` for the catalog menu, seeding and item-type endpoints.
-- `api/src/sync/collections.json` — Classify `item_types` and `sku_schemes` as `branch` lanes (the scheme collection is classified now because item-type deletion deactivates overrides; its owning engine arrives with the sku-schemes port).
+- `api/src/sync/collections.json` — Classify `item_types` as a `branch` lane. No `sku_schemes` lane is claimed by this slice because that engine does not exist here.
 - `frontend/modules/settings_write.html` — Add the Business catalog tab (seed tree, seeding action, branch item-type list with usage counts) to Inventory Settings; never a Features-card control.
-- `frontend/static/script/js/modules/js/item-settings-report.js` — Render the catalog tree, post additive seed selections, invalidate the intake type cache after seeding/deletion, and drive the usage-guarded item-type delete UI.
+- `frontend/static/script/js/modules/js/item-settings-report.js` — Render the catalog tree, post additive seed selections, drive the usage-guarded item-type delete UI.
 - `frontend/pages_css_js_map.json` — Register `catalog-tree.css` in the built asset bundle.
 - `languages/_english.json` and the shipped language packs — Add the catalog seeding, tree-badge and item-type-delete wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
