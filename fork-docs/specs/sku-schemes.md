@@ -44,9 +44,9 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
 | `SKU-004` | Deterministic scheme identity and checkpoint-visible configuration writes                    | `implemented` | `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-scheme-migration.integration.cjs`; live Gateway/sync-agent delivery not verified |
 | `SKU-005` | Blank-only generation that never overwrites typed identifiers and never guesses item type    | `verified`    | `api/tests/sku-schemes.integration.cjs`, `api/tests/fixtures/item-barcode-validation.cjs`                                                 |
 | `SKU-006` | Fixed routes mounted before legacy `/items/:id` with endpoint-specific authentication        | `verified`    | `api/tests/sku-schemes-route.cjs`                                                                                                         |
-| `SKU-007` | Inventory Settings SKU scheme and identifier management with correct permissions             | `verified`    | `tests/catalog-seeding-settings.test.js`, `tests/universal-search.test.js`                                                                |
+| `SKU-007` | Inventory Settings SKU scheme and identifier management with correct permissions             | `open`        | TBD (open)                                                                                                                              |
 | `SKU-008` | One forward migration creating correct defaults, indexes, timestamps, and local lanes        | `verified`    | `api/tests/sku-scheme-migration.integration.cjs`                                                                                          |
-| `SKU-009` | Operator-invoked identifier repair for existing legacy items                                 | `verified`    | `api/tests/identifier-repair.integration.cjs`, `tests/catalog-seeding-settings.test.js`                                                   |
+| `SKU-009` | Operator-reviewed numeric SKU and missing-barcode repair workflow                          | `open`        | TBD (open)                                                                                                                              |
 | `SKU-010` | Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`                         | `verified`    | `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/fixtures/item-barcode-validation.cjs`                                        |
 | `SKU-011` | Blank optional attribute omission verified and made visible to operators                     | `verified`    | `api/tests/sku-schemes.integration.cjs`, `tests/catalog-seeding-settings.test.js`                                                         |
 | `SKU-012` | Soft 16-character length guidance, predictable readable rendering, and sale-time findability | `verified`    | `api/tests/sku-schemes.integration.cjs`, `api/tests/unit/services/sku-template.test.js`, `api/tests/fixtures/item-barcode-validation.cjs` |
@@ -132,8 +132,8 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
 
 ### `SKU-007`: Inventory Settings SKU scheme and identifier management with correct permissions
 
-- **Status:** `verified`
-- **Requirement:** SKU schemes and internal identifier consent live in Inventory Settings, not the Features switch grid. Item-read operators can understand the active policy; only branch-write administrators change scheme or consent configuration.
+- **Status:** `open`
+- **Requirement:** SKU schemes and internal identifier consent live in Inventory Settings, not the Features switch grid. Item-read operators can understand the active policy; only branch-write administrators change scheme or consent configuration. The controls use Posnic's normal settings information density and single page-level action bar rather than feature-specific duplicate actions.
 - **Acceptance criteria:**
   - Inventory Settings contains exact nested destinations for **Item identifiers** and **SKU schemes**.
   - Universal search finds those exact nested destinations by their labels and common operator phrases.
@@ -141,7 +141,10 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
   - The destinations are hidden from a user without item read permission.
   - Scheme editing, override creation/removal, and consent saving are disabled when the API says the user cannot manage them.
   - The default template preview updates as the operator types.
-- **Verification:** `tests/catalog-seeding-settings.test.js`; `tests/universal-search.test.js`.
+  - Identifier consent has no inner Save button. It is saved by the same Core Settings bottom Save action as the other settings on the page, and Reset reloads the stored consent.
+  - An unrelated Core Settings save never writes stale or default identifier consent; consent is included only after the operator changes one of its controls.
+  - Inline explanatory copy is limited to decision-critical consequences; longer template rules sit behind a compact disclosure rather than a documentation-length card.
+- **Verification:** TBD (open).
 
 ### `SKU-008`: One forward migration creating correct defaults, indexes, timestamps, and local lanes
 
@@ -156,20 +159,26 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
   - It never writes `inventory_internal_identifiers` or otherwise opts a branch into generation.
 - **Verification:** `api/tests/sku-scheme-migration.integration.cjs`.
 
-### `SKU-009`: Operator-invoked identifier repair for existing legacy items
+### `SKU-009`: Operator-reviewed numeric SKU and missing-barcode repair workflow
 
-- **Status:** `verified`
-- **Requirement:** Existing items with missing internal barcodes or bare legacy integer SKUs can be repaired only through explicit operator action. Repair never rewrites operator identifiers silently.
+- **Status:** `open`
+- **Requirement:** Existing items with missing internal barcodes, bare legacy integer SKUs, or system-generated typeless numeric SKUs can be repaired only through an explicit row-by-row operator review. Repair never rewrites manufacturer or operator identifiers silently, and the operator can reject or replace the software-generated suggestion before anything is written.
 - **Acceptance criteria:**
   - Barcode repair is limited to caller-supplied item IDs, branch-scoped, and capped per call.
   - Existing barcodes are reported unchanged, not rewritten.
-  - Legacy SKU repair dry-run writes nothing and shows the operator which rows qualify.
+  - Eligible SKU rows are unpadded bare legacy integer fallbacks, plus zero-padded numeric sequence renders only when provenance identifies them as `generated-internal`; padded or otherwise valid operator-typed/manufacturer codes are excluded and covered by regression tests.
+  - Repair dry-run writes nothing and does not increment or reserve a sequence lane.
+  - The review shows every eligible row up to the call cap with current SKU, inferred type where available, missing-barcode state, and the expected generated replacement SKU under the active scheme.
+  - Expected SKUs are non-mutating predictions, visibly labeled as expected rather than guaranteed; confirmation rechecks the live sequence and collision state.
   - Because legacy rows have no structured item type, leading-name type inference may be used only in this reviewed repair flow; the inferred type is shown in the preview.
-  - Confirm is required before any SKU write.
-  - Rows are re-read inside the write lock and writes are conditional, so a concurrent operator edit or synchronized value wins over repair.
-  - Successful repair records `identifier_provenance` as `generated-internal` for each generated field.
+  - A row whose type cannot be inferred is not silently treated as fixed by another typeless numeric render. It is marked typeless, and the operator can supply a replacement SKU or leave its SKU unchanged.
+  - Each row has an explicit SKU relabel choice. The operator can uncheck SKU relabeling while still allowing a missing barcode to be filled.
+  - Each relabeled row shows an editable replacement SKU defaulting to the expected generated value. An edited value is treated as operator input, must be nonblank when relabeling is selected, must be unique among active items in the license/branch and within the repair batch, and records provenance `operator`.
+  - Unedited generated replacements record provenance `generated-internal`; generated barcodes record provenance `generated-internal`.
+  - Confirm is required before any write. Confirmation accepts the row decisions server-side, ignores rows outside the eligible branch-scoped set, re-reads rows inside the write lock, and makes writes conditional so a concurrent operator edit or synchronized value wins over repair.
+  - The confirmation response reports final actual SKU/barcode outcomes per row, including skipped, unchanged, failed, and repaired rows.
   - The repair section is hidden when no eligible rows exist.
-- **Verification:** `api/tests/identifier-repair.integration.cjs`; `tests/catalog-seeding-settings.test.js`.
+- **Verification:** TBD (open).
 
 ### `SKU-010`: Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`
 
@@ -286,7 +295,7 @@ Mounted through `api/src/routes/sku-schemes.routes.js` at `/items` before legacy
 - `POST /api/items/generate-sku` (item write) — accepts `{ item_type, attributes }`, refuses nonblank `sku`, allocates sequence and performs branch uniqueness checking, returns `{ sku, scheme_id, template, sequence, warnings }`; writes no item. This primitive is consumed by the following purchase-intake slice.
 - `GET /api/items/internalIdentifierSettings` (item read) / `PUT /api/items/internalIdentifierSettings` (branch write) — reads/saves explicit branch consent `{ enabled, generate_sku, generate_barcode }`; absent values normalize off.
 - `POST /api/items/generate-barcodes` (item write) — explicit repair of missing barcodes for supplied `item_ids` (max 200). The following purchase-intake/shelf-label slices use this primitive for operator-visible generation.
-- `POST /api/items/repair-legacy-skus` (item write) — dry-run by default; writes only with `confirm: true`.
+- `POST /api/items/repair-legacy-skus` (item write) — dry-run by default; writes only with `confirm: true`. The current implementation predates the reopened SKU-009 review workflow: its dry-run lists rows and inferred type but does not yet expose expected replacement SKUs or per-row SKU/barcode decisions.
 
 ### 5.5 Ordinary item creation and consent
 
@@ -321,7 +330,7 @@ Known limitations:
 - Two independently offline installations can still mint colliding SKUs before convergence. Local lanes remove systematic counter clobbering; they cannot coordinate independent offline catalogs.
 - The write lock is process-local. Atomic Mongo lane updates and unique indexes are the cross-process backstop.
 - Item-type override convergence is bounded by item-type identity convergence; deterministic scheme IDs cannot make independently created random item-type rows become one logical type.
-- Normal Add Item cannot supply a persisted structured item type yet, so its generated `{type}` segment is blank unless a type-aware caller supplied one.
+- Normal Add Item cannot supply a persisted structured item type yet, so its generated `{type}` segment is blank unless a type-aware caller supplied one. Such a system-generated typeless numeric SKU is reviewable under reopened SKU-009 only when provenance proves it was generated internally; the repair flow cannot infer a meaningful type where the item name does not start with one.
 - Live sale UI verification and live sync-device verification are separate operational evidence, not implied by unit/integration tests.
 
 
