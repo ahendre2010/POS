@@ -168,7 +168,9 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
   - Existing barcodes are reported unchanged, not rewritten.
   - Eligible SKU rows are unpadded bare legacy integer fallbacks, plus zero-padded numeric sequence renders only when provenance identifies them as `generated-internal`; padded or otherwise valid operator-typed/manufacturer codes are excluded and covered by regression tests.
   - Repair dry-run writes nothing and does not increment or reserve a sequence lane.
+  - Review opens as a dedicated full-page batch screen at `items/sku-review`, not as a small embedded settings table, so large batches have the full content width, vertical table scrolling, and a persistent action bar.
   - The review shows every eligible row up to the call cap with current SKU, inferred type where available, missing-barcode state, and the expected generated replacement SKU under the active scheme.
+  - The batch screen provides row filtering plus bulk check/uncheck controls for SKU relabeling and barcode filling; filtering never discards the decisions already made on hidden rows.
   - Expected SKUs are non-mutating predictions, visibly labeled as expected rather than guaranteed; confirmation rechecks the live sequence and collision state.
   - Because legacy rows have no structured item type, leading-name type inference may be used only in this reviewed repair flow; the inferred type is shown in the preview.
   - A row whose type cannot be inferred is not silently treated as fixed by another typeless numeric render. It is marked typeless, and the operator can supply a replacement SKU or leave its SKU unchanged.
@@ -177,7 +179,9 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
   - Unedited generated replacements record provenance `generated-internal`; generated barcodes record provenance `generated-internal`.
   - Confirm is required before any write. Confirmation accepts the row decisions server-side, ignores rows outside the eligible branch-scoped set, re-reads rows inside the write lock, and makes writes conditional so a concurrent operator edit or synchronized value wins over repair.
   - The confirmation response reports final actual SKU/barcode outcomes per row, including skipped, unchanged, failed, and repaired rows.
-  - The repair section is hidden when no eligible rows exist.
+  - Universal search registers the exact **Numeric SKU review** destination with item-write permission; choosing it opens the batch screen without submitting anything.
+  - Cancel/Back leaves the batch screen without writes and returns the operator to Item identifiers.
+  - The repair entry in Item identifiers is hidden when no eligible rows exist.
 - **Verification:** TBD (open).
 
 ### `SKU-010`: Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`
@@ -295,7 +299,7 @@ Mounted through `api/src/routes/sku-schemes.routes.js` at `/items` before legacy
 - `POST /api/items/generate-sku` (item write) — accepts `{ item_type, attributes }`, refuses nonblank `sku`, allocates sequence and performs branch uniqueness checking, returns `{ sku, scheme_id, template, sequence, warnings }`; writes no item. This primitive is consumed by the following purchase-intake slice.
 - `GET /api/items/internalIdentifierSettings` (item read) / `PUT /api/items/internalIdentifierSettings` (branch write) — reads/saves explicit branch consent `{ enabled, generate_sku, generate_barcode }`; absent values normalize off.
 - `POST /api/items/generate-barcodes` (item write) — explicit repair of missing barcodes for supplied `item_ids` (max 200). The following purchase-intake/shelf-label slices use this primitive for operator-visible generation.
-- `POST /api/items/repair-legacy-skus` (item write) — dry-run by default; writes only with `confirm: true`. The current implementation predates the reopened SKU-009 review workflow: its dry-run lists rows and inferred type but does not yet expose expected replacement SKUs or per-row SKU/barcode decisions.
+- `POST /api/items/repair-legacy-skus` (item write) — dry-run by default; writes only with `confirm: true`. The current implementation is mid-correction for reopened SKU-009: row decisions exist, but the browser workflow still uses the superseded embedded review table rather than the confirmed dedicated `items/sku-review` batch screen.
 
 ### 5.5 Ordinary item creation and consent
 
