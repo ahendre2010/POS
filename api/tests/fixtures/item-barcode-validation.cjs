@@ -354,6 +354,21 @@ test('common Sales settings save persists fields and unrelated saves preserve th
   expect(branch.sales_search_display_fields).toBe(null);
 });
 
+test('common Core Settings save persists identifier consent and unrelated saves preserve it', async () => {
+  const SettingModel = require('../../src/models/setting.model');
+  const model = new SettingModel();
+  model.setContext({...ctx,user:{_id:new ObjectId(),username:'Test',access:{}}});
+  const consent = { enabled: true, generate_sku: true, generate_barcode: false };
+  const saved = await model.updateCommonSettings({ inventory_internal_identifiers: consent });
+  expect(saved.status).toBe(true);
+  let branch = await db.collection('branches').findOne({_id:ctx.branchId});
+  expect(branch.inventory_internal_identifiers).toEqual(consent);
+  const unrelated = await model.updateCommonSettings({sales_prefix:'TEST'});
+  expect(unrelated.status).toBe(true);
+  branch = await db.collection('branches').findOne({_id:ctx.branchId});
+  expect(branch.inventory_internal_identifiers).toEqual(consent);
+});
+
 test('Core Settings exact numeric toggle survives reload and controls real Sales queries', async () => {
   const SettingModel = require('../../src/models/setting.model');
   const SettingsRepository = require('../../src/repositories/settings.repository');

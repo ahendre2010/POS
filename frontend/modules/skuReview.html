@@ -1,0 +1,71 @@
+<div class="vertical-layout page_loader" id="skureview" style="display: none">
+    <div id="containerbar">
+        <div class="breadcrumbbar crumbbar_padding">
+            <div class="row align-items-center row_filter">
+                <div class="col-auto">
+                    <h4 class="page-title break_title mb-0"><lang class="lang_numeric_sku_review_title">Numeric SKU review</lang></h4>
+                </div>
+                <div class="col-auto text-right ml-auto lf-actions">
+                    <div class="widgetbar">
+                        <button type="button" id="sku_review_back" class="btn btn-primary-rgba">
+                            <i class="feather icon-arrow-left mr-2"></i><lang class="lang_back_title">Back</lang>
+                        </button>
+                        <button type="button" id="sku_review_apply" class="btn btn-danger" data-module="item" data-access="write">
+                            <i class="feather icon-check mr-2"></i><lang class="lang_apply_reviewed_repairs">Apply reviewed repairs</lang>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-12 lf-toolbar-slot">
+                    <div class="row align-items-center">
+                        <div class="col-md-5 col-lg-4 mb-2 mb-md-0">
+                            <input type="search" class="form-control" id="sku_review_filter" autocomplete="off"
+                                placeholder="Filter by item, SKU or type" data-t-placeholder="lang_sku_review_filter_placeholder">
+                        </div>
+                        <div class="col-md-7 col-lg-8">
+                            <span id="sku_review_summary" class="list-metrics" role="status"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="contentbar">
+        <div class="card m-b-30">
+            <div class="card-body pb-0">
+                <p class="small text-muted mb-3"><lang class="lang_numeric_sku_review_help">Only legacy and system-generated typeless numeric SKUs are listed. Typed codes are unchanged.</lang> <lang class="lang_typeless_sku_hint">Type a SKU or leave unchanged.</lang></p>
+                <div id="sku_review_empty" class="text-muted py-4" hidden><lang class="lang_legacy_sku_none">No legacy numeric SKUs found - every item already carries a scheme or operator code.</lang></div>
+                <div id="sku_review_table_wrap" class="table-responsive sku-review-scroll" hidden>
+                    <table class="table table-sm table-striped mb-0" id="sku_review_table">
+                        <thead>
+                            <tr>
+                                <th><lang class="lang_item_title">Item</lang></th>
+                                <th><lang class="lang_current">Current</lang></th>
+                                <th><lang class="lang_type">Type</lang></th>
+                                <th class="text-center"><label class="mb-0"><input type="checkbox" id="sku_review_relabel_all" checked> <lang class="lang_relabel_sku">Relabel SKU</lang></label></th>
+                                <th><lang class="lang_new_sku">New SKU</lang></th>
+                                <th class="text-center"><label class="mb-0"><input type="checkbox" id="sku_review_barcode_all" checked> <lang class="lang_fill_barcode">Fill barcode</lang></label></th>
+                            </tr>
+                        </thead>
+                        <tbody id="sku_review_rows"></tbody>
+                    </table>
+                </div>
+                <div id="sku_review_results" class="py-2" hidden></div>
+                <p class="small text-muted mt-3 mb-0"><lang class="lang_expected_sku_note">Expected SKUs are previews; final values are rechecked when repair is applied.</lang></p>
+            </div>
+            <div class="card-footer sku-review-actions d-flex justify-content-between align-items-center">
+                <button type="button" class="btn btn-outline-secondary" id="sku_review_cancel">
+                    <lang class="lang_cancel_title">Cancel</lang>
+                </button>
+                <button type="button" class="btn btn-danger" id="sku_review_apply_footer" data-module="item" data-access="write">
+                    <i class="feather icon-check mr-2"></i><lang class="lang_apply_reviewed_repairs">Apply reviewed repairs</lang>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.sku-review-scroll{max-height:calc(100vh - 295px);overflow:auto;border:1px solid var(--theme-border-color,#dce3ec);border-radius:4px}
+.sku-review-scroll thead th{position:sticky;top:0;z-index:2;background:var(--theme-table-header-bg,#f8fafc)}
+.sku-review-actions{position:sticky;bottom:0;z-index:3;background:var(--theme-card-bg,#fff)}
+#sku_review_table .legacy-new-sku{min-width:180px}
+</style>

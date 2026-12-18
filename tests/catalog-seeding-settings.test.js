@@ -13,6 +13,7 @@ const { JSDOM } = require('jsdom');
  */
 const ROOT = path.join(__dirname, '..');
 const PAGE = path.join(ROOT, 'frontend/modules/settings_write.html');
+const REVIEW_PAGE = path.join(ROOT, 'frontend/modules/skuReview.html');
 const MODULE = path.join(ROOT, 'frontend/static/script/js/modules/js/item-settings-report.js');
 
 const MENU = {
@@ -54,7 +55,7 @@ const MENU = {
 
 function boot() {
   const dom = new JSDOM('<!doctype html><html><body>'
-    + fs.readFileSync(PAGE, 'utf8') + '</body></html>', { runScripts: 'outside-only' });
+    + fs.readFileSync(PAGE, 'utf8') + fs.readFileSync(REVIEW_PAGE, 'utf8') + '</body></html>', { runScripts: 'outside-only' });
   const $ = require('jquery')(dom.window);
   dom.window.$ = $;
   dom.window.jQuery = $;
@@ -66,8 +67,11 @@ function boot() {
     types: [], itemTypeLoads: 0,
     schemeCanManage: true,
     identifier: { enabled: true, generate_barcode: true, generate_sku: false },
-    repair: { eligible: 1, preview: [{ name: 'Bra White 32-C', sku: '3', inferred_type: 'Bra' }] },
-    repairResults: [{ status: 'relabeled' }],
+    repair: { eligible: 2, preview: [
+      { item_id: 'legacy1', name: 'Bra White 32-C', sku: '3', inferred_type: 'Bra', typeless: false, system_generated: false, has_barcode: false, expected_sku: 'BRA-NAVY-004' },
+      { item_id: 'generated1', name: 'Production Verify Blank Codes', sku: '001', inferred_type: '', typeless: true, system_generated: true, has_barcode: false, expected_sku: '', preview_error: 'No item type could be inferred. Enter a replacement SKU or leave this SKU unchanged.' },
+    ] },
+    repairResults: [{ item_id: 'legacy1', name: 'Bra White 32-C', status: 'relabeled', previous_sku: '3', sku: 'BRA-NAVY-004', barcode: '20123456', barcode_status: 'generated' }],
   };
   const PosnicPro = {
     local: { get: () => null },
@@ -127,6 +131,7 @@ function boot() {
     delete: (params, ok) => ok({ type: 'success', data: {} }),
   };
   dom.window.PosnicPro = PosnicPro;
+  dom.window.hasher = { hash: '', setHash(value) { this.hash = value; } };
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
   return { dom, $, PosnicPro, posts, puts, alerts, state };
@@ -360,32 +365,88 @@ test('SKU scheme controls are disabled for a read-only item operator', async () 
   } finally { dom.window.close(); }
 });
 
-test('item identifier settings save explicit consent and legacy repair stays a two-step operator choice', async () => {
-  const { dom, $, posts, puts } = boot();
+
+test('the dedicated review route is registered before generic item detail routing and shipped in the dashboard module list', () => {
+  const routes = fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/routes.js'), 'utf8');
+  assert.ok(routes.indexOf("addRoute('items/sku-review'") >= 0, 'explicit route exists');
+  assert.ok(routes.indexOf("addRoute('items/sku-review'") < routes.indexOf("addRoute('{module}/{id}'"), 'it wins before items/{id} detail routing');
+  const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/pages_html_map.json'), 'utf8'));
+  assert.ok(map.files.includes('modules/skuReview.html'), 'the page is included in the dashboard build');
+});
+
+test('item identifier settings use the core save path and legacy repair opens the dedicated review screen', async () => {
+  const { dom, $, posts } = boot();
   try {
     $('a[href="#inv-sub-identifiers"]').trigger('shown.bs.tab');
     await wait(10);
     assert.equal($('#internal_identifiers_enabled').prop('checked'), true);
     assert.equal($('#internal_generate_barcode').prop('checked'), true);
     assert.equal($('#internal_generate_sku').prop('checked'), false);
-    assert.equal($('#legacy_sku_section').prop('hidden'), false, 'eligible legacy rows reveal the repair section');
+    assert.equal($('#legacy_sku_section').prop('hidden'), false, 'eligible legacy rows reveal the repair entry');
 
-    $('#internal_generate_sku').prop('checked', true);
-    $('#internal_identifiers_save').trigger('click');
-    await wait(10);
-    const saved = puts.find((row) => row.url === 'items/internalIdentifierSettings');
-    assert.deepEqual(saved.body, { enabled: true, generate_barcode: true, generate_sku: true });
+    assert.equal($('#internal_identifiers_save').length, 0, 'identifier settings use the normal Core Settings save button, not a second inner Save');
+    assert.equal($('#legacy_sku_review_result').length, 0, 'settings carries no embedded batch-review table');
+    const settingsJs = fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/modules/js/settings.js'), 'utf8');
+    assert.match(settingsJs, /inventory_internal_identifiers:\s*\{[\s\S]*internal_generate_barcode[\s\S]*internal_generate_sku/, 'the normal save payload carries identifier consent');
+    assert.match(settingsJs, /itemIdentifierSettings\.reload\(\)/, 'the normal reset button reloads identifier consent');
 
     $('#legacy_sku_review').trigger('click');
+    assert.equal(dom.window.hasher.hash, 'items/sku-review', 'the settings entry navigates to the dedicated screen');
+    dom.window.PosnicPro.skureview.showDataTablePage();
     await wait(10);
-    assert.match($('#legacy_sku_review_result').text(), /1 item\(s\) carry/);
-    assert.match($('#legacy_sku_review_result').text(), /Bra White 32-C/);
-    assert.match($('#legacy_sku_review_result').text(), /Inferred type: Bra/);
+
+    assert.equal($('#sku_review_rows tr').length, 2);
+    assert.match($('#sku_review_summary').text(), /2 of 2 shown/);
+    const legacyRow = $('#sku_review_rows tr[data-item-id="legacy1"]');
+    assert.match(legacyRow.text(), /Bra White 32-C/);
+    assert.equal(legacyRow.find('.legacy-new-sku').val(), 'BRA-NAVY-004', 'the operator sees the expected replacement before confirming');
+    assert.equal(legacyRow.find('.legacy-relabel-sku').prop('checked'), true);
+    assert.equal(legacyRow.find('.legacy-fill-barcode').prop('checked'), true);
+
+    const typelessRow = $('#sku_review_rows tr[data-item-id="generated1"]');
+    assert.match(typelessRow.text(), /Typeless/);
+    assert.match(typelessRow.text(), /Software generated/);
+    assert.equal(typelessRow.find('.legacy-relabel-sku').prop('checked'), false, 'a typeless numeric is unchanged unless the operator chooses otherwise');
+    assert.equal(typelessRow.find('.legacy-new-sku').prop('disabled'), true);
+    assert.equal(typelessRow.find('.legacy-new-sku').val(), '', 'no replacement is invented for it');
+    assert.equal(typelessRow.find('small').filter(function () { return /Type a SKU|No item type/.test($(this).text()); }).length, 0,
+      'typeless guidance is not repeated on every row');
+    assert.equal($('#skureview .card-body > p').filter(function () { return /Type a SKU or leave unchanged/.test($(this).text()); }).length, 1,
+      'one batch-level hint explains the choice');
+    typelessRow.find('.legacy-relabel-sku').prop('checked', true).trigger('change');
+    assert.equal(typelessRow.find('.legacy-new-sku').prop('disabled'), false, 'the operator can choose to supply a proper SKU');
+    typelessRow.find('.legacy-new-sku').val('MANUAL-BRA-001').trigger('input');
+
+    /* Filtering is only a review aid. Hiding rows must not silently drop the
+       decisions already made on them from the confirmation payload. */
+    $('#sku_review_filter').val('no such item').trigger('input');
+    assert.match($('#sku_review_summary').text(), /0 of 2 shown/);
     assert.equal(posts.filter((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm !== true).length >= 2, true,
       'visibility and review are dry runs only');
-    $('#legacy_sku_confirm').trigger('click');
+    $('#sku_review_apply_footer').trigger('click');
     await wait(10);
-    assert.ok(posts.some((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm === true), 'only the second click confirms writes');
-    assert.match($('#legacy_sku_review_result').text(), /1 item\(s\) relabeled/);
+    const confirm = posts.find((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm === true);
+    assert.ok(confirm, 'only the apply action confirms writes');
+    assert.deepEqual(confirm.body.decisions, [
+      { item_id: 'legacy1', relabel_sku: true, fill_barcode: true, sku_mode: 'generated', sku: 'BRA-NAVY-004' },
+      { item_id: 'generated1', relabel_sku: true, fill_barcode: true, sku_mode: 'manual', sku: 'MANUAL-BRA-001' },
+    ]);
+    assert.match($('#sku_review_results').text(), /Relabeled/);
+    assert.equal($('#sku_review_table_wrap').prop('hidden'), true, 'final outcomes replace the decision table');
+  } finally { dom.window.close(); }
+});
+
+test('bulk review controls update every row while individual rows can still be changed', async () => {
+  const { dom, $ } = boot();
+  try {
+    dom.window.PosnicPro.skureview.showDataTablePage();
+    await wait(10);
+    $('#sku_review_relabel_all').prop('checked', false).trigger('change');
+    assert.equal($('#sku_review_rows .legacy-relabel-sku:checked').length, 0);
+    $('#sku_review_barcode_all').prop('checked', false).trigger('change');
+    assert.equal($('#sku_review_rows .legacy-fill-barcode:checked').length, 0);
+    $('#sku_review_rows tr[data-item-id="legacy1"] .legacy-relabel-sku').prop('checked', true).trigger('change');
+    assert.equal($('#sku_review_rows .legacy-relabel-sku:checked').length, 1, 'a row can opt back in after bulk unchecking');
+    assert.equal($('#sku_review_relabel_all').prop('checked'), false, 'the bulk control reflects mixed decisions');
   } finally { dom.window.close(); }
 });

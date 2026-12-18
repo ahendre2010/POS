@@ -22,16 +22,22 @@
         $('#internal_identifiers_enabled').prop('checked', setting.enabled).prop('disabled', !canWrite);
         $('#internal_generate_barcode').prop('checked', setting.generate_barcode).prop('disabled', !canWrite || !setting.enabled);
         $('#internal_generate_sku').prop('checked', setting.generate_sku).prop('disabled', !canWrite || !setting.enabled);
-        $('#internal_identifiers_save').prop('disabled', !canWrite);
         $('#internal_identifier_status').text(canWrite ? '' : PosnicPro.i18n.t('lang_item_settings_admin', 'An administrator can change item settings.'));
     }
+    var identifierConsentDirty = false;
     function loadIdentifierSetting() {
         $('#internal_identifier_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
         PosnicPro.get({ url: 'items/internalIdentifierSettings' }, function (response) {
             if (response.type !== 'success' || !response.data) { $('#internal_identifier_status').text(''); identifiersFailed(); return; }
             renderIdentifierSetting(response.data.values, response.data.canManage);
+            identifierConsentDirty = false;
         }, function () { $('#internal_identifier_status').text(''); identifiersFailed(); });
     }
+    PosnicPro.itemIdentifierSettings = {
+        reload: loadIdentifierSetting,
+        dirty: function () { return identifierConsentDirty; },
+        markSaved: function () { identifierConsentDirty = false; }
+    };
     PosnicPro.itemsettings = {
         showDataTablePage: function () {
             PosnicPro.local.set('posnic_core_tab', '#core-tab-inventory');
@@ -563,74 +569,227 @@
             $('#legacy_sku_section').prop('hidden', !response.data.eligible);
         }, function () { /* silent - no repair noise on a healthy shop */ });
     }
+    $(document).on('change', '#internal_identifiers_enabled,#internal_generate_barcode,#internal_generate_sku', function () {
+        identifierConsentDirty = true;
+    });
     $(document).on('change', '#internal_identifiers_enabled', function () {
-        var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_save').prop('disabled');
+        var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_enabled').prop('disabled');
         $('#internal_generate_barcode,#internal_generate_sku').prop('disabled', !canWrite || !enabled);
     });
-    /* Legacy numeric-SKU relabeling: a two-step explicit repair. Review is
-       a dry run - the operator sees exactly how many items qualify and which
-       ones - and only the confirm click rewrites anything. */
+    /* Numeric-SKU repair is a reviewed batch workflow. Settings only exposes
+       the exceptional entry point; the row work happens on its own full page
+       because a repair batch can be long enough that a settings-card table
+       would hide exactly the rows the operator is meant to decide. */
     function legacyRepairFailed() {
         PosnicPro.alert('error', PosnicPro.i18n.t('lang_legacy_sku_repair_failed', 'Could not repair the legacy SKUs. Please try again.'));
     }
-    $(document).on('click', '#legacy_sku_review', function () {
-        var button = $(this).prop('disabled', true);
-        var host = $('#legacy_sku_review_result').empty();
-        PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
-            button.prop('disabled', false);
-            if (response.type !== 'success' || !response.data) { legacyRepairFailed(); return; }
-            var data = response.data;
-            if (!data.eligible) {
-                host.append($('<p class="text-muted"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_none', 'No legacy numeric SKUs found - every item already carries a scheme or operator code.')));
-                return;
-            }
-            host.append($('<p></p>').text(PosnicPro.i18n.t('lang_legacy_sku_count', '{count} item(s) carry a legacy numeric SKU.').replace('{count}', data.eligible)));
-            var preview = $('<ul class="small text-muted"></ul>').appendTo(host);
-            (data.preview || []).forEach(function (row) {
-                var inference = row.inferred_type
-                    ? PosnicPro.i18n.t('lang_legacy_sku_inferred_type', 'Inferred type: {type}').replace('{type}', row.inferred_type)
-                    : PosnicPro.i18n.t('lang_legacy_sku_no_inferred_type', 'No item type inferred');
-                preview.append($('<li></li>').text(row.name + ' - ' + PosnicPro.i18n.t('lang_sku_title', 'SKU') + ' ' + row.sku + ' - ' + inference));
-            });
-            var confirmButton = $('<button type="button" class="btn btn-danger" id="legacy_sku_confirm"></button>')
-                .text(PosnicPro.i18n.t('lang_legacy_sku_confirm', 'Relabel them now - this cannot be undone'));
-            host.append(confirmButton);
-        }, function () { button.prop('disabled', false); legacyRepairFailed(); });
-    });
-    $(document).on('click', '#legacy_sku_confirm', function () {
-        var button = $(this).prop('disabled', true);
-        var host = $('#legacy_sku_review_result');
-        PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({ confirm: true }) }, function (response) {
-            button.prop('disabled', false);
-            if (response.type !== 'success' || !response.data) { legacyRepairFailed(); return; }
-            var done = (response.data.results || []).filter(function (r) { return r.status === 'relabeled'; });
-            var failedRows = (response.data.results || []).filter(function (r) { return r.status === 'failed'; });
-            host.empty();
-            host.append($('<p class="text-success"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_done', '{count} item(s) relabeled with scheme SKUs.').replace('{count}', done.length)));
-            if (failedRows.length) {
-                host.append($('<p class="text-danger"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_some_failed', '{count} item(s) could not be relabeled.').replace('{count}', failedRows.length)));
-            }
-            PosnicPro.alert('success', PosnicPro.i18n.t('lang_legacy_sku_done', '{count} item(s) relabeled with scheme SKUs.').replace('{count}', done.length));
-            refreshLegacySectionVisibility();
-        }, function () { button.prop('disabled', false); legacyRepairFailed(); });
-    });
-    $(document).on('click', '#internal_identifiers_save', function () {
-        var button = $(this).prop('disabled', true);
-        var payload = {
-            enabled: $('#internal_identifiers_enabled').prop('checked'),
-            generate_barcode: $('#internal_generate_barcode').prop('checked'),
-            generate_sku: $('#internal_generate_sku').prop('checked')
+    function repairStatusLabel(status) {
+        var labels = {
+            relabeled: PosnicPro.i18n.t('lang_repair_status_relabeled', 'Relabeled'),
+            repaired: PosnicPro.i18n.t('lang_repair_status_repaired', 'Repaired'),
+            skipped: PosnicPro.i18n.t('lang_repair_status_skipped', 'Skipped'),
+            unchanged: PosnicPro.i18n.t('lang_repair_status_unchanged', 'Unchanged'),
+            failed: PosnicPro.i18n.t('lang_repair_status_failed', 'Failed')
         };
-        PosnicPro.put({ url: 'items/internalIdentifierSettings', data: JSON.stringify(payload) }, function (response) {
-            button.prop('disabled', false);
-            if (response.type !== 'success') { PosnicPro.alert(response.type || 'error', response.message || PosnicPro.i18n.t('lang_identifier_save_failed', 'Could not save item identifier settings.')); return; }
-            PosnicPro.alert('success', PosnicPro.i18n.t('lang_identifier_settings_saved', 'Item identifier settings saved.'));
-            renderIdentifierSetting(response.data?.values || payload, response.data?.canManage);
-        }, function () {
-            button.prop('disabled', false);
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_identifier_save_failed', 'Could not save item identifier settings.'));
+        return labels[status] || status || '';
+    }
+    function repairDecisionRows() {
+        return $('#sku_review_rows tr').map(function () {
+            var row = $(this);
+            var relabel = row.find('.legacy-relabel-sku').prop('checked') === true;
+            var fillBarcode = row.find('.legacy-fill-barcode').prop('checked') === true;
+            var replacement = $.trim(row.find('.legacy-new-sku').val() || '');
+            var expected = String(row.attr('data-expected-sku') || '');
+            return {
+                item_id: row.attr('data-item-id'),
+                relabel_sku: relabel,
+                fill_barcode: fillBarcode,
+                sku_mode: replacement && replacement !== expected ? 'manual' : 'generated',
+                sku: replacement
+            };
+        }).get();
+    }
+    function setSkuReviewApplyEnabled(enabled) {
+        $('#sku_review_apply,#sku_review_apply_footer').prop('disabled', !enabled);
+    }
+    function updateSkuReviewBulkState() {
+        var relabel = $('#sku_review_rows .legacy-relabel-sku');
+        var barcode = $('#sku_review_rows .legacy-fill-barcode');
+        $('#sku_review_relabel_all').prop('checked', relabel.length > 0 && relabel.filter(':checked').length === relabel.length);
+        $('#sku_review_barcode_all').prop('checked', barcode.length > 0 && barcode.filter(':checked').length === barcode.length);
+    }
+    function updateSkuReviewSummary() {
+        var rows = $('#sku_review_rows tr');
+        var visible = rows.filter(function () { return $(this).css('display') !== 'none'; }).length;
+        var skuChanges = rows.find('.legacy-relabel-sku:checked').length;
+        var barcodes = rows.find('.legacy-fill-barcode:checked').length;
+        $('#sku_review_summary').text(rows.length ? PosnicPro.i18n.t('lang_sku_review_summary', '{shown} of {total} shown · {sku} SKU changes · {barcodes} barcodes')
+            .replace('{shown}', visible).replace('{total}', rows.length).replace('{sku}', skuChanges).replace('{barcodes}', barcodes) : '');
+    }
+    function applySkuReviewFilter() {
+        var query = $.trim($('#sku_review_filter').val() || '').toLowerCase();
+        $('#sku_review_rows tr').each(function () {
+            var row = $(this);
+            row.toggle(!query || String(row.attr('data-search') || '').indexOf(query) >= 0);
         });
+        updateSkuReviewSummary();
+    }
+    function renderRepairReview(data) {
+        var body = $('#sku_review_rows').empty();
+        $('#sku_review_results').prop('hidden', true).empty();
+        $('#sku_review_table_wrap').prop('hidden', !data.eligible);
+        $('#sku_review_empty').prop('hidden', !!data.eligible);
+        $('#sku_review_filter').prop('disabled', !data.eligible).val('');
+        setSkuReviewApplyEnabled(!!data.eligible);
+        if (!data.eligible) {
+            $('#sku_review_summary').text('');
+            return;
+        }
+        (data.preview || []).forEach(function (row) {
+            var expected = row.expected_sku || '';
+            var hasGeneratedReplacement = !!expected;
+            var searchText = [row.name, row.sku, row.inferred_type || '', row.system_generated ? 'software generated' : ''].join(' ').toLowerCase();
+            var tr = $('<tr></tr>')
+                .attr('data-item-id', row.item_id)
+                .attr('data-expected-sku', expected)
+                .attr('data-search', searchText)
+                .appendTo(body);
+            var nameCell = $('<td></td>').appendTo(tr);
+            nameCell.append($('<div></div>').text(row.name));
+            if (row.system_generated) {
+                nameCell.append($('<small class="d-block text-muted"></small>').text(PosnicPro.i18n.t('lang_system_generated_sku', 'Software generated')));
+            }
+            $('<td><code></code></td>').appendTo(tr).find('code').text(row.sku);
+            var typeCell = $('<td></td>').appendTo(tr);
+            if (row.inferred_type) typeCell.text(row.inferred_type);
+            else typeCell.append($('<span class="badge badge-warning"></span>').text(PosnicPro.i18n.t('lang_typeless', 'Typeless')));
+            /* A typeless row has no trustworthy generated replacement. Start
+               it unchanged rather than offering a second meaningless numeric
+               code; the operator can still tick it and type the correct SKU. */
+            var relabelBox = $('<input type="checkbox" class="legacy-relabel-sku">').prop('checked', hasGeneratedReplacement);
+            $('<td class="text-center"></td>').appendTo(tr).append(relabelBox);
+            var input = $('<input type="text" class="form-control form-control-sm legacy-new-sku" maxlength="120" spellcheck="false">')
+                .val(expected)
+                .prop('disabled', !hasGeneratedReplacement);
+            $('<td></td>').appendTo(tr).append(input);
+            if (row.preview_error && !(row.typeless && !expected)) {
+                input.closest('td').append($('<small class="d-block text-danger"></small>').text(row.preview_error));
+            }
+            var barcodeCell = $('<td class="text-center"></td>').appendTo(tr);
+            if (row.has_barcode) {
+                barcodeCell.append($('<small class="text-muted"></small>').text(PosnicPro.i18n.t('lang_barcode_present', 'Present')));
+            } else {
+                barcodeCell.append($('<input type="checkbox" class="legacy-fill-barcode">').prop('checked', true));
+            }
+            relabelBox.on('change', function () {
+                input.prop('disabled', !relabelBox.prop('checked'));
+                updateSkuReviewBulkState();
+                updateSkuReviewSummary();
+            });
+            input.on('input', updateSkuReviewSummary);
+        });
+        updateSkuReviewBulkState();
+        applySkuReviewFilter();
+        if (data.truncated) {
+            $('#sku_review_summary').text($('#sku_review_summary').text() + ' ' + PosnicPro.i18n.t('lang_sku_review_truncated', 'Only the first 200 eligible items are in this batch.'));
+        }
+    }
+    function renderRepairResults(host, rows) {
+        host.empty();
+        var repaired = rows.filter(function (r) { return r.status === 'relabeled' || r.status === 'repaired'; });
+        var failedRows = rows.filter(function (r) { return r.status === 'failed'; });
+        host.append($('<p class="text-success"></p>').text(PosnicPro.i18n.t('lang_numeric_sku_repaired_count', '{count} item(s) repaired.').replace('{count}', repaired.length)));
+        if (failedRows.length) {
+            host.append($('<p class="text-danger"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_some_failed', '{count} item(s) could not be relabeled.').replace('{count}', failedRows.length)));
+        }
+        var wrap = $('<div class="table-responsive" style="max-height:calc(100vh - 310px);overflow-y:auto;"></div>').appendTo(host);
+        var table = $('<table class="table table-sm table-striped mb-0"></table>').appendTo(wrap);
+        table.append($('<thead><tr><th></th><th></th><th></th><th></th><th></th></tr></thead>'));
+        var headers = table.find('th');
+        headers.eq(0).text(PosnicPro.i18n.t('lang_item_title', 'Item'));
+        headers.eq(1).text(PosnicPro.i18n.t('lang_current', 'Current'));
+        headers.eq(2).text(PosnicPro.i18n.t('lang_new_sku', 'New SKU'));
+        headers.eq(3).text(PosnicPro.i18n.t('lang_fill_barcode', 'Fill barcode'));
+        headers.eq(4).text(PosnicPro.i18n.t('lang_status_title', 'Status'));
+        var body = $('<tbody></tbody>').appendTo(table);
+        rows.forEach(function (row) {
+            var tr = $('<tr></tr>').appendTo(body);
+            $('<td></td>').appendTo(tr).text(row.name || row.item_id);
+            $('<td><code></code></td>').appendTo(tr).find('code').text(row.previous_sku || '');
+            $('<td><code></code></td>').appendTo(tr).find('code').text(row.sku || '-');
+            $('<td></td>').appendTo(tr).text(row.barcode || (row.barcode_status === 'unchanged' ? PosnicPro.i18n.t('lang_barcode_present', 'Present') : '-'));
+            var statusCell = $('<td></td>').appendTo(tr).text(repairStatusLabel(row.status));
+            if (row.message) statusCell.append($('<small class="d-block text-danger"></small>').text(row.message));
+        });
+    }
+    function openIdentifierSettings() {
+        hasher.setHash('settings/general');
+        var attempts = 0;
+        var timer = setInterval(function () {
+            if (++attempts > 50) { clearInterval(timer); return; }
+            var core = document.querySelector('a[href="#core-tab-inventory"]');
+            var nested = document.querySelector('a[href="#inv-sub-identifiers"]');
+            if (!core || !nested) return;
+            if (!core.classList.contains('active')) { core.click(); return; }
+            if (!nested.classList.contains('active')) { nested.click(); return; }
+            clearInterval(timer);
+        }, 120);
+    }
+    function submitSkuReview() {
+        setSkuReviewApplyEnabled(false);
+        var decisions = repairDecisionRows();
+        PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({ confirm: true, decisions: decisions }) }, function (response) {
+            if (response.type !== 'success' || !response.data) { setSkuReviewApplyEnabled(true); legacyRepairFailed(); return; }
+            $('#sku_review_table_wrap').prop('hidden', true);
+            $('#sku_review_empty').prop('hidden', true);
+            $('#sku_review_filter').prop('disabled', true);
+            $('#sku_review_summary').text('');
+            setSkuReviewApplyEnabled(false);
+            renderRepairResults($('#sku_review_results').prop('hidden', false), response.data.results || []);
+            refreshLegacySectionVisibility();
+        }, function () { setSkuReviewApplyEnabled(true); legacyRepairFailed(); });
+    }
+    PosnicPro.skureview = {
+        showDataTablePage: function () {
+            PosnicPro.HideSideBarModal();
+            $('.page_loader,#osk-container').hide();
+            $('.nav-link-active,.tab-pane-active,.dropdown-item,.vertical-menu li a').removeClass('active');
+            $('#v-pills-inventory-tab,#view_items_page').addClass('active');
+            $('#v-pills-inventory').addClass('show active');
+            $('.page-title-box,#skureview').show();
+            $('.dashboard_img_menu').hide();
+            this.load();
+        },
+        load: function () {
+            setSkuReviewApplyEnabled(false);
+            $('#sku_review_summary').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
+            $('#sku_review_results').prop('hidden', true).empty();
+            PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
+                if (response.type !== 'success' || !response.data) { $('#sku_review_summary').text(''); legacyRepairFailed(); return; }
+                renderRepairReview(response.data);
+            }, function () { $('#sku_review_summary').text(''); legacyRepairFailed(); });
+        }
+    };
+    $(document).on('click', '#legacy_sku_review', function () {
+        hasher.setHash('items/sku-review');
     });
+    $(document).on('input', '#sku_review_filter', applySkuReviewFilter);
+    $(document).on('change', '#sku_review_relabel_all', function () {
+        $('#sku_review_rows .legacy-relabel-sku').prop('checked', $(this).prop('checked')).trigger('change');
+    });
+    $(document).on('change', '#sku_review_barcode_all', function () {
+        $('#sku_review_rows .legacy-fill-barcode').prop('checked', $(this).prop('checked'));
+        updateSkuReviewSummary();
+    });
+    $(document).on('change', '#sku_review_rows .legacy-fill-barcode', function () {
+        updateSkuReviewBulkState();
+        updateSkuReviewSummary();
+    });
+    $(document).on('click', '#sku_review_apply,#sku_review_apply_footer', function () {
+        submitSkuReview();
+    });
+    $(document).on('click', '#sku_review_back,#sku_review_cancel', openIdentifierSettings);
+
 })();
 $(document).on('click', '#inventory_approval_save', function () {
     var button = $(this).prop('disabled', true);

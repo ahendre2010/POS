@@ -73,6 +73,7 @@
         "modules/kothistory.html",
         "modules/sales_write.html",
         "modules/settings_write.html",
+        "modules/skuReview.html",
         "modules/stockactivity.html",
         "modules/supplierReport.html",
         "modules/suppliers.html",

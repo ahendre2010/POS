@@ -15,6 +15,7 @@ const path = require('node:path');
 
 const itemsPath = path.join(__dirname, '../src/routes/items.routes.js');
 const indexPath = path.join(__dirname, '../src/routes/index.js');
+const skuRoutesPath = path.join(__dirname, '../src/routes/sku-schemes.routes.js');
 
 test('the isolated SKU router exposes exactly the preserved item-prefixed endpoints', () => {
   const router = require('../src/routes/sku-schemes.routes');
@@ -32,6 +33,11 @@ test('the isolated SKU router exposes exactly the preserved item-prefixed endpoi
     'post /generate-barcodes',
     'post /repair-legacy-skus',
   ]);
+});
+
+test('legacy repair passes operator row decisions through the fixed route', () => {
+  const source = fs.readFileSync(skuRoutesPath, 'utf8');
+  expect(source).toContain('decisions: body.decisions');
 });
 
 test('the hot legacy item router no longer owns SKU scheme routes', () => {

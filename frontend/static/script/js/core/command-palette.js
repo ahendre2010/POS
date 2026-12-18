@@ -122,6 +122,16 @@
       run: openInventorySettingsTab('#inv-sub-identifiers'),
     },
     {
+      /* Repair writes item identifiers, so the direct batch screen is item-write
+         even though the settings entry that advertises it is item-read. Choosing
+         the action only opens review; nothing is submitted. */
+      name: 'Numeric SKU review', nameKey: 'lang_numeric_sku_review_title', group: 'Inventory',
+      keywords: 'repair legacy numeric SKU review relabel SKU batch item identifiers typeless generated code',
+      phrases: ['Numeric SKU review', 'repair numeric SKUs', 'legacy numeric SKUs', 'relabel SKUs'],
+      visible: function () { return aclCan('item', 'write'); },
+      run: function () { hasher.setHash('items/sku-review'); },
+    },
+    {
       name: 'Add customer to current sale', keywords: 'new customer client birthday F3',
       visible: function () { return location.hash === '#/sales/new' && aclCan('sales', 'write') && aclCan('customer', 'write'); },
       run: function () { hasher.setHash('sales/customers/new'); },

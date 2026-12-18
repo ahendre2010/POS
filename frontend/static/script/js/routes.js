@@ -128,6 +128,9 @@ $(document).ready(function () {
     crossroads.addRoute('extensions/installation', function () {
         withModule('extensions', function () { PosnicPro.extensions.showDataTablePage('installation'); });
     });
+    crossroads.addRoute('items/sku-review', function () {
+        withModule('skureview', function () { PosnicPro.skureview.showDataTablePage(); });
+    });
     crossroads.addRoute('{module}/{id}', function (module, id) {
         RECORD_ID = id;
         withModule(module, function () { PosnicPro[module].showDetails(id); });

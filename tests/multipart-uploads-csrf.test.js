@@ -35,6 +35,7 @@ async function fixture(t) {
     app.use(csrf.protect);
     app.get('/setting/getSettings', (_req, res) => res.json({ status: true }));
     app.post('/users/verify', express.json(), (req, res) => res.json({ received: req.body }));
+    app.post('/items/repair-legacy-skus', express.json(), (req, res) => res.json({ received: req.body }));
     app.post('/setting/updateBranchLogo', multer().single('file'), (req, res) => {
         uploads++;
         res.json({ status: true, file: req.file && req.file.buffer.toString('hex'),
@@ -101,6 +102,19 @@ test('sign-in uses the reflected token when the form is submitted before a crede
     });
     assert.equal(result.received.username, 'fixture');
     assert.deepEqual(f.seen.map(r => r.path), ['/users/verify', '/users/verify']);
+    assert.equal(f.p.csrfToken, f.expected);
+    assert.deepEqual(f.alerts, []);
+});
+
+
+test('an ordinary first write retries once after learning its reflected token', async (t) => {
+    const f = await fixture(t);
+    const result = await new Promise((resolve, reject) => {
+        f.p.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, resolve, reject);
+    });
+    assert.deepEqual(result.received, {});
+    assert.deepEqual(f.seen.map(r => r.path).filter((path) => path === '/items/repair-legacy-skus'),
+        ['/items/repair-legacy-skus', '/items/repair-legacy-skus']);
     assert.equal(f.p.csrfToken, f.expected);
     assert.deepEqual(f.alerts, []);
 });

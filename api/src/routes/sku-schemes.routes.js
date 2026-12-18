@@ -79,7 +79,7 @@ router.post(
   '/repair-legacy-skus',
   protect,
   repairHandler((db, ctx, body) =>
-    identifierRepair.relabelLegacySkus(db, ctx, { confirm: body.confirm === true })
+    identifierRepair.relabelLegacySkus(db, ctx, { confirm: body.confirm === true, decisions: body.decisions })
   )
 );
 

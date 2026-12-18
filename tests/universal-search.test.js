@@ -100,7 +100,7 @@ test('header search resolves action wording, settings and role changes through t
   assert.equal(matches('repair legacy SKU').length, 0, 'hidden fresh-shop repair is not offered');
   w.PosnicPro.palette.close();
   d.getElementById('legacy_sku_section').hidden = false;
-  assert.ok(matches('repair legacy SKU').some((r) => r.textContent.includes('Review legacy numeric SKUs')), 'eligible repair action');
+  assert.ok(matches('repair legacy SKU').some((r) => r.textContent.includes('Review numeric SKUs')), 'eligible repair action');
   w.PosnicPro.palette.close();
   w.PosnicPro.userACL.sales.write = false;
   assert.equal(matches('new sales').length, 0);
@@ -233,6 +233,16 @@ test('SKU schemes and item identifiers open exact nested settings tabs with item
       assert.ok(d.querySelector(tab).classList.contains('active'), label + ' nested tab active');
       w.PosnicPro.palette.close();
     }
+    w.PosnicPro.userACL.item.write = true;
+    const reviewRow = matches('repair numeric SKUs').find((candidate) => candidate.textContent.includes('Numeric SKU review'));
+    assert.ok(reviewRow, 'an item writer finds the dedicated review screen');
+    reviewRow.click();
+    assert.equal(routes.at(-1), 'items/sku-review');
+    w.PosnicPro.palette.close();
+    w.PosnicPro.userACL.item.write = false;
+    assert.ok(!matches('repair numeric SKUs').some((row) => row.textContent.includes('Numeric SKU review')), 'the write workflow is hidden without item write');
+    w.PosnicPro.palette.close();
+
     w.PosnicPro.userACL.item.read = false;
     assert.ok(!matches('SKU schemes').some((row) => row.textContent.includes('SKU schemes')), 'hidden without item read');
     assert.ok(!matches('internal barcode generation').some((row) => row.textContent.includes('Item identifiers')), 'identifiers hidden without item read');
