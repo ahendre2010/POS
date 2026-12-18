@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Sugeneruoti SKU atitinka SKU schemas. Vidiniai brūkšniniai kodai yra atsitiktiniai 8 skaitmenų kodai, prasidedantys 2. Kopijos neprisijungus prieš sinchronizavimą gali pasikartoti vertes.",
   "lang_internal_identifiers_help": "Kurdami elementą užpildykite tik tuščius SKU ir brūkšninio kodo laukus. Esami kodai niekada nepakeičiami.",
   "lang_item_identifiers": "Prekių identifikatoriai",
-  "lang_legacy_sku_count": "Reikia peržiūrėti {count} elementą (-us).",
   "lang_legacy_sku_none": "Jokių skaitmeninių SKU nereikia peržiūrėti.",
   "lang_legacy_sku_repair": "Skaitmeninis SKU remontas",
   "lang_legacy_sku_repair_failed": "Nepavyko pataisyti senų SKU. Bandykite dar kartą.",

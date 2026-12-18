@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Vygenerované SKU se řídí schématy SKU. Interní čárové kódy jsou náhodné 8místné kódy začínající 2. Offline kopie mohou před synchronizací duplikovat hodnoty.",
   "lang_internal_identifiers_help": "Při vytváření položky vyplňte pouze prázdná pole SKU a čárový kód. Stávající kódy se nikdy nenahrazují.",
   "lang_item_identifiers": "Identifikátory položek",
-  "lang_legacy_sku_count": "{count} položek vyžaduje kontrolu SKU.",
   "lang_legacy_sku_none": "Žádné číselné SKU nepotřebují kontrolu.",
   "lang_legacy_sku_repair": "Číselná oprava SKU",
   "lang_legacy_sku_repair_failed": "Nepodařilo se opravit starší SKU. Zkuste to prosím znovu.",

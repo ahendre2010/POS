@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Leanann SKUanna ginte scéimeanna SKU. Is cóid randamacha 8 ndigit iad barrachóid inmheánacha dar tús 2. Féadfaidh cóipeanna as líne luachanna a dhúbailt roimh shioncronú.",
   "lang_internal_identifiers_help": "Ná líon ach réimsí bána SKU agus barrachóid le linn cruthú na míre. Ní chuirtear cóid reatha in ionad na gcód atá ann cheana féin.",
   "lang_item_identifiers": "Aitheantóirí míreanna",
-  "lang_legacy_sku_count": "Teastaíonn athbhreithniú SKU ó {count} mhír(eanna).",
   "lang_legacy_sku_none": "Níl gá le hathbhreithniú ar aon SKUanna uimhriúla.",
   "lang_legacy_sku_repair": "Deisiúchán SKU uimhriúil",
   "lang_legacy_sku_repair_failed": "Níorbh fhéidir na SKUanna oidhreachta a dheisiú. Bain triail eile as.",

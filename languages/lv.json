@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Ģenerētie SKU atbilst SKU shēmām. Iekšējie svītrkodi ir nejauši 8 ciparu kodi, kas sākas 2. Bezsaistes kopijām var dublēt vērtības pirms sinhronizācijas.",
   "lang_internal_identifiers_help": "Vienuma izveides laikā aizpildiet tikai tukšos SKU un svītrkoda laukus. Esošie kodi nekad netiek aizstāti.",
   "lang_item_identifiers": "Preču identifikatori",
-  "lang_legacy_sku_count": "{count} vienumam(-iem) ir nepieciešama SKU pārskatīšana.",
   "lang_legacy_sku_none": "Neviens skaitlisks SKU nav jāpārskata.",
   "lang_legacy_sku_repair": "Skaitliskais SKU remonts",
   "lang_legacy_sku_repair_failed": "Nevarēja salabot mantotos SKU. Lūdzu, mēģiniet vēlreiz.",

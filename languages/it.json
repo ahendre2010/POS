@@ -5638,7 +5638,6 @@
   "lang_internal_identifier_ranges": "Gli SKU generati seguono gli schemi SKU. I codici a barre interni sono codici casuali di 8 cifre che iniziano con 2. Le copie offline possono duplicare i valori prima della sincronizzazione.",
   "lang_internal_identifiers_help": "Compila solo i campi SKU e codici a barre vuoti durante la creazione dell'articolo. I codici esistenti non vengono mai sostituiti.",
   "lang_item_identifiers": "Identificatori degli articoli",
-  "lang_legacy_sku_count": "{count} articoli necessitano di revisione dello SKU.",
   "lang_legacy_sku_none": "Nessuno SKU numerico necessita di revisione.",
   "lang_legacy_sku_repair": "Riparazione SKU numerico",
   "lang_legacy_sku_repair_failed": "Impossibile riparare gli SKU legacy. Per favore riprova.",

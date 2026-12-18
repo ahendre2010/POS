@@ -5638,7 +5638,6 @@
   "lang_internal_identifier_ranges": "SKU zinazozalishwa hufuata mipango ya SKU. Misimbo pau ya ndani ni misimbo isiyo na mpangilio yenye tarakimu 8 kuanzia 2. Nakala za nje ya mtandao zinaweza kurudia thamani kabla ya kusawazisha.",
   "lang_internal_identifiers_help": "Jaza sehemu tupu za SKU na msimbopau pekee wakati wa kuunda kipengee. Misimbo iliyopo haibadilishwi kamwe.",
   "lang_item_identifiers": "Vitambulisho vya vitu",
-  "lang_legacy_sku_count": "Bidhaa {count} zinahitaji ukaguzi wa SKU.",
   "lang_legacy_sku_none": "Hakuna SKU za nambari zinazohitaji kukaguliwa.",
   "lang_legacy_sku_repair": "Urekebishaji wa nambari za SKU",
   "lang_legacy_sku_repair_failed": "Haikuweza kurekebisha SKU zilizopitwa na wakati. Tafadhali jaribu tena.",

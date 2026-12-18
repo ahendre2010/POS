@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Loodud SKU-d järgivad SKU-skeeme. Sisemised vöötkoodid on juhuslikud 8-kohalised koodid, mis algavad 2. Võrguühenduseta koopiad võivad väärtusi enne sünkroonimist dubleerida.",
   "lang_internal_identifiers_help": "Täitke üksuse loomise ajal ainult tühjad SKU ja vöötkoodi väljad. Olemasolevaid koode ei asendata kunagi.",
   "lang_item_identifiers": "Kauba identifikaatorid",
-  "lang_legacy_sku_count": "{count} üksus vajab SKU ülevaatamist.",
   "lang_legacy_sku_none": "Ükski numbriline SKU ei vaja ülevaatamist.",
   "lang_legacy_sku_repair": "Numbriline SKU remont",
   "lang_legacy_sku_repair_failed": "Pärand SKU-sid ei saanud parandada. Palun proovi uuesti.",

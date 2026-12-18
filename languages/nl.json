@@ -5694,7 +5694,6 @@
   "lang_internal_identifier_ranges": "Gegenereerde SKU's volgen SKU-schema's. Interne streepjescodes zijn willekeurige codes van 8 cijfers, beginnend met 2. Offline kopieën kunnen waarden dupliceren voordat ze worden gesynchroniseerd.",
   "lang_internal_identifiers_help": "Vul alleen lege SKU- en barcodevelden in tijdens het maken van artikelen. Bestaande codes worden nooit vervangen.",
   "lang_item_identifiers": "Item-ID's",
-  "lang_legacy_sku_count": "{count} item(s) hebben een SKU-beoordeling nodig.",
   "lang_legacy_sku_none": "Er hoeven geen numerieke SKU's te worden beoordeeld.",
   "lang_legacy_sku_repair": "Numerieke SKU-reparatie",
   "lang_legacy_sku_repair_failed": "Kan de verouderde SKU's niet repareren. Probeer het opnieuw.",

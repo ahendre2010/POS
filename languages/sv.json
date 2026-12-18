@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Genererade SKU:er följer SKU-scheman. Interna streckkoder är slumpmässiga 8-siffriga koder som börjar 2. Offlinekopior kan duplicera värden innan synkronisering.",
   "lang_internal_identifiers_help": "Fyll endast i tomma SKU- och streckkodsfält när objekt skapas. Befintliga koder ersätts aldrig.",
   "lang_item_identifiers": "Objektidentifierare",
-  "lang_legacy_sku_count": "{count} objekt behöver SKU-granskning.",
   "lang_legacy_sku_none": "Inga numeriska SKU:er behöver granskas.",
   "lang_legacy_sku_repair": "Numerisk SKU reparation",
   "lang_legacy_sku_repair_failed": "Det gick inte att reparera de äldre SKU:erna. Försök igen.",

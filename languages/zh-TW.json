@@ -5560,7 +5560,6 @@
   "lang_internal_identifier_ranges": "產生的 SKU 遵循 SKU 方案。內部條碼是從 2 開始的隨機 8 位數代碼。離線副本可能會在同步前重複值。",
   "lang_internal_identifiers_help": "在商品建立過程中僅填寫空白 SKU 和條碼欄位。現有程式碼永遠不會被替換。",
   "lang_item_identifiers": "項目標識符",
-  "lang_legacy_sku_count": "{count} 商品需要 SKU 審核。",
   "lang_legacy_sku_none": "沒有數字 SKU 需要審核。",
   "lang_legacy_sku_repair": "數位 SKU 修復",
   "lang_legacy_sku_repair_failed": "无法修复旧版 SKU。請再試一次。",

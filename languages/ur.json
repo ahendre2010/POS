@@ -5560,7 +5560,6 @@
   "lang_internal_identifier_ranges": "تیار کردہ SKUs SKU اسکیموں کی پیروی کرتے ہیں۔ اندرونی بارکوڈز 2 سے شروع ہونے والے بے ترتیب 8 ہندسوں کے کوڈ ہیں۔ آف لائن کاپیاں مطابقت پذیری سے پہلے قدروں کو نقل کر سکتی ہیں۔",
   "lang_internal_identifiers_help": "آئٹم بنانے کے دوران صرف خالی SKU اور بارکوڈ فیلڈز پُر کریں۔ موجودہ کوڈز کو کبھی تبدیل نہیں کیا جاتا ہے۔",
   "lang_item_identifiers": "آئٹم شناخت کنندگان",
-  "lang_legacy_sku_count": "{count} آئٹمز کو SKU جائزہ لینے کی ضرورت ہے۔",
   "lang_legacy_sku_none": "کسی عددی SKUs کو نظرثانی کی ضرورت نہیں ہے۔",
   "lang_legacy_sku_repair": "عددی SKU مرمت",
   "lang_legacy_sku_repair_failed": "پرانی SKUs کی مرمت نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔",

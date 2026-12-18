@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Ustvarjene SKU-je sledijo shemam SKU-jev. Notranje črtne kode so naključne 8-mestne kode, ki se začnejo z 2. Kopije brez povezave lahko pred sinhronizacijo podvojijo vrednosti.",
   "lang_internal_identifiers_help": "Med ustvarjanjem artikla izpolnite samo prazna polja SKU in črtne kode. Obstoječe kode se nikoli ne zamenjajo.",
   "lang_item_identifiers": "Identifikatorji artiklov",
-  "lang_legacy_sku_count": "{count} element(ov) potrebuje pregled SKU.",
   "lang_legacy_sku_none": "Nobenih številčnih SKU-jev ni treba pregledati.",
   "lang_legacy_sku_repair": "Numerično popravilo SKU",
   "lang_legacy_sku_repair_failed": "Podedovanih SKU-jev ni bilo mogoče popraviti. prosim poskusite ponovno",

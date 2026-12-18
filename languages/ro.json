@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "SKU-urile generate urmează schemele SKU. Codurile de bare interne sunt coduri aleatorii din 8 cifre care încep cu 2. Copiile offline pot duplica valorile înainte de sincronizare.",
   "lang_internal_identifiers_help": "Completați numai câmpurile SKU și coduri de bare goale în timpul creării articolului. Codurile existente nu sunt niciodată înlocuite.",
   "lang_item_identifiers": "Identificatori de articole",
-  "lang_legacy_sku_count": "{count} articol(e) necesită examinare SKU.",
   "lang_legacy_sku_none": "Niciun SKU numeric nu necesită revizuire.",
   "lang_legacy_sku_repair": "Reparație SKU numeric",
   "lang_legacy_sku_repair_failed": "Nu s-au putut repara SKU-urile vechi. Vă rugăm să încercați din nou.",

@@ -5560,7 +5560,6 @@
   "lang_internal_identifier_ranges": "생성된 SKU는 SKU 체계를 따릅니다. 내부 바코드는 2로 시작하는 임의의 8자리 코드입니다. 오프라인 복사본은 동기화 전에 값이 중복될 수 있습니다.",
   "lang_internal_identifiers_help": "아이템 생성 중에는 빈 SKU 및 바코드 필드만 입력하세요. 기존 코드는 대체되지 않습니다.",
   "lang_item_identifiers": "품목 식별자",
-  "lang_legacy_sku_count": "{count}개 품목에 SKU 검토가 필요합니다.",
   "lang_legacy_sku_none": "숫자 SKU는 검토가 필요하지 않습니다.",
   "lang_legacy_sku_repair": "숫자 SKU 수리",
   "lang_legacy_sku_repair_failed": "레거시 SKU를 복구할 수 없습니다. 다시 시도해 주세요.",

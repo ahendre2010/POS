@@ -5638,7 +5638,6 @@
   "lang_internal_identifier_ranges": "Les SKU générés suivent les schémas SKU. Les codes-barres internes sont des codes aléatoires à 8 chiffres commençant par 2. Les copies hors ligne peuvent dupliquer les valeurs avant la synchronisation.",
   "lang_internal_identifiers_help": "Remplissez uniquement les champs SKU et codes-barres vides lors de la création de l'article. Les codes existants ne sont jamais remplacés.",
   "lang_item_identifiers": "Identificateurs d'articles",
-  "lang_legacy_sku_count": "{count} article(s) nécessitent un examen du SKU.",
   "lang_legacy_sku_none": "Aucun SKU numérique n’a besoin d’être révisé.",
   "lang_legacy_sku_repair": "Réparation du SKU numérique",
   "lang_legacy_sku_repair_failed": "Impossible de réparer les anciens SKU. Veuillez réessayer.",

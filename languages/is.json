@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Mynduð SKU fylgja SKU kerfum. Innri strikamerki eru handahófskenndir 8 stafa kóðar sem byrja á 2. Ótengd afrit geta afritað gildi fyrir samstillingu.",
   "lang_internal_identifiers_help": "Fylltu aðeins út auða SKU og strikamerki reiti meðan á vörugerð stendur. Núverandi kóða er aldrei skipt út.",
   "lang_item_identifiers": "Auðkenni vöru",
-  "lang_legacy_sku_count": "{count} atriði þarfnast endurskoðunar á vörunúmeri.",
   "lang_legacy_sku_none": "Engin töluleg SKU þarfnast endurskoðunar.",
   "lang_legacy_sku_repair": "Númeric SKU viðgerð",
   "lang_legacy_sku_repair_failed": "Ekki tókst að gera við eldri SKU. Vinsamlegast reyndu aftur.",

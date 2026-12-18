@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Genererte SKU-er følger SKU-skjemaer. Interne strekkoder er tilfeldige 8-sifrede koder som begynner med 2. Frakoblede kopier kan duplisere verdier før synkronisering.",
   "lang_internal_identifiers_help": "Fyll kun tomme SKU- og strekkodefelter under vareoppretting. Eksisterende koder erstattes aldri.",
   "lang_item_identifiers": "Vareidentifikatorer",
-  "lang_legacy_sku_count": "{count} vare(r) trenger SKU-gjennomgang.",
   "lang_legacy_sku_none": "Ingen numeriske SKU-er trenger gjennomgang.",
   "lang_legacy_sku_repair": "Numerisk SKU-reparasjon",
   "lang_legacy_sku_repair_failed": "Kunne ikke reparere de eldre SKUene. Vennligst prøv igjen.",

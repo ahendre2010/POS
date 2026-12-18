@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Vygenerované SKU sa riadia schémami SKU. Interné čiarové kódy sú náhodné 8-miestne kódy začínajúce 2. Offline kópie môžu pred synchronizáciou duplikovať hodnoty.",
   "lang_internal_identifiers_help": "Počas vytvárania položky vyplňte iba prázdne polia SKU a čiarový kód. Existujúce kódy sa nikdy nenahrádzajú.",
   "lang_item_identifiers": "Identifikátory položiek",
-  "lang_legacy_sku_count": "{count} položiek vyžaduje kontrolu SKU.",
   "lang_legacy_sku_none": "Žiadne číselné kódy SKU nevyžadujú kontrolu.",
   "lang_legacy_sku_repair": "Číselná oprava SKU",
   "lang_legacy_sku_repair_failed": "Nepodarilo sa opraviť staré SKU. Skúste to znova.",

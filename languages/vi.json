@@ -5560,7 +5560,6 @@
   "lang_internal_identifier_ranges": "SKU được tạo tuân theo các sơ đồ SKU. Mã vạch bên trong là mã gồm 8 chữ số ngẫu nhiên bắt đầu từ 2. Bản sao ngoại tuyến có thể trùng lặp các giá trị trước khi đồng bộ hóa.",
   "lang_internal_identifiers_help": "Chỉ điền vào các trường SKU và mã vạch trống trong quá trình tạo vật phẩm. Mã hiện tại không bao giờ được thay thế.",
   "lang_item_identifiers": "Số nhận dạng mặt hàng",
-  "lang_legacy_sku_count": "{count} mặt hàng cần xem xét SKU.",
   "lang_legacy_sku_none": "Không có SKU số nào cần xem xét.",
   "lang_legacy_sku_repair": "Sửa chữa SKU số",
   "lang_legacy_sku_repair_failed": "Không thể sửa chữa SKU cũ. Vui lòng thử lại.",

@@ -23,6 +23,9 @@
   "A print job needs a branch": [
     "src/repositories/print-job.repository.js"
   ],
+  "A row key can appear only once in one identifier generation call.": [
+    "src/services/internal-identifiers.js"
+  ],
   "A sale id is required": [
     "src/repositories/invoice.repository.js"
   ],
@@ -243,6 +246,9 @@
   ],
   "Backup records retrieved successfully": [
     "src/controllers/settings.controller.js"
+  ],
+  "Barcode generation failed.": [
+    "src/services/identifier-repair.js"
   ],
   "Below referral minimum spend": [
     "src/services/loyalty.service.js"
@@ -790,6 +796,9 @@
   "Duplicate key error": [
     "src/middleware/async.js"
   ],
+  "Each identifier request needs a row key and kind barcode or sku.": [
+    "src/services/internal-identifiers.js"
+  ],
   "Email is not configured on this server - the PDF was generated but not sent": [
     "app.js"
   ],
@@ -819,6 +828,9 @@
   ],
   "Enter a question up to 1,000 characters.": [
     "src/controllers/ask-posnic.controller.js"
+  ],
+  "Enter a replacement SKU or uncheck SKU relabeling.": [
+    "src/services/identifier-repair.js"
   ],
   "Enter a valid email address": [
     "app.js"
@@ -2354,6 +2366,9 @@
   "That is not a sample data pack.": [
     "src/services/install.service.js"
   ],
+  "That item was not found in this branch.": [
+    "src/services/identifier-repair.js"
+  ],
   "That key does not belong to an API user.": [
     "src/middleware/api-key.js"
   ],
@@ -2365,6 +2380,9 @@
   ],
   "That recording is too long": [
     "src/services/transcribe.service.js"
+  ],
+  "That replacement SKU is used twice in this repair batch.": [
+    "src/services/identifier-repair.js"
   ],
   "That shop has no items yet": [
     "src/services/catalogue-copy.js"
@@ -2410,6 +2428,9 @@
   ],
   "The family needs a product name.": [
     "src/services/item.service.js"
+  ],
+  "The item changed before repair; the newer value was kept.": [
+    "src/services/identifier-repair.js"
   ],
   "The item type was not found in this branch.": [
     "src/services/item-types.service.js"
@@ -3178,14 +3199,5 @@
   ],
   "valid": [
     "src/controllers/users.controller.js"
-  ],
-  "A row key can appear only once in one identifier generation call.": [
-    "src/services/internal-identifiers.js"
-  ],
-  "Each identifier request needs a row key and kind barcode or sku.": [
-    "src/services/internal-identifiers.js"
-  ],
-  "That item was not found in this branch.": [
-    "src/services/identifier-repair.js"
   ]
 }

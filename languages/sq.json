@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "SKU-të e krijuara ndjekin skemat SKU. Internal barcodes are random 8-digit codes beginning 2. Offline copies may duplicate values before sync.",
   "lang_internal_identifiers_help": "Fill only blank SKU and barcode fields during item creation. Kodet ekzistuese nuk zëvendësohen kurrë.",
   "lang_item_identifiers": "Identifikuesit e artikujve",
-  "lang_legacy_sku_count": "{count} artikuj kanë nevojë për rishikim të SKU.",
   "lang_legacy_sku_none": "Asnjë SKU numerike nuk ka nevojë për rishikim.",
   "lang_legacy_sku_repair": "Riparimi numerik SKU",
   "lang_legacy_sku_repair_failed": "SKU-të e vjetra nuk mund të riparoheshin. Ju lutemi provoni përsëri.",

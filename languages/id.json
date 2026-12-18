@@ -5638,7 +5638,6 @@
   "lang_internal_identifier_ranges": "SKU yang dihasilkan mengikuti skema SKU. Kode batang internal adalah kode acak 8 digit yang dimulai dengan 2. Salinan offline mungkin menduplikasi nilai sebelum sinkronisasi.",
   "lang_internal_identifiers_help": "Isi hanya kolom SKU dan barcode kosong selama pembuatan item. Kode yang ada tidak pernah diganti.",
   "lang_item_identifiers": "Pengidentifikasi barang",
-  "lang_legacy_sku_count": "{count} item memerlukan peninjauan SKU.",
   "lang_legacy_sku_none": "Tidak ada SKU numerik yang perlu ditinjau.",
   "lang_legacy_sku_repair": "Perbaikan SKU numerik",
   "lang_legacy_sku_repair_failed": "Tidak dapat memperbaiki SKU lama. Silakan coba lagi.",

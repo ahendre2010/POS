@@ -5560,7 +5560,6 @@
   "lang_internal_identifier_ranges": "生成された SKU は SKU スキームに従います。内部バーコードは、2 から始まるランダムな 8 桁のコードです。オフライン コピーでは、同期前に値が重複する可能性があります。",
   "lang_internal_identifiers_help": "アイテムの作成中は、空の SKU フィールドとバーコード フィールドのみを入力してください。既存のコードが置き換えられることはありません。",
   "lang_item_identifiers": "アイテム識別子",
-  "lang_legacy_sku_count": "{count} 個の商品には SKU の確認が必要です。",
   "lang_legacy_sku_none": "数値 SKU を確認する必要はありません。",
   "lang_legacy_sku_repair": "数値による SKU の修復",
   "lang_legacy_sku_repair_failed": "従来の SKU を修復できませんでした。もう一度試してください。",

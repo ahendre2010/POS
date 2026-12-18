@@ -700,7 +700,7 @@
         var failedRows = rows.filter(function (r) { return r.status === 'failed'; });
         host.append($('<p class="text-success"></p>').text(PosnicPro.i18n.t('lang_numeric_sku_repaired_count', '{count} item(s) repaired.').replace('{count}', repaired.length)));
         if (failedRows.length) {
-            host.append($('<p class="text-danger"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_some_failed', '{count} item(s) could not be relabeled.').replace('{count}', failedRows.length)));
+            host.append($('<p class="text-danger"></p>').text(PosnicPro.i18n.t('lang_legacy_sku_some_failed', '{count} item(s) could not be repaired.').replace('{count}', failedRows.length)));
         }
         var wrap = $('<div class="table-responsive" style="max-height:calc(100vh - 310px);overflow-y:auto;"></div>').appendTo(host);
         var table = $('<table class="table table-sm table-striped mb-0"></table>').appendTo(wrap);

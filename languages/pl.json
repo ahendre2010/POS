@@ -5557,7 +5557,6 @@
   "lang_internal_identifier_ranges": "Wygenerowane jednostki SKU są zgodne ze schematami SKU. Wewnętrzne kody kreskowe to losowe 8-cyfrowe kody rozpoczynające się od cyfry 2. Kopie offline mogą duplikować wartości przed synchronizacją.",
   "lang_internal_identifiers_help": "Podczas tworzenia przedmiotu wypełniaj tylko puste pola SKU i kodu kreskowego. Istniejące kody nigdy nie są zastępowane.",
   "lang_item_identifiers": "Identyfikatory pozycji",
-  "lang_legacy_sku_count": "{count} produkty wymagają sprawdzenia SKU.",
   "lang_legacy_sku_none": "Żadne numeryczne kody SKU nie wymagają sprawdzenia.",
   "lang_legacy_sku_repair": "Naprawa numerycznego SKU",
   "lang_legacy_sku_repair_failed": "Nie można naprawić starszych jednostek SKU. Spróbuj ponownie.",

@@ -5560,7 +5560,6 @@
   "lang_internal_identifier_ranges": "જનરેટ કરેલ SKU SKU સ્કીમને અનુસરે છે. આંતરિક બારકોડ એ રેન્ડમ 8-અંકના કોડ છે જે 2 થી શરૂ થાય છે. ઑફલાઇન નકલો સમન્વયન પહેલાં મૂલ્યોની નકલ કરી શકે છે.",
   "lang_internal_identifiers_help": "આઇટમ બનાવતી વખતે માત્ર ખાલી SKU અને બારકોડ ફીલ્ડ ભરો. હાલના કોડ ક્યારેય બદલાતા નથી.",
   "lang_item_identifiers": "આઇટમ ઓળખકર્તાઓ",
-  "lang_legacy_sku_count": "{count} આઇટમને SKU સમીક્ષાની જરૂર છે.",
   "lang_legacy_sku_none": "કોઈ સંખ્યાત્મક SKU ને સમીક્ષાની જરૂર નથી.",
   "lang_legacy_sku_repair": "સંખ્યાત્મક SKU રિપેર",
   "lang_legacy_sku_repair_failed": "લેગસી SKU નું સમારકામ કરી શકાયું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",

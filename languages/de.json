@@ -5638,7 +5638,6 @@
   "lang_internal_identifier_ranges": "Generated SKUs follow SKU schemes. Interne Barcodes sind zufällige 8-stellige Codes, die mit 2 beginnen. Bei Offline-Kopien können Werte vor der Synchronisierung dupliziert werden.",
   "lang_internal_identifiers_help": "Füllen Sie bei der Artikelerstellung nur leere SKU- und Barcode-Felder aus. Bestehende Codes werden niemals ersetzt.",
   "lang_item_identifiers": "Artikelkennungen",
-  "lang_legacy_sku_count": "{count} Artikel benötigen eine SKU-Überprüfung.",
   "lang_legacy_sku_none": "Es müssen keine numerischen SKUs überprüft werden.",
   "lang_legacy_sku_repair": "Numerische SKU-Reparatur",
   "lang_legacy_sku_repair_failed": "Die alten SKUs konnten nicht repariert werden. Bitte versuchen Sie es erneut.",
