@@ -199,6 +199,30 @@ test('SKU fallback uses shared active rows and ignores tombstones', async () => 
   expect(created.data.itemid).toBe('3');
 });
 
+test('fallback after a generated SKU collision does not claim generated SKU provenance', async () => {
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    { $set: { inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: true } } }
+  );
+  await seed({ name: 'Existing generated-looking', itemid: '001', barcode_id: 'EXISTING-001' });
+  const skuSchemes = require('../../src/services/sku-schemes');
+  const generated = jest.spyOn(skuSchemes, 'generateSku').mockResolvedValue({ sku: '001', sequence: 1, scheme_id: 'test-scheme' });
+  let created;
+  try {
+    created = await repo.upsertItem(
+      input({ name: 'Generated collision fallback', sku_id: '', barcode_id: '' }),
+      '',
+      ctx
+    );
+  } finally {
+    generated.mockRestore();
+  }
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toBe('2');
+  expect(created.data.identifier_provenance?.sku).toBeUndefined();
+  expect(created.data.identifier_provenance?.barcode).toBe('generated-internal');
+});
+
 test('legacy branch-only and multi-branch items reserve their scanned codes', async () => {
   const legacy = await seed({ name: 'Legacy', branch_access: [] });
   expect((await repo.upsertItem(input({ name: 'New' }), '', ctx)).status).toBe('exist');

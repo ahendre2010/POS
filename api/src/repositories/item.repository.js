@@ -2017,6 +2017,9 @@ class ItemRepository extends BaseModel {
         id,
         licenseObjectId
       );
+      if (!id && createIdentifierProvenance.sku && resolvedItemId !== (data.sku_id || '').trim()) {
+        delete createIdentifierProvenance.sku;
+      }
 
       const updateData = {
         branch_id: branchObjectId,

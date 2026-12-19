@@ -163,7 +163,7 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
 - **Status:** `verified`
 - **Requirement:** Existing items with missing internal barcodes, bare legacy integer SKUs, or system-generated typeless numeric SKUs can be repaired only through an explicit row-by-row operator review. Repair never rewrites manufacturer or operator identifiers silently, and the operator can reject or replace the software-generated suggestion before anything is written.
 - **Acceptance criteria:**
-  - Barcode repair is limited to caller-supplied item IDs, branch-scoped, and capped per call.
+  - Barcode filling is part of the branch-scoped reviewed repair batch and capped per call.
   - Existing barcodes are reported unchanged, not rewritten.
   - Eligible SKU rows are unpadded bare legacy integer fallbacks, plus zero-padded numeric sequence renders only when provenance identifies them as `generated-internal`; padded or otherwise valid operator-typed/manufacturer codes are excluded and covered by regression tests.
   - Repair dry-run writes nothing and does not increment or reserve a sequence lane.
@@ -181,8 +181,9 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
   - Universal search registers the exact **Numeric SKU review** destination with item-write permission; choosing it opens the batch screen without submitting anything.
   - Cancel/Back leaves the batch screen without writes and returns the operator to Item identifiers.
   - Leaving the screen with edited row decisions asks before discarding them.
+  - When the batch cap applies, a completed batch keeps its outcome visible and offers a direct next-batch review action.
   - The repair entry in Item identifiers is hidden when no eligible rows exist.
-- **Verification:** `api/tests/identifier-repair.integration.cjs` (dry-run no-write/no-lane-use, exact preview/apply sequence without concurrent writes, generated-typeless refusal without lane consumption including branded typeless rows, width-8 generated numerics, valid operator-code exclusion, concurrent-edit-wins behavior, cross-tenant decision exclusion, manual uniqueness, barcode-only and per-row decisions); `tests/catalog-seeding-settings.test.js` (dedicated route, filtering preserving hidden decisions, bulk controls, typeless manual choice, discard confirmation); `tests/multipart-uploads-csrf.test.js` (first-write CSRF retry for direct page load); `tests/universal-search.test.js` (item-write search registration); 2026-12-18 browser QA summarized in §5.9.
+- **Verification:** `api/tests/identifier-repair.integration.cjs` (dry-run no-write/no-lane-use, exact preview/apply sequence without concurrent writes, generated-typeless refusal without lane consumption including branded typeless rows, width-8 generated numerics, valid operator-code exclusion, concurrent-edit-wins behavior, cross-tenant decision exclusion, manual uniqueness, barcode-only and per-row decisions); `tests/catalog-seeding-settings.test.js` (dedicated route, filtering preserving hidden decisions, bulk controls, typeless manual choice, discard confirmation, next-batch reload); `tests/multipart-uploads-csrf.test.js` (first-write CSRF retry for direct page load); `tests/universal-search.test.js` (item-write search registration); 2026-12-18 browser QA summarized in §5.9.
 
 ### `SKU-010`: Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`
 

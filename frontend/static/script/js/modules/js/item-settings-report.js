@@ -705,6 +705,11 @@
             var statusCell = $('<td></td>').appendTo(tr).text(repairStatusLabel(row.status));
             if (row.message) statusCell.append($('<small class="d-block text-danger"></small>').text(row.message));
         });
+        host.append($('<div class="mt-3"></div>').append(
+            $('<button type="button" class="btn btn-primary" id="sku_review_next_batch"></button>')
+                .text(PosnicPro.i18n.t('lang_review_remaining_work', 'Review remaining work'))
+                .on('click', function () { PosnicPro.skureview.load(); })
+        ));
     }
     function openIdentifierSettings() {
         hasher.setHash('settings/general');

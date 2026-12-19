@@ -430,6 +430,13 @@ test('item identifier settings use the core save path and legacy repair opens th
     ]);
     assert.match($('#sku_review_results').text(), /Relabeled/);
     assert.equal($('#sku_review_table_wrap').prop('hidden'), true, 'final outcomes replace the decision table');
+    assert.equal($('#sku_review_next_batch').length, 1, 'a completed batch offers the next review pass');
+    const dryRuns = posts.filter((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm !== true).length;
+    $('#sku_review_next_batch').trigger('click');
+    await wait(10);
+    assert.equal(posts.filter((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm !== true).length, dryRuns + 1,
+      'the next-batch action performs a fresh dry run');
+    assert.equal($('#sku_review_table_wrap').prop('hidden'), false, 'remaining rows are reviewable again');
   } finally { dom.window.close(); }
 });
 
