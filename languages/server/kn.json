@@ -990,5 +990,6 @@
   "Branch settings unavailable. Refresh before returning stock.": "ಶಾಖೆ ಸೆಟ್ಟಿಂಗ್ಗಳು ಲಭ್ಯವಿಲ್ಲ. ಸ್ಟಾಕ್ ಮರಳಿಸುವ ಮೊದಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ಮಿಶ್ರ ಮಾರಾಟ ಸೇರಿದಂತೆ ಡೆಮೊ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಸಂಬಂಧಿತ ಮಾರಾಟಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ನಿಮ್ಮ ಸ್ವಂತ ಉತ್ಪನ್ನಗಳೊಂದಿಗೆ ನೀವು ಪ್ರಾರಂಭಿಸಬಹುದು.",
   "Enter a valid non-negative purchase rate.": "ಮಾನ್ಯ ನಕಾರಾತ್ಮಕವಲ್ಲದ ಖರೀದಿ ದರವನ್ನು ನಮೂದಿಸಿ.",
-  "Purchase not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಖರೀದಿ ಕಂಡುಬಂದಿಲ್ಲ."
+  "Purchase not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಖರೀದಿ ಕಂಡುಬಂದಿಲ್ಲ.",
+  "A row key can appear only once in one identifier generation call.": "ಒಂದು ಐಡೆಂಟಿಫೈಯರ್ ಪೀಳಿಗೆಯ ಕರೆಯಲ್ಲಿ ಒಂದು ಸಾಲಿನ ಕೀ ಒಮ್ಮೆ ಮಾತ್ರ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ."
 }

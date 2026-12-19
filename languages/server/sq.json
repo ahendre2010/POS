@@ -990,5 +990,6 @@
   "Branch settings unavailable. Refresh before returning stock.": "Cilësimet e degës në dispozicion. Rifreskoni para se të ktheni stokun.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produktet demo dhe shitjet e lidhura janë hequr, duke përfshirë shitjet e përziera. Ju mund të filloni me produktet tuaja.",
   "Enter a valid non-negative purchase rate.": "Futni një normë të vlefshme të blerjes jo negative.",
-  "Purchase not found in this branch.": "Blerja nuk gjendet në këtë degë."
+  "Purchase not found in this branch.": "Blerja nuk gjendet në këtë degë.",
+  "A row key can appear only once in one identifier generation call.": "Një çelës rresht mund të shfaqet vetëm një herë në një thirrje gjenerimi të identifikuesit."
 }

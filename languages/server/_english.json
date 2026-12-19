@@ -23,6 +23,9 @@
   "A print job needs a branch": [
     "src/repositories/print-job.repository.js"
   ],
+  "A row key can appear only once in one identifier generation call.": [
+    "src/services/internal-identifiers.js"
+  ],
   "A sale id is required": [
     "src/repositories/invoice.repository.js"
   ],
@@ -134,6 +137,9 @@
   "Amount and type are required": [
     "src/services/expense.service.js"
   ],
+  "An administrator must choose the item identifier settings.": [
+    "src/controllers/settings.controller.js"
+  ],
   "An error occurred while computing profit": [
     "src/controllers/dashboard.controller.js"
   ],
@@ -243,6 +249,9 @@
   ],
   "Backup records retrieved successfully": [
     "src/controllers/settings.controller.js"
+  ],
+  "Barcode generation failed.": [
+    "src/services/identifier-repair.js"
   ],
   "Below referral minimum spend": [
     "src/services/loyalty.service.js"
@@ -790,6 +799,9 @@
   "Duplicate key error": [
     "src/middleware/async.js"
   ],
+  "Each identifier request needs a row key and kind barcode.": [
+    "src/services/internal-identifiers.js"
+  ],
   "Email is not configured on this server - the PDF was generated but not sent": [
     "app.js"
   ],
@@ -819,6 +831,9 @@
   ],
   "Enter a question up to 1,000 characters.": [
     "src/controllers/ask-posnic.controller.js"
+  ],
+  "Enter a replacement SKU or uncheck SKU relabeling.": [
+    "src/services/identifier-repair.js"
   ],
   "Enter a valid email address": [
     "app.js"
@@ -2366,6 +2381,9 @@
   "That recording is too long": [
     "src/services/transcribe.service.js"
   ],
+  "That replacement SKU is used twice in this repair batch.": [
+    "src/services/identifier-repair.js"
+  ],
   "That shop has no items yet": [
     "src/services/catalogue-copy.js"
   ],
@@ -2410,6 +2428,9 @@
   ],
   "The family needs a product name.": [
     "src/services/item.service.js"
+  ],
+  "The item changed before repair; the newer value was kept.": [
+    "src/services/identifier-repair.js"
   ],
   "The item type was not found in this branch.": [
     "src/services/item-types.service.js"

@@ -990,5 +990,6 @@
   "Branch settings unavailable. Refresh before returning stock.": "Налаштування гілок недоступні. Оновіть перед поверненням запасів.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо-продукти та пов'язані з цим продажі були видалені, включаючи змішані продажі. Почати можна з власних продуктів.",
   "Enter a valid non-negative purchase rate.": "Введіть дійсну невід'ємну ставку покупки.",
-  "Purchase not found in this branch.": "Придбання не знайдено в цій філії."
+  "Purchase not found in this branch.": "Придбання не знайдено в цій філії.",
+  "A row key can appear only once in one identifier generation call.": "Ключ рядка може з'явитися лише один раз в одному виклику генерації ідентифікатора."
 }

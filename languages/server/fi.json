@@ -990,5 +990,6 @@
   "Branch settings unavailable. Refresh before returning stock.": "Haara-asetukset eivät ole käytettävissä. Päivitä ennen varaston palauttamista.",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demotuotteet ja niihin liittyvä myynti on poistettu, mukaan lukien sekalainen myynti. Voit aloittaa omilla tuotteillasi.",
   "Enter a valid non-negative purchase rate.": "Anna kelvollinen ei-negatiivinen ostohinta.",
-  "Purchase not found in this branch.": "Ostoa ei löydy tästä haarasta."
+  "Purchase not found in this branch.": "Ostoa ei löydy tästä haarasta.",
+  "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa."
 }

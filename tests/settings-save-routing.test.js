@@ -103,6 +103,25 @@ test('the Core Settings form still saves the receipt designer when Receipt Print
     } finally { h.dom.window.close(); }
 });
 
+
+test('Core Settings carries identifier consent only after the operator changes it', () => {
+    const h = setup();
+    try {
+        h.$('#tax_discount_add').append('<input id="internal_identifiers_enabled" type="checkbox" checked><input id="internal_generate_barcode" type="checkbox" checked><input id="internal_generate_sku" type="checkbox">');
+        let dirty = false;
+        h.w.PosnicPro.itemIdentifierSettings = { dirty: () => dirty, markSaved: () => { dirty = false; } };
+        h.w.PosnicPro.settings.updateCommonSetting('Core Settings saved');
+        assert.equal(h.requests[0].data.inventory_internal_identifiers, undefined, 'an unrelated save must not write stale/default consent');
+        dirty = true;
+        h.w.PosnicPro.settings.updateCommonSetting('Core Settings saved');
+        assert.deepEqual(h.requests[1].data.inventory_internal_identifiers, {
+            enabled: true,
+            generate_barcode: true,
+            generate_sku: false,
+        });
+    } finally { h.dom.window.close(); }
+});
+
 test('the single Core Save includes changed account sharing only after the branch save succeeds', () => {
     const h = setup();
     h.$('#core-tab-print').removeClass('active');

@@ -26,6 +26,7 @@ test('setup item types expose scheme attribute segments even when variant_fields
   const collections = {
     item_types: cursor([{ _id: typeId, name: 'Mobile Cover', variant_fields: ['model'], sku_scheme: '{type}-{seq:4}' }]),
     items: cursor([]),
+    sku_schemes: cursor([]),
   };
   const res = {
     payload: null,
@@ -54,6 +55,7 @@ test('setup item types present the business fallback without writing schemes on 
     /* Deliberately no write methods: the old lazy seeding path would throw
        here, proving this GET is presentation-only. */
     items: cursor([]),
+    sku_schemes: cursor([]),
   };
   const res = {
     payload: null,
@@ -66,9 +68,32 @@ test('setup item types present the business fallback without writing schemes on 
   }, res);
   assert.equal(res.payload.type, 'success');
   /* The virtual fallback is the catalog default, presented without writing
-     or probing any scheme collection. */
+     scheme collection. It reads existing configuration but never writes it. */
   assert.equal(res.payload.data[0].sku_scheme, '{type}-{brand}-{colour}-{size}-{seq:3}');
   assert.equal(res.payload.data[0].sku_scheme_scope, 'default');
+});
+
+
+test('setup item types present the effective item-type and subcategory overrides', async () => {
+  const branch = new ObjectId();
+  const license = new ObjectId();
+  const typeId = new ObjectId();
+  const collections = {
+    item_types: cursor([{ _id: typeId, name: 'Formal Shirt', code: 'FSH', variant_fields: [], subcategory_id: 'readymade-store' }]),
+    items: cursor([]),
+    sku_schemes: cursor([
+      { item_type: String(typeId), subcategory_id: null, template: '{type}-{size}-{seq:2}', active: true, del_status: 0 },
+    ]),
+  };
+  const res = { payload: null, json(value) { this.payload = value; return this; } };
+  await controller.itemTypes({
+    db: { collection: (name) => ({ find: () => collections[name], countDocuments: async () => 0 }) },
+    tenantContext: { branchId: String(branch), licenseId: String(license) },
+    user: { usertype: 'admin', access: {} },
+  }, res);
+  assert.equal(res.payload.data[0].sku_scheme, '{type}-{size}-{seq:2}');
+  assert.equal(res.payload.data[0].sku_scheme_scope, 'item-type');
+  assert.deepEqual(res.payload.data[0].attribute_fields, ['size']);
 });
 
 test('the seed catalog carries no per-type or per-subcategory scheme ownership', () => {

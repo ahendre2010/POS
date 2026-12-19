@@ -47,6 +47,22 @@
     ['Dashboard', 'dashboard', ['dashboard', 'read'], 'home overview charts'],
   ];
 
+  function openInventorySettingsTab(nestedSelector) {
+    return function () {
+      hasher.setHash('settings/general');
+      let attempts = 0;
+      const timer = setInterval(function () {
+        if (++attempts > 50) { clearInterval(timer); return; }
+        const core = document.querySelector('a[href="#core-tab-inventory"]');
+        const nested = document.querySelector('a[href="' + nestedSelector + '"]');
+        if (!core || !nested) return;
+        if (!core.classList.contains('active')) { core.click(); return; }
+        if (!nested.classList.contains('active')) { nested.click(); return; }
+        clearInterval(timer);
+      }, 120);
+    };
+  }
+
   var ACTIONS = [
     {
       name: 'Print shelf / product labels', nameKey: 'lang_print_shelf_labels', group: 'Inventory',
@@ -86,6 +102,29 @@
           clearInterval(timer);
         }, 120);
       },
+    },
+    {
+      // Viewing is item-read; the page enforces branch-write for editing.
+      name: 'SKU schemes', nameKey: 'lang_sku_schemes', group: 'Settings',
+      keywords: 'SKU template pattern business default SKU subcategory override item type sequence numbering stock keeping unit format inventory settings',
+      phrases: ['SKU schemes', 'SKU template', 'SKU pattern', 'business default SKU', 'subcategory SKU override', 'item type SKU', 'sequence numbering'],
+      visible: function () { return aclCan('item', 'read'); },
+      run: openInventorySettingsTab('#inv-sub-sku-schemes'),
+    },
+    {
+      name: 'Item identifiers', nameKey: 'lang_item_identifiers', group: 'Settings',
+      keywords: 'internal SKU generation internal barcode generation SKU barcode settings legacy numeric SKU repair inventory settings',
+      phrases: ['Item identifiers', 'internal SKU generation', 'internal barcode generation', 'SKU barcode settings', 'legacy numeric SKUs'],
+      visible: function () { return aclCan('item', 'read'); },
+      run: openInventorySettingsTab('#inv-sub-identifiers'),
+    },
+    {
+      // Opening review submits nothing; writes remain item-write.
+      name: 'Numeric SKU review', nameKey: 'lang_numeric_sku_review_title', group: 'Inventory',
+      keywords: 'repair legacy numeric SKU review relabel SKU batch item identifiers typeless generated code',
+      phrases: ['Numeric SKU review', 'repair numeric SKUs', 'legacy numeric SKUs', 'relabel SKUs'],
+      visible: function () { return aclCan('item', 'write'); },
+      run: function () { hasher.setHash('items/sku-review'); },
     },
     {
       name: 'Add customer to current sale', keywords: 'new customer client birthday F3',
@@ -450,6 +489,23 @@
         keywords: [page.name, 'settings', control.id.replace(/_/g, ' ')].join(' '),
       });
     }
+    // Hidden corrective UI stays out of search until eligible.
+    for (const button of document.querySelectorAll('#v-pills-tabContent button[id][data-search-aliases]')) {
+      const pane = button.closest('[role=tabpanel][id^="v-pills-"]');
+      if (!pane || button.closest('[hidden]')) continue;
+      const hash = 'settings/' + pane.id.slice('v-pills-'.length);
+      const page = list.get(hash);
+      const name = (button.querySelector('lang') || button).textContent.trim();
+      if (!page || !name) continue;
+      list.set(hash + '@' + button.id, {
+        hash,
+        control: button.id,
+        phrases: (button.dataset.searchAliases || '').split('|').filter(Boolean),
+        name,
+        group: 'Settings',
+        keywords: [page.name, 'settings', button.id.replace(/_/g, ' ')].join(' '),
+      });
+    }
     return [...list.values()];
   }
   const requestedSearches = [];
@@ -656,8 +712,12 @@
       if (branchPanel && field.closest('#branchedit_new').getClientRects().length) {
         if (branchPanel.hidden) node(branchPanel.getAttribute('aria-labelledby')).click();
       } else if (!field || (!field.closest('#branch-admin-card') && !field.closest('.tab-pane.active'))) return;
-      const pane = field.closest('.tab-pane');
-      if (pane && !pane.classList.contains('active')) {
+      // Reveal ancestor settings panes before activating a nested tab.
+      const panes = [];
+      for (let pane = field.closest('.tab-pane'); pane; pane = pane.parentElement && pane.parentElement.closest('.tab-pane'))
+        panes.unshift(pane);
+      for (const pane of panes) {
+        if (pane.classList.contains('active')) continue;
         const trigger = document.querySelector('a[href="#' + CSS.escape(pane.id) + '"]');
         if (trigger) $(trigger).tab('show');
       }

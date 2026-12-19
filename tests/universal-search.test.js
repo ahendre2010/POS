@@ -90,6 +90,18 @@ test('header search resolves action wording, settings and role changes through t
   }
   assert.ok(matches('measurement id').some((r) => /Measurement id/i.test(r.textContent)));
   w.PosnicPro.palette.close();
+  for (const [phrase, label] of [
+    ['default SKU scheme', 'Business default'],
+    ['internal barcode generation', 'Enable internal item identifiers'],
+  ]) {
+    assert.ok(matches(phrase).some((r) => r.textContent.includes(label)), phrase);
+    w.PosnicPro.palette.close();
+  }
+  assert.equal(matches('repair legacy SKU').length, 0, 'hidden fresh-shop repair is not offered');
+  w.PosnicPro.palette.close();
+  d.getElementById('legacy_sku_section').hidden = false;
+  assert.ok(matches('repair legacy SKU').some((r) => r.textContent.includes('Review numeric SKUs')), 'eligible repair action');
+  w.PosnicPro.palette.close();
   w.PosnicPro.userACL.sales.write = false;
   assert.equal(matches('new sales').length, 0);
   w.PosnicPro.userACL.branch.write = false;
@@ -172,5 +184,67 @@ test('Business catalog is discoverable through the palette and opens its nested 
       assert.ok(!matches(q).some((row) => row.textContent.includes('Business catalog')), q + ' is hidden without branch write');
       w.PosnicPro.palette.close();
     }
+  } finally { dom.window.close(); }
+});
+
+test('SKU schemes and item identifiers open exact nested settings tabs with item-read permission', async () => {
+  const root = path.resolve(__dirname, '../frontend');
+  const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+  const dom = new JSDOM(
+    read('layouts/header.html') + read('modules/settings_write.html'),
+    { runScripts: 'outside-only', url: 'https://example.test/dashboard.html' },
+  );
+  const w = dom.window, d = w.document;
+  const routes = [];
+  w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
+  w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
+  w.hasher = { setHash: (hash) => { routes.push(hash); w.location.hash = '#/' + hash; } };
+  for (const selector of ['a[href="#core-tab-inventory"]', 'a[href="#inv-sub-sku-schemes"]', 'a[href="#inv-sub-identifiers"]']) {
+    d.querySelector(selector).addEventListener('click', function () { this.classList.add('active'); });
+  }
+  w.PosnicPro = {
+    authority: require('./helpers/ui-authority'),
+    local: { get: () => null },
+    userACL: { item: { read: true } },
+    i18n: { t: (_, fallback) => fallback },
+    get: () => {},
+    post: () => {},
+  };
+  w.eval(read('static/script/js/core/command-palette.js'));
+  function matches(q) {
+    d.getElementById('posnic-header-search').click();
+    const input = d.getElementById('cmdk-input');
+    input.value = q;
+    input.dispatchEvent(new w.Event('input'));
+    return [...d.querySelectorAll('#cmdk-list [role=option]')];
+  }
+  try {
+    for (const [query, label, tab] of [
+      ['SKU schemes', 'SKU schemes', 'a[href="#inv-sub-sku-schemes"]'],
+      ['internal barcode generation', 'Item identifiers', 'a[href="#inv-sub-identifiers"]'],
+    ]) {
+      const rows = matches(query);
+      const row = rows.find((candidate) => candidate.textContent.includes(label));
+      assert.ok(row, query + ' finds ' + label);
+      row.click();
+      assert.equal(routes.at(-1), 'settings/general');
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      assert.ok(d.querySelector('a[href="#core-tab-inventory"]').classList.contains('active'), 'Inventory tab active for ' + label);
+      assert.ok(d.querySelector(tab).classList.contains('active'), label + ' nested tab active');
+      w.PosnicPro.palette.close();
+    }
+    w.PosnicPro.userACL.item.write = true;
+    const reviewRow = matches('repair numeric SKUs').find((candidate) => candidate.textContent.includes('Numeric SKU review'));
+    assert.ok(reviewRow, 'an item writer finds the dedicated review screen');
+    reviewRow.click();
+    assert.equal(routes.at(-1), 'items/sku-review');
+    w.PosnicPro.palette.close();
+    w.PosnicPro.userACL.item.write = false;
+    assert.ok(!matches('repair numeric SKUs').some((row) => row.textContent.includes('Numeric SKU review')), 'the write workflow is hidden without item write');
+    w.PosnicPro.palette.close();
+
+    w.PosnicPro.userACL.item.read = false;
+    assert.ok(!matches('SKU schemes').some((row) => row.textContent.includes('SKU schemes')), 'hidden without item read');
+    assert.ok(!matches('internal barcode generation').some((row) => row.textContent.includes('Item identifiers')), 'identifiers hidden without item read');
   } finally { dom.window.close(); }
 });

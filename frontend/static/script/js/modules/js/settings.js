@@ -1581,6 +1581,9 @@ if ($wrapper.length) {
         if (target) { PosnicPro.branches.loadFullEdit(target); return; }
         var branch_id = PosnicPro.local.get('branch_id_set');
         PosnicPro.settings.viewSettings(branch_id);
+        if (PosnicPro.itemIdentifierSettings && PosnicPro.itemIdentifierSettings.reload) {
+            PosnicPro.itemIdentifierSettings.reload();
+        }
     },
     resetEmailSetting: function () {
         var params = {
@@ -2307,6 +2310,18 @@ if ($wrapper.length) {
                     ? { footer_image: $('#footer_image_value').val() || '' }
                     : {}),
                 stock_log_management: ($('#stock_log_management').is(":checked")) ? 'true' : 'false',
+                ...($('#internal_identifiers_enabled').length &&
+                  PosnicPro.itemIdentifierSettings &&
+                  PosnicPro.itemIdentifierSettings.dirty &&
+                  PosnicPro.itemIdentifierSettings.dirty()
+                    ? {
+                        inventory_internal_identifiers: {
+                            enabled: $('#internal_identifiers_enabled').is(':checked'),
+                            generate_barcode: $('#internal_generate_barcode').is(':checked'),
+                            generate_sku: $('#internal_generate_sku').is(':checked'),
+                        },
+                    }
+                    : {}),
                 stock_management: ($('#stock_management').is(":checked")) ? 'true' : 'false',
                 printall: ($('#printall').is(":checked")) ? 'true' : 'false',
                 roundOff: ($('#decimal_Round').is(":checked")) ? 'true' : 'false',
@@ -2382,6 +2397,9 @@ if ($wrapper.length) {
         };
         PosnicPro.put(params, function (response) {
             if (response.type === 'success') {
+                if (PosnicPro.itemIdentifierSettings && PosnicPro.itemIdentifierSettings.markSaved) {
+                    PosnicPro.itemIdentifierSettings.markSaved();
+                }
                 /*
                  * SAVES PATCH; they do not repaint the world.
                  *

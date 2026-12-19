@@ -55,6 +55,14 @@ const seed = async (extra = {}) => {
   const { insertedId } = await db.collection('items').insertOne(doc);
   return { ...doc, _id: insertedId };
 };
+const setDefaultTemplate = async (template) => {
+  const skuSchemes = require('../../src/services/sku-schemes');
+  await skuSchemes.seedSchemes(db, ctx);
+  await db.collection('sku_schemes').updateOne(
+    { license: ctx.licenseId, branch_id: ctx.branchId, item_type: null, subcategory_id: null },
+    { $set: { template, updated_date: new Date() } }
+  );
+};
 beforeAll(
   async () => {
     mem = await MongoMemoryServer.create();
@@ -171,6 +179,48 @@ test('deleted records, another shop and a disjoint branch do not reserve a barco
   await seed({ license: new ObjectId() });
   await seed({ branch_access: [{ branch_id: new ObjectId() }] }); // stale branch_id
   expect((await repo.upsertItem(input({ name: 'New milk' }), '', ctx)).status).toBe(true);
+});
+
+test('SKU fallback uses shared active rows and ignores tombstones', async () => {
+  await seed({ name: 'Deleted numeric', itemid: '9', barcode_id: 'DEL-9', del_status: 1 });
+  await seed({
+    name: 'Shared numeric',
+    itemid: '2',
+    barcode_id: 'SHARED-2',
+    branch_id: new ObjectId(),
+    branch_access: [{ branch_id: ctx.branchId }],
+  });
+  const created = await repo.upsertItem(
+    input({ name: 'Numeric fallback', sku_id: '2', barcode_id: 'NUMERIC-NEW' }),
+    '',
+    ctx
+  );
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toBe('3');
+});
+
+test('fallback after a generated SKU collision does not claim generated SKU provenance', async () => {
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    { $set: { inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: true } } }
+  );
+  await seed({ name: 'Existing generated-looking', itemid: '001', barcode_id: 'EXISTING-001' });
+  const skuSchemes = require('../../src/services/sku-schemes');
+  const generated = jest.spyOn(skuSchemes, 'generateSku').mockResolvedValue({ sku: '001', sequence: 1, scheme_id: 'test-scheme' });
+  let created;
+  try {
+    created = await repo.upsertItem(
+      input({ name: 'Generated collision fallback', sku_id: '', barcode_id: '' }),
+      '',
+      ctx
+    );
+  } finally {
+    generated.mockRestore();
+  }
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toBe('2');
+  expect(created.data.identifier_provenance?.sku).toBeUndefined();
+  expect(created.data.identifier_provenance?.barcode).toBe('generated-internal');
 });
 
 test('legacy branch-only and multi-branch items reserve their scanned codes', async () => {
@@ -354,6 +404,21 @@ test('common Sales settings save persists fields and unrelated saves preserve th
   expect(branch.sales_search_display_fields).toBe(null);
 });
 
+test('common Core Settings save persists identifier consent and unrelated saves preserve it', async () => {
+  const SettingModel = require('../../src/models/setting.model');
+  const model = new SettingModel();
+  model.setContext({...ctx,user:{_id:new ObjectId(),username:'Test',access:{}}});
+  const consent = { enabled: true, generate_sku: true, generate_barcode: false };
+  const saved = await model.updateCommonSettings({ inventory_internal_identifiers: consent });
+  expect(saved.status).toBe(true);
+  let branch = await db.collection('branches').findOne({_id:ctx.branchId});
+  expect(branch.inventory_internal_identifiers).toEqual(consent);
+  const unrelated = await model.updateCommonSettings({sales_prefix:'TEST'});
+  expect(unrelated.status).toBe(true);
+  branch = await db.collection('branches').findOne({_id:ctx.branchId});
+  expect(branch.inventory_internal_identifiers).toEqual(consent);
+});
+
 test('Core Settings exact numeric toggle survives reload and controls real Sales queries', async () => {
   const SettingModel = require('../../src/models/setting.model');
   const SettingsRepository = require('../../src/repositories/settings.repository');
@@ -418,4 +483,122 @@ test('admin re-import preserves existing centre access and advances sync timesta
   expect(saved.updated_date.getTime()).toBeGreaterThan(old.getTime());
   expect(saved.image).toBe('keep.png');
   expect(saved.selling_price).toBe(9);
+});
+
+test('consented creation generates a scheme SKU and internal barcode without overwriting typed identifiers', async () => {
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    {
+      $set: {
+        inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: true },
+      },
+    }
+  );
+  await db.collection('item_types').insertOne({
+    _id: new ObjectId(),
+    license: ctx.licenseId,
+    branch_id: ctx.branchId,
+    name: 'Bra',
+    code: 'BRA',
+    subcategory_id: 'inner-wear',
+    subcategory_label: 'Inner Wear',
+  });
+  await setDefaultTemplate('{type}-{brand}-{colour}-{size}-{seq:3}');
+  const created = await repo.upsertItem(
+    input({
+      name: 'Bra White 32-C',
+      sku_id: '',
+      barcode_id: '',
+      brand: '',
+      attributes: { colour: 'White', size: '32C' },
+    }),
+    '',
+    ctx
+  );
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toBe('WH-32C-001', 'ordinary creation does not infer a structured type from the item name');
+  expect(created.data.barcode_id).toMatch(/^2\d{7}$/);
+  expect(created.data.identifier_provenance).toEqual({ sku: 'generated-internal', barcode: 'generated-internal' });
+
+  const typed = await repo.upsertItem(
+    input({ name: 'Bra Black 34-C', sku_id: 'SHOP-OWN', barcode_id: '8900001', brand: 'Amanté' }),
+    '',
+    ctx
+  );
+  expect(typed.status).toBe(true);
+  expect(typed.data.itemid).toBe('SHOP-OWN');
+  expect(typed.data.barcode_id).toBe('8900001');
+  expect(typed.data.identifier_provenance).toEqual({ sku: 'operator', barcode: 'operator' });
+
+  const namedType = await repo.upsertItem(
+    input({
+      name: 'Unlabelled piece',
+      item_type: 'Bra',
+      sku_id: '',
+      barcode_id: '',
+      brand: '',
+      attributes: { colour: 'White', size: '32C' },
+    }),
+    '',
+    ctx
+  );
+  expect(namedType.status).toBe(true);
+  expect(namedType.data.itemid).toBe('BRA-WH-32C-002', 'a type name resolves to the same scheme as a type id');
+
+  const saleSearch = await repo.getOnlineItemsAjaxList({ query: 'BRA-WH-32C-002' }, ctx);
+  expect(saleSearch.status).toBe(true);
+  expect(saleSearch.data.some((item) => item.itemid === 'BRA-WH-32C-002')).toBe(true);
+  const barcodeSearch = await repo.getOnlineItemsAjaxList({ query: created.data.barcode_id }, ctx);
+  expect(barcodeSearch.status).toBe(true);
+  expect(barcodeSearch.data.some((item) => item.itemid === created.data.itemid)).toBe(true);
+});
+
+test('long identifier fragments stay readable on item creation while blank brand collapses', async () => {
+  await db.collection('branches').updateOne(
+    { _id: ctx.branchId },
+    {
+      $set: {
+        inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: false },
+      },
+    }
+  );
+  await db.collection('item_types').insertOne({
+    _id: new ObjectId(),
+    license: ctx.licenseId,
+    branch_id: ctx.branchId,
+    name: 'Bra',
+    code: 'BRA',
+  });
+  await setDefaultTemplate('{type}-{brand}-{colour}-{size}-{seq:3}');
+  const longValue = await repo.upsertItem(
+    input({
+      name: 'Bra Amanté White 32-C',
+      item_type: 'Bra',
+      sku_id: '',
+      barcode_id: '',
+      brand: 'Amanté',
+      attributes: { colour: 'White', size: '32C' },
+    }),
+    '',
+    ctx
+  );
+  expect(longValue.status).toBe(true);
+  expect(longValue.data.itemid).toBe('BRA-AMAN-WH-32C-001');
+
+  const unbranded = await repo.upsertItem(
+    input({ name: 'Bra White 34-C', item_type: 'Bra', sku_id: '', barcode_id: '', brand: '', attributes: {} }),
+    '',
+    ctx
+  );
+  expect(unbranded.status).toBe(true);
+  expect(unbranded.data.itemid).toBe('BRA-002');
+  expect(unbranded.data.itemid).not.toContain('--');
+});
+
+test('identifier generation remains opt-in when the branch has not consented', async () => {
+  const created = await repo.upsertItem(input({ name: 'Bra White 32-C', sku_id: '', barcode_id: '' }), '', ctx);
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toMatch(/^\d+$/);
+  expect(created.data.barcode_id).toBe('');
+  expect(created.data.identifier_provenance).toBeUndefined();
 });

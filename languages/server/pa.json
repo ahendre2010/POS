@@ -990,5 +990,6 @@
   "Branch settings unavailable. Refresh before returning stock.": "ਸ਼ਾਖਾ ਸੈਟਿੰਗਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ ਸਟਾਕ ਵਾਪਸ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਤਾਜ਼ਾ ਕਰੋ।",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ਡੈਮੋ ਉਤਪਾਦਾਂ ਅਤੇ ਸੰਬੰਧਿਤ ਵਿਕਰੀ ਨੂੰ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਜਿਸ ਵਿੱਚ ਮਿਸ਼ਰਤ ਵਿਕਰੀ ਸ਼ਾਮਲ ਹੈ. ਤੁਸੀਂ ਆਪਣੇ ਖੁਦ ਦੇ ਉਤਪਾਦਾਂ ਨਾਲ ਸ਼ੁਰੂਆਤ ਕਰ ਸਕਦੇ ਹੋ.",
   "Enter a valid non-negative purchase rate.": "ਇੱਕ ਵੈਧ ਗੈਰ-ਨਕਾਰਾਤਮਕ ਖਰੀਦ ਦਰ ਦਰਜ ਕਰੋ।",
-  "Purchase not found in this branch.": "ਖਰੀਦ ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀ।"
+  "Purchase not found in this branch.": "ਖਰੀਦ ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀ।",
+  "A row key can appear only once in one identifier generation call.": "ਇੱਕ ਕਤਾਰ ਕੁੰਜੀ ਇੱਕ ਪਛਾਣਕਰਤਾ ਪੀੜ੍ਹੀ ਕਾਲ ਵਿੱਚ ਸਿਰਫ ਇੱਕ ਵਾਰ ਦਿਖਾਈ ਦੇ ਸਕਦੀ ਹੈ।"
 }

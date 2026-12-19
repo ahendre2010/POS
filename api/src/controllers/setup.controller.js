@@ -82,6 +82,7 @@ async function seedCatalog(req, res) {
   if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
   const result = await businessCatalog.applyCatalog(db, selection, ctx);
   if (!result.status) return fail(res, result.message);
+  await require('../services/sku-schemes').seedSchemes(db, ctx);
   return ok(res, result, 'Catalog applied');
 }
 

@@ -990,5 +990,6 @@
   "Branch settings unavailable. Refresh before returning stock.": "การตั้งค่าสาขาไม่พร้อมใช้งานรีเฟรชก่อนส่งคืนสต็อก",
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ผลิตภัณฑ์สาธิตและการขายที่เกี่ยวข้องถูกนำออก รวมถึงการขายแบบผสมผสานคุณสามารถเริ่มต้นด้วยผลิตภัณฑ์ของคุณเอง",
   "Enter a valid non-negative purchase rate.": "ป้อนอัตราการซื้อที่ไม่ใช่เชิงลบที่ถูกต้อง",
-  "Purchase not found in this branch.": "ไม่พบการซื้อในสาขานี้"
+  "Purchase not found in this branch.": "ไม่พบการซื้อในสาขานี้",
+  "A row key can appear only once in one identifier generation call.": "คีย์แถวสามารถปรากฏได้เพียงครั้งเดียวในการเรียกการสร้างตัวระบุครั้งเดียว"
 }
