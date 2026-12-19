@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produk demo dan penjualan berkaitan telah dikeluarkan, termasuk penjualan campuran. Anda boleh bermula dengan produk anda sendiri.",
   "Enter a valid non-negative purchase rate.": "Masukkan kadar pembelian bukan negatif yang sah.",
   "Purchase not found in this branch.": "Pembelian tidak dijumpai di cawangan ini.",
-  "A row key can appear only once in one identifier generation call.": "Kunci baris boleh muncul sekali sahaja dalam satu panggilan penjanaan pengecam."
+  "A row key can appear only once in one identifier generation call.": "Kunci baris boleh muncul sekali sahaja dalam satu panggilan penjanaan pengecam.",
+  "Another installation is already in progress on this server.": "Pemasangan lain sedang dijalankan pada pelayan ini.",
+  "Setup credentials are only available on this machine before setup completes": "Bukti kelayakan persediaan hanya tersedia pada mesin ini sebelum persediaan selesai",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Persediaan selesai, tetapi penyiapannya tidak dapat dirakam. Serahkan wizard sekali lagi.",
+  "Setup is already complete on this server. Sign in instead.": "Persediaan sudah selesai pada pelayan ini. Log masuk sebaliknya.",
+  "The SKU schemes could not be saved: ": "Skim SKU tidak dapat disimpan: ",
+  "The catalog could not be seeded: ": "Katalog tidak dapat disemai: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Kedai itu diwujudkan tetapi cawangannya tidak boleh dibaca semula; persediaan tidak lengkap.",
+  "This setup was already completed.": "Persediaan ini telah pun selesai.",
+  "Your shop is ready.": "Kedai anda sudah siap.",
+  "Setup could not start safely. Try again; nothing was installed.": "Persediaan tidak dapat dimulakan dengan selamat. Cuba lagi; tiada apa yang dipasang.",
+  "Another account already uses that username or email.": "Akaun lain sudah menggunakan nama pengguna atau e-mel itu."
 }

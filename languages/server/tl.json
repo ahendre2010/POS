@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Ang mga produktong demo at mga kaugnay na benta ay tinanggal, kabilang ang mga halo-halong benta. Maaari kang magsimula sa iyong sariling mga produkto.",
   "Enter a valid non-negative purchase rate.": "Magpasok ng isang wastong hindi negatibong rate ng pagbili.",
   "Purchase not found in this branch.": "Hindi matatagpuan ang pagbili sa sangay na ito.",
-  "A row key can appear only once in one identifier generation call.": "Ang isang row key ay maaaring lumabas nang isang beses lamang sa isang identifier generation call."
+  "A row key can appear only once in one identifier generation call.": "Ang isang row key ay maaaring lumabas nang isang beses lamang sa isang identifier generation call.",
+  "Another installation is already in progress on this server.": "Ang isa pang pag-install ay isinasagawa na sa server na ito.",
+  "Setup credentials are only available on this machine before setup completes": "Available lang ang mga kredensyal sa pag-setup sa machine na ito bago makumpleto ang pag-setup",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Natapos ang pag-setup, ngunit hindi maitala ang pagkumpleto nito. Isumite muli ang wizard.",
+  "Setup is already complete on this server. Sign in instead.": "Kumpleto na ang pag-setup sa server na ito. Mag-sign in na lang.",
+  "The SKU schemes could not be saved: ": "Hindi ma-save ang mga scheme ng SKU: ",
+  "The catalog could not be seeded: ": "Hindi ma-seed ang catalog: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Ang tindahan ay nilikha ngunit ang sangay nito ay hindi mababasa pabalik; hindi kumpleto ang setup.",
+  "This setup was already completed.": "Nakumpleto na ang setup na ito.",
+  "Your shop is ready.": "Handa na ang iyong tindahan.",
+  "Setup could not start safely. Try again; nothing was installed.": "Hindi makapagsimula nang ligtas ang pag-setup. Subukan muli; walang na-install.",
+  "Another account already uses that username or email.": "Ginagamit na ng ibang account ang username o email na iyon."
 }

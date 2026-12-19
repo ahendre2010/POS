@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demonstraciniai produktai ir susiję pardavimai buvo pašalinti, įskaitant mišrius pardavimus. Galite pradėti nuo savo produktų.",
   "Enter a valid non-negative purchase rate.": "Įveskite galiojantį neneigiamą pirkimo tarifą.",
   "Purchase not found in this branch.": "Pirkinys šiame filiale nerastas.",
-  "A row key can appear only once in one identifier generation call.": "A row key can appear only once in one identifier generation call."
+  "A row key can appear only once in one identifier generation call.": "A row key can appear only once in one identifier generation call.",
+  "Another installation is already in progress on this server.": "Šiame serveryje jau vykdomas kitas diegimas.",
+  "Setup credentials are only available on this machine before setup completes": "Sąrankos kredencialai pasiekiami tik šiame įrenginyje prieš baigiant sąranką",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Sąranka baigta, bet nepavyko įrašyti jos užbaigimo. Dar kartą pateikite vedlį.",
+  "Setup is already complete on this server. Sign in instead.": "Šiame serveryje sąranka jau baigta. Vietoj to prisijunkite.",
+  "The SKU schemes could not be saved: ": "SKU schemų nepavyko išsaugoti: ",
+  "The catalog could not be seeded: ": "Katalogo nepavyko pateikti: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Parduotuvė buvo sukurta, bet jos filialo nepavyko perskaityti; sąranka nebaigta.",
+  "This setup was already completed.": "Ši sąranka jau buvo baigta.",
+  "Your shop is ready.": "Jūsų parduotuvė paruošta.",
+  "Setup could not start safely. Try again; nothing was installed.": "Nepavyko saugiai pradėti sąrankos. Bandykite dar kartą; nieko nebuvo įdiegta.",
+  "Another account already uses that username or email.": "Kitoje paskyroje jau naudojamas tas vartotojo vardas arba el."
 }

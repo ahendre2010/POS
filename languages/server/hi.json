@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "डेमो उत्पादों और संबंधित बिक्री को हटा दिया गया है, जिसमें मिश्रित बिक्री भी शामिल है। आप अपने खुद के उत्पादों से शुरुआत कर सकते हैं।",
   "Enter a valid non-negative purchase rate.": "वैध गैर-नकारात्मक खरीद दर दर्ज़ करें।",
   "Purchase not found in this branch.": "इस ब्रांच में खरीदारी नहीं मिली।",
-  "A row key can appear only once in one identifier generation call.": "एक पंक्ति कुंजी एक पहचानकर्ता जनरेशन कॉल में केवल एक बार दिखाई दे सकती है।"
+  "A row key can appear only once in one identifier generation call.": "एक पंक्ति कुंजी एक पहचानकर्ता जनरेशन कॉल में केवल एक बार दिखाई दे सकती है।",
+  "Another installation is already in progress on this server.": "इस सर्वर पर एक अन्य इंस्टॉलेशन पहले से ही प्रगति पर है.",
+  "Setup credentials are only available on this machine before setup completes": "सेटअप क्रेडेंशियल केवल सेटअप पूर्ण होने से पहले इस मशीन पर उपलब्ध हैं",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "सेटअप समाप्त हो गया, लेकिन इसका पूरा होना रिकॉर्ड नहीं किया जा सका. विज़ार्ड पुनः सबमिट करें.",
+  "Setup is already complete on this server. Sign in instead.": "इस सर्वर पर सेटअप पहले ही पूरा हो चुका है. इसके बजाय साइन इन करें.",
+  "The SKU schemes could not be saved: ": "SKU योजनाएं सहेजी नहीं जा सकीं: ",
+  "The catalog could not be seeded: ": "कैटलॉग को सीड नहीं किया जा सका: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "दुकान तो बन गई लेकिन उसकी शाखा वापस नहीं पढ़ी जा सकी; सेटअप अधूरा है.",
+  "This setup was already completed.": "यह सेटअप पहले ही पूरा हो चुका था.",
+  "Your shop is ready.": "आपकी दुकान तैयार है.",
+  "Setup could not start safely. Try again; nothing was installed.": "सेटअप सुरक्षित रूप से प्रारंभ नहीं हो सका. पुनः प्रयास करें; कुछ भी स्थापित नहीं किया गया था.",
+  "Another account already uses that username or email.": "कोई अन्य खाता पहले से ही उस उपयोगकर्ता नाम या ईमेल का उपयोग करता है।"
 }

@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Uklonjeni su demo proizvodi i srodna prodaja, uključujući mješovitu prodaju. Možete početi s vlastitim proizvodima.",
   "Enter a valid non-negative purchase rate.": "Unesite valjanu ne-negativnu stopu kupovine.",
   "Purchase not found in this branch.": "Kupnja nije pronađena u ovoj podružnici.",
-  "A row key can appear only once in one identifier generation call.": "Ključ retka može se pojaviti samo jednom u jednom pozivu za generiranje identifikatora."
+  "A row key can appear only once in one identifier generation call.": "Ključ retka može se pojaviti samo jednom u jednom pozivu za generiranje identifikatora.",
+  "Another installation is already in progress on this server.": "Druga instalacija je već u tijeku na ovom poslužitelju.",
+  "Setup credentials are only available on this machine before setup completes": "Vjerodajnice za postavljanje dostupne su samo na ovom računalu prije dovršetka postavljanja",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Postavljanje je završeno, ali se njegovo dovršetak ne može zabilježiti. Ponovno pošaljite čarobnjaka.",
+  "Setup is already complete on this server. Sign in instead.": "Postavljanje je već dovršeno na ovom poslužitelju. Prijavite se umjesto toga.",
+  "The SKU schemes could not be saved: ": "SKU sheme se ne mogu spremiti: ",
+  "The catalog could not be seeded: ": "Katalog nije mogao biti postavljen: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Dućan je stvoren, ali se njegov ogranak nije mogao pročitati; postavljanje nije dovršeno.",
+  "This setup was already completed.": "Ovo postavljanje je već dovršeno.",
+  "Your shop is ready.": "Vaša trgovina je spremna.",
+  "Setup could not start safely. Try again; nothing was installed.": "Postavljanje nije moglo sigurno započeti. Pokušajte ponovno; ništa nije instalirano.",
+  "Another account already uses that username or email.": "Drugi račun već koristi to korisničko ime ili adresu e-pošte."
 }

@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demoproducten en gerelateerde verkopen zijn verwijderd, inclusief gemengde verkopen. Je kunt beginnen met je eigen producten.",
   "Enter a valid non-negative purchase rate.": "Voer een geldig niet-negatief aankooptarief in.",
   "Purchase not found in this branch.": "Aankoop niet gevonden in deze branche.",
-  "A row key can appear only once in one identifier generation call.": "Een rijsleutel kan slechts één keer voorkomen tijdens één oproep voor het genereren van identificatiegegevens."
+  "A row key can appear only once in one identifier generation call.": "Een rijsleutel kan slechts één keer voorkomen tijdens één oproep voor het genereren van identificatiegegevens.",
+  "Another installation is already in progress on this server.": "Er wordt al een andere installatie uitgevoerd op deze server.",
+  "Setup credentials are only available on this machine before setup completes": "Instelgegevens zijn alleen beschikbaar op deze machine voordat de installatie is voltooid",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "De installatie is voltooid, maar de voltooiing ervan kan niet worden vastgelegd. Verzend de wizard opnieuw.",
+  "Setup is already complete on this server. Sign in instead.": "De installatie is al voltooid op deze server. Meld u in plaats daarvan aan.",
+  "The SKU schemes could not be saved: ": "De SKU-schema's konden niet worden opgeslagen: ",
+  "The catalog could not be seeded: ": "De catalogus kon niet worden gezaaid: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "De winkel is ontstaan ​​maar het filiaal is niet meer terug te lezen; installatie is onvolledig.",
+  "This setup was already completed.": "Deze installatie is al voltooid.",
+  "Your shop is ready.": "Je winkel is klaar.",
+  "Setup could not start safely. Try again; nothing was installed.": "Het instellen kon niet veilig starten. Probeer het opnieuw; er werd niets geïnstalleerd.",
+  "Another account already uses that username or email.": "Een ander account gebruikt die gebruikersnaam of e-mail al."
 }

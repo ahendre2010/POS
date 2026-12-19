@@ -171,7 +171,7 @@ describe('InstallRepository', () => {
       await repository.updateBranch(FAKE_ID, FAKE_LICENSE_ID, { name: 'Updated' });
       expect(col.branches.updateOne).toHaveBeenCalledWith(
         { _id: FAKE_ID, license: FAKE_LICENSE_ID },
-        { $set: { name: 'Updated' } }
+        { $set: { name: 'Updated', updated_date: expect.any(Date) } }
       );
     });
     test('rethrows error', async () => {

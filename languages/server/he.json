@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "מוצרי הדגמה ומכירות נלוות הוסרו, כולל מכירות מעורבות. אתה יכול להתחיל עם מוצרים משלך.",
   "Enter a valid non-negative purchase rate.": "הזן תעריף רכישה חוקי שאינו שלילי.",
   "Purchase not found in this branch.": "רכישה לא נמצאה בסניף זה.",
-  "A row key can appear only once in one identifier generation call.": "מקש שורה יכול להופיע רק פעם אחת בקריאה אחת ליצירת מזהים."
+  "A row key can appear only once in one identifier generation call.": "מקש שורה יכול להופיע רק פעם אחת בקריאה אחת ליצירת מזהים.",
+  "Another installation is already in progress on this server.": "התקנה נוספת כבר מתבצעת בשרת זה.",
+  "Setup credentials are only available on this machine before setup completes": "אישורי הגדרה זמינים רק במחשב זה לפני השלמת ההגדרה",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "ההתקנה הסתיימה, אך לא ניתן היה לתעד את השלמתה. שלח שוב את האשף.",
+  "Setup is already complete on this server. Sign in instead.": "ההגדרה כבר הושלמה בשרת זה. היכנס במקום זאת.",
+  "The SKU schemes could not be saved: ": "לא ניתן היה לשמור את סכימות ה-SKU: ",
+  "The catalog could not be seeded: ": "לא ניתן היה לראות את הקטלוג: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "החנות נוצרה אך את הסניף שלה לא ניתן היה לקרוא בחזרה; ההגדרה לא הושלמה.",
+  "This setup was already completed.": "הגדרה זו כבר הושלמה.",
+  "Your shop is ready.": "החנות שלך מוכנה.",
+  "Setup could not start safely. Try again; nothing was installed.": "ההתקנה לא הצליחה להתחיל בבטחה. נסה שוב; שום דבר לא הותקן.",
+  "Another account already uses that username or email.": "חשבון אחר כבר משתמש בשם המשתמש או באימייל זה."
 }

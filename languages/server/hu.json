@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "A demo termékeket és a kapcsolódó értékesítéseket eltávolították, beleértve a vegyes értékesítést is. Kezdheti saját termékeivel.",
   "Enter a valid non-negative purchase rate.": "Adjon meg egy érvényes, nem negatív vásárlási arányt.",
   "Purchase not found in this branch.": "A vásárlás nem található ebben a bankfiókban.",
-  "A row key can appear only once in one identifier generation call.": "Egy sorkulcs csak egyszer jelenhet meg egy azonosítógenerálási hívásban."
+  "A row key can appear only once in one identifier generation call.": "Egy sorkulcs csak egyszer jelenhet meg egy azonosítógenerálási hívásban.",
+  "Another installation is already in progress on this server.": "Egy másik telepítés már folyamatban van ezen a szerveren.",
+  "Setup credentials are only available on this machine before setup completes": "A telepítési hitelesítő adatok csak ezen a gépen állnak rendelkezésre a telepítés befejezése előtt",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "A telepítés befejeződött, de a befejezését nem lehetett rögzíteni. Nyújtsa be újra a varázslót.",
+  "Setup is already complete on this server. Sign in instead.": "A telepítés már befejeződött ezen a szerveren. Jelentkezzen be helyette.",
+  "The SKU schemes could not be saved: ": "Az SKU-sémákat nem sikerült elmenteni: ",
+  "The catalog could not be seeded: ": "A katalógus nem helyezhető el: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Az üzlet létrejött, de fiókját nem lehetett visszaolvasni; a beállítás nem teljes.",
+  "This setup was already completed.": "Ez a beállítás már befejeződött.",
+  "Your shop is ready.": "Az üzleted készen áll.",
+  "Setup could not start safely. Try again; nothing was installed.": "A telepítést nem lehetett biztonságosan elindítani. Próbálja újra; semmi sem volt telepítve.",
+  "Another account already uses that username or email.": "Egy másik fiók már használja ezt a felhasználónevet vagy e-mail-címet."
 }

@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "تمت إزالة المنتجات التجريبية والمبيعات ذات الصلة، بما في ذلك المبيعات المختلطة. يمكنك البدء بمنتجاتك الخاصة.",
   "Enter a valid non-negative purchase rate.": "أدخل سعر شراء صالح غير سلبي.",
   "Purchase not found in this branch.": "لم يتم العثور على الشراء في هذا الفرع.",
-  "A row key can appear only once in one identifier generation call.": "يمكن أن يظهر مفتاح الصف مرة واحدة فقط في مكالمة إنشاء معرف واحدة."
+  "A row key can appear only once in one identifier generation call.": "يمكن أن يظهر مفتاح الصف مرة واحدة فقط في مكالمة إنشاء معرف واحدة.",
+  "Another installation is already in progress on this server.": "هناك عملية تثبيت أخرى قيد التقدم بالفعل على هذا الخادم.",
+  "Setup credentials are only available on this machine before setup completes": "تتوفر بيانات اعتماد الإعداد فقط على هذا الجهاز قبل اكتمال الإعداد",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "انتهى الإعداد، لكن تعذر تسجيل اكتماله. إرسال المعالج مرة أخرى.",
+  "Setup is already complete on this server. Sign in instead.": "اكتمل الإعداد بالفعل على هذا الخادم. تسجيل الدخول بدلا من ذلك.",
+  "The SKU schemes could not be saved: ": "لا يمكن حفظ مخططات SKU: ",
+  "The catalog could not be seeded: ": "لا يمكن زرع الكتالوج: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "تم إنشاء المتجر ولكن لا يمكن قراءة فرعه مرة أخرى؛ الإعداد غير مكتمل.",
+  "This setup was already completed.": "تم الانتهاء من هذا الإعداد بالفعل.",
+  "Your shop is ready.": "متجرك جاهز.",
+  "Setup could not start safely. Try again; nothing was installed.": "تعذر بدء الإعداد بشكل آمن. حاول ثانية؛ لم يتم تثبيت أي شيء.",
+  "Another account already uses that username or email.": "يستخدم حساب آخر اسم المستخدم أو البريد الإلكتروني هذا بالفعل."
 }

@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "கலப்பு விற்பனை உட்பட டெமோ தயாரிப்புகள் மற்றும் தொடர்புடைய விற்பனை அகற்றப்பட்டுள்ளன. உங்கள் சொந்த தயாரிப்புகளுடன் நீங்கள் தொடங்கலாம்.",
   "Enter a valid non-negative purchase rate.": "செல்லுபடியாகும் எதிர்மறை அல்லாத கொள்முதல் வீதத்தை",
   "Purchase not found in this branch.": "இந்த கிளையில் கொள்முதல் காணப்படவில்லை.",
-  "A row key can appear only once in one identifier generation call.": "ஒரு அடையாளங்காட்டி தலைமுறை அழைப்பில் ஒரு முறை மட்டுமே வரிசை விசை தோன்றும்."
+  "A row key can appear only once in one identifier generation call.": "ஒரு அடையாளங்காட்டி தலைமுறை அழைப்பில் ஒரு முறை மட்டுமே வரிசை விசை தோன்றும்.",
+  "Another installation is already in progress on this server.": "இந்த சர்வரில் ஏற்கனவே மற்றொரு நிறுவல் செயலில் உள்ளது.",
+  "Setup credentials are only available on this machine before setup completes": "அமைவு முடிவதற்குள் இந்த கணினியில் மட்டுமே அமைவுச் சான்றுகள் கிடைக்கும்",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "அமைவு முடிந்தது, ஆனால் அதன் நிறைவை பதிவு செய்ய முடியவில்லை. மந்திரவாதியை மீண்டும் சமர்ப்பிக்கவும்.",
+  "Setup is already complete on this server. Sign in instead.": "இந்த சர்வரில் ஏற்கனவே அமைவு முடிந்தது. அதற்கு பதிலாக உள்நுழையவும்.",
+  "The SKU schemes could not be saved: ": "SKU திட்டங்களைச் சேமிக்க முடியவில்லை: ",
+  "The catalog could not be seeded: ": "பட்டியலை விதைக்க முடியவில்லை: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "கடை உருவாக்கப்பட்டது ஆனால் அதன் கிளையை மீண்டும் படிக்க முடியவில்லை; அமைப்பு முழுமையடையவில்லை.",
+  "This setup was already completed.": "இந்த அமைப்பு ஏற்கனவே முடிந்தது.",
+  "Your shop is ready.": "உங்கள் கடை தயாராக உள்ளது.",
+  "Setup could not start safely. Try again; nothing was installed.": "அமைவை பாதுகாப்பாகத் தொடங்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்; எதுவும் நிறுவப்படவில்லை.",
+  "Another account already uses that username or email.": "மற்றொரு கணக்கு ஏற்கனவே அந்த பயனர்பெயர் அல்லது மின்னஞ்சலைப் பயன்படுத்துகிறது."
 }

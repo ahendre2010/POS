@@ -6749,9 +6749,7 @@ PosnicPro.features = {
         PosnicPro.features.initIntroLocaleEditor();
 
         $('#feature_intro_filter').val('');
-        var demoOn = blob.module_demo_data_enable === false || blob.module_demo_data_enable === 'false'
-            ? true
-            : PosnicPro.features.featureOn(blob, 'module_demo_data_enable');
+        var demoOn = blob.module_demo_data_enable === true || blob.module_demo_data_enable === 'true';
         $('#fi_module_demo_data_enable').prop('checked', demoOn);
         PosnicPro.features.paintDemoChoice(demoOn);
         PosnicPro.features._introStep = 0;

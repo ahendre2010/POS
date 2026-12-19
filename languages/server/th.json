@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ผลิตภัณฑ์สาธิตและการขายที่เกี่ยวข้องถูกนำออก รวมถึงการขายแบบผสมผสานคุณสามารถเริ่มต้นด้วยผลิตภัณฑ์ของคุณเอง",
   "Enter a valid non-negative purchase rate.": "ป้อนอัตราการซื้อที่ไม่ใช่เชิงลบที่ถูกต้อง",
   "Purchase not found in this branch.": "ไม่พบการซื้อในสาขานี้",
-  "A row key can appear only once in one identifier generation call.": "คีย์แถวสามารถปรากฏได้เพียงครั้งเดียวในการเรียกการสร้างตัวระบุครั้งเดียว"
+  "A row key can appear only once in one identifier generation call.": "คีย์แถวสามารถปรากฏได้เพียงครั้งเดียวในการเรียกการสร้างตัวระบุครั้งเดียว",
+  "Another installation is already in progress on this server.": "กำลังดำเนินการติดตั้งอื่นบนเซิร์ฟเวอร์นี้แล้ว",
+  "Setup credentials are only available on this machine before setup completes": "ข้อมูลรับรองการตั้งค่ามีเฉพาะในเครื่องนี้ก่อนที่การตั้งค่าจะเสร็จสิ้น",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "การตั้งค่าเสร็จสิ้น แต่ไม่สามารถบันทึกความสมบูรณ์ได้ ส่งวิซาร์ดอีกครั้ง",
+  "Setup is already complete on this server. Sign in instead.": "การตั้งค่าเสร็จสมบูรณ์แล้วบนเซิร์ฟเวอร์นี้ ลงชื่อเข้าใช้แทน",
+  "The SKU schemes could not be saved: ": "ไม่สามารถบันทึกโครงร่าง SKU ได้: ",
+  "The catalog could not be seeded: ": "ไม่สามารถเริ่มต้นแค็ตตาล็อกได้: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "ร้านค้าถูกสร้างขึ้นแต่ไม่สามารถอ่านสาขากลับได้ การตั้งค่าไม่สมบูรณ์",
+  "This setup was already completed.": "การตั้งค่านี้เสร็จสมบูรณ์แล้ว",
+  "Your shop is ready.": "ร้านค้าของคุณพร้อมแล้ว",
+  "Setup could not start safely. Try again; nothing was installed.": "โปรแกรมติดตั้งไม่สามารถเริ่มได้อย่างปลอดภัย ลองอีกครั้ง ไม่มีอะไรถูกติดตั้ง",
+  "Another account already uses that username or email.": "บัญชีอื่นใช้ชื่อผู้ใช้หรืออีเมลนั้นแล้ว"
 }

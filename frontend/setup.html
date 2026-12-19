@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <script type="application/javascript" src="script/setup.js"></script>
+        <script>
+            // Posnic (desktop/self-hosted): the API is always the origin that
+            // served this page - same rule as login.html.
+            window.API_URL = window.location.protocol.startsWith('http')
+                ? window.location.origin + '/'
+                : 'http://localhost:5555/';
+        </script>
+        <title><lang class="lang_setup_page_title">Posnic POS - Set up your shop</lang></title>
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex">
+        <link rel="shortcut icon" href="static/images/favicon/favicon.ico" type="image/x-icon">
+        <link crossorigin="anonymous" media="all" rel="stylesheet" href="style/setup.css">
+        <style>
+            .setup-wrap { max-width: 640px; margin: 32px auto; padding: 0 16px; }
+            .setup-card { background: #fff; border-radius: 8px; box-shadow: 0 2px 18px rgba(31,45,61,.09); padding: 28px 28px 20px; }
+            .setup-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 18px 0 24px; }
+            .setup-steps li { flex: 1; height: 6px; border-radius: 3px; background: #e4e7ee; }
+            .setup-steps li.done { background: #506fe4; }
+            .setup-steps li.current { background: #8fa2f2; }
+            .setup-step { display: none; }
+            .setup-step.active { display: block; }
+            .setup-error { color: #c9243f; font-size: 14px; margin: 8px 0; display: none; }
+            .setup-nav { display: flex; justify-content: space-between; margin-top: 24px; }
+            .setup-catalog { max-height: 320px; overflow-y: auto; border: 1px solid #eae8e8; border-radius: 6px; padding: 10px 14px; }
+            .setup-catalog .vertical { margin-bottom: 8px; }
+            .setup-catalog small { color: #777; margin-left: 6px; }
+            .setup-scheme-default { border: 1px solid #e3e6f0; border-radius: 6px; padding: 12px 14px; margin: 12px 0; background: #fafbff; }
+            .setup-scheme-default input, .setup-scheme-override-editor input { font-family: monospace; }
+            .setup-scheme-overrides { margin: 0 0 12px; }
+            .setup-scheme-overrides summary { cursor: pointer; color: #506fe4; font-size: 14px; }
+            .setup-scheme-override-editor { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(170px, 1.4fr) auto; gap: 8px; margin: 10px 0; }
+            .sku-override-row { display: flex; align-items: center; gap: 8px; border: 1px solid #eae8e8; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+            .sku-override-row code { flex: 1; background: #f2f4fa; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
+            .setup-recovery { background: #fff8e6; border: 1px solid #f0d98c; border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
+            .setup-recovery code { display: inline-block; background: #fff; border: 1px solid #e3d5a1; border-radius: 4px; padding: 3px 8px; margin: 3px 4px; font-size: 14px; letter-spacing: .03em; }
+            .setup-cred-fields { border-top: 1px dashed #d9dcea; margin-top: 16px; padding-top: 12px; }
+            .setup-note { color: #666; font-size: 13.5px; }
+            .form-group { margin-bottom: 1.4rem !important; }
+            input.form-control, select.form-control { border: 1px solid #eae8e8; }
+            #setup_form input.form-control, #setup_form select.form-control { color: #212529; }
+            #setup_form input.form-control::placeholder { color: #8b98ab; opacity: 1; }
+            #setup_form input.form-control:-webkit-autofill { -webkit-text-fill-color: #212529; }
+            @media (max-width: 520px) {
+                .setup-scheme-override-editor { grid-template-columns: 1fr; }
+                .sku-override-row { align-items: flex-start; flex-wrap: wrap; }
+            }
+        </style>
+    </head>
+    <body class="vertical-layout">
+        <div class="setup-wrap">
+            <div class="setup-card">
+                <div class="text-center">
+                    <img src="static/images/logo/posnic.svg" alt="Posnic" style="height:42px;">
+                </div>
+                <h4 class="text-primary text-center my-3"><lang class="lang_setup_your_shop">Set up your shop</lang></h4>
+
+                <ol class="setup-steps" aria-hidden="true">
+                    <li data-step-dot="1"></li>
+                    <li data-step-dot="2"></li>
+                    <li data-step-dot="3"></li>
+                    <li data-step-dot="4"></li>
+                    <li data-step-dot="5"></li>
+                </ol>
+
+                <div id="setup_loading" class="text-center setup-note">
+                    <lang class="lang_setup_checking">Checking this server…</lang>
+                </div>
+
+                <div id="setup_already" style="display:none;">
+                    <p><lang class="lang_setup_already_done">This server already has a shop. Setup runs once, on first use.</lang></p>
+                    <a class="btn btn-success btn-block" href="login.html"><lang class="lang_go_to_login">Go to login</lang></a>
+                </div>
+
+                <div id="setup_resume" class="alert alert-warning" style="display:none;">
+                    <lang class="lang_setup_resume_note">Setup was interrupted after your account was created. Finish the remaining setup here; the account details you enter now will be used.</lang>
+                </div>
+
+                <form id="setup_form" style="display:none;" novalidate>
+                    <div id="setup_error" class="setup-error" role="alert"></div>
+
+                    <section class="setup-step" data-step="1" aria-label="Your shop" data-t-aria-label="lang_setup_step_shop">
+                        <h5><lang class="lang_setup_step_shop">Your shop</lang></h5>
+                        <div class="form-group">
+                            <label for="sw_shop_name"><lang class="lang_shop_name">Shop name</lang> *</label>
+                            <input type="text" class="form-control" id="sw_shop_name" maxlength="100" required autocomplete="organization">
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_shop_address"><lang class="lang_address_title">Address</lang></label>
+                            <input type="text" class="form-control" id="sw_shop_address" maxlength="250" autocomplete="street-address">
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_shop_phone"><lang class="lang_phone_title">Phone</lang></label>
+                            <input type="text" class="form-control" id="sw_shop_phone" maxlength="20" autocomplete="tel">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="sw_shop_country"><lang class="lang_country">Country</lang></label>
+                                <select class="form-control" id="sw_shop_country"></select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="sw_shop_state"><lang class="lang_state">State</lang></label>
+                                <select class="form-control" id="sw_shop_state"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_shop_currency"><lang class="lang_currency_title">Currency</lang></label>
+                            <select class="form-control" id="sw_shop_currency"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_shop_gstin"><lang class="lang_setup_gstin">GSTIN (optional)</lang></label>
+                            <input type="text" class="form-control" id="sw_shop_gstin" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="22AAAAA0000A1Z5" data-t-placeholder="lang_gstin_format_example">
+                            <small class="setup-note"><lang class="lang_setup_gstin_hint">If your shop is GST-registered, enter the 15-character GSTIN here so invoices can carry it. You can add or fix it later in branch settings.</lang></small>
+                        </div>
+                    </section>
+
+                    <section class="setup-step" data-step="2" aria-label="Your account" data-t-aria-label="lang_setup_step_admin">
+                        <h5><lang class="lang_setup_step_admin">Your account</lang></h5>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="sw_firstname"><lang class="lang_firstname">First name</lang></label>
+                                <input type="text" class="form-control" id="sw_firstname" maxlength="60" autocomplete="given-name">
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="sw_lastname"><lang class="lang_lastname">Last name</lang></label>
+                                <input type="text" class="form-control" id="sw_lastname" maxlength="60" autocomplete="family-name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_username"><lang class="lang_usernamee_title">Username</lang> *</label>
+                            <input type="text" class="form-control" id="sw_username" minlength="3" maxlength="50" required autocomplete="username">
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_email"><lang class="lang_email_title">Email</lang> *</label>
+                            <input type="email" class="form-control" id="sw_email" maxlength="100" required autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_password"><lang class="lang_password_title">Password</lang> *</label>
+                            <input type="password" class="form-control" id="sw_password" minlength="8" maxlength="72" required autocomplete="new-password">
+                            <small class="setup-note"><lang class="lang_setup_password_hint">At least 8 characters. This is the owner account - keep it somewhere safe.</lang></small>
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_password_confirm"><lang class="lang_confirmpassword_title">Confirm password</lang> *</label>
+                            <input type="password" class="form-control" id="sw_password_confirm" minlength="8" maxlength="72" required autocomplete="new-password">
+                        </div>
+                    </section>
+
+                    <section class="setup-step" data-step="3" aria-label="What do you sell?" data-t-aria-label="lang_setup_step_categories">
+                        <h5><lang class="lang_setup_step_categories">What do you sell?</lang></h5>
+                        <p class="setup-note"><lang class="lang_setup_categories_note">Pick every line of business you stock. Expand one to see the item types it seeds. Choose one item code pattern for the business; add an exception only when a line genuinely needs one.</lang></p>
+                        <div class="setup-scheme-default">
+                            <label for="sw_sku_default"><lang class="lang_setup_business_sku_pattern">Business item code pattern</lang></label>
+                            <input type="text" class="form-control" id="sw_sku_default" maxlength="120" spellcheck="false">
+                            <small class="setup-note" id="sw_sku_example"></small>
+                        </div>
+                        <details class="setup-scheme-overrides" id="sw_scheme_advanced">
+                            <summary><lang class="lang_setup_sku_override_advanced">Advanced: add a subcategory exception</lang></summary>
+                            <div class="setup-scheme-override-editor">
+                                <select id="sw_override_subcategory" class="form-control" aria-label="Subcategory" data-t-aria-label="lang_subcategory_title"></select>
+                                <input type="text" class="form-control" id="sw_override_template" maxlength="120" spellcheck="false" aria-label="Exception item code pattern" data-t-aria-label="lang_setup_override_pattern">
+                                <button type="button" class="btn btn-outline-primary" id="sw_override_add"><lang class="lang_setup_add_sku_override">Add exception</lang></button>
+                            </div>
+                            <div id="sw_override_rows" class="setup-scheme-override-rows"></div>
+                        </details>
+                        <div id="sw_catalog" class="setup-catalog catalog-tree"></div>
+                    </section>
+
+                    <section class="setup-step" data-step="4" aria-label="Receipt layout" data-t-aria-label="lang_setup_step_receipt">
+                        <h5><lang class="lang_setup_step_receipt">Receipt layout</lang></h5>
+                        <p class="setup-note"><lang class="lang_setup_receipt_note">Optional - skip it and the receipt keeps its default layout. Everything here is editable later in Settings.</lang></p>
+                        <div class="form-group">
+                            <label for="sw_paper"><lang class="lang_desktop_paper">Paper</lang></label>
+                            <select class="form-control" id="sw_paper">
+                                <option value="thermal"><lang class="lang_thermal">Thermal</lang></option>
+                                <option value="a4"><lang class="lang_a4_sheet">A4 sheet</lang></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_header"><lang class="lang_header_content">Header Content</lang></label>
+                            <input type="text" class="form-control" id="sw_header" maxlength="500">
+                        </div>
+                        <div class="form-group">
+                            <label for="sw_footer"><lang class="lang_footer_content">Footer Content</lang></label>
+                            <input type="text" class="form-control" id="sw_footer" maxlength="500">
+                        </div>
+                    </section>
+
+                    <section class="setup-step" data-step="5" aria-label="Finish" data-t-aria-label="lang_setup_step_finish">
+                        <h5><lang class="lang_setup_step_finish">Finish</lang></h5>
+                        <div id="sw_review"></div>
+                        <div id="sw_cred_fields" class="setup-cred-fields" style="display:none;">
+                            <p class="setup-note"><lang class="lang_setup_credentials_note">This browser is not on the server machine, so setup needs the install key and secret from the server's api/.env.</lang></p>
+                            <div class="form-group">
+                                <label for="sw_key"><lang class="lang_setup_key">Install key</lang></label>
+                                <input type="password" class="form-control" id="sw_key" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="sw_secret"><lang class="lang_setup_secret">Install secret</lang></label>
+                                <input type="password" class="form-control" id="sw_secret" autocomplete="off">
+                            </div>
+                        </div>
+                        <div id="sw_done" style="display:none;">
+                            <div class="alert alert-success"><lang class="lang_setup_done">Your shop is ready.</lang></div>
+                            <div id="sw_recovery" class="setup-recovery" style="display:none;">
+                                <b><lang class="lang_setup_recovery_title">Recovery codes - shown once</lang></b>
+                                <p class="setup-note"><lang class="lang_setup_recovery_note">If you ever lose your password and email is unreachable, one of these gets you back in. Each works once. Write them down now; they are never shown again.</lang></p>
+                                <div id="sw_recovery_codes"></div>
+                            </div>
+                            <a class="btn btn-success btn-lg btn-block" id="sw_goto_login" href="login.html"><lang class="lang_go_to_login">Go to login</lang></a>
+                        </div>
+                    </section>
+
+                    <div class="setup-nav">
+                        <button type="button" id="sw_back" class="btn btn-outline-secondary" style="display:none;">
+                            <lang class="lang_back_title">Back</lang>
+                        </button>
+                        <span style="flex:1"></span>
+                        <button type="button" id="sw_skip" class="btn btn-link" style="display:none;">
+                            <lang class="lang_skip">Skip</lang>
+                        </button>
+                        <button type="button" id="sw_next" class="btn btn-primary">
+                            <lang class="lang_next">Next</lang>
+                        </button>
+                        <button type="submit" id="sw_finish" class="btn btn-success" style="display:none;">
+                            <lang class="lang_setup_create_shop">Create my shop</lang>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <noscript><p style="text-align:center;"><lang class="lang_setup_needs_js">This page needs JavaScript.</lang></p></noscript>
+    </body>
+</html>

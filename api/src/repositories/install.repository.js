@@ -1,5 +1,6 @@
 // src/repositories/install.repository.js
 const BaseModel = require('../models/base.model');
+const crypto = require('node:crypto');
 require('mongodb');
 const { CLEANUP_COLLECTIONS } = require('../constants/install.constants');
 
@@ -30,6 +31,145 @@ class InstallRepository extends BaseModel {
   async countExistingBranches() {
     const branches = await this.getCollection('branches');
     return branches.countDocuments({});
+  }
+
+  async countUsers() {
+    const users = await this.getCollection('users');
+    return users.countDocuments({});
+  }
+
+  async findBranchByLicense(licenseId) {
+    const branches = await this.getCollection('branches');
+    return branches.findOne({ license: licenseId });
+  }
+
+  // Completed submissions only; pending rows are resume state, not replay results.
+  async findSetupSubmission(setupId) {
+    const col = await this.getCollection('setup_submissions');
+    return col.findOne({
+      setup_id: String(setupId),
+      $or: [{ state: 'completed' }, { state: { $exists: false } }],
+    });
+  }
+
+  async beginSetupSubmission(setupId, licenseId) {
+    const col = await this.getCollection('setup_submissions');
+    await col.createIndex({ setup_id: 1 }, { unique: true });
+    try {
+      await col.insertOne({
+        setup_id: String(setupId),
+        license: licenseId ? String(licenseId) : '',
+        state: 'pending',
+        created_date: new Date(),
+      });
+      return { inserted: true };
+    } catch (error) {
+      if (error && error.code === 11000) {
+        if (licenseId) {
+          await col.updateOne(
+            { setup_id: String(setupId), state: 'pending' },
+            { $set: { license: String(licenseId) } }
+          );
+        }
+        return { inserted: false };
+      }
+      throw error;
+    }
+  }
+
+  async findPendingSetup(licenseId) {
+    const col = await this.getCollection('setup_submissions');
+    const filter = { state: 'pending' };
+    if (licenseId) filter.license = String(licenseId);
+    return col.findOne(filter);
+  }
+
+  async hasPendingSetup() {
+    return Boolean(await this.findPendingSetup());
+  }
+
+  async clearPendingSetupSubmissions() {
+    const col = await this.getCollection('setup_submissions');
+    await col.deleteMany({ state: 'pending' });
+  }
+
+  async clearPendingSetupSubmission(setupId) {
+    const col = await this.getCollection('setup_submissions');
+    await col.deleteOne({ setup_id: String(setupId), state: 'pending' });
+  }
+
+  // Unique _id makes the acquisition atomic; owner tokens make release conditional.
+  async acquireInstallLock(ttlMs = 15 * 60 * 1000) {
+    const col = await this.getCollection('install_state');
+    try {
+      const owner = crypto.randomBytes(16).toString('hex');
+      await col.insertOne({ _id: 'install-lock', owner, acquired_at: new Date() });
+      return { acquired: true, owner };
+    } catch (error) {
+      if (!error || error.code !== 11000) throw error;
+      const existing = await col.findOne({ _id: 'install-lock' });
+      if (!existing) return { acquired: false };
+      const age = Date.now() - new Date(existing.acquired_at).getTime();
+      if (Number.isFinite(age) && !(age > ttlMs)) return { acquired: false };
+      await col.deleteOne({ _id: 'install-lock', acquired_at: existing.acquired_at });
+      try {
+        const owner = crypto.randomBytes(16).toString('hex');
+        await col.insertOne({ _id: 'install-lock', owner, acquired_at: new Date() });
+        return { acquired: true, owner };
+      } catch (retry) {
+        if (retry && retry.code === 11000) return { acquired: false };
+        throw retry;
+      }
+    }
+  }
+
+  async releaseInstallLock(owner) {
+    if (!owner) return;
+    const col = await this.getCollection('install_state');
+    await col.deleteOne({ _id: 'install-lock', owner });
+  }
+
+  async hasCompletedSetup() {
+    const col = await this.getCollection('setup_submissions');
+    const doc = await col.findOne(
+      { $or: [{ state: 'completed' }, { state: { $exists: false } }] },
+      { projection: { _id: 1 } }
+    );
+    return Boolean(doc);
+  }
+
+  async findFirstBranch() {
+    const branches = await this.getCollection('branches');
+    return branches.findOne({});
+  }
+
+  async findFirstUser() {
+    const users = await this.getCollection('users');
+    return users.findOne({});
+  }
+
+  async recordSetupSubmission(setupId, record) {
+    const col = await this.getCollection('setup_submissions');
+    await col.createIndex({ setup_id: 1 }, { unique: true });
+    try {
+      await col.updateOne(
+        { setup_id: String(setupId) },
+        {
+          $set: {
+            setup_id: String(setupId),
+            state: 'completed',
+            created_date: new Date(),
+            completed_date: new Date(),
+            ...record,
+          },
+        },
+        { upsert: true }
+      );
+      return { inserted: true };
+    } catch (error) {
+      if (error && error.code === 11000) return { inserted: false };
+      throw error;
+    }
   }
 
   /**
@@ -95,7 +235,10 @@ class InstallRepository extends BaseModel {
    */
   async updateBranch(branchId, licenseId, updateData) {
     const branchCollection = await this.getCollection('branches');
-    await branchCollection.updateOne({ _id: branchId, license: licenseId }, { $set: updateData });
+    await branchCollection.updateOne(
+      { _id: branchId, license: licenseId },
+      { $set: { ...updateData, updated_date: new Date() } }
+    );
   }
 
   /**

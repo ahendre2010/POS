@@ -9,6 +9,9 @@ jest.mock('../../../src/constants/install.constants', () => ({
     EMAIL_MAX: 50,
     PHONE_MAX: 15,
   },
+  DEFAULTS: {
+    TIME_ZONE: 'Asia/Kolkata',
+  },
   ERROR_MESSAGES: {
     COMPANY_NAME_REQUIRED: 'company required',
     COMPANY_NAME_LENGTH: 'company length',
@@ -38,9 +41,12 @@ jest.mock('express-validator', () => {
   return { body: jest.fn(() => chain()) };
 });
 
-jest.mock('mongodb', () => ({
-  ObjectId: { isValid: jest.fn() },
-}));
+jest.mock('mongodb', () => {
+  function ObjectId() {}
+  ObjectId.isValid = jest.fn();
+  ObjectId.prototype.toString = () => 'bbbbbbbbbbbbbbbbbbbbbbbb';
+  return { ObjectId };
+});
 
 const { ObjectId } = require('mongodb');
 const installValidation = require('../../../src/middleware/install.validation');
@@ -77,6 +83,49 @@ describe('install.validation', () => {
     expect(next).not.toHaveBeenCalled();
     delete config.posnic_key;
     delete config.posnic_secret;
+  });
+
+  test('the wizard mapper keeps the operator contract and drops legacy install controls', () => {
+    const req = {
+      body: {
+        setup_id: 'setup-test',
+        key: 'k',
+        secret: 's',
+        shop: { name: 'Corner Textiles', state: 'Tamil Nadu', timezone: 'Asia/Kolkata' },
+        admin: {
+          username: 'ashaowner',
+          email: 'asha@example.invalid',
+          password: 'Owner!pass194',
+          password_confirm: 'Owner!pass194',
+        },
+        businessCategories: ['inner-wear'],
+        register_license: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+        register_userpasswordhash: 'attacker-controlled-hash',
+        force: true,
+        db_username: 'mongo-admin',
+        db_password: 'mongo-password',
+      },
+    };
+    const next = jest.fn();
+
+    installValidation.mapWizardPayload(req, null, next);
+
+    expect(next).toHaveBeenCalled();
+    expect(req.body.register_license).toMatch(/^[0-9a-f]{24}$/);
+    expect(req.body.register_license).not.toBe('aaaaaaaaaaaaaaaaaaaaaaaa');
+    for (const key of ['register_userpasswordhash', 'force', 'db_username', 'db_password']) {
+      expect(req.body).not.toHaveProperty(key);
+    }
+    expect(req.body.register_companyname).toBe('Corner Textiles');
+    expect(req.body.register_state).toBe('Tamil Nadu');
+    expect(req.body.register_timezone).toBe('Asia/Kolkata');
+    expect(req.body.businessCategories).toEqual(['inner-wear']);
+  });
+
+  test('the wizard mapper ignores a client-supplied timezone', () => {
+    const req = { body: { shop: { timezone: 'Asia/Kolkata' }, admin: {} } };
+    installValidation.mapWizardPayload(req, null, jest.fn());
+    expect(req.body.register_timezone).toBe('Asia/Kolkata');
   });
 
   test('custom objectId validation is wired', () => {

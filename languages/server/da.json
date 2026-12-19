@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo-produkter og relateret salg er fjernet, inklusive blandet salg. Du kan starte med dine egne produkter.",
   "Enter a valid non-negative purchase rate.": "Angiv en gyldig ikke-negativ købssats.",
   "Purchase not found in this branch.": "Købet blev ikke fundet i denne filial.",
-  "A row key can appear only once in one identifier generation call.": "En rækketast kan kun optræde én gang i ét identifikatorgenereringsopkald."
+  "A row key can appear only once in one identifier generation call.": "En rækketast kan kun optræde én gang i ét identifikatorgenereringsopkald.",
+  "Another installation is already in progress on this server.": "En anden installation er allerede i gang på denne server.",
+  "Setup credentials are only available on this machine before setup completes": "Opsætningslegitimationsoplysninger er kun tilgængelige på denne maskine, før opsætningen er fuldført",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Opsætningen er afsluttet, men dens fuldførelse kunne ikke registreres. Send guiden igen.",
+  "Setup is already complete on this server. Sign in instead.": "Opsætningen er allerede fuldført på denne server. Log ind i stedet.",
+  "The SKU schemes could not be saved: ": "SKU-skemaerne kunne ikke gemmes: ",
+  "The catalog could not be seeded: ": "Kataloget kunne ikke seedes: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Butikken blev oprettet, men dens filial kunne ikke læses tilbage; opsætningen er ufuldstændig.",
+  "This setup was already completed.": "Denne opsætning var allerede fuldført.",
+  "Your shop is ready.": "Din butik er klar.",
+  "Setup could not start safely. Try again; nothing was installed.": "Opsætningen kunne ikke starte sikkert. Prøv igen; intet var installeret.",
+  "Another account already uses that username or email.": "En anden konto bruger allerede det brugernavn eller den e-mail."
 }

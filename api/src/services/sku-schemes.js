@@ -516,6 +516,35 @@ async function update(req) {
   return { scheme: presentScheme(doc), warnings: validation.warnings };
 }
 
+async function foldSequenceLane(db, wall, sourceScheme, inheritedScheme) {
+  if (!inheritedScheme) return;
+  const counters = db.collection(COUNTERS_COLLECTION);
+  const laneKey = { license: wall.license, branch_id: wall.branch_id, scheme_id: sourceScheme._id };
+  const doomedLane = await counters.findOne(laneKey);
+  const highWater = Math.max(
+    Number(doomedLane && doomedLane.next_seq) || 0,
+    Number(sourceScheme.next_seq) || 1
+  );
+  const inheritedKey = {
+    license: wall.license,
+    branch_id: wall.branch_id,
+    scheme_id: inheritedScheme._id,
+  };
+  const inheritedLane = await counters.findOne(inheritedKey);
+  if (!inheritedLane) {
+    await counters.insertOne({
+      ...inheritedKey,
+      next_seq: Math.max(highWater, Number(inheritedScheme.next_seq) || 1),
+      seeded_from: 'override-removal',
+      created_date: new Date(),
+    });
+  } else if ((Number(inheritedLane.next_seq) || 1) < highWater) {
+    await counters.updateOne(inheritedKey, {
+      $set: { next_seq: highWater, updated_date: new Date() },
+    });
+  }
+}
+
 /*
  * Override removal folds its sequence high-water mark into the inheriting
  * lane so the fallback scheme does not reissue numbers already used here.
@@ -557,33 +586,7 @@ async function remove(req) {
           })) || branchDefault;
       }
     }
-    if (inheritedScheme) {
-      const counters = req.db.collection(COUNTERS_COLLECTION);
-      const laneKey = { license: wall.license, branch_id: wall.branch_id, scheme_id: existing._id };
-      const doomedLane = await counters.findOne(laneKey);
-      const highWater = Math.max(
-        Number(doomedLane && doomedLane.next_seq) || 0,
-        Number(existing.next_seq) || 1
-      );
-      const inheritedKey = {
-        license: wall.license,
-        branch_id: wall.branch_id,
-        scheme_id: inheritedScheme._id,
-      };
-      const inheritedLane = await counters.findOne(inheritedKey);
-      if (!inheritedLane) {
-        await counters.insertOne({
-          ...inheritedKey,
-          next_seq: Math.max(highWater, Number(inheritedScheme.next_seq) || 1),
-          seeded_from: 'override-removal',
-          created_date: new Date(),
-        });
-      } else if ((Number(inheritedLane.next_seq) || 1) < highWater) {
-        await counters.updateOne(inheritedKey, {
-          $set: { next_seq: highWater, updated_date: new Date() },
-        });
-      }
-    }
+    await foldSequenceLane(req.db, wall, existing, inheritedScheme);
     const now = new Date();
     await schemes.updateOne(
       { _id: existing._id },
@@ -603,6 +606,184 @@ async function remove(req) {
   return { removed: presentScheme(removed) };
 }
 
+async function configureBusinessSchemes(db, context, input, actor) {
+  const normalized = {
+    licenseId: context.licenseId || context.license,
+    branchId: context.branchId,
+  };
+  const wall = schemeWall(normalized);
+  const by = actor || 'setup';
+  return itemBarcodes.withWriteLock(normalized, async () => {
+    const schemes = db.collection(COLLECTION);
+    const now = new Date();
+    const defaultInput =
+      input && typeof input.defaultTemplate === 'string' ? input.defaultTemplate : '';
+    const defaultTemplateValue = validatedTemplateOrFail(defaultInput || defaultTemplate()).clean;
+    const defaultId = stableSchemeId(wall);
+    let branchDefault = await schemes.findOne({ _id: defaultId, ...wall });
+    if (!branchDefault) {
+      branchDefault = {
+        _id: defaultId,
+        ...wall,
+        item_type: null,
+        item_type_name: '',
+        item_type_code: '',
+        subcategory_id: null,
+        subcategory_label: '',
+        template: defaultTemplateValue,
+        next_seq: 1,
+        active: true,
+        seeded_by: 'setup-wizard',
+        del_status: 0,
+        created_date: now,
+        updated_date: now,
+        created_by: by,
+        updated_by: by,
+      };
+      try {
+        await schemes.insertOne(branchDefault);
+      } catch (error) {
+        if (!error || error.code !== 11000) throw error;
+        branchDefault = await schemes.findOne({ _id: defaultId, ...wall });
+        if (!branchDefault) throw error;
+      }
+    }
+    if (
+      normalizeTemplate(branchDefault.template) !== defaultTemplateValue ||
+      !activeScheme(branchDefault)
+    ) {
+      await schemes.updateOne(
+        { _id: defaultId, ...wall },
+        {
+          $set: {
+            template: defaultTemplateValue,
+            active: true,
+            del_status: 0,
+            updated_date: new Date(),
+            updated_by: by,
+          },
+          $unset: { deleted_date: '', deleted_by: '' },
+        }
+      );
+      branchDefault = {
+        ...branchDefault,
+        template: defaultTemplateValue,
+        active: true,
+        del_status: 0,
+      };
+    }
+
+    const overrideInput =
+      input && typeof input.overrides === 'object' && input.overrides ? input.overrides : {};
+    const desired = new Map();
+    for (const [subcategoryId, templateValue] of Object.entries(overrideInput)) {
+      const id = String(subcategoryId || '').trim();
+      if (!id) continue;
+      const { clean } = validatedTemplateOrFail(templateValue);
+      desired.set(id, { template: clean });
+    }
+
+    const written = [];
+    for (const [subcategoryId, entry] of desired) {
+      const type = await db.collection('item_types').findOne({
+        ...wall,
+        subcategory_id: subcategoryId,
+        del_status: { $nin: [1, '1', true] },
+      });
+      if (!type) {
+        const error = new Error(`The subcategory was not found in this branch: ${subcategoryId}`);
+        error.code = 'unknown-subcategory';
+        throw error;
+      }
+      const id = stableSchemeId(wall, { subcategoryId });
+      const base = {
+        ...wall,
+        item_type: null,
+        item_type_name: '',
+        item_type_code: '',
+        subcategory_id: subcategoryId,
+        subcategory_label: type.subcategory_label || subcategoryCatalogLabel(subcategoryId),
+      };
+      const existing = await schemes.findOne({ _id: id, ...wall });
+      if (!existing) {
+        const doc = {
+          _id: id,
+          ...base,
+          template: entry.template,
+          next_seq: 1,
+          active: true,
+          seeded_by: 'setup-wizard',
+          del_status: 0,
+          created_date: new Date(),
+          updated_date: new Date(),
+          created_by: by,
+          updated_by: by,
+        };
+        try {
+          await schemes.insertOne(doc);
+        } catch (error) {
+          if (!error || error.code !== 11000) throw error;
+        }
+      }
+      const current = existing || (await schemes.findOne({ _id: id, ...wall }));
+      if (!current) throw new Error('The SKU scheme override could not be written.');
+      if (
+        normalizeTemplate(current.template) !== entry.template ||
+        !activeScheme(current) ||
+        current.subcategory_label !== base.subcategory_label
+      ) {
+        await schemes.updateOne(
+          { _id: id, ...wall },
+          {
+            $set: {
+              template: entry.template,
+              active: true,
+              del_status: 0,
+              subcategory_label: base.subcategory_label,
+              updated_date: new Date(),
+              updated_by: by,
+            },
+            $unset: { deleted_date: '', deleted_by: '' },
+          }
+        );
+      }
+      written.push({ ...current, ...base, template: entry.template, active: true, del_status: 0 });
+    }
+
+    const stale = await schemes
+      .find({
+        ...wall,
+        item_type: null,
+        subcategory_id: { $ne: null },
+        seeded_by: 'setup-wizard',
+        ...notDeleted,
+      })
+      .toArray();
+    for (const scheme of stale) {
+      if (desired.has(String(scheme.subcategory_id))) continue;
+      await foldSequenceLane(db, wall, scheme, branchDefault);
+      await schemes.updateOne(
+        { _id: scheme._id, ...wall },
+        {
+          $set: {
+            del_status: 1,
+            active: false,
+            deleted_date: new Date(),
+            deleted_by: by,
+            updated_date: new Date(),
+            updated_by: by,
+          },
+        }
+      );
+    }
+
+    return {
+      defaultScheme: { ...branchDefault, template: defaultTemplateValue },
+      overrides: written,
+    };
+  });
+}
+
 module.exports = {
   COLLECTION,
   COUNTERS_COLLECTION,
@@ -614,6 +795,7 @@ module.exports = {
   defaultTemplate,
   stableSchemeId,
   seedSchemes,
+  configureBusinessSchemes,
   resolveScheme,
   effectiveTemplates,
   generateSku,

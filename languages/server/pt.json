@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Os produtos de demonstração e as vendas relacionadas foram removidos, incluindo vendas mistas. Você pode começar com seus próprios produtos.",
   "Enter a valid non-negative purchase rate.": "Insira uma taxa de compra não negativa válida.",
   "Purchase not found in this branch.": "Compra não encontrada nesta filial.",
-  "A row key can appear only once in one identifier generation call.": "Uma chave de linha pode aparecer apenas uma vez em uma chamada de geração de identificador."
+  "A row key can appear only once in one identifier generation call.": "Uma chave de linha pode aparecer apenas uma vez em uma chamada de geração de identificador.",
+  "Another installation is already in progress on this server.": "Outra instalação já está em andamento neste servidor.",
+  "Setup credentials are only available on this machine before setup completes": "As credenciais de configuração só estão disponíveis nesta máquina antes da conclusão da configuração",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "A configuração foi concluída, mas não foi possível registrar sua conclusão. Envie o assistente novamente.",
+  "Setup is already complete on this server. Sign in instead.": "A configuração já está concluída neste servidor. Em vez disso, faça login.",
+  "The SKU schemes could not be saved: ": "Os esquemas de SKU não puderam ser salvos: ",
+  "The catalog could not be seeded: ": "O catálogo não pôde ser propagado: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "A loja foi criada, mas sua filial não pôde ser lida; a configuração está incompleta.",
+  "This setup was already completed.": "Esta configuração já foi concluída.",
+  "Your shop is ready.": "Sua loja está pronta.",
+  "Setup could not start safely. Try again; nothing was installed.": "A instalação não pôde ser iniciada com segurança. Tente novamente; nada foi instalado.",
+  "Another account already uses that username or email.": "Outra conta já usa esse nome de usuário ou e-mail."
 }

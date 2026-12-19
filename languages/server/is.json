@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Kynningarvörur og tengd sala hefur verið fjarlægð, þar á meðal blönduð sala. Þú getur byrjað á eigin vörum.",
   "Enter a valid non-negative purchase rate.": "Sláðu inn gilt kaupverð sem ekki er neikvætt.",
   "Purchase not found in this branch.": "Kaup finnast ekki í þessu útibú.",
-  "A row key can appear only once in one identifier generation call.": "Línulykill getur aðeins birst einu sinni í einu símtali auðkennisframleiðslu."
+  "A row key can appear only once in one identifier generation call.": "Línulykill getur aðeins birst einu sinni í einu símtali auðkennisframleiðslu.",
+  "Another installation is already in progress on this server.": "Önnur uppsetning er þegar í gangi á þessum þjóni.",
+  "Setup credentials are only available on this machine before setup completes": "Uppsetningarskilríki eru aðeins fáanleg á þessari vél áður en uppsetningu lýkur",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Uppsetningu lokið, en ekki tókst að skrá hana. Sendu töframanninn aftur.",
+  "Setup is already complete on this server. Sign in instead.": "Uppsetningu er þegar lokið á þessum þjóni. Skráðu þig inn í staðinn.",
+  "The SKU schemes could not be saved: ": "Ekki var hægt að vista SKU kerfin: ",
+  "The catalog could not be seeded: ": "Ekki var hægt að sjá vörulistanum: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Verslunin varð til en útibú hennar var ekki hægt að lesa aftur; uppsetningu er ófullnægjandi.",
+  "This setup was already completed.": "Þessari uppsetningu var þegar lokið.",
+  "Your shop is ready.": "Verslunin þín er tilbúin.",
+  "Setup could not start safely. Try again; nothing was installed.": "Uppsetning gat ekki ræst á öruggan hátt. Reyndu aftur; ekkert var sett upp.",
+  "Another account already uses that username or email.": "Annar reikningur notar nú þegar það notendanafn eða netfang."
 }

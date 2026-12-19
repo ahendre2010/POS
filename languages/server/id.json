@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produk demo dan penjualan terkait telah dihapus, termasuk penjualan campuran. Anda bisa mulai dengan produk Anda sendiri.",
   "Enter a valid non-negative purchase rate.": "Masukkan tarif pembelian non-negatif yang valid.",
   "Purchase not found in this branch.": "Pembelian tidak ditemukan di cabang ini.",
-  "A row key can appear only once in one identifier generation call.": "Kunci baris hanya dapat muncul sekali dalam satu panggilan pembuatan pengidentifikasi."
+  "A row key can appear only once in one identifier generation call.": "Kunci baris hanya dapat muncul sekali dalam satu panggilan pembuatan pengidentifikasi.",
+  "Another installation is already in progress on this server.": "Instalasi lain sedang berlangsung di server ini.",
+  "Setup credentials are only available on this machine before setup completes": "Kredensial pengaturan hanya tersedia di mesin ini sebelum pengaturan selesai",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Penyiapan selesai, namun penyelesaiannya tidak dapat dicatat. Kirimkan wizard lagi.",
+  "Setup is already complete on this server. Sign in instead.": "Penyiapan sudah selesai di server ini. Masuk saja.",
+  "The SKU schemes could not be saved: ": "Skema SKU tidak dapat disimpan: ",
+  "The catalog could not be seeded: ": "Katalog tidak dapat diunggulkan: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Toko telah dibuat tetapi cabangnya tidak dapat dibaca kembali; pengaturannya tidak lengkap.",
+  "This setup was already completed.": "Penyiapan ini sudah selesai.",
+  "Your shop is ready.": "Toko Anda sudah siap.",
+  "Setup could not start safely. Try again; nothing was installed.": "Penyiapan tidak dapat dimulai dengan aman. Coba lagi; tidak ada yang dipasang.",
+  "Another account already uses that username or email.": "Akun lain sudah menggunakan nama pengguna atau email tersebut."
 }

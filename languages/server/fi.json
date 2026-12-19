@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demotuotteet ja niihin liittyvä myynti on poistettu, mukaan lukien sekalainen myynti. Voit aloittaa omilla tuotteillasi.",
   "Enter a valid non-negative purchase rate.": "Anna kelvollinen ei-negatiivinen ostohinta.",
   "Purchase not found in this branch.": "Ostoa ei löydy tästä haarasta.",
-  "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa."
+  "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa.",
+  "Another installation is already in progress on this server.": "Toinen asennus on jo käynnissä tälle palvelimelle.",
+  "Setup credentials are only available on this machine before setup completes": "Asennustunnukset ovat saatavilla vain tällä koneella ennen kuin asennus on valmis",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Asennus on valmis, mutta sen valmistumista ei voitu tallentaa. Lähetä ohjattu toiminto uudelleen.",
+  "Setup is already complete on this server. Sign in instead.": "Asennus on jo valmis tällä palvelimella. Kirjaudu sen sijaan sisään.",
+  "The SKU schemes could not be saved: ": "SKU-malleja ei voitu tallentaa: ",
+  "The catalog could not be seeded: ": "Luetteloa ei voitu sieventää: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Kauppa perustettiin, mutta sen haaraa ei voitu lukea takaisin; asennus on kesken.",
+  "This setup was already completed.": "Tämä asennus oli jo valmis.",
+  "Your shop is ready.": "Kauppasi on valmis.",
+  "Setup could not start safely. Try again; nothing was installed.": "Asennusta ei voitu aloittaa turvallisesti. Yritä uudelleen; mitään ei asennettu.",
+  "Another account already uses that username or email.": "Toinen tili käyttää jo kyseistä käyttäjänimeä tai sähköpostiosoitetta."
 }

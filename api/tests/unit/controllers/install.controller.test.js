@@ -574,3 +574,24 @@ describe('InstallController.cleanup', () => {
     expect(res.json.mock.calls[0][0].type).toBe('error');
   });
 });
+
+describe('InstallController.bootstrapCredentials', () => {
+  test('refuses IPv6 unique-local addresses because they are not loopback', async () => {
+    const InstallWizardService = require('../../../src/services/install-wizard.service');
+    jest.spyOn(InstallWizardService.prototype, 'setupState').mockResolvedValue({
+      users: 0,
+      needsSetup: true,
+      setupOpen: true,
+    });
+    const req = mockReq({
+      socket: { remoteAddress: 'fd00::1' },
+      get: () => undefined,
+    });
+    const res = mockRes();
+
+    await ctrl.bootstrapCredentials(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ data: null }));
+  });
+});
