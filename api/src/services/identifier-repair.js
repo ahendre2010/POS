@@ -260,7 +260,9 @@ async function createSkuPreviewer(db, context) {
         .find({ ...wall, scheme_id: { $in: schemes.map((scheme) => scheme._id) } })
         .toArray()
     : [];
-  const laneNext = new Map(lanes.map((lane) => [String(lane.scheme_id), Number(lane.next_seq) || 1]));
+  const laneNext = new Map(
+    lanes.map((lane) => [String(lane.scheme_id), Number(lane.next_seq) || 1])
+  );
   const nextByScheme = new Map();
   const batchSkus = new Set();
   const activeScheme = (scheme) => scheme && scheme.active !== false;
@@ -277,7 +279,8 @@ async function createSkuPreviewer(db, context) {
     }
     if (!skuSchemes.validateTemplate(scheme.template).ok) {
       const fallback = schemes.find(
-        (row) => isDefaultScheme(row) && activeScheme(row) && skuSchemes.validateTemplate(row.template).ok
+        (row) =>
+          isDefaultScheme(row) && activeScheme(row) && skuSchemes.validateTemplate(row.template).ok
       );
       if (fallback && String(fallback._id) !== String(scheme._id)) scheme = fallback;
       else {
@@ -302,7 +305,9 @@ async function createSkuPreviewer(db, context) {
          discarded typeless preview would inflate the expected value shown
          for a later typed row. */
       if (!typeCode && /^\d+$/.test(sku || '')) {
-        const error = new Error('No item type could be inferred. Enter a replacement SKU or leave this SKU unchanged.');
+        const error = new Error(
+          'No item type could be inferred. Enter a replacement SKU or leave this SKU unchanged.'
+        );
         error.code = 'typeless-generated';
         throw error;
       }
@@ -430,7 +435,12 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
       const itemKey = String(item._id);
       const decision = normalized.usingDefaults
         ? defaultRepairDecision()
-        : normalized.map.get(itemKey) || { relabel_sku: false, fill_barcode: false, sku_mode: 'generated', sku: '' };
+        : normalized.map.get(itemKey) || {
+            relabel_sku: false,
+            fill_barcode: false,
+            sku_mode: 'generated',
+            sku: '',
+          };
       const base = {
         item_id: itemKey,
         name: item.name || '',
@@ -439,7 +449,12 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
         barcode: '',
       };
       if (!decision.relabel_sku && !decision.fill_barcode) {
-        results.push({ ...base, status: 'skipped', sku_action: 'skipped', barcode_status: 'skipped' });
+        results.push({
+          ...base,
+          status: 'skipped',
+          sku_action: 'skipped',
+          barcode_status: 'skipped',
+        });
         continue;
       }
 
@@ -496,7 +511,9 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
                use this heuristic. */
             const inferred = infer(item);
             if (!inferred) {
-              throw new Error('No item type could be inferred. Enter a replacement SKU or leave this SKU unchanged.');
+              throw new Error(
+                'No item type could be inferred. Enter a replacement SKU or leave this SKU unchanged.'
+              );
             }
             const rendered = await skuSchemes.generateSku(db, context, {
               itemType: inferred ? String(inferred._id) : '',
@@ -591,7 +608,15 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
         }
       }
 
-      const status = skuChanged ? 'relabeled' : generatedBarcode ? 'repaired' : barcodeStatus === 'failed' ? 'failed' : decision.relabel_sku || decision.fill_barcode ? 'unchanged' : 'skipped';
+      const status = skuChanged
+        ? 'relabeled'
+        : generatedBarcode
+          ? 'repaired'
+          : barcodeStatus === 'failed'
+            ? 'failed'
+            : decision.relabel_sku || decision.fill_barcode
+              ? 'unchanged'
+              : 'skipped';
       results.push({
         ...base,
         status,

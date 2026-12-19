@@ -25420,7 +25420,7 @@
     },
     "/items/repair-legacy-skus": {
       "post": {
-        "summary": "confirm",
+        "summary": "decisions",
         "operationId": "post_items_repair_legacy_skus",
         "tags": [
           "Sku schemes"

@@ -1306,7 +1306,7 @@ Mounted at `/items`. Source: `api/src/routes/sku-schemes.routes.js`.
 | GET | `/items/internalIdentifierSettings` | — | `internalIdentifierSettings.read` |
 | PUT | `/items/internalIdentifierSettings` | — | `internalIdentifierSettings.save` |
 | POST | `/items/generate-barcodes` | — | `body.item_ids` |
-| POST | `/items/repair-legacy-skus` | — | `body.confirm` |
+| POST | `/items/repair-legacy-skus` | — | `body.decisions` |
 
 ### Stock logs
 

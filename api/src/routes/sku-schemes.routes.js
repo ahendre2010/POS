@@ -21,11 +21,15 @@ const repairHandler = (fn) => async (req, res, next) => {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     res.json({
       type: 'success',
-      data: await fn(req.db, {
-        branchId: c.branchId,
-        licenseId: c.license,
-        userName: (req.user && (req.user.username || req.user.email)) || '',
-      }, body),
+      data: await fn(
+        req.db,
+        {
+          branchId: c.branchId,
+          licenseId: c.license,
+          userName: (req.user && (req.user.username || req.user.email)) || '',
+        },
+        body
+      ),
     });
   } catch (error) {
     next(error);
@@ -79,7 +83,10 @@ router.post(
   '/repair-legacy-skus',
   protect,
   repairHandler((db, ctx, body) =>
-    identifierRepair.relabelLegacySkus(db, ctx, { confirm: body.confirm === true, decisions: body.decisions })
+    identifierRepair.relabelLegacySkus(db, ctx, {
+      confirm: body.confirm === true,
+      decisions: body.decisions,
+    })
   )
 );
 

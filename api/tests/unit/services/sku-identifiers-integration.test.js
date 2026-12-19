@@ -17,11 +17,10 @@ const suites = [
 for (const suite of suites) {
   test(`${path.basename(suite)} against its executable harness`, async () => {
     try {
-      await promisify(execFile)(
-        process.execPath,
-        ['--test', path.join(__dirname, suite)],
-        { timeout: 120000, maxBuffer: 2 * 1024 * 1024 }
-      );
+      await promisify(execFile)(process.execPath, ['--test', path.join(__dirname, suite)], {
+        timeout: 120000,
+        maxBuffer: 2 * 1024 * 1024,
+      });
     } catch (error) {
       throw new Error(`${error.stdout || ''}\n${error.stderr || error.message}`, { cause: error });
     }

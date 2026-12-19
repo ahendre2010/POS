@@ -158,7 +158,12 @@ async function seedSchemesUnlocked(db, context, template) {
    then the type's subcategory override, then the business default. */
 async function resolveScheme(db, context, itemType, schemes) {
   const wall = schemeWall(context);
-  const rows = schemes || (await db.collection(COLLECTION).find({ ...wall, ...notDeleted }).toArray());
+  const rows =
+    schemes ||
+    (await db
+      .collection(COLLECTION)
+      .find({ ...wall, ...notDeleted })
+      .toArray());
   const key = String(itemType || '');
   const typeDoc = key
     ? await db.collection('item_types').findOne({
@@ -524,7 +529,8 @@ async function create(req) {
       });
       if (!type) fail('The item type was not found in this branch.', 404);
       const duplicate = await schemes.findOne({ ...wall, item_type: itemType });
-      if (duplicate && !isDeleted(duplicate)) fail('This item type already has a SKU scheme override.', 409);
+      if (duplicate && !isDeleted(duplicate))
+        fail('This item type already has a SKU scheme override.', 409);
       if (duplicate && isDeleted(duplicate)) {
         const revived = {
           template,
@@ -562,7 +568,8 @@ async function create(req) {
         item_type: null,
         subcategory_id: subcategoryId,
       });
-      if (duplicate && !isDeleted(duplicate)) fail('This subcategory already has a SKU scheme override.', 409);
+      if (duplicate && !isDeleted(duplicate))
+        fail('This subcategory already has a SKU scheme override.', 409);
       if (duplicate && isDeleted(duplicate)) {
         const revived = {
           template,

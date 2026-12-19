@@ -18,7 +18,12 @@ describe('branch access operational errors', () => {
     const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
     errorHandler.errorHandler(thrown, { originalUrl: '/api/setup/sku-schemes' }, res, jest.fn());
     expect(res.status).toHaveBeenCalledWith(409);
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', message: 'That item type already has a SKU scheme.' }));
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'error',
+        message: 'That item type already has a SKU scheme.',
+      })
+    );
   });
 
   test('malformed tenant identifiers fail closed as a 403 rather than a BSON 500', async () => {
