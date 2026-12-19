@@ -42,25 +42,19 @@ const fail = (res, message, code = 400) =>
   res.status(code).json({ type: 'error', message, data: null });
 const ok = (res, data, message) => res.json({ type: 'success', message, data });
 
-/* Purchase intake writes CATALOG items as well as the order, so receiving
-   write alone is not enough: the same item.write matrix rule as itemsImport
-   applies, resolved through the shared base-controller seam rather than a
-   hand-rolled access read (a missing grant is not consent). */
+/* Purchase intake writes CATALOG items as well as the order, so the same
+   item.write matrix rule as itemsImport applies, resolved through the
+   shared base-controller seam (a missing grant is not consent). */
 const itemMatrix = new (require('./base.controller'))();
 function canWriteItems(req) {
   return itemMatrix.checkPermission('item', 'write', req.user);
 }
-/* Intake is new surface, so it does not inherit the legacy `!== false`
-   reading of the receiving grant: an undefined permission is not consent
-   here even though the older purchase-order endpoints still read it that
-   way. */
+/* Intake does not inherit the legacy `!== false` reading of the receiving
+   grant: an undefined permission is not consent here. */
 function canWriteReceiving(req) {
-  /* Mirror the ordinary purchase-order write rule: an explicit
-     access.pos.purchase_order_write override narrows intake exactly as it
-     narrows ordinary order writes, but BOTH receiving.write and the override
-     must be true - missing keys are never consent, and the module-admin
-     bypass matches `can` above. Without the override the receiving.write
-     matrix decides. */
+  /* An explicit access.pos.purchase_order_write override narrows intake
+     exactly as it narrows ordinary order writes: BOTH receiving.write and
+     the override must be true - missing keys are never consent. */
   const user = req.user;
   if (Object.hasOwn(user?.access?.pos || {}, 'purchase_order_write')) {
     return (

@@ -33,6 +33,7 @@ function boot(options = {}) {
 
   const posts = [];
   const gets = [];
+  const pendingGenerate = [];
   const PosnicPro = {
     local: { get: (key) => key === 'general_settings' ? JSON.stringify(options.settings || {}) : null },
     alert: () => {},
@@ -44,9 +45,16 @@ function boot(options = {}) {
       posts.push({ url: params.url, body });
       if (params.url.includes('generate-sku')) {
         if (options.generateError) return ok({ type: 'error', message: 'no-scheme', data: null });
+        if (options.deferGenerate) {
+          pendingGenerate.push({
+            body,
+            respond: (sku) => ok({ type: 'success', data: { sku, warnings: [], receipt: 'signed-receipt' } }),
+          });
+          return undefined;
+        }
         return ok({
           type: 'success',
-          data: { sku: options.generateSku ? options.generateSku(body) : (options.generatedSku || 'SHT-NV-40-001'), warnings: options.generateWarnings || [] },
+          data: { sku: options.generateSku ? options.generateSku(body) : (options.generatedSku || 'SHT-NV-40-001'), warnings: options.generateWarnings || [], receipt: 'signed-receipt' },
         });
       }
       if (params.url.includes('intake/preview')) {
@@ -109,7 +117,7 @@ function boot(options = {}) {
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
 
-  return { dom, $, PosnicPro, posts, gets };
+  return { dom, $, PosnicPro, posts, gets, pendingGenerate };
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -198,10 +206,55 @@ test('with batch consent and required attributes filled, generation is called an
   } finally { dom.window.close(); }
 });
 
-test('generation is never asked without the per-batch consent', async () => {
+test('a late response for superseded generation inputs is ignored', async () => {
+  const { dom, $, pendingGenerate } = boot({ deferGenerate: true });
+  try {
+    openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', true);
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-shirt').trigger('change');
+    row.find('.po-intake-attr[data-attr="size"]').val('40').trigger('input');
+    row.find('.po-intake-attr[data-attr="colour"]').val('Navy').trigger('input');
+    await wait(500);
+    assert.equal(pendingGenerate.length, 1);
+    assert.equal(pendingGenerate[0].body.attributes.colour, 'Navy');
+
+    row.find('.po-intake-attr[data-attr="colour"]').val('Black').trigger('input');
+    await wait(500);
+    assert.equal(pendingGenerate.length, 2);
+    assert.equal(pendingGenerate[1].body.attributes.colour, 'Black');
+
+    pendingGenerate[0].respond('STALE-NAVY-SKU');
+    assert.equal(row.find('input[data-col="sku"]').val(), '', 'the superseded answer never lands');
+    pendingGenerate[1].respond('FRESH-BLACK-SKU');
+    assert.equal(row.find('input[data-col="sku"]').val(), 'FRESH-BLACK-SKU');
+    assert.equal(row.find('input[data-col="sku"]').attr('data-sku-receipt'), 'signed-receipt');
+  } finally { dom.window.close(); }
+});
+
+test('unticking consent withdraws permission before a late generated response lands', async () => {
+  const { dom, $, pendingGenerate } = boot({ deferGenerate: true });
+  try {
+    openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', true);
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-shirt').trigger('change');
+    row.find('.po-intake-attr[data-attr="size"]').val('40').trigger('input');
+    row.find('.po-intake-attr[data-attr="colour"]').val('Navy').trigger('input');
+    await wait(500);
+    assert.equal(pendingGenerate.length, 1);
+
+    $('#po_intake_gen_sku').prop('checked', false).trigger('change');
+    pendingGenerate[0].respond('LATE-SKU');
+    assert.equal(row.find('input[data-col="sku"]').val(), '', 'consent withdrawal wins over the late answer');
+  } finally { dom.window.close(); }
+});
+
+test('generation is never asked after the operator unticks per-batch consent', async () => {
   const { dom, $, posts } = boot();
   try {
     openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', false).trigger('change');
     const row = firstRow($);
     row.find('select[data-col="item_type"]').val('type-shirt').trigger('change');
     row.find('.po-intake-attr[data-attr="size"]').val('40').trigger('input');
@@ -215,6 +268,7 @@ test('ticking consent resolves waiting rows and unticking withdraws only unedite
   const { dom, $, posts } = boot();
   try {
     openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', false).trigger('change');
     const row = firstRow($);
     row.find('select[data-col="item_type"]').val('type-shirt').trigger('change');
     row.find('.po-intake-attr[data-attr="size"]').val('40').trigger('input');
@@ -317,6 +371,28 @@ test('collected rows carry the resolved SKU and the type exactly as reviewed', (
     assert.equal(rows.length, 1);
     assert.equal(rows[0].sku, 'SHT-NV-40-001');
     assert.equal(rows[0].item_type, 'type-shirt');
+  } finally { dom.window.close(); }
+});
+
+test('an unedited generated SKU carries its receipt into review, while editing drops it', async () => {
+  const { dom, $ } = boot();
+  try {
+    openPanel({ $, dom });
+    $('#po_intake_gen_sku').prop('checked', true);
+    const row = firstRow($);
+    row.find('select[data-col="item_type"]').val('type-bra').trigger('change');
+    row.find('.po-intake-attr[data-attr="brand"]').val('Amante').trigger('input');
+    await wait(500);
+    assert.equal(row.find('input[data-col="sku"]').val(), 'SHT-NV-40-001');
+    row.find('input[data-col="quantity"]').val('2').trigger('input');
+    row.find('input[data-col="selling_price"]').val('499').trigger('input');
+    let rows = dom.window.PosnicPro.purchaseIntake.collectRows();
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].sku_generation_receipt, 'signed-receipt');
+
+    row.find('input[data-col="sku"]').val('OPERATOR-EDIT').trigger('input');
+    rows = dom.window.PosnicPro.purchaseIntake.collectRows();
+    assert.equal(rows[0].sku_generation_receipt, '');
   } finally { dom.window.close(); }
 });
 

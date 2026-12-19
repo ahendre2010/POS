@@ -119,10 +119,24 @@ test('the HTTP controller refuses callers without item write permission', async 
   expect(res.statusCode).toBe(403);
 });
 
-test('internal barcode candidates use the non-sequential eight-digit range', () => {
+test('internal identifier candidates use their non-sequential eight-digit ranges', () => {
   for (let i = 0; i < 30; i += 1) {
     expect(internalIdentifiers.candidate()).toMatch(/^2\d{7}$/);
+    expect(internalIdentifiers.candidate('sku')).toMatch(/^9\d{7}$/);
   }
+});
+
+test('direct identifier generation accepts sku requests without confusing them for barcodes', async () => {
+  const result = await internalIdentifiers.generateValues({
+    collection: db.collection('items'),
+    branchId: ctx.branchId,
+    licenseId: ctx.licenseId,
+    requests: [{ rowKey: 'sku-row', kind: 'sku' }],
+  });
+  expect(result.errors['sku-row']).toBeUndefined();
+  expect(result.values['sku-row'].kind).toBe('sku');
+  expect(result.values['sku-row'].value).toMatch(/^9\d{7}$/);
+  expect(result.values['sku-row'].symbology).toBeNull();
 });
 
 test('direct identifier generation refuses duplicate row keys rather than overwriting a value', async () => {
@@ -292,6 +306,48 @@ test('ordinary item writes cannot forge intake provenance or batch identity', as
   expect(item.identifier_provenance).toEqual({ sku: 'operator', barcode: 'operator' });
 });
 
+test('a browser-generated SKU with its server receipt persists generated provenance', async () => {
+  const { signSkuGeneration } = require('../src/utils/sku-generation-token');
+  const sku = 'SHT-NAVY-001';
+  const receipt = signSkuGeneration({
+    licenseId: ctx.licenseId,
+    branchId: ctx.branchId,
+    sku,
+    schemeId: 'scheme-1',
+    sequence: 1,
+  });
+  const generated = await create([
+    row({ sku, barcode: '8900000000011', sku_generation_receipt: receipt }),
+  ]);
+  expect(generated.status).toBe('created');
+  const trusted = await db.collection('items').findOne({ itemid: sku });
+  expect(trusted.identifier_provenance.sku).toBe('generated-internal');
+
+  const edited = await create(
+    [row({ row_key: 'edited-row', name: 'Edited SKU item', sku, barcode: '8900000000028' })],
+    'batch-edited-sku'
+  );
+  expect(edited.status).toBe('rejected');
+  expect(edited.rows[0].errors[0].field).toBe('sku');
+
+  const manualSku = 'MANUAL-001';
+  const manual = await create(
+    [
+      row({
+        row_key: 'manual-row',
+        name: 'Manual SKU item',
+        sku: manualSku,
+        barcode: '8900000000035',
+        sku_generation_receipt: receipt,
+      }),
+    ],
+    'batch-manual-sku'
+  );
+  expect(manual.status).toBe('created');
+  const manualItem = await db.collection('items').findOne({ itemid: manualSku });
+  expect(manualItem.identifier_provenance.sku).toBe('operator');
+});
+
 test('operator and manufacturer identifiers are never replaced by generation', async () => {
   const result = await create([row({ generate: { sku: true, barcode: true } })], 'batch-preserve');
   expect(result.status).toBe('created');
@@ -344,6 +400,21 @@ test('a retried batch reuses the row idempotency key instead of duplicating the 
   const second = await create([row()], 'batch-retry');
   expect(second.rows[0].status).toBe('existing');
   expect(second.rows[0].item_id).toBe(first.rows[0].item_id);
+  expect(await db.collection('items').countDocuments()).toBe(1);
+});
+
+test('a retry with edited content rejects instead of silently reusing the written row', async () => {
+  const first = await create([row()], 'batch-edited-retry');
+  expect(first.status).toBe('created');
+  const written = await db.collection('items').findOne({ _id: new ObjectId(first.rows[0].item_id) });
+  expect(written.intake_row_fingerprint).toMatch(/^[a-f0-9]{64}$/);
+
+  const retry = await create([row({ name: 'Corrected Salt 1kg' })], 'batch-edited-retry');
+  expect(retry.status).toBe('rejected');
+  expect(retry.rows[0].status).toBe('rejected');
+  expect(retry.rows[0].errors[0].message).toContain('already written with different reviewed content');
+  const after = await db.collection('items').findOne({ _id: new ObjectId(first.rows[0].item_id) });
+  expect(after.name).toBe('Tata Salt 1kg');
   expect(await db.collection('items').countDocuments()).toBe(1);
 });
 
@@ -425,14 +496,80 @@ test('database barcode and SKU conflicts reject the batch before writing', async
 });
 
 test('a brand supplied as a scheme attribute is written to the item brand field', async () => {
-  const result = await create([
-    row({
-      row_key: 'brand-row',
-      name: 'Bra Amante 34',
-      attributes: { brand: 'Amante', size: '34' },
-    }),
-  ], 'batch-brand-attribute');
+  const result = await create(
+    [
+      row({
+        row_key: 'brand-row',
+        name: 'Bra Amante 34',
+        attributes: { brand: 'Amante', size: '34' },
+      }),
+    ],
+    'batch-brand-attribute'
+  );
   expect(result.status).toBe('created');
   const item = await db.collection('items').findOne({ _id: new ObjectId(result.rows[0].item_id) });
   expect(item.brand).toBe('Amante');
+});
+
+test('a swallowed post-insert repository failure is reported as an existing written row', async () => {
+  const ItemRepository = require('../src/repositories/item.repository');
+  const original = ItemRepository.prototype.upsertItem;
+  ItemRepository.prototype.upsertItem = async function upsertItem(payload, id, context) {
+    const inserted = await db.collection('items').insertOne({
+      license: ctx.licenseId,
+      branch_id: ctx.branchId,
+      branch_access: [{ branch_id: ctx.branch_id || ctx.branchId }],
+      name: payload.name,
+      itemid: payload.sku_id,
+      barcode_id: payload.barcode_id,
+      selling_price: payload.selling_price,
+      company_price: payload.company_price,
+      mrp_price: payload.mrp_price,
+      intake_batch_id: String(context.intakeBatchId),
+      intake_row_key: String(context.intakeRowKey),
+      del_status: 0,
+    });
+    return { status: false, data: null, message: 'post-insert sharing failed', insertedId: inserted.insertedId };
+  };
+  try {
+    const result = await create([row()], 'batch-swallowed-postinsert');
+    expect(result.status).toBe('partial-failure');
+    expect(result.rows[0].status).toBe('existing');
+    expect(result.rows[0].item_id).toBeTruthy();
+  } finally {
+    ItemRepository.prototype.upsertItem = original;
+  }
+
+  const retry = await create([row()], 'batch-swallowed-postinsert');
+  expect(retry.status).toBe('created');
+  expect(retry.rows[0].status).toBe('existing');
+  expect(await db.collection('items').countDocuments({})).toBe(1);
+});
+
+test('an escaping post-insert repository exception still names the written row', async () => {
+  const ItemRepository = require('../src/repositories/item.repository');
+  const original = ItemRepository.prototype.upsertItem;
+  ItemRepository.prototype.upsertItem = async function upsertItem(payload, id, context) {
+    await db.collection('items').insertOne({
+      license: ctx.licenseId,
+      branch_id: ctx.branchId,
+      branch_access: [{ branch_id: ctx.branchId }],
+      name: payload.name,
+      itemid: payload.sku_id,
+      barcode_id: payload.barcode_id,
+      intake_batch_id: String(context.intakeBatchId),
+      intake_row_key: String(context.intakeRowKey),
+      del_status: 0,
+    });
+    throw new Error('post-insert exception');
+  };
+  try {
+    const result = await create([row()], 'batch-thrown-postinsert');
+    expect(result.status).toBe('partial-failure');
+    expect(result.rows[0].status).toBe('existing');
+    expect(result.rows[0].row_key).toBe('r1');
+    expect(result.rows.some((entry) => entry.status === 'rejected')).toBe(true);
+  } finally {
+    ItemRepository.prototype.upsertItem = original;
+  }
 });

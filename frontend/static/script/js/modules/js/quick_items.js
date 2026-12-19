@@ -1,30 +1,17 @@
 /*
- * Two faster ways to add items, beside the full form rather than instead of it.
- *
- * The full form asks for around forty things because an item can carry around
- * forty things. That is the right form for one carefully specified product and
- * the wrong one for entering a shop's opening catalogue, where the answer to
- * most of the forty is "leave it".
- *
- * Both pages here post to the same endpoint the full form posts to, with the
- * same field names, so an item added from either is indistinguishable from one
- * added the long way. Nothing about the existing form has been touched: shops
- * already using it keep it exactly as it is.
- *
- * What is deliberately NOT done: no barcode is invented for an item left
- * without one. The full form does not generate them either, and a catalogue
+ * Two faster ways to add items, beside the full form rather than instead of
+ * it. Both pages post to the same endpoint with the same field names as the
+ * full form, so an item added here is indistinguishable from one added the
+ * long way. Deliberately NOT done: no barcode is invented for an item left
+ * without one - the full form does not generate them either, and a catalogue
  * full of made-up codes is harder to fix than a catalogue with blanks.
  */
 (function () {
     'use strict';
 
-    /*
-     * The payload the items endpoint expects.
-     *
-     * Mirrors what the full form sends (items.js, PosnicPro.items.item) so the
-     * server sees the same shape from both. Fields left out default server
-     * side: prices to 0, unit to "qty", status to regular.
-     */
+    /* Mirrors what the full form sends (items.js, PosnicPro.items.item);
+       fields left out default server side: prices to 0, unit to "qty",
+       status to regular. */
     function itemPayload(f) {
         return {
             name: f.name,
@@ -61,13 +48,9 @@
     }
 
     /*
-     * Create one item.
-     *
-     * The endpoint answers 409 with status "exist" when an identical item is
-     * already on file - same name, barcode and all three prices. That is worth
-     * reporting as its own outcome rather than as a failure, because when
-     * someone is entering a long list the useful message is "you already have
-     * this one", not "error".
+     * Create one item. The endpoint answers 409 with status "exist" when an
+     * identical item (same name, barcode and all three prices) is already on
+     * file; that is reported as its own outcome rather than a failure.
      */
     function createItem(fields, onDone) {
         var params = {
@@ -102,10 +85,6 @@
         return isNaN(v) ? 0 : v;
     }
 
-    /* ------------------------------------------------------------------ *
-     * Quick Item Add: one item at a time, as fast as typing allows.
-     * ------------------------------------------------------------------ */
-
     PosnicPro.quickitems = {
         added: [],
 
@@ -135,12 +114,8 @@
             if (PosnicPro.quickitems.bound) return;
             PosnicPro.quickitems.bound = true;
 
-            /*
-             * Enter moves on rather than submitting from wherever it is
-             * pressed. Someone entering a catalogue keeps both hands on the
-             * keyboard, and reaching for the mouse once per item is the whole
-             * cost being removed here.
-             */
+            /* Enter moves on rather than submitting, so a catalogue can be
+               keyed in without reaching for the mouse once per item. */
             $('#qa_name').on('keydown', function (e) {
                 if (e.which === 13) {
                     e.preventDefault();
@@ -214,11 +189,8 @@
                 return false;
             }
 
-            /* The keyboard path (Enter in price or quantity) is the same
-               save() - these checks are the difference between the Add
-               button's validation and no validation. The server refuses
-               the same numbers; catching them here keeps the item out of
-               the cart BEFORE the write, with the focus on the culprit. */
+            /* The server refuses the same numbers; catching them here keeps
+               the bad item out BEFORE the write, with focus on the culprit. */
             var numericCheck = [
                 ['#qa_selling_price', 'selling price'],
                 ['#qa_company_price', 'cost price'],
@@ -302,11 +274,9 @@
         },
 
         /*
-         * Clear for the next item, but keep category, unit and tax.
-         *
-         * A catalogue is entered in runs - twenty groceries, then ten drinks -
-         * so the classification usually holds from one item to the next while
-         * the name and price never do.
+         * Clear for the next item, but keep category, unit and tax - a
+         * catalogue is entered in runs, so the classification usually holds
+         * from one item to the next while the name and price never do.
          */
         clearForm: function () {
             $('#qa_name, #qa_selling_price, #qa_quantity, #qa_company_price,'
@@ -316,22 +286,51 @@
         }
     };
 
-    /* ------------------------------------------------------------------ *
-     * Bulk Item Add: a grid that grows, and takes a paste from a spreadsheet.
-     * ------------------------------------------------------------------ */
-
     /*
-     * Grid and paste column order, fixed and documented on the page.
-     *
-     * Name and selling price lead because they are the two things every item
-     * needs; the intake columns a supplier sheet carries - barcode, SKU, unit,
-     * tax, MRP, supplier - follow behind "More columns" so the normal path
-     * stays two boxes wide. There is deliberately no quantity column: a
-     * catalogue intake batch creates items only, and stock that arrives with
-     * a supplier belongs to a purchase/receiving, where it is counted once.
+     * Current paste order. The pre-intake spreadsheet order had quantity after
+     * cost; full-row pastes are classified conservatively so that quantity is
+     * rejected or ignored in place, never shifted into barcode.
      */
     var COLUMNS = ['name', 'selling_price', 'company_price', 'barcode', 'category',
         'sku', 'unit', 'tax', 'mrp_price', 'supplier'];
+    var LEGACY_COLUMNS = ['name', 'selling_price', 'company_price', 'quantity', 'barcode', 'category',
+        'sku', 'unit', 'tax', 'mrp_price', 'supplier'];
+
+    function compactPasteValue(value) {
+        return $.trim(value == null ? '' : String(value));
+    }
+
+    function probableBarcode(value) {
+        var v = compactPasteValue(value);
+        if (!v || /\s/.test(v)) return false;
+        if (/^\d+$/.test(v)) return v.length >= 6;
+        return /^[A-Za-z0-9_-]{8,64}$/.test(v) && /\d/.test(v);
+    }
+
+    function numericPasteValue(value) {
+        var v = compactPasteValue(value);
+        return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(v) ? v : '';
+    }
+
+    /* A fourth cell is intrinsically ambiguous: it is the barcode in the
+       current format and quantity in the legacy format. Barcode-shaped and
+       category-shaped neighbours settle ordinary sheets; anything uncertain
+       is treated as legacy so a stock count is refused rather than mis-filed. */
+    function pasteLayout(cells) {
+        var fourth = compactPasteValue(cells[3]);
+        var fifth = compactPasteValue(cells[4]);
+        if (!fourth) return probableBarcode(fifth) || /^\d+$/.test(fifth) ? 'legacy' : 'current';
+        var numeric = numericPasteValue(fourth);
+        if (!numeric) {
+            if (/^\d+(?:\.\d+)?\D/.test(fourth) && probableBarcode(fifth)) return 'legacy';
+            return 'current';
+        }
+        var digits = numeric.replace(/\D/g, '');
+        if (digits.length >= 9 && !probableBarcode(fifth)) return 'current';
+        if (fifth && !/\d/.test(fifth)) return 'current';
+        return 'legacy';
+    }
+
     var NUMERIC_COLUMNS = ['selling_price', 'company_price', 'mrp_price'];
 
     /* Price carry-forward copies prices only, never type, attributes,
@@ -376,14 +375,11 @@
     }
 
     /*
-     * Categories the shop already has, so a typed name can become a real one.
-     *
-     * The server stores category_name as given and category_id only when it is
-     * a valid id, so posting a bare name would produce items labelled with a
-     * category that nothing else in the app knows about - they would not show
-     * under it, or filter by it. Matching the name against the real list keeps
-     * the pair consistent, and an unmatched name is reported rather than
-     * quietly saved as a label.
+     * Posting a bare category name would produce items labelled with a
+     * category nothing else in the app knows about, so a typed name is
+     * matched against the real list and an unmatched name is reported rather
+     * than quietly saved as a label. categoryIndex stays null when the list
+     * is unreadable - unknown is different from "the shop has none".
      */
     var categoryIndex = null;
 
@@ -394,8 +390,6 @@
                 categoryIndex[String(c.name).trim().toLowerCase()] = { id: c.id, name: c.name };
             });
         }, function () {
-            // Leave it null: unknown is different from "the shop has none", and
-            // only the first would be wrong to report as a bad category.
             categoryIndex = null;
         });
     }
@@ -407,10 +401,8 @@
         return hit ? { id: hit.id, name: hit.name } : { id: '', name: typed, unknown: true };
     }
 
-    /*
-     * A batch id is the grid's half of the idempotency contract: random,
-     * URL-safe, and meaningless beyond recognising a retry.
-     */
+    /* A batch id is the grid's half of the idempotency contract: random,
+       URL-safe, and meaningless beyond recognising a retry. */
     function newBatchId() {
         if (window.crypto && window.crypto.getRandomValues) {
             var bytes = new Uint8Array(16);
@@ -423,15 +415,11 @@
     }
 
     /*
-     * The inventory setting that permits internal identifier generation.
-     *
-     * The authoritative answer is the branch document, served by
-     * items/internalIdentifierSettings and shared through
-     * PosnicIdentifierSettings - NOT a browser cache that nothing in the
-     * settings flow was writing. An unreadable or absent answer means the
-     * same thing as "off": generation is opt-in, an ambiguous answer is not
-     * consent, and the server re-checks the stored setting before
-     * generating a single value regardless of what any grid believed.
+     * Whether internal identifier generation is permitted comes from the
+     * branch document (items/internalIdentifierSettings, shared through
+     * PosnicIdentifierSettings), not a browser cache. Generation is opt-in:
+     * an unreadable or absent answer means off, and the server re-checks the
+     * stored setting before generating regardless of what any grid believed.
      */
     function identifierSettings() {
         return window.PosnicIdentifierSettings ? window.PosnicIdentifierSettings.cached() : null;
@@ -451,16 +439,8 @@
         });
     }
 
-    /* ------------------------------------------------ type + SKU scheme wiring
-     *
-     * The same scheme-driven engine purchase intake uses, through the shared
-     * intakeTypeEngine module - deliberately NOT a second copy of the logic.
-     * Choosing a type reveals the attribute inputs its SKU scheme encodes
-     * (colour/size free text with typeahead, never forced selects); once the
-     * scheme's segments are filled and the batch carries SKU generation
-     * consent, the generator is asked live and its answer lands in the row's
-     * SKU cell editable. A typed or scanned SKU is never overwritten.
-     */
+    /* The shared scheme-driven intakeTypeEngine - deliberately not a second
+       copy. A typed or scanned SKU is never overwritten. */
     var typeEngine = function () { return PosnicPro.intakeTypeEngine; };
     var bulkGenerateTimers = {};
 
@@ -501,8 +481,8 @@
     }
 
     /* A blank or engine-filled input may be rewritten; anything the operator
-       typed themselves is theirs and is never overwritten. Clearing back to
-       blank hands control back to the engine. */
+       typed themselves is never overwritten. Clearing back to blank hands
+       control back to the engine. */
     function bulkGeneratedEditable(input) {
         return !$.trim(input.val() || '') || input.attr('data-generated') === '1';
     }
@@ -514,8 +494,8 @@
         var type = typeEngine().typeById($tr.find('select.bulk-type').val());
         if (!type) return;
         var attributes = bulkReadAttributes($tr);
-        /* A bare type choice is exploration, not a row yet. One real signal -
-           an attribute or a price - turns the suggestion on. */
+        /* A bare type choice is exploration, not a row yet; one real signal
+           (an attribute or a price) turns the suggestion on. */
         var signal = Object.keys(attributes).length
             || $.trim($tr.find('input[data-col="selling_price"]').val() || '');
         var suggestion = signal ? typeEngine().suggestedName(type, attributes) : '';
@@ -529,20 +509,17 @@
         if (!PosnicPro.bulkitems.generationChoice().sku) return;
         var typeId = $tr.find('select.bulk-type').val();
         var type = typeEngine().typeById(typeId);
-        /* A row without a type is not a row without an answer: the branch's
-           default scheme exists exactly for the catalog that never uses
-           types, and "generate missing SKUs" means the missing ones - not
-           only the ones behind a type picker the grocery shop never opens.
-           Typeless rows carry no attribute inputs, so nothing gates them. */
+        /* Typeless rows use the branch's default scheme, so "generate missing
+           SKUs" also covers rows the type picker never touched. */
         var attributes = type ? bulkReadAttributes($tr) : {};
-        /* The scheme's own segments gate the question, not the variant list:
-           a {type}-{brand}-{seq} template must generate as soon as brand is
+        /* Only the scheme's own segments gate the question, not the variant
+           list: a {type}-{brand}-{seq} template generates as soon as brand is
            known, without waiting for a size the SKU never encodes. */
         var required = type ? typeEngine().schemeAttributeFields(type.sku_scheme) : [];
         if (required.some(function (field) { return !attributes[field]; })) return;
-        /* Rows are content, not type pickers: a row the operator has not
-           started must not burn a sequence number. One real signal - a typed
-           name, price or any attribute - is what makes the row exist. */
+        /* A row the operator has not started must not burn a sequence
+           number; one real signal - a typed name, price or attribute - is
+           what makes the row exist. */
         if (!type) {
             var started = $.trim($tr.find('input[data-col="name"]').val() || '')
                 || $.trim($tr.find('input[data-col="selling_price"]').val() || '');
@@ -551,32 +528,26 @@
         var sku = $tr.find('input[data-col="sku"]');
         if (!bulkGeneratedEditable(sku)) return;
         typeEngine().suggestSku(typeId, attributes, function (data) {
-            /* Consent is revocable while the server is thinking. A late
-               answer must not reintroduce the very generated value the
-               operator just withdrew. */
+            /* Consent is revocable while the server is thinking: a late
+               answer must not reintroduce a withdrawn generated value. */
             if (!PosnicPro.bulkitems.generationChoice().sku) return;
             if (!bulkGeneratedEditable(sku)) return; // the operator typed while the server thought
-            sku.val(data.sku).attr('data-generated', '1');
-            /* The SKU column lives behind 'More columns' - writing a value
-               into a hidden cell is the same as not showing it at all. The
-               status column mirrors the suggestion until the row is saved
-               or the operator edits the cell, so the generated identifier
-               is always visible BEFORE the write. */
+            sku.val(data.sku).attr('data-generated', '1').attr('data-sku-receipt', data.receipt || '');
+            /* The SKU column lives behind 'More columns', so the status
+               column mirrors the suggestion until the row is saved or edited -
+               the generated identifier is always visible BEFORE the write. */
             if (!sku.is(':visible')) {
                 var mirror = sku.closest('tr').find('.bulk-status');
-                /* A mirror is a live copy of the generated value, not a
-                   one-time note. Replacing it when regeneration answers is
-                   the whole point; overwriting an unrelated validation error,
-                   however, would hide the operator's real problem. */
+                /* The mirror is a live copy of the generated value, so it is
+                   replaced when regeneration answers - but overwriting an
+                   unrelated validation error would hide the real problem. */
                 if (mirror.length && (!$.trim(mirror.text() || '') || mirror.attr('data-sku-mirror') === '1')) {
                     mirror.text('SKU: ' + data.sku).css('color', '#6c757d')
                         .attr('data-sku-mirror', '1');
                 }
             }
-            /* The product's own 16-character guidance is the server's live
-               warning - a generated code longer than that risks not fitting
-               labels and scanners. Saying nothing while silently writing an
-               over-long SKU is how the guidance became decoration. */
+            /* Surface the server's over-length warnings rather than silently
+               writing a SKU that risks not fitting labels and scanners. */
             var warns = (data && data.warnings) || [];
             if (warns.length) {
                 var warner = sku.closest('tr').find('.bulk-status');
@@ -586,9 +557,8 @@
                 }
             }
         }, function () {
-            /* A generation failure is quiet here, never a block: the SKU cell
-               stays editable and the batch can still be saved with typed or
-               blank values. */
+            /* A generation failure is quiet, never a block: the cell stays
+               editable and the batch can still save typed or blank values. */
         });
     }
 
@@ -607,12 +577,9 @@
             bulkRenderAttributes($tr);
             bulkScheduleGenerate($tr);
             /* Catalogues arrive in runs of one type: rows sprouted after the
-               choice open with it already selected. */
+               choice open with it already selected, and rows already rendered
+               empty inherit it unless the operator typed anything into them. */
             if ($.trim($(this).val() || '')) PosnicPro.bulkitems.stickyType = $(this).val();
-            /* The grid starts with empty rows already rendered, so sticking
-               only rows sprouted later would leave the visible ones blank.
-               A following row with nothing typed and no type of its own
-               inherits the choice; any row the operator touched keeps it. */
             var chosen = PosnicPro.bulkitems.stickyType;
             if (chosen) {
                 $('#bulk_rows tr').each(function () {
@@ -639,23 +606,23 @@
         $('#bulk_rows').on('input', 'input[data-col="name"], input[data-col="sku"]', function () {
             $(this).attr('data-generated', $.trim($(this).val() || '') ? '' : '1');
             if ($(this).data('col') === 'sku') {
+                $(this).removeAttr('data-sku-receipt');
                 var status = $(this).closest('tr').find('.bulk-status[data-sku-mirror="1"]');
                 status.text('').removeAttr('data-sku-mirror').css('color', '');
                 return;
             }
             /* The name is not a scheme input, so a generated SKU never
-               regenerates for typing it - one answer per row, stable while
-               the operator reads it. But a row whose SKU is still blank (a
-               typeless row typed after consent was given) has no other
-               trigger: the first real content is what makes it a row. */
+               regenerates for typing it. But a typeless row whose SKU is
+               still blank has no other trigger: its first real content is
+               what makes it a row. */
             var sku = $(this).closest('tr').find('input[data-col="sku"]');
             if (!$.trim(sku.val() || '')) bulkScheduleGenerate($(this).closest('tr'));
         });
-        /* Barcode consent has no live scheme to ask - internal barcodes are
-           random values the server allocates inside the batch write itself.
-           What the grid owes the operator in either column mode is the truth
-           about what will happen BEFORE it happens: ticking the box marks
-           every blank-barcode content row, unticking unmarks them. */
+        /* Internal barcodes are random values the server allocates inside
+           the batch write itself, so there is no live scheme to ask. The grid
+           marks blank-barcode content rows when the box is ticked and unmarks
+           them when unticked, so the operator sees what will happen BEFORE it
+           happens. */
         function refreshBarcodeMirror($tr) {
             var status = $tr.find('.bulk-status');
             var mirrored = status.attr('data-barcode-mirror') === '1';
@@ -677,9 +644,9 @@
             $(this).data('genManual', true);
             $('#bulk_rows tr').each(function () { refreshBarcodeMirror($(this)); });
         });
-        /* Consent often arrives after the first rows are typed: ticking the
-           box resolves every eligible row immediately. Unticking withdraws
-           only SKUs the engine generated and the operator never edited. */
+        /* Ticking the box resolves every eligible row immediately; unticking
+           withdraws only SKUs the engine generated and the operator never
+           edited. */
         $(document).on('change', '#bulk_gen_sku', function () {
             $(this).data('genManual', true);
             if ($(this).is(':checked')) {
@@ -692,10 +659,10 @@
             });
             $('#bulk_rows input[data-col="sku"][data-generated="1"]').each(function () {
                 var row = $(this).closest('tr');
-                $(this).val('').removeAttr('data-generated');
+                $(this).val('').removeAttr('data-generated').removeAttr('data-sku-receipt');
                 /* With consent withdrawn there is no pending scheme SKU, so
-                   its hidden-column mirror and any generation warning must
-                   leave with the value itself. */
+                   its hidden-column mirror and any generation warning leave
+                   with the value itself. */
                 row.find('.bulk-status[data-sku-mirror="1"]')
                     .text('').removeAttr('data-sku-mirror').css('color', '');
             });
@@ -704,14 +671,9 @@
 
     PosnicPro.bulkitems = {
         /*
-         * Name and price only, until asked otherwise.
-         *
-         * A shop that already has its list as a file has CSV import, which
-         * takes every field an item can carry. What this page is for is the
-         * other case - typing a lot of items - and there the two things you
-         * actually type are the name and what it sells for. Six columns of
-         * mostly-empty boxes made it look like the form it was meant to
-         * replace.
+         * Name and price only, until asked otherwise. A shop with its list as
+         * a file has CSV import; this page is for typing a lot of items, where
+         * six columns of mostly-empty boxes just get in the way.
          */
         extraShown: false,
 
@@ -736,9 +698,9 @@
             if (categoryIndex === null) loadCategoryIndex();
             PosnicPro.bulkitems.applyGenerationSetting();
             refreshIdentifierSettings();
-            /* The type engine is asked once per sitting; the types answer can
-               arrive after the first rows exist, so existing rows gain their
-               type selects then without disturbing anything already typed. */
+            /* Types are fetched once per sitting and the answer can arrive
+               after the first rows exist; existing rows gain their type
+               selects then without disturbing anything already typed. */
             if (typeEngine()) {
                 bulkBindTypeEngine();
                 typeEngine().load(function () {
@@ -755,9 +717,9 @@
             if (firstField.length) firstField.trigger('focus');
         },
 
-        /* The types answer landed (or came back empty). Rows that predate it
-           gain their selects in place; a typeless shop hides the column
-           entirely rather than asking a question with no answers. */
+        /* Rows that predate the types answer gain their selects in place; a
+           typeless shop hides the column entirely rather than asking a
+           question with no answers. */
         rebuildTypeCells: function () {
             var available = typesAvailable();
             $('#bulk_table thead th.bulk-type-head').toggle(available);
@@ -768,10 +730,8 @@
                 if (!cell.find('select.bulk-type').length) {
                     cell.html(bulkTypeSelectHtml() + '<span class="bulk-attrs"></span>');
                 } else {
-                    /* A reseed mid-sitting brings types the existing selects
-                       never heard of. Refresh the options in place, keeping
-                       each row's own choice - rebuilding wholesale would
-                       throw away selections already made. */
+                    /* A reseed mid-sitting can bring new types: refresh the
+                       options in place, keeping each row's own choice. */
                     var sel = cell.find('select.bulk-type');
                     var chosen = sel.val();
                     sel.html($(bulkTypeSelectHtml()).html());
@@ -790,19 +750,12 @@
             for (var i = 0; i < n; i++) {
                 var r = start + i;
                 var hidden = PosnicPro.bulkitems.extraShown ? '' : ' style="display:none;"';
-                /* The item-type cell sits at the row's end and is never part
-                   of the paste contract: pasted columns keep their positions
-                   forever. The whole column appears only in a shop that HAS
-                   types - a grocery without them is not asked the question. */
+                /* The type cell is never part of the paste contract - paste
+                   maps columns by field name - and the whole column appears
+                   only in a shop that HAS types. */
                 var typeCell = typesAvailable()
                     ? '<td class="bulk-type-cell" style="min-width:150px;">' + bulkTypeSelectHtml() + '<span class="bulk-attrs"></span></td>'
                     : '<td class="bulk-type-cell" style="display:none;"></td>';
-                /* One layout across the two bulk-entry surfaces: the row
-                   number, then the item type with its attributes, then the
-                   name they compose - the same order purchase intake asks
-                   the same questions. The type cell is never a pasted
-                   column, so leading with it costs the paste contract
-                   nothing: paste still maps columns by field name. */
                 html += '<tr data-row="' + r + '">'
                     + '<td class="text-muted bulk-rowno">' + (r + 1) + '</td>'
                     + typeCell
@@ -831,8 +784,7 @@
             }
             $('#bulk_rows').append(html);
             /* Rows sprouted after the operator chose a type open with that
-               type already selected: catalogues are entered in runs of one
-               kind. Attribute inputs follow the type immediately. */
+               type already selected: catalogues are entered in runs. */
             if (typesAvailable() && PosnicPro.bulkitems.stickyType) {
                 $('#bulk_rows tr').slice(start).each(function () {
                     var select = $(this).find('select.bulk-type');
@@ -855,33 +807,24 @@
             if (PosnicPro.bulkitems.bound) return;
             PosnicPro.bulkitems.bound = true;
 
-            /*
-             * The grid grows as it fills, so nobody has to decide up front how
-             * many rows they need. Typing in the last row adds another.
-             */
+            /* Typing in the last row sprouts another, so nobody has to
+               decide up front how many rows they need. */
             $('#bulk_rows').on('input', '.bulk-cell', function () {
                 if ($(this).attr('data-carried')) $(this).removeAttr('data-carried');
                 var $row = $(this).closest('tr');
                 if (!$row.next('tr').length && $.trim($(this).val()) !== '') {
                     PosnicPro.bulkitems.addRows(1);
                 }
-                /* Typing again is the correction: a red 'Nothing to save' or
-                   'fix the rows' banner from the previous attempt is about a
-                   grid that no longer exists, and leaving it up next to the
-                   operator's new work reads as if the correction failed. */
+                /* Typing again is the correction: a stale error banner from
+                   the previous attempt is about a grid that no longer exists. */
                 $('#bulk_status').empty();
-                /* Rows typed after consent was given still earn their
-                   barcode note; editing the barcode cell itself or emptying
-                   the row withdraws it. */
                 if (PosnicPro.bulkitems._refreshBarcodeMirror) {
                     PosnicPro.bulkitems._refreshBarcodeMirror($row);
                 }
             });
 
-            /* A batch typed from paper is work a refresh must not eat in
-               silence. Unsaved rows arm the browser's leave confirmation;
-               once every content row is saved the grid is evidence, not a
-               draft, and the warning stands down. */
+            /* Unsaved rows arm the browser's leave confirmation; once every
+               content row is saved the warning stands down. */
             if (!PosnicPro.bulkitems._unloadArmed) {
                 PosnicPro.bulkitems._unloadArmed = true;
                 window.addEventListener('beforeunload', function (event) {
@@ -897,14 +840,8 @@
                 });
             }
 
-            /*
-             * Enter walks the row and sprouts the next one at the end.
-             *
-             * A catalogue typed from paper never justifies a reach for the
-             * mouse once per row: the keys are name, price, and in a typed
-             * shop the type and its attributes. The walk reads DOM order with
-             * the type cell's inputs included, skipping hidden columns.
-             */
+            /* Enter walks the row's visible fields in DOM order and sprouts
+               the next row at the end. */
             $('#bulk_rows').on('keydown', '.bulk-cell, .bulk-attr, select.bulk-type', function (e) {
                 if (e.key !== 'Enter') return;
                 e.preventDefault();
@@ -929,15 +866,9 @@
                 if (first.length) first.trigger('focus');
             });
 
-            /*
-             * Paste a block from a spreadsheet.
-             *
-             * Most shops already have their list somewhere - a supplier's sheet,
-             * a stocktake - and retyping it is the actual work. Excel puts tabs
-             * between cells and newlines between rows on the clipboard, so a
-             * block can be laid straight into the grid from wherever the cursor
-             * is, growing rows to fit.
-             */
+            /* Excel puts tabs between cells and newlines between rows on the
+               clipboard, so a spreadsheet block lands straight into the grid
+               from wherever the cursor is, growing rows to fit. */
             $('#bulk_rows').on('paste', '.bulk-cell', function (e) {
                 var text = (e.originalEvent || e).clipboardData.getData('text/plain');
                 if (text.indexOf('\t') === -1 && text.indexOf('\n') === -1) return;
@@ -949,35 +880,41 @@
                 var startRow = $(this).closest('tr').index();
                 var startCol = COLUMNS.indexOf($(this).data('col'));
 
+                var pasteRows = rows.map(function (line) { return line.split('\t'); });
+                var layouts = pasteRows.map(function (cells) {
+                    return startCol === 0 ? pasteLayout(cells) : 'current';
+                });
+                var hasLegacyQuantity = pasteRows.some(function (cells, rowIndex) {
+                    return layouts[rowIndex] === 'legacy' && compactPasteValue(cells[3]) !== '';
+                });
+                if (hasLegacyQuantity) {
+                    PosnicPro.bulkitems.status('error', PosnicPro.i18n.t('lang_bulk_quantity_column_not_accepted',
+                        'This paste has a quantity column. Remove that column and paste again; stock is counted through purchases and receiving, not Bulk Item Add.'));
+                    return;
+                }
+
                 var needed = startRow + rows.length - $('#bulk_rows tr').length;
                 if (needed > 0) PosnicPro.bulkitems.addRows(needed, true);
 
                 var landedInHidden = false;
-                $.each(rows, function (r, line) {
-                    var cells = line.split('\t');
+                $.each(pasteRows, function (r, cells) {
+                    var columns = layouts[r] === 'legacy' ? LEGACY_COLUMNS : COLUMNS;
                     var $tr = $('#bulk_rows tr').eq(startRow + r);
                     $.each(cells, function (c, value) {
-                        var col = COLUMNS[startCol + c];
+                        var col = columns[startCol + c];
                         if (!col) return;
                         var $cell = $tr.find('[data-col="' + col + '"]');
                         // Always written, so a paste over existing rows
-                        // replaces them rather than leaving stale values
-                        // behind; only a real value is worth opening a column
-                        // for.
-                        $cell.val($.trim(value)).removeAttr('data-carried');
+                        // replaces them rather than leaving stale values.
+                        $cell.val($.trim(value)).removeAttr('data-carried').removeAttr('data-generated').removeAttr('data-sku-receipt');
                         if ($.trim(value) && $cell.closest('td').hasClass('bulk-extra')) {
                             landedInHidden = true;
                         }
                     });
                 });
 
-                /*
-                 * A paste wider than the visible grid opens the rest of it.
-                 *
-                 * Silently filling a column nobody can see would mean saving
-                 * data the person pasting never got to check - and if it were
-                 * wrong, they would have no way of knowing where it came from.
-                 */
+                /* Silently filling a hidden column would mean saving data
+                   the person pasting never got to check. */
                 if (landedInHidden && !PosnicPro.bulkitems.extraShown) {
                     PosnicPro.bulkitems.toggleColumns();
                 }
@@ -1002,15 +939,8 @@
         },
 
         /*
-         * Validate every row, then write them as one reviewed batch.
-         *
-         * The batch endpoint checks all rows before it writes the first one,
-         * so a bad row stops the batch instead of leaving half of it behind.
-         * The checks here in the grid are the same ones a person can see -
-         * a missing name, a price that is not a number, a barcode or SKU typed
-         * twice - because waiting for the server to say "row 4, barcode" is a
-         * slower way to learn what the grid already knows. The server repeats
-         * every check itself; these exist for speed, not for trust.
+         * Validate rows in the grid before writing them as one batch: the
+         * server repeats every check itself, these exist for speed, not trust.
          */
         saveAll: function () {
             if (PosnicPro.bulkitems.inFlight) return;
@@ -1018,8 +948,7 @@
             var entries = PosnicPro.bulkitems.collectEntries();
             if (!entries.length) {
                 /* Not an error red: on a grid whose rows are already saved
-                   this is simply the truth, and painting it as a failure
-                   overwrites the green success the operator just earned. */
+                   this is simply the truth. */
                 PosnicPro.bulkitems.status('info',
                     PosnicPro.i18n.t('lang_bulk_nothing_to_save', 'Nothing to save - every row with a name is already in.'));
                 return;
@@ -1053,11 +982,9 @@
                 PosnicPro.bulkitems.finishFlight();
                 PosnicPro.bulkitems.handleBatchResponse(entries, response);
             }, function (xhr) {
-                /*
-                 * A validation rejection is an ordinary answer, not a transport
-                 * failure - it carries the same row review in its body, just
-                 * with a 4xx status. Only when the body is not a review at all
-                 * is this a real failure.
+                /* A validation rejection is an ordinary answer, not a
+                 * transport failure - it carries the same row review in its
+                 * body, just with a 4xx status.
                  */
                 var body = null;
                 try { body = JSON.parse(xhr.responseText); } catch (e) { /* not a review */ }
@@ -1067,13 +994,8 @@
                     return;
                 }
                 if (xhr.status === 404) {
-                    /*
-                     * An older API does not know the batch endpoint yet. The
-                     * row-at-a-time write this page used before still works
-                     * there; it is weaker (a failure mid-list leaves the rows
-                     * before it written), and the Status column says so row by
-                     * row exactly as it always did.
-                     */
+                    /* An older API does not know the batch endpoint yet;
+                       fall back to the row-at-a-time write. */
                     PosnicPro.bulkitems.finishFlight();
                     PosnicPro.bulkitems.saveAllLegacy(entries);
                     return;
@@ -1082,11 +1004,9 @@
                 entries.forEach(function (e) {
                     e.$tr.find('.bulk-status').text('not written').css('color', '#721c24');
                 });
-                /*
-                 * The batch id is kept: if the server did write some of this
+                /* The batch id is kept: if the server did write some of this
                  * batch before the connection dropped, the retry is recognised
-                 * as the same batch rather than written again. Rotating the id
-                 * here is what would create duplicates.
+                 * as the same batch rather than written again.
                  */
                 PosnicPro.bulkitems.status('error',
                     PosnicPro.i18n.t('lang_bulk_save_no_response',
@@ -1101,13 +1021,9 @@
             $('#bulk_save').prop('disabled', false);
         },
 
-        /*
-         * Rows worth writing: unsaved, with something typed in them.
-         *
-         * A row key is stable for the life of the row (rows are only ever
-         * appended, never removed), and it is the idempotency handle the
-         * server uses to recognise a retried row.
-         */
+        /* Rows worth writing: unsaved, with something typed in them. The row
+           key is stable for the life of the row and is the idempotency handle
+           the server uses to recognise a retried row. */
         collectEntries: function () {
             var entries = [];
             $('#bulk_rows tr').each(function (index) {
@@ -1116,10 +1032,9 @@
                 var f = PosnicPro.bulkitems.rowFields($tr);
                 var hasContent = COLUMNS.some(function (col) {
                     if (!f[col]) return false;
-                    /* Engine suggestions are not evidence a row exists. A
-                       fallback scheme can fill the SKU the moment a type is
-                       chosen; without this distinction every barely touched
-                       row would become a nameless catalogue entry. */
+                    /* Engine suggestions are not evidence a row exists:
+                       without this distinction every barely touched row
+                       would become a nameless catalogue entry. */
                     if ($tr.find('input[data-col="' + col + '"]').attr('data-carried') === '1') {
                         return false;
                     }
@@ -1141,10 +1056,6 @@
             return entries;
         },
 
-        /*
-         * Mark every row a person can fix without the server, and answer
-         * whether any row was bad. Nothing is written when this is nonzero.
-         */
         markInvalidEntries: function (entries) {
             var bad = 0;
             var barcodeRows = {};
@@ -1193,32 +1104,31 @@
         },
 
         /*
-         * The row shape of the intake batch contract. References travel as
-         * the exact names the operator typed; the server resolves them to real
-         * records or names the row that does not match. Generation flags go
+         * The row shape of the intake batch contract. Generation flags go
          * only on rows whose value is blank - a typed or scanned code is
          * never handed back to be replaced.
          */
         batchRow: function (e, generate) {
             var f = e.fields;
+            var skuCell = e.$tr.find('input[data-col="sku"]');
             return {
                 row_key: e.key,
                 name: f.name,
                 sku: f.sku || '',
+                sku_generation_receipt: skuCell.attr('data-generated') === '1'
+                    ? (skuCell.attr('data-sku-receipt') || '')
+                    : '',
                 barcode: f.barcode || '',
                 alternate_barcodes: [],
                 selling_price: parseFloat(f.selling_price) || 0,
                 cost_price: parseFloat(f.company_price) || 0,
-                mrp_price: parseFloat(f.mrp_price) || 0,
+                mrp_price: $.trim(f.mrp_price || '') === '' ? null : parseFloat(f.mrp_price),
                 category: f.category || '',
                 unit: f.unit || '',
                 tax: f.tax || '',
                 supplier: f.supplier || '',
-                /* The scheme inputs travel with the row: the batch contract
-                   already understands them (brand lands on the item; the rest
-                   stay generation inputs until the variant model can hold
-                   them truthfully), and a review that saw them must never be
-                   a commit that lost them. */
+                /* Scheme attributes travel with the row so a review that
+                   saw them is never a commit that lost them. */
                 item_type: $.trim(e.$tr.find('select.bulk-type').val() || ''),
                 attributes: bulkReadAttributes(e.$tr),
                 generate: {
@@ -1229,15 +1139,9 @@
         },
 
         /*
-         * Apply the server's row review to the grid.
-         *
-         * Created rows lock with their status cleared - the greyed, readonly
-         * row is the lasting evidence, and a stale "saved" label must not
-         * survive into the next batch. Rows the server already knew are
-         * locked too, but keep their "already on file" note because nothing
-         * was written for them and the operator deserves to know which rows
-         * those were. Rejected rows stay editable with the server's own
-         * field-level message.
+         * Apply the server's row review to the grid: created rows lock with
+         * their status cleared, rows already on file lock but keep their
+         * note, rejected rows stay editable with the server's message.
          */
         handleBatchResponse: function (entries, response) {
             var rows = (response && response.rows) || [];
@@ -1256,17 +1160,14 @@
                 if (r.status === 'created' || r.status === 'existing') {
                     e.$tr.data('saved', true);
                     e.$tr.find('.bulk-cell').prop('readonly', true).css('background', '#f6f6f6');
-                    /* Lock EVERYTHING, not only the text cells: the type
-                       select and its attribute inputs feed the same item,
-                       and an editable-looking control whose edits silently
-                       go nowhere is a lie. A saved row is evidence, not a
-                       form. */
+                    /* Lock the type select and attribute inputs too: an
+                       editable-looking control whose edits silently go
+                       nowhere is a lie. */
                     e.$tr.find('select.bulk-type, .bulk-attr').prop('disabled', true)
                         .css('background', '#f6f6f6');
-                    /* Write the server's authoritative identifiers back into
-                       the row: a generated SKU or barcode the operator never
-                       saw typed must be readable in the locked row, exactly
-                       as it now exists in the catalogue. */
+                    /* Write the server's authoritative generated SKU/barcode
+                       back into the locked row so they are readable exactly
+                       as they now exist in the catalogue. */
                     if (r.itemid) {
                         var skuCell = e.$tr.find('input[data-col="sku"]');
                         if (skuCell.length && !$.trim(skuCell.val() || '')) skuCell.val(r.itemid);
@@ -1311,10 +1212,9 @@
 
             var overall = response && response.status;
             if (overall === 'partial-failure') {
-                /*
-                 * The batch id is deliberately kept: rows the server finished
-                 * are keyed to it, and retrying under the same id is what lets
-                 * the server recognise them instead of writing twice.
+                /* The batch id is deliberately kept: retrying under the same
+                 * id is what lets the server recognise finished rows instead
+                 * of writing twice.
                  */
                 PosnicPro.bulkitems.status('error',
                     fill(PosnicPro.i18n.t('lang_bulk_partial_failure',
@@ -1357,12 +1257,9 @@
         },
 
         /*
-         * Row-at-a-time writing for an API that predates the batch endpoint.
-         *
-         * This is the page's old behaviour kept for mixed-version tills: each
-         * row is its own write, a failure stops nothing, and the Status column
-         * carries the outcome per row. References are resolved here because
-         * the old endpoint does not resolve names.
+         * Row-at-a-time writing for an API that predates the batch endpoint
+         * (mixed-version tills). References are resolved here because the old
+         * endpoint does not resolve names.
          */
         saveAllLegacy: function (entries) {
             PosnicPro.bulkitems.status('info',
@@ -1423,11 +1320,8 @@
         },
 
         /*
-         * One batch id per logical batch.
-         *
-         * The id rotates after a definite answer (everything written, or
-         * validation rejected before any write) and survives a lost
-         * connection or a partial failure, because in both of those the
+         * One batch id per logical batch: it rotates after a definite answer
+         * and survives a lost connection or partial failure, because the
          * server may already hold some of these rows under this id and only
          * the same id protects the retry from writing them again.
          */
@@ -1440,12 +1334,9 @@
         },
 
         /*
-         * Identifier generation is a shop setting plus a visible opt-out each
-         * batch. With the setting off there are no boxes and the flags are
-         * always false; with it on, the boxes start ticked - the policy is
-         * the consent, the box is the opt-out, and only blanks are ever
-         * filled. A manual untick is respected for the batch and never
-         * silently re-ticked.
+         * Identifier generation is a shop setting plus a visible per-batch
+         * opt-out: the boxes start ticked when the setting is on, a manual
+         * untick is respected for the batch and never silently re-ticked.
          */
         applyGenerationSetting: function () {
             var s = identifierSettings();
@@ -1477,19 +1368,17 @@
                 if ($(this).data('saved')) return;
                 var row = $(this);
                 row.find('.bulk-cell').val('').prop('readonly', false).css('background', '')
-                    .removeAttr('data-generated').removeAttr('data-carried');
+                    .removeAttr('data-generated').removeAttr('data-sku-receipt').removeAttr('data-carried');
                 row.removeData('priceCarryApplied');
-                /* Type and attribute inputs are row content too. Leaving them
-                   behind makes the next Save rediscover a row the operator
-                   just abandoned. */
+                /* Type and attribute inputs are row content too. */
                 row.find('select.bulk-type').val('').prop('disabled', false).css('background', '');
                 row.find('.bulk-attr').val('').prop('disabled', false).css('background', '');
                 if (typeEngine()) bulkRenderAttributes(row);
                 row.find('.bulk-status').text('').removeAttr('title').removeAttr('data-sku-mirror').removeAttr('data-barcode-mirror').css('color', '');
                 row.removeData('rowKey');
             });
-            // Whatever the cleared rows were part of no longer exists; a fresh
-            // grid is a fresh batch, and generation consent does not carry over.
+            // A fresh grid is a fresh batch: generation consent does not
+            // carry over.
             PosnicPro.bulkitems.batchId = null;
             $('#bulk_gen_barcode,#bulk_gen_sku').removeData('genManual');
             PosnicPro.bulkitems.applyGenerationSetting();
@@ -1497,11 +1386,8 @@
         }
     };
 
-    /*
-     * The same create flow as this page, as a popup - the sale and purchase
-     * searches open it when a typed name matches nothing. Name and price
-     * now, everything else later on the Items page.
-     */
+    /* The same create flow as a popup: sale and purchase searches open it
+       when a typed name matches nothing. */
     PosnicPro.quickitems.popup = function (name, onCreated, options) {
         if (!$('#quick_item_modal').length) {
             $('body').append(

@@ -16,6 +16,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 
 const intake = require('../src/services/purchase-intake');
+const catalogIntake = require('../src/services/item-intake-batches');
 const BaseModel = require('../src/models/base.model');
 
 let mongo, client, db;
@@ -120,6 +121,7 @@ function mockItemIntake(behavior) {
           barcode_id: r.barcode || (r.generate && r.generate.barcode ? 'GEN-' + r.row_key : ''),
           intake_batch_id: options.batchId,
           intake_row_key: r.row_key,
+          intake_row_fingerprint: catalogIntake.rowFingerprint(r, null),
           del_status: 0,
         });
         out.push({
@@ -445,10 +447,14 @@ test('commit creates items through the batch contract plus exactly one order', a
   const orders = await db.collection('purchase_orders').find({}).toArray();
   assert.equal(orders.length, 1);
   assert.equal(orders[0].intake_batch_id, body.batch_id);
+  assert.equal(orders[0].intake_review_token, review.review_token);
   assert.equal(orders[0].items.length, 1);
   assert.equal(orders[0].items[0].qty_ordered, 24);
-  assert.equal(orders[0].items[0].intake_row_key, 'r1',
-    'the physical supplier row survives on the plan line for labels after receiving');
+  assert.equal(
+    orders[0].items[0].intake_row_key,
+    'r1',
+    'the physical supplier row survives on the plan line for labels after receiving'
+  );
   assert.equal(orders[0].status, 'ordered');
   /* The order line references the created item, and stock is untouched:
      no available_quantity anywhere, because intake never writes stock. */
@@ -475,6 +481,145 @@ test('a retried commit reuses the batch order and items instead of duplicating t
   assert.equal(await db.collection('purchase_orders').countDocuments({}), 1);
   assert.equal(await db.collection('items').countDocuments({ intake_batch_id: body.batch_id }), 1);
   assert.equal(second.purchase_order.id, first.purchase_order.id);
+});
+
+test('a changed payload cannot piggyback on an already committed batch id', async () => {
+  const itemIntake = mockItemIntake();
+  const body = payload([row({ barcode: '890' })], { batch_id: 'batch-committed-once' });
+  const review = await intake.preview(db, body, context);
+  const first = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(first.ok, true, first.error);
+
+  const changed = payload(
+    [row({ barcode: '890' }), row({ row_key: 'r2', name: 'Extra Item', barcode: '891' })],
+    { batch_id: body.batch_id }
+  );
+  const changedReview = await intake.preview(db, changed, context);
+  const second = await intake.commit(
+    db,
+    { ...changed, review_token: changedReview.review_token },
+    context,
+    { itemIntake }
+  );
+  assert.equal(second.ok, false);
+  assert.equal(second.code, 'batch-already-committed');
+  assert.equal(second.purchase_order.id, first.purchase_order.id);
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 1);
+  assert.equal(await db.collection('items').countDocuments({ intake_batch_id: body.batch_id }), 1);
+  assert.equal(await db.collection('items').countDocuments({ name: 'Extra Item' }), 0);
+});
+
+test('a lost purchase-order insert race is classified by the competing review token', async () => {
+  const itemIntake = mockItemIntake();
+  const racingRepository = (token) => ({
+    async upsertOrder(data) {
+      const competing = {
+        _id: new ObjectId(),
+        license,
+        branch_id: branch,
+        po_id: 'PO-000777',
+        intake_batch_id: data.intake_batch_id,
+        intake_review_token: token,
+      };
+      await db.collection('purchase_orders').insertOne(competing);
+      return {
+        status: false,
+        code: 'duplicate-key',
+        keyValue: { intake_batch_id: data.intake_batch_id },
+        message: 'duplicate key',
+      };
+    },
+  });
+
+  const exactBody = payload([row({ name: 'Race Exact Item', barcode: '892' })], {
+    batch_id: 'batch-race-exact',
+  });
+  const exactReview = await intake.preview(db, exactBody, context);
+  const exact = await intake.commit(
+    db,
+    { ...exactBody, review_token: exactReview.review_token },
+    context,
+    { itemIntake, orderRepository: racingRepository(exactReview.review_token) }
+  );
+  assert.equal(exact.ok, true, exact.error);
+  assert.equal(exact.purchase_order.po_id, 'PO-000777');
+
+  const changedBody = payload([row({ name: 'Race Changed Item', barcode: '893' })], {
+    batch_id: 'batch-race-changed',
+  });
+  const changedReview = await intake.preview(db, changedBody, context);
+  const changed = await intake.commit(
+    db,
+    { ...changedBody, review_token: changedReview.review_token },
+    context,
+    { itemIntake, orderRepository: racingRepository('different-review-token') }
+  );
+  assert.equal(changed.ok, false);
+  assert.equal(changed.code, 'batch-already-committed');
+  assert.equal(changed.purchase_order.po_id, 'PO-000777');
+});
+
+test('an explicit create-item decision resolves a name review instead of looping', async () => {
+  await seedItem({ name: 'Tata Salt 1kg', barcode_id: 'EXISTING-NAME-BC', itemid: 'SKU-NAME' });
+  const body = payload([
+    row({
+      name: 'Tata Salt 1kg',
+      barcode: 'DIFFERENT-BC',
+      selling_price: 31,
+      resolution: 'create-item',
+    }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].status, 'create-item');
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake: mockItemIntake(),
+  });
+  assert.equal(result.ok, true, result.error);
+  assert.equal(await db.collection('items').countDocuments({ name: 'Tata Salt 1kg' }), 2);
+});
+
+test('an explicit create-item decision cannot reuse authoritative identifiers', async () => {
+  await seedItem({ name: 'Identifier owner', barcode_id: 'OWNED-BC', itemid: 'OWNED-SKU' });
+  const body = payload([
+    row({
+      name: 'Different product',
+      barcode: 'OWNED-BC',
+      sku: 'OWNED-SKU',
+      resolution: 'create-item',
+    }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].status, 'error');
+  assert.deepEqual(review.rows[0].errors.map((error) => error.field).sort(), ['barcode', 'sku']);
+});
+
+test('preview rejects name and barcode lengths the catalog batch writer rejects', async () => {
+  const itemIntake = mockItemIntake();
+  const body = payload([
+    row({
+      row_key: 'long-name',
+      name: 'x'.repeat(201),
+      barcode: 'LENGTH-OK',
+    }),
+    row({
+      row_key: 'long-barcode',
+      name: 'Length barcode item',
+      barcode: '7'.repeat(65),
+    }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].status, 'error');
+  assert.equal(review.rows[0].errors[0].field, 'name');
+  assert.equal(review.rows[1].status, 'error');
+  assert.equal(review.rows[1].errors[0].field, 'barcode');
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'rows-unresolved');
+  assert.equal(itemIntake.calls.length, 0);
 });
 
 test('use-existing rows reuse the matched item and never hit the item service', async () => {
@@ -519,6 +664,40 @@ test('attach-existing adds the scanned code as an alternate and never overwrites
   assert.ok((item.barcodes || []).includes('SCANNED-ALT-9'));
 });
 
+test('a rejected catalog write does not leave reviewed barcode attachments behind', async () => {
+  const target = await seedItem({ name: 'Target', barcode_id: 'PRIMARY-KEEP', itemid: 'TARGET-1' });
+  const failingIntake = mockItemIntake(async (rows, ctx, options) => ({
+    batch_id: options.batchId,
+    status: 'rejected',
+    rows: rows.map((r) => ({
+      row_key: r.row_key,
+      status: 'rejected',
+      errors: [{ field: 'write', message: 'validation failed' }],
+    })),
+  }));
+  const body = payload([
+    row({
+      row_key: 'attach-row',
+      barcode: 'ALT-DEFERRED-1',
+      resolution: 'attach-existing',
+      existing_item_id: String(target),
+    }),
+    row({ row_key: 'create-row', name: 'New item', barcode: 'CREATE-BC-1', sku: 'CREATE-SKU-1' }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.rows[0].status, 'attach-existing');
+  assert.equal(review.rows[1].status, 'create-item');
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake: failingIntake,
+  });
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.completed_row_keys, [],
+    'a deferred attachment is not complete until its write succeeds');
+  const unchanged = await db.collection('items').findOne({ _id: target });
+  assert.deepEqual(unchanged.barcodes || [], []);
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
+});
+
 test('attaching a code another item already owns is a conflict, not a silent merge', async () => {
   const owner = await seedItem({ name: 'Owner', barcode_id: 'TAKEN-1', itemid: 'A' });
   const target = await seedItem({ name: 'Target', barcode_id: 'PRIMARY-2', itemid: 'B' });
@@ -544,6 +723,36 @@ test('attaching a code another item already owns is a conflict, not a silent mer
   assert.deepEqual(unchanged.barcodes || [], []);
   assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
   void owner;
+});
+
+test('an untagged mid-commit failure reports recoverable written rows instead of escaping', async () => {
+  const body = payload([
+    row({ row_key: 'r1', name: 'Interrupted item one' }),
+    row({ row_key: 'r2', name: 'Interrupted item two' }),
+  ]);
+  const review = await intake.preview(db, body, context);
+  const itemIntake = mockItemIntake(async (rows, ctx, options) => {
+    await db.collection('items').insertOne({
+      _id: new ObjectId(),
+      license,
+      branch_id: branch,
+      branch_access: [{ branch_id: branch }],
+      name: rows[0].name,
+      intake_batch_id: options.batchId,
+      intake_row_key: rows[0].row_key,
+      del_status: 0,
+    });
+    throw new Error('simulated database interruption');
+  });
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'partial-failure');
+  assert.match(result.error, /database interruption/);
+  assert.deepEqual(result.completed_row_keys, ['r1']);
+  assert.equal(result.rows[0].status, 'existing');
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
 });
 
 test('receive_now never writes stock and routes the operator to normal receiving', async () => {
@@ -640,6 +849,18 @@ test('a supplied supplier name that resolves to nothing is missing, not blank', 
   assert.equal(committed.code, 'supplier-missing');
 });
 
+test('normalized name matching tolerates existing whitespace differences', async () => {
+  const existing = await seedItem({ name: '  Tata    Salt	1kg  ', barcode_id: 'WS-BC' });
+  const result = await intake.preview(
+    db,
+    payload([row({ name: 'tata salt 1kg', barcode: 'WS-NEW' })]),
+    context
+  );
+  assert.equal(result.rows[0].status, 'needs-review');
+  assert.equal(result.rows[0].match.strategy, 'name');
+  assert.equal(result.rows[0].match.item_id, String(existing));
+});
+
 test('tenant isolation: items from another branch never match', async () => {
   const otherBranch = new ObjectId();
   await db.collection('items').insertOne({
@@ -668,20 +889,37 @@ test('scheme attributes survive review canonically and reach the catalog batch b
   ]);
   const review = await intake.preview(db, body, context);
   assert.equal(review.rows[0].normalized.item_type, 'type-bra');
-  assert.deepEqual(review.rows[0].normalized.attributes, { brand: 'Amante', size: '34', colour: 'Black' });
-  const itemIntake = mockItemIntake();
-  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
-    itemIntake,
+  assert.deepEqual(review.rows[0].normalized.attributes, {
+    brand: 'Amante',
+    size: '34',
+    colour: 'Black',
   });
+  const itemIntake = mockItemIntake();
+  const committed = await intake.commit(
+    db,
+    { ...body, review_token: review.review_token },
+    context,
+    {
+      itemIntake,
+    }
+  );
   assert.equal(committed.ok, true, committed.error);
   assert.equal(itemIntake.calls.length, 1);
   assert.equal(itemIntake.calls[0].rows[0].item_type, 'type-bra');
-  assert.deepEqual(itemIntake.calls[0].rows[0].attributes, { brand: 'Amante', size: '34', colour: 'Black' });
+  assert.deepEqual(itemIntake.calls[0].rows[0].attributes, {
+    brand: 'Amante',
+    size: '34',
+    colour: 'Black',
+  });
   assert.equal(itemIntake.calls[0].rows[0].brand, 'Amante');
 });
 
 test('committed row results stay in intake order even when existing items resolve before creations', async () => {
-  const existing = await seedItem({ name: 'Tata Salt 1kg', barcode_id: 'EXISTING-77', itemid: 'SALT-1' });
+  const existing = await seedItem({
+    name: 'Tata Salt 1kg',
+    barcode_id: 'EXISTING-77',
+    itemid: 'SALT-1',
+  });
   const body = payload([
     row({ row_key: 'r1', name: 'New Bra 34', barcode: 'NEW-BRA-1' }),
     row({ row_key: 'r2', name: 'Tata Salt 1kg', barcode: 'EXISTING-77' }),
@@ -689,11 +927,137 @@ test('committed row results stay in intake order even when existing items resolv
   const review = await intake.preview(db, body, context);
   assert.equal(review.rows[0].status, 'create-item');
   assert.equal(review.rows[1].status, 'use-existing');
-  const committed = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+  const committed = await intake.commit(
+    db,
+    { ...body, review_token: review.review_token },
+    context,
+    {
+      itemIntake: mockItemIntake(),
+    }
+  );
+  assert.equal(committed.ok, true, committed.error);
+  assert.deepEqual(
+    committed.rows.map((r) => r.row_key),
+    ['r1', 'r2'],
+    'label printing consumes this order against physically numbered pieces'
+  );
+  assert.equal(committed.rows[1].item_id, String(existing));
+});
+
+test('inactive reference rows are missing, never exact active matches', async () => {
+  await db.collection('categories').insertOne({
+    _id: new ObjectId(),
+    license,
+    category_name: 'Inactive Grocery',
+    is_active: false,
+    branch_id: branch,
+    branch_access: [{ branch_id: branch }],
+  });
+  const result = await intake.preview(db, payload([row({ category: 'Inactive Grocery' })]), context);
+  assert.equal(result.ok, true);
+  assert.equal(result.rows[0].status, 'needs-review');
+  assert.ok(result.rows[0].warnings.some((warning) => warning.field === 'category'));
+});
+
+test('a hidden supplier id that no longer matches the visible supplier text is rejected', async () => {
+  const body = payload([row()]);
+  body.supplier = { id: String(supplierId), name: 'Nonexistent supplier' };
+  const review = await intake.preview(db, body, context);
+  assert.equal(review.supplier.status, 'mismatch');
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
     itemIntake: mockItemIntake(),
   });
-  assert.equal(committed.ok, true, committed.error);
-  assert.deepEqual(committed.rows.map((r) => r.row_key), ['r1', 'r2'],
-    'label printing consumes this order against physically numbered pieces');
-  assert.equal(committed.rows[1].item_id, String(existing));
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'supplier-mismatch');
+  assert.equal(await db.collection('items').countDocuments({}), 0);
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
+});
+
+test('an invalid expected date is rejected before any catalog write', async () => {
+  const result = await intake.preview(db, payload([row()], { expected_date: '20/12/2026' }), context);
+  assert.equal(result.ok, false);
+  assert.match(result.error, /valid calendar date/);
+});
+
+test('editing a written row after a partial failure is refused instead of silently ignored', async () => {
+  const batchId = 'batch-edited-partial';
+  const itemIntake = mockItemIntake(async (rows, ctx, options) => {
+    const r = rows[0];
+    const id = new ObjectId();
+    await db.collection('items').insertOne({
+      _id: id,
+      license,
+      branch_id: branch,
+      branch_access: [{ branch_id: branch }],
+      name: r.name,
+      itemid: r.sku || '',
+      barcode_id: r.barcode || '',
+      intake_batch_id: options.batchId,
+      intake_row_key: r.row_key,
+      intake_row_fingerprint: catalogIntake.rowFingerprint(r, null),
+      del_status: 0,
+    });
+    return {
+      batch_id: options.batchId,
+      status: 'partial-failure',
+      rows: [{ row_key: r.row_key, status: 'rejected', errors: [{ field: 'write', message: 'share failed' }] }],
+    };
+  });
+  const original = payload([row({ row_key: 'written-row' })], { batch_id: batchId });
+  const firstReview = await intake.preview(db, original, context);
+  const partial = await intake.commit(db, { ...original, review_token: firstReview.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(partial.code, 'partial-failure');
+
+  const edited = payload([row({ row_key: 'written-row', name: 'Corrected Salt 1kg' })], { batch_id: batchId });
+  const editedReview = await intake.preview(db, edited, context);
+  assert.equal(editedReview.rows[0].status, 'create-item');
+  const refused = await intake.commit(db, { ...edited, review_token: editedReview.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.code, 'written-row-changed');
+  assert.equal(refused.rows.find((entry) => entry.row_key === 'written-row').status, 'existing');
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
+  assert.equal(await db.collection('items').countDocuments({ intake_batch_id: batchId }), 1);
+
+  const retryReview = await intake.preview(db, original, context);
+  const retry = await intake.commit(db, { ...original, review_token: retryReview.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(retry.ok, true);
+  assert.equal(await db.collection('purchase_orders').countDocuments({ intake_batch_id: batchId }), 1);
+  assert.equal(await db.collection('items').countDocuments({ intake_batch_id: batchId }), 1);
+});
+
+test('a swallowed post-insert item failure still reports the written row truthfully', async () => {
+  const itemIntake = mockItemIntake(async (rows, ctx, options) => {
+    const id = new ObjectId();
+    await db.collection('items').insertOne({
+      _id: id,
+      license,
+      branch_id: branch,
+      branch_access: [{ branch_id: branch }],
+      name: rows[0].name,
+      intake_batch_id: options.batchId,
+      intake_row_key: rows[0].row_key,
+      del_status: 0,
+    });
+    return {
+      batch_id: options.batchId,
+      status: 'partial-failure',
+      rows: [{ row_key: rows[0].row_key, status: 'rejected', errors: [{ field: 'write', message: 'share failed' }] }],
+    };
+  });
+  const body = payload([row({ row_key: 'recover-me' })]);
+  const review = await intake.preview(db, body, context);
+  const result = await intake.commit(db, { ...body, review_token: review.review_token }, context, {
+    itemIntake,
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'partial-failure');
+  assert.deepEqual(result.completed_row_keys, ['recover-me']);
+  assert.equal(result.rows.find((entry) => entry.row_key === 'recover-me').status, 'existing');
+  assert.equal(await db.collection('purchase_orders').countDocuments({}), 0);
 });

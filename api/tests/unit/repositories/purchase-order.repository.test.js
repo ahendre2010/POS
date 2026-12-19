@@ -19,6 +19,7 @@ jest.mock('../../../src/models/base.model', () => {
     mockRequestedCollections.push(name || this.collectionName);
     return global.__poMockCollection;
   });
+  MockBaseModel.deletedDocumentBackup = jest.fn(async () => ({ status: true }));
   return MockBaseModel;
 });
 
@@ -160,8 +161,26 @@ describe('PurchaseOrderRepository', () => {
     const r = await repo.deleteOrder(PO_ID, ctx);
     expect(r.status).toBe(true);
     expect(String(col.findOne.mock.calls[0][0].status)).toBe('draft');
-    expect(col.insertOne.mock.calls[0][0].collection_name).toBe('purchase_orders');
+    const BaseModel = require('../../../src/models/base.model');
+    expect(BaseModel.deletedDocumentBackup).toHaveBeenCalledWith('purchase_orders', {
+      _id: PO_ID,
+      status: 'draft',
+      items: [],
+    });
     expect(col.deleteOne).toHaveBeenCalled();
+  });
+
+  test('delete stops when the deletion backup cannot be written', async () => {
+    col.findOne.mockResolvedValue({ _id: PO_ID, status: 'draft', items: [] });
+    const BaseModel = require('../../../src/models/base.model');
+    BaseModel.deletedDocumentBackup.mockResolvedValueOnce({
+      status: false,
+      message: 'backup offline',
+    });
+    const r = await repo.deleteOrder(PO_ID, ctx);
+    expect(r.status).toBe(false);
+    expect(r.message).toBe('backup offline');
+    expect(col.deleteOne).not.toHaveBeenCalled();
   });
 
   test('every read carries the branch wall', async () => {

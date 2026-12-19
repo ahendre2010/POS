@@ -10,8 +10,8 @@ const { MongoClient, ObjectId } = require('../api/node_modules/mongodb');
  *    never the legacy integer fallback ("SKU 3", blank barcode);
  *  - a stored scheme template that fails validation can never win
  *    generation over a valid default;
- *  - migration 007 enables generation where schemes exist and removes
- *    invalid legacy templates;
+ *  - migration 007 removes invalid legacy templates without inferring
+ *    generation consent;
  *  - overrides can be removed, the business default cannot;
  *  - repair generation fills missing barcodes on existing items and
  *    relabels legacy integer SKUs only on explicit confirmation.
@@ -162,7 +162,7 @@ test('generation skips an invalid override template and renders from the valid b
   assert.match(rendered.sku, /^VST-?\d{3}$/i, 'the valid default renders, not the colliding override: ' + rendered.sku);
 });
 
-test('migration 007 enables generation where schemes exist and removes invalid templates', async (t) => {
+test('migration 007 removes invalid templates without inferring generation consent', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   await seedBranch(db, w, null); // provisioned before generation existed: no policy at all
@@ -186,11 +186,8 @@ test('migration 007 enables generation where schemes exist and removes invalid t
   await migration007(db);
 
   const branch = await db.collection('branches').findOne({ _id: w.branch_id });
-  assert.deepEqual(branch.inventory_internal_identifiers, {
-    enabled: true,
-    generate_sku: true,
-    generate_barcode: true,
-  });
+  assert.equal(branch.inventory_internal_identifiers, undefined,
+    'scheme rows alone are not operator consent to generate identifiers');
   const gone = await db.collection('sku_schemes').findOne({ _id: invalidOverride._id });
   assert.equal(gone, null, 'the invalid override is removed');
   const schemes = await db.collection('sku_schemes').find({ license: w.license }).toArray();

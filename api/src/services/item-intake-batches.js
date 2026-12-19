@@ -9,11 +9,13 @@
  * opening-stock logging explicitly suppressed. Stock belongs to receiving.
  */
 
+const crypto = require('crypto');
 const { ObjectId } = require('mongodb');
 const BaseModel = require('../models/base.model');
 const ItemRepository = require('../repositories/item.repository');
 const itemBarcodes = require('../utils/item-barcodes');
 const internalIdentifiers = require('./internal-identifiers');
+const { verifySkuGeneration } = require('../utils/sku-generation-token');
 const intakeReferences = require('./intake-references');
 
 const MAX_ROWS = 500;
@@ -45,16 +47,80 @@ function scope(branchId, licenseId) {
   };
 }
 
-/* Reference resolution is shared with purchase intake (intake-references)
-   so the preview can never approve a reference this service then refuses.
-   Suppliers follow the account sharing setting; other references stay
-   branch-scoped. */
+/* Reference resolution is shared with purchase intake so the preview can
+   never approve a reference this service then refuses. Suppliers follow the
+   account sharing setting; other references stay branch-scoped. */
 const resolveReference = intakeReferences.resolveReference;
 
 function inputBrand(input) {
   if (input && input.brand !== undefined) return input.brand;
   const attrs = input && input.attributes;
   return attrs && typeof attrs === 'object' && !Array.isArray(attrs) ? attrs.brand : '';
+}
+
+function stableValue(value) {
+  if (value instanceof ObjectId) return String(value);
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .filter((key) => value[key] !== undefined)
+        .map((key) => [key, stableValue(value[key])])
+    );
+  }
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  return value == null ? null : value;
+}
+
+/* Fingerprint the reviewed input before server generation fills blanks: an
+   exact retry matches, while editing an already written row cannot be
+   silently discarded behind the batch/row idempotency key. */
+function rowFingerprint(input, row) {
+  const attributes =
+    input && typeof input.attributes === 'object' && !Array.isArray(input.attributes)
+      ? input.attributes
+      : {};
+  const inputSelling = cleanNumber(input && input.selling_price);
+  const inputCost =
+    !input || input.cost_price === undefined || input.cost_price === null || input.cost_price === ''
+      ? 0
+      : cleanNumber(input.cost_price);
+  const inputMrp =
+    !input || input.mrp_price === undefined || input.mrp_price === null || input.mrp_price === ''
+      ? inputSelling
+      : cleanNumber(input.mrp_price);
+  const generateInput = input && typeof input.generate === 'object' ? input.generate : {};
+  const snapshot = {
+    name: row ? row.name : text(input && input.name),
+    sku: row ? row.sku : text(input && (input.sku || input.itemid)),
+    sku_generation_receipt: text(input && input.sku_generation_receipt),
+    barcode: row
+      ? row.barcode
+      : itemBarcodes.normalize(input && (input.barcode || input.barcode_id)),
+    alternate_barcodes: row ? row.alternateBarcodes : [],
+    selling_price: row ? row.sellingPrice : inputSelling,
+    cost_price: row ? row.costPrice : inputCost,
+    mrp_price: row ? row.mrpPrice : inputMrp,
+    tax_type: row ? row.taxType : text(input && input.tax_type).toLowerCase() || 'exclusive',
+    item_type: text(input && input.item_type),
+    attributes: stableValue(attributes),
+    category: text(input && input.category),
+    unit: text(input && input.unit),
+    tax: text(input && input.tax),
+    supplier: text(input && input.supplier),
+    brand: text(inputBrand(input)),
+    generate: {
+      sku: !!(row ? row.wantsSku : generateInput.sku === true || generateInput.sku === 'true'),
+      barcode: !!(row
+        ? row.wantsBarcode
+        : generateInput.barcode === true || generateInput.barcode === 'true'),
+    },
+  };
+  return crypto
+    .createHash('sha256')
+    .update(JSON.stringify(stableValue(snapshot)))
+    .digest('hex');
 }
 
 function cleanNumber(value) {
@@ -65,6 +131,14 @@ function cleanNumber(value) {
 
 function response(batchId, status, rows) {
   return { batch_id: batchId, status, rows };
+}
+
+function browserGeneratedSku(input, sku, context) {
+  return verifySkuGeneration(input && input.sku_generation_receipt, {
+    licenseId: context.licenseId,
+    branchId: context.branchId,
+    sku,
+  });
 }
 
 async function loadSetting(db, context) {
@@ -141,11 +215,8 @@ async function createBatch(rows, context = {}, options = {}) {
       if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
         errors.push(err('selling_price', 'Enter a selling price of zero or more.'));
       }
-      /* Blank means ABSENT in every transport shape: the JSON null the
-         intake grid sends for an untouched numeric cell exactly as much as
-         a missing key or an empty string. Reading null through Number()
-         produced NaN here and rejected rows the review had just approved -
-         the review verdict must be the commit verdict. */
+      /* Blank (including JSON null) means absent; reading null through
+         Number() produced NaN and rejected rows the review had approved. */
       const costPrice =
         input.cost_price === undefined || input.cost_price === null || input.cost_price === ''
           ? 0
@@ -199,9 +270,8 @@ async function createBatch(rows, context = {}, options = {}) {
           err('generate.barcode', 'Internal barcode generation is not enabled for this shop.')
         );
       }
-      /* Blank SKU remains valid for compatibility with the ordinary item
-         form. The repository assigns its existing branch-unique numeric
-         itemid unless the row opted into the new 9-prefix generation. */
+      /* Blank SKU stays valid for item-form compatibility; the repository
+         assigns its branch-unique numeric itemid unless generation applies. */
 
       const taxType = text(input.tax_type).toLowerCase() || 'exclusive';
       if (!TAX_TYPES.has(taxType)) {
@@ -222,9 +292,14 @@ async function createBatch(rows, context = {}, options = {}) {
         taxType,
         wantsSku,
         wantsBarcode,
+        browserGeneratedSku: browserGeneratedSku(input, sku, context),
         errors,
         warnings: [],
       });
+      normalized[normalized.length - 1].fingerprint = rowFingerprint(
+        input,
+        normalized[normalized.length - 1]
+      );
     }
 
     return await itemBarcodes.withWriteLock(context, async () => {
@@ -247,6 +322,7 @@ async function createBatch(rows, context = {}, options = {}) {
                   barcode_id: 1,
                   barcodes: 1,
                   intake_row_key: 1,
+                  intake_row_fingerprint: 1,
                 },
               }
             )
@@ -268,9 +344,6 @@ async function createBatch(rows, context = {}, options = {}) {
       };
       for (const row of normalized) {
         if (row.errors.length || existingByKey.has(row.rowKey)) continue;
-        /* The shared spec map: purchase preview resolves with exactly these
-           collections and field names, so its verdict is this commit's
-           verdict. */
         const specs = ['category', 'unit', 'tax', 'supplier'].map((field) => [
           field,
           row.input[field],
@@ -278,8 +351,8 @@ async function createBatch(rows, context = {}, options = {}) {
         ]);
         row.references = {};
         for (const [field, value, names] of specs) {
-          // Blank references are valid, exactly as on the ordinary item form.
-          // Only a supplied value that cannot be resolved blocks the batch.
+          // Blank references are valid; only a supplied value that cannot
+          // be resolved blocks the batch.
           if (!text(value)) continue;
           const resolved = await resolveReference(collections[field], value, {
             branchId: context.branchId,
@@ -314,21 +387,15 @@ async function createBatch(rows, context = {}, options = {}) {
         if (row.wantsBarcode)
           generationRequests.barcode.push({ rowKey: row.rowKey, kind: 'barcode' });
       }
-      // The service contract keys values by rowKey. SKU and barcode are
-      // therefore generated in separate calls; one row can need both without
-      // the second value overwriting the first in that map.
+      // Values are keyed by rowKey, so SKU and barcode generate in separate
+      // calls - one row can need both without overwriting.
       const generated = { sku: { values: {}, errors: {} }, barcode: { values: {}, errors: {} } };
 
-      /* SKUs are scheme-rendered first, never bare random numerics: the
-         branch's configured template ({type}-{brand}-{colour}-{size}-{seq:3}
-         or the operator's own) is what a printed tag and a shelf talk in.
-         The write lock this batch already holds is re-entrant, so the
-         per-row allocation inside generateSku composes safely; its own
-         burn-and-retry uniqueness check covers collisions with the rows
-         written earlier in this same batch because each SKU is checked
-         against the collection AND the batch duplicate pass below rejects
-         repeats before anything writes. Only when no scheme can render at
-         all does the row fall back to the stateless numeric range. */
+      /* SKUs are scheme-rendered first - the branch's configured template is
+         what printed tags use. The write lock is re-entrant so per-row
+         allocation composes safely; batch-duplicate rejection below covers
+         collisions within this batch. Rows fall back to the stateless
+         numeric range only when no scheme can render. */
       const skuRows = generationRequests.sku;
       generationRequests.sku = [];
       if (skuRows.length) {
@@ -352,8 +419,6 @@ async function createBatch(rows, context = {}, options = {}) {
               if (row && !row.warnings.includes(warning)) row.warnings.push(warning);
             }
           } catch (schemeError) {
-            /* No usable scheme (never seeded, or every template invalid):
-               the numeric fallback still beats the legacy integer itemid. */
             generationRequests.sku.push(request);
           }
         }
@@ -361,10 +426,9 @@ async function createBatch(rows, context = {}, options = {}) {
 
       for (const kind of ['sku', 'barcode']) {
         if (!generationRequests[kind].length) continue;
-        /* generateValues accepts at most 100 requests per call while a batch
-           allows 500 rows. Chunk the requests and carry the values already
-           handed out as exclusions: they are not in the database yet, so
-           without the exclusion two chunks could mint the same value. */
+        /* generateValues caps at 100 requests per call while a batch allows
+           500 rows; values already handed out are carried as exclusions so
+           two chunks cannot mint the same value. */
         const assigned = [];
         for (let start = 0; start < generationRequests[kind].length; start += 100) {
           const chunk = generationRequests[kind].slice(start, start + 100);
@@ -421,10 +485,8 @@ async function createBatch(rows, context = {}, options = {}) {
           else skuOwners.set(key, row.rowKey);
         }
 
-        // The repository also refuses an exact catalog duplicate (name,
-        // barcode and the three prices). Detect it during validation too,
-        // otherwise that ordinary input could surface only after earlier rows
-        // had already written and falsely become a partial infrastructure failure.
+        // The repository refuses an exact catalog duplicate; detect it during
+        // validation too so it cannot surface mid-write as a partial failure.
         const exactKey = JSON.stringify([
           row.name,
           row.barcode,
@@ -437,12 +499,23 @@ async function createBatch(rows, context = {}, options = {}) {
         } else {
           exactOwners.set(exactKey, row.rowKey);
         }
+        if (
+          existing &&
+          existing.intake_row_fingerprint &&
+          existing.intake_row_fingerprint !== row.fingerprint
+        ) {
+          row.errors.push(
+            err(
+              'write',
+              'This row was already written with different reviewed content. Completed intake rows cannot be edited in place.'
+            )
+          );
+        }
         if (row.errors.length) continue;
 
-        // An existing idempotency row is not written again. Later external
-        // catalogue corruption must not prevent a safe retry from reporting
-        // the item it already created; conflict checks below are for rows
-        // that still need a write.
+        // Existing idempotency rows are not written again, so later catalog
+        // corruption cannot fail their safe retry; conflict checks are for
+        // rows that still need a write.
         if (!existing && allCodes.length) {
           const clash = await itemBarcodes.findConflict(collection, allCodes, {
             branchId: asObjectId(context.branchId),
@@ -558,7 +631,11 @@ async function createBatch(rows, context = {}, options = {}) {
         const provenance = {
           // A blank SKU is completed by the repository's legacy numeric
           // fallback; that is still system-assigned rather than operator text.
-          sku: row.sku ? (row.wantsSku ? 'generated-internal' : 'operator') : 'generated-internal',
+          sku: row.sku
+            ? row.wantsSku || row.browserGeneratedSku
+              ? 'generated-internal'
+              : 'operator'
+            : 'generated-internal',
           barcode: row.barcode ? (row.wantsBarcode ? 'generated-internal' : 'operator') : null,
         };
         const payload = {
@@ -570,13 +647,10 @@ async function createBatch(rows, context = {}, options = {}) {
           company_price: row.costPrice,
           mrp_price: row.mrpPrice,
           available_quantity: 0,
-          /* Intake counts physical pieces and receiving is where they land,
-             so the ordinary item form's own default applies: its tracking
-             box starts ticked. A hardcoded false here silently dead-ended
-             the chain - receiving an untracked item writes no stock, and
-             the counted pieces never appeared in inventory. A branch that
-             deliberately chose always-available stock still wins through
-             item_stock_default, exactly as on the item form. */
+          /* Tracking must default on like the item form: receiving an
+             untracked item writes no stock, and the counted pieces would
+             never appear in inventory. item_stock_default still wins for
+             branches that chose always-available stock. */
           inventory: true,
           category_id: refs.category?._id,
           category_name:
@@ -590,19 +664,16 @@ async function createBatch(rows, context = {}, options = {}) {
           supplier_id: refs.supplier?._id,
           supplier_name:
             refs.supplier?.name || refs.supplier?.supplier_name || text(row.input.supplier),
-          /* Intake attributes are item facts where the catalog already has
-             an honest home. Brand is one; size/colour stay generation inputs
-             until the variant family model can represent them truthfully. */
+          /* Brand has an honest home in the catalog; size/colour stay
+             generation inputs until the variant model can represent them. */
           brand: text(inputBrand(row.input)),
           identifier_provenance: provenance,
         };
         const result = await repository.upsertItem(payload, '', {
           ...context,
-          /* This port generates consented identifiers inside the ordinary
-             item-create write path. A reviewed batch is its own generation
-             authority - the per-batch consent checkboxes and the rows' own
-             generate flags have already decided, so the create-time policy
-             must not second-guess an opted-out row here. */
+          /* The batch is its own generation authority - the rows' generate
+             flags already decided, so create-time policy must not
+             second-guess an opted-out row. */
           suppressCreateIdentifierPolicy: true,
           loggedUserId: context.userId || context.user?._id || null,
           loggedUserName:
@@ -614,6 +685,7 @@ async function createBatch(rows, context = {}, options = {}) {
           suppressItemCreationStockLog: true,
           intakeBatchId: batchId,
           intakeRowKey: row.rowKey,
+          intakeRowFingerprint: row.fingerprint,
         });
         if (result.status === true && result.data?.id) {
           outRows.push({
@@ -627,7 +699,28 @@ async function createBatch(rows, context = {}, options = {}) {
           });
         } else {
           writeFailure = result.message || 'Item creation failed.';
-          outRows.push(rowError(row.rowKey, [err('write', writeFailure)]));
+          /* The repository reports post-insert failures through the same
+             generic false result as a failed insert. The batch key is the
+             truth test: if the row is present, report it as written so the
+             client does not edit and replay a row that already exists. */
+          const recovered = await collection.findOne({
+            intake_batch_id: batchId,
+            intake_row_key: row.rowKey,
+            ...scoped,
+          });
+          if (recovered) {
+            outRows.push({
+              row_key: row.rowKey,
+              status: 'existing',
+              item_id: String(recovered._id),
+              itemid: recovered.itemid || row.sku,
+              barcode_id: recovered.barcode_id || row.barcode,
+              errors: [],
+              warnings: row.warnings,
+            });
+          } else {
+            outRows.push(rowError(row.rowKey, [err('write', writeFailure)]));
+          }
         }
       }
 
@@ -638,13 +731,40 @@ async function createBatch(rows, context = {}, options = {}) {
     });
   } catch (error) {
     console.error('Error in item intake batch:', error);
-    return response(batchId, 'partial-failure', [
-      rowError('', [err('write', error.message || 'Item intake batch failed.')]),
-    ]);
+    const rows = [];
+    try {
+      const db = await BaseModel.getDb();
+      const written = await db
+        .collection('items')
+        .find(
+          {
+            intake_batch_id: batchId,
+            ...scope(context.branchId, context.licenseId),
+          },
+          { projection: { intake_row_key: 1, itemid: 1, barcode_id: 1 } }
+        )
+        .toArray();
+      for (const item of written) {
+        rows.push({
+          row_key: String(item.intake_row_key || ''),
+          status: 'existing',
+          item_id: String(item._id),
+          itemid: item.itemid || '',
+          barcode_id: item.barcode_id || '',
+          errors: [],
+          warnings: [],
+        });
+      }
+    } catch (_) {
+      /* The original write failure remains authoritative when recovery state is unreadable. */
+    }
+    rows.push(rowError('', [err('write', error.message || 'Item intake batch failed.')]));
+    return response(batchId, 'partial-failure', rows);
   }
 }
 
 module.exports = {
   MAX_ROWS,
   createBatch,
+  rowFingerprint,
 };

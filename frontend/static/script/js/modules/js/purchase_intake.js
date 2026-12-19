@@ -1,30 +1,21 @@
 /*
- * Purchase intake (fork-docs/research/inventory-onboarding-design.md): the
- * purchase-driven inventory onboarding workflow. A supplier invoice or
- * packing list is pasted or scanned into a spreadsheet-like grid, reviewed
- * server-side WITHOUT writing anything, and committed as one idempotent
- * batch: catalog items plus exactly one purchase order.
- *
- * The workflow shape comes straight from the benchmark: Square/Loyverse
- * purchase-order CSV imports, scan-to-receive and duplicate review - but
+ * Purchase intake (fork-docs/research/inventory-onboarding-design.md): a
+ * supplier invoice or packing list is pasted or scanned into a grid,
+ * reviewed server-side WITHOUT writing anything, and committed as one
+ * idempotent batch of catalog items plus exactly one purchase order -
  * offline-first and review-before-write, because a till cannot ask a cloud
- * whether a barcode is already taken.
- *
- * Scanner input needs no special hardware handling: a keyboard-wedge
- * scanner types the code and presses Enter, so the barcode column is an
- * ordinary text input and Enter advances the row.
- *
- * Item creation, generation and barcode validation live server-side in the
- * catalog batch boundary; this module never constructs items itself.
+ * whether a barcode is already taken. A keyboard-wedge scanner needs no
+ * special handling: it types the code and presses Enter. Item creation,
+ * generation and barcode validation live server-side; this module never
+ * constructs items itself.
  */
 PosnicPro.purchaseIntake = (function () {
     /* item_type stays LAST: paste fills columns positionally, so a column
        inserted anywhere else would silently shift every spreadsheet a shop
        already has. It is not a pasted column - the type is chosen per row. */
     var COLUMNS = ['barcode', 'sku', 'name', 'quantity', 'cost_price', 'selling_price', 'mrp_price', 'category', 'unit', 'tax', 'item_type'];
-    /* The server commit boundary refuses more than 500 supplier rows. The
-       client mirrors that number so a too-large paste is stopped and named
-       at paste time rather than after the operator has reviewed the grid. */
+    /* Mirrors the server commit limit so a too-large paste is named at
+       paste time rather than after the operator has reviewed the grid. */
     var MAX_ROWS = 500;
     var state = {
         batchId: null,
@@ -66,6 +57,7 @@ PosnicPro.purchaseIntake = (function () {
             .attr('data-row-key', rowKey)
             .attr('data-resolution', resolution)
             .attr('data-item-id', itemId || '')
+            .css({ whiteSpace: 'normal', overflowWrap: 'anywhere' })
             .text(label);
     }
 
@@ -75,28 +67,22 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     /*
-     * One purchase order, one door. The intake batch IS this form's order:
-     * it reads the same supplier, expected date and notes the form shows,
-     * and its commit writes exactly that purchase order. The form's own
-     * save buttons must never be a second, shadow creation path next to it -
-     * while the batch holds uncommitted supplier rows they would write an
-     * empty order beside the real one, and after the commit they would
-     * write it twice. The gate says why, in place, and lifts the moment the
-     * batch is cleared or the panel closed.
+     * The intake batch IS this form's order: while it holds uncommitted rows
+     * the form's own save buttons would write an empty or duplicate order
+     * beside the real one, so they are gated - in place, with the reason -
+     * until the batch is cleared or the panel closed.
      */
     function updateFormGate() {
         var buttons = $('#po_save_draft,#po_save_ordered');
         if (!buttons.length) return;
         var note = $('#po_intake_save_gate_note');
-        /* Rows are the gate, not the panel: a batch typed and then hidden
-           is still a batch, and committing it after a manual save would
-           write the order the manual save already wrote. */
+        /* Rows are the gate, not the panel: a typed-then-hidden batch is
+           still a batch. */
         var hasRows = false;
         $('#po_intake_rows tr').each(function () {
             if (rowHasSupplierContent(this)) { hasRows = true; return false; }
         });
-        /* Editing an existing order is a different promise the intake never
-           joins - its save buttons are not the batch's shadow path. */
+        /* Editing an existing order is a different promise the intake never joins. */
         var editing = !!$.trim($('#po_form_id').val() || '');
         var gated = !editing && (hasRows || !!state.committed);
         buttons.prop('disabled', gated);
@@ -129,7 +115,8 @@ PosnicPro.purchaseIntake = (function () {
         /* Generation consent resets per batch: a new batch clears the
            operator's manual unticks, so the boxes fall back to the
            policy default - ticked whenever the setting is on. */
-        $('#po_intake_gen_barcode,#po_intake_gen_sku').removeData('genManual').prop('checked', false);
+        $('#po_intake_gen_barcode,#po_intake_gen_sku').removeData('genManual');
+        applyGenerationSetting(window.PosnicIdentifierSettings ? window.PosnicIdentifierSettings.cached() : null);
         $('#po_intake_commit_btn').prop('disabled', true);
         $('#po_intake_review').empty();
         $('#po_intake_done').hide().empty();
@@ -138,15 +125,11 @@ PosnicPro.purchaseIntake = (function () {
 
     /*
      * Identifier generation is a shop setting plus a per-batch opt-out. The
-     * authoritative answer comes from the API (the branch document), never
-     * from a cache another page may or may not have written; with the
-     * setting off there are no boxes and the flags are always false. With
-     * it on the boxes start TICKED - the policy is the consent, and a shop
-     * running scheme-owned identifiers expects every blank code filled
-     * rather than a silent integer fallback - until the operator unticks
-     * one for this batch, a manual touch the refresh cycle then respects.
-     * Only blank codes are ever filled - a scanned manufacturer barcode is
-     * never handed back as a generated one.
+     * authoritative answer comes from the API, never a cache another page
+     * may or may not have written. With the setting on the boxes start
+     * TICKED - the policy is the consent - until the operator unticks one
+     * for this batch. Only blank codes are ever filled: a scanned
+     * manufacturer barcode is never handed back as a generated one.
      */
     function applyGenerationSetting(setting) {
         var on = !!(setting && setting.enabled);
@@ -194,11 +177,9 @@ PosnicPro.purchaseIntake = (function () {
 
     function arrangeColumns(onlyRow) {
         /* Paste must keep the spreadsheet column order forever - existing
-           TSV muscle memory is a contract. Typed mode is not a spreadsheet:
-           the type moves beside the row number so Enter reads exactly what
-           the eyes read (row -> type/attributes -> name -> qty -> cost). A
-           new row only needs its own cell arranged; walking every row for
-           every append makes a 500-line paste quadratic. */
+           TSV muscle memory is a contract. Typed mode instead moves the type
+           beside the row number to match reading order. Arranging only the
+           new row keeps a 500-line paste from going quadratic. */
         var quick = state.mode === 'quick';
         var head = $('#po_intake_grid thead tr');
         var typeHead = head.find('th[data-column="item_type"]');
@@ -229,11 +210,8 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     function quickFields(rowEl) {
-        /* The rapid path asks for the commercial minimum first: type and
-           attributes, what the piece is called, how many arrived, and what
-           they cost. Selling and MRP are visible because they are the
-           commercial prices the operator already expects beside cost; SKU
-           and barcode stay out of the way while the system generates them. */
+        /* The rapid path asks for the commercial minimum first; SKU and
+           barcode stay out of the way while the system generates them. */
         var fields = [];
         var type = $(rowEl).find('select[data-col="item_type"]');
         if (type.length) fields.push(type[0]);
@@ -293,20 +271,11 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     /* ------------------------------------------------ item types + SKU schemes
-     *
-     * The item-type column is backed by the seeded types (GET
-     * setup/item-types). Choosing a type reveals the attribute inputs its
-     * variant fields ask for - colour/size with typeahead from the seeded
-     * masters, free entry always allowed. Once the required attributes are
-     * filled AND this batch carries generation consent, the scheme-driven
-     * generator is asked live (debounced) and its answer lands in the row's
-     * SKU field, editable. A failure is a row warning, never a block; a
-     * typed SKU is never overwritten.
+     * Types and masters come from the SHARED intake type engine
+     * (intake_type_engine.js); this module keeps only what is genuinely its
+     * own: the grid, the review, the batch. Generation failure is a row
+     * warning, never a block; a typed SKU is never overwritten.
      */
-    /* Types and masters come from the SHARED intake type engine
-       (intake_type_engine.js) - one fetch, one derivation, one rendering
-       contract across purchase intake and the bulk item grid. This module
-       keeps only what is genuinely its own: the grid, the review, the batch. */
     function engine() { return PosnicPro.intakeTypeEngine; }
 
     function loadItemTypes(done) {
@@ -314,11 +283,8 @@ PosnicPro.purchaseIntake = (function () {
         engine().load(function () {
             state.itemTypes = engine().types();
             rebuildTypeSelects();
-            /* The master answer is asynchronous while the operator may
-               already be typing the first physical row. Attach only the
-               missing datalists in place - never redraw the row under the
-               typing finger - so a Brand master that arrives a beat later
-               still typeaheads. */
+            /* Attach only the missing datalists in place - never redraw the
+               row under the typing finger. */
             $('#po_intake_rows tr').each(function () {
                 attachMissingAttributeSuggestions($(this));
             });
@@ -357,12 +323,9 @@ PosnicPro.purchaseIntake = (function () {
         return engine().schemeAttributeFields(template);
     }
 
-    /* The questions come from the SELECTED TYPE'S SCHEME, not from the two
-       controlled variant masters. A scheme that says {brand} must ask for
-       brand even when brand is deliberately free text rather than a master;
-       controlled size/colour fields then join any scheme-only fields. The
-       API also sends attribute_fields for already-seeded catalogs, but the
-       client derives the same union so older servers cannot hide the input. */
+    /* The questions come from the SELECTED TYPE'S SCHEME, not only the two
+       controlled variant masters; the client derives the union itself so
+       older servers cannot hide the input. */
     function attributeFields(type) {
         return engine().attributeFields(type);
     }
@@ -378,10 +341,8 @@ PosnicPro.purchaseIntake = (function () {
         engine().attachMissingSuggestions($(rowEl).find('.po-intake-attrs'), rowKey, type, 'po-intake-attr');
     }
 
-    /* The attribute inputs a type needs, rendered under its select. Size,
-       colour and Brand typeahead from seeded masters when such a master
-       exists through a per-row datalist; every attribute remains free text.
-       The rendering itself is the shared engine's, so both intake surfaces
+    /* Attributes typeahead from seeded masters where one exists but remain
+       free text; rendering is the shared engine's, so both intake surfaces
        ask the same questions the same way. */
     function renderAttributes(rowEl, options) {
         var host = $(rowEl).find('.po-intake-attrs');
@@ -410,10 +371,9 @@ PosnicPro.purchaseIntake = (function () {
     function refreshNameSuggestion(rowEl) {
         var input = $(rowEl).find('input[data-col="name"]');
         if (!input.length || !generatedEditable(input)) return;
-        /* A bare type choice is still exploration, not a supplier line (the
-           review contract says so). The suggestion appears as soon as the
-           operator gives one real row signal - an attribute, a quantity or a
-           cost - so type+qty+cost remains enough without inventing rows. */
+        /* A bare type choice is exploration, not a supplier line: the
+           suggestion waits for one real row signal - an attribute, a quantity
+           or a cost. */
         var attributes = rowAttributes(rowEl);
         var signal = Object.keys(attributes).some(function (field) { return !!attributes[field]; })
             || $.trim($(rowEl).find('input[data-col="quantity"]').val() || '')
@@ -435,10 +395,8 @@ PosnicPro.purchaseIntake = (function () {
         host.toggle(!!message);
     }
 
-    /* Server-named row failures land ON the numbered row they belong to, in
-       red, and nothing the operator typed is cleared: the physical piece in
-       their hand still matches the row on screen while they fix what the
-       server pointed at. */
+    /* Server-named row failures land on the numbered row they belong to, in
+       red, without clearing anything the operator typed. */
     function rowError(rowEl, message) {
         var host = $(rowEl).find('.po-intake-row-error');
         if (!host.length) {
@@ -456,9 +414,8 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     /* The commit/preview error contract carries per-row rejections as
-       data.rows[].errors[].message keyed by row_key - the same stable keys
-       the grid rows carry. Anything not attributable to a row is joined
-       onto the batch as a whole and returned for the toast. */
+       data.rows[].errors[].message keyed by the grid's stable row_key;
+       anything unattributable is returned for the batch toast. */
     function applyServerRowErrors(rows) {
         var batchMessages = [];
         (rows || []).forEach(function (row) {
@@ -474,10 +431,9 @@ PosnicPro.purchaseIntake = (function () {
         return batchMessages;
     }
 
-    /* A failed unsafe request answers with the operator-facing message in
-       its JSON body. The failure callback receives the raw xhr, so the
-       message is read here - the generic fallback is for network failures
-       and non-JSON answers only, where there is nothing better to say. */
+    /* A failed unsafe request carries the operator-facing message in its
+       JSON body; the generic fallback is for network failures and non-JSON
+       answers only. */
     function failureBody(xhr) {
         var body = xhr && xhr.responseJSON;
         if (!body && xhr && xhr.responseText) {
@@ -494,30 +450,30 @@ PosnicPro.purchaseIntake = (function () {
         return !$.trim(sku.val() || '') || sku.attr('data-generated') === '1';
     }
 
-    function maybeGenerate(rowEl) {
+    function maybeGenerate(rowEl, generationRevision) {
         if (!generationChoice().sku) return;
         var typeId = $(rowEl).find('select[data-col="item_type"]').val();
         var type = itemTypeById(typeId);
-        /* A pasted row without a type still deserves its answer: the branch's
-           default scheme exists exactly for the rows a supplier sheet never
-           types, and "generate missing SKUs" means the missing ones. Typeless
-           rows carry no attribute inputs, so nothing gates them - but a row
-           with no supplier content at all is not a row, and must not burn a
-           sequence number. */
+        /* A typeless row uses the branch's default scheme, but a row with no
+           supplier content at all is not a row and must not burn a sequence
+           number. */
         if (!type && !rowHasSupplierContent(rowEl)) return;
         var attributes = type ? rowAttributes(rowEl) : {};
-        /* Variant inputs help compose a readable item name, but they do not
-           gate a scheme that does not use them: a {type}-{brand}-{seq}
-           template must generate as soon as brand is known, without waiting
-           for a size or colour the SKU will never encode. */
+        /* Attributes do not gate a scheme that does not use them: generate
+           as soon as the template's own fields are known. */
         var required = type ? schemeAttributeFields(type.sku_scheme) : [];
         var missing = required.filter(function (field) { return !attributes[field]; });
         if (missing.length) return;
         if (!skuFieldEditable(rowEl)) return;
         engine().suggestSku(typeId, attributes, function (data) {
+            if (!generationChoice().sku) return;
+            if (String($(rowEl).attr('data-generation-revision') || '') !== String(generationRevision))
+                return;
             if (!skuFieldEditable(rowEl)) return; // the operator typed while the server thought
             var sku = $(rowEl).find('input[data-col="sku"]');
-            sku.val(data.sku).attr('data-generated', '1');
+            sku.val(data.sku)
+                .attr('data-generated', '1')
+                .attr('data-sku-receipt', data.receipt || '');
             invalidateReview(); // a programmatic fill still changes the reviewed payload
             rowWarning(rowEl, (data.warnings || []).join(' '));
         }, function (message) {
@@ -527,8 +483,10 @@ PosnicPro.purchaseIntake = (function () {
 
     function scheduleGenerate(rowEl) {
         var key = $(rowEl).attr('data-row-key') || $(rowEl).index();
+        var revision = (parseInt($(rowEl).attr('data-generation-revision'), 10) || 0) + 1;
+        $(rowEl).attr('data-generation-revision', revision);
         clearTimeout(state.generateTimers[key]);
-        state.generateTimers[key] = setTimeout(function () { maybeGenerate(rowEl); }, 400);
+        state.generateTimers[key] = setTimeout(function () { maybeGenerate(rowEl, revision); }, 400);
     }
 
     function renumberRows() {
@@ -538,10 +496,8 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     function rowUntouched(rowEl) {
-        /* "Nothing typed or chosen at all" - the test for whether a sticky
-           item type may be applied to a row without overriding anything a
-           person did. A row carrying only generated suggestions does not
-           count as untouched: those suggestions are row content already. */
+        /* "Nothing typed or chosen at all". A row carrying only generated
+           suggestions is not untouched - suggestions are row content already. */
         var dirty = false;
         $(rowEl).find('input[data-col],select[data-col]').each(function () {
             if ($.trim($(this).val() || '')) dirty = true;
@@ -557,12 +513,10 @@ PosnicPro.purchaseIntake = (function () {
         renderAttributes(rowEl);
     }
 
-    /* Receipts are overwhelmingly one type: a box of bras is a box of bras.
-       The type the operator last chose therefore sticks - every row sprouted
-       afterwards opens with it already selected, and choosing it on row one
-       offers it to the still-untouched rows below. Choosing a different type
-       later re-points the stickiness; clearing one row to "no type" is a
-       row-level decision and does not. */
+    /* Receipts are overwhelmingly one type, so the type last chosen sticks:
+       rows sprouted afterwards open with it, and it is offered to the
+       still-untouched rows below. Clearing one row to "no type" is a
+       row-level decision and does not re-point the stickiness. */
     function stickType(typeId, sourceRow) {
         if (!typeId) return;
         state.stickyTypeId = typeId;
@@ -576,9 +530,8 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     function rowHtml(rowNumber) {
-        /* PI-018: MRP is a commercial price, not an optional extra - typed mode
-           shows it beside cost and selling so the PI-015 carry-forward is
-           reachable. Barcode/SKU/category/unit/tax stay optional in quick mode. */
+        /* PI-018: MRP is a commercial price - typed mode shows it beside cost
+           and selling so the PI-015 carry-forward is reachable. */
         var optional = ['barcode', 'sku', 'category', 'unit', 'tax'];
         var ordered = state.mode === 'quick'
             ? ['item_type'].concat(COLUMNS.filter(function (col) { return col !== 'item_type'; }))
@@ -596,9 +549,8 @@ PosnicPro.purchaseIntake = (function () {
 
 
     /* Round 7 price carry-forward (PI-015): only the three commercial prices
-       copy - never type, brand, size, references or identifiers. The copy is
-       explicitly marked as a prefill: alone it does not make a supplier line,
-       paste can overwrite it, and the first manual keystroke claims the cell. */
+       copy, explicitly marked as prefill - alone it does not make a supplier
+       line, paste overwrites it, and the first manual keystroke claims the cell. */
     function rowHasOperatorContent(rowEl) {
         var dirty = false;
         $(rowEl).find('input[data-col],select[data-col]').each(function () {
@@ -647,9 +599,7 @@ PosnicPro.purchaseIntake = (function () {
                 if (values[index] != null) rowEl.find('input[data-col="' + col + '"]').val(values[index]);
             });
         }
-        /* The sticky type lands on rows sprouted after the choice - the
-           common case is typing row after row of one type without ever
-           re-opening the picker. */
+        /* The sticky type lands on rows sprouted after the choice. */
         if (!values && state.stickyTypeId && itemTypeById(state.stickyTypeId)) {
             applyTypeToRow(rowEl, state.stickyTypeId);
         }
@@ -674,9 +624,8 @@ PosnicPro.purchaseIntake = (function () {
         state.nextRow += count;
         var rows = $(html);
         $('#po_intake_rows').append(rows);
-        /* rowHtml already emitted the cells in this mode's order; arranging
-           only one new row still arranges the shared header, without making
-           a large paste walk every row again. */
+        /* Arranging one new row still arranges the shared header, without
+           walking every row of a large paste again. */
         arrangeColumns(rows.first());
         rows.each(function () { prepareAddedRow($(this), null, true); });
         return rows;
@@ -685,8 +634,8 @@ PosnicPro.purchaseIntake = (function () {
     function removeRow(btn) {
         $(btn).closest('tr').remove();
         renumberRows();
-        /* Row keys are stable, but a removed line still changes the batch the
-           server reviewed. Choices never survive a changed grid. */
+        /* A removed line still changes the batch the server reviewed; choices
+           never survive a changed grid. */
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
@@ -705,11 +654,9 @@ PosnicPro.purchaseIntake = (function () {
 
 
     /* ------------------------------------------------ PI-016 multi-colour entry
-     *
-     * Conservative surface: a compact inline drawer opened only from the
-     * intake toolbar. It is not a variant matrix and it has no write path of
-     * its own - expanding it fills ordinary grid rows, which then travel the
-     * same preview/token/commit route as typed rows.
+     * A compact inline drawer with no write path of its own - expanding it
+     * fills ordinary grid rows, which then travel the same
+     * preview/token/commit route as typed rows.
      */
     function mcError(message) {
         $('#po_mc_error').text(message || '');
@@ -881,9 +828,8 @@ PosnicPro.purchaseIntake = (function () {
         };
         linesAnswer.lines.forEach(function (line) {
             var rowEl = expandableBlankRow();
-            /* A reusable blank can still contain generated suggestions or a
-               sticky type. Reset it before it becomes this colour row; rows
-               with real supplier content were never candidates. */
+            /* A reusable blank can still hold generated suggestions or a
+               sticky type; reset it before it becomes this colour row. */
             rowEl.find('input[data-col]').val('').removeAttr('data-generated').removeAttr('data-carried');
             rowEl.find('select[data-col="item_type"]').val(typeId);
             renderAttributes(rowEl, { include: ['colour'] });
@@ -932,11 +878,8 @@ PosnicPro.purchaseIntake = (function () {
     });
 
     /*
-     * Spreadsheet paste: tab-separated columns, newline-separated rows - the
-     * shape Excel and Google Sheets put on the clipboard. Commas are NOT a
-     * delimiter because product names carry them; a single-column paste of
-     * barcodes still lands one code per row, which is how a packing list is
-     * scanned in.
+     * Spreadsheet paste is tab-separated columns and newline-separated rows.
+     * Commas are NOT a delimiter because product names carry them.
      */
     function parsePaste(text) {
         var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
@@ -962,11 +905,9 @@ PosnicPro.purchaseIntake = (function () {
             var target = existingRows.eq(startIndex + offset);
             return !!(target.length && rowHasSupplierContent(target));
         });
-        /* Accept only the rows that fit this batch. Overwriting an existing
-           supplier line does not consume a new slot; filling a blank grid row
-           does. Rows beyond the cap are not half-hidden in the grid: they are
-           refused immediately, with the count named, while the invoice is
-           still in the operator's hand and can be split. */
+        /* Overwriting an existing supplier line does not consume a new slot;
+           filling a blank row does. Rows beyond the cap are refused immediately,
+           with the count named, while the invoice can still be split. */
         var additions = 0;
         var accepted = [];
         var dropped = 0;
@@ -992,7 +933,8 @@ PosnicPro.purchaseIntake = (function () {
             COLUMNS.forEach(function (col, colIndex) {
                 if (col === 'item_type') return; // chosen per row, never pasted
                 if (colIndex < pasteRow.cells.length) {
-                    target.find('input[data-col="' + col + '"]').val($.trim(pasteRow.cells[colIndex])).removeAttr('data-carried');
+                    target.find('input[data-col="' + col + '"]').val($.trim(pasteRow.cells[colIndex]))
+                        .removeAttr('data-carried').removeAttr('data-generated').removeAttr('data-sku-receipt');
                 }
             });
         });
@@ -1004,9 +946,7 @@ PosnicPro.purchaseIntake = (function () {
             setBatchWarning(warning);
             PosnicPro.alert('warning', warning);
         } else {
-            /* A later complete paste is the recovery the warning asks for;
-               leaving the old count behind would keep accusing a batch the
-               operator has already corrected. */
+            /* A complete paste is the recovery the warning asks for. */
             setBatchWarning('');
         }
         state.decisions = {};
@@ -1024,9 +964,8 @@ PosnicPro.purchaseIntake = (function () {
         var rowEl = input.closest('tr');
         if (!rowEl.length) return;
         event.preventDefault();
-        /* Scanner mode keeps its cradle behaviour: Enter in a visible barcode
-           cell moves directly to the next row's barcode. Typed mode instead
-           walks field to field and sprouts the next physical row at the end. */
+        /* Scanner mode: Enter in a barcode cell jumps to the next row's
+           barcode. Typed mode walks field to field and sprouts the next row. */
         if (input.data('col') === 'barcode') {
             var scanNext = rowEl.next('tr');
             if (!scanNext.length) scanNext = addRow();
@@ -1060,9 +999,8 @@ PosnicPro.purchaseIntake = (function () {
                 var value = $.trim(values[col] || '');
                 if (!value) return true;
                 /* System suggestions are not evidence that a physical piece
-                   exists. A fallback scheme can fill SKU the moment a type is
-                   chosen; without this distinction every barely touched row
-                   would become a quantity-less supplier line. */
+                   exists; a fallback scheme can fill SKU the moment a type is
+                   chosen. */
                 var cell = $(rowEl).find('input[data-col="' + col + '"]');
                 if (cell.attr('data-carried') === '1') return true;
                 if (['name', 'sku', 'selling_price'].indexOf(col) !== -1
@@ -1086,10 +1024,14 @@ PosnicPro.purchaseIntake = (function () {
             var key = $(this).attr('data-row-key') || 'r' + (index + 1);
             var decision = state.decisions[key] || {};
             var generation = generationChoice();
+            var skuCell = $(this).find('input[data-col="sku"]');
             rows.push({
                 row_key: key,
                 name: $.trim(values.name || ''),
                 sku: $.trim(values.sku || ''),
+                sku_generation_receipt: skuCell.attr('data-generated') === '1'
+                    ? (skuCell.attr('data-sku-receipt') || '')
+                    : '',
                 barcode: $.trim(values.barcode || ''),
                 quantity: number(values.quantity),
                 cost_price: number(values.cost_price),
@@ -1175,7 +1117,8 @@ PosnicPro.purchaseIntake = (function () {
         }
         host.append(summary);
 
-        var table = $('<table class="table table-sm table-bordered"></table>');
+        var table = $('<table class="table table-sm table-bordered"></table>').css({ tableLayout: 'fixed', width: '100%' });
+        table.append('<colgroup><col style="width:30%"><col style="width:12%"><col><col style="width:24%"></colgroup>');
         table.append('<thead><tr><th>' + esc(t('lang_item_title', 'Item')) + '</th><th>' + esc(t('lang_userstatus', 'Status')) + '</th><th>' + esc(t('lang_intake_detail', 'Detail')) + '</th><th></th></tr></thead>');
         var tbody = $('<tbody></tbody>');
         (data.rows || []).forEach(function (row) {
@@ -1184,9 +1127,11 @@ PosnicPro.purchaseIntake = (function () {
             var tr = $('<tr></tr>');
             if (row.status === 'error') tr.addClass('table-danger');
             if (row.status === 'needs-review') tr.addClass('table-warning');
-            tr.append('<td>' + esc(name) + (normalized.quantity != null ? ' <span class="text-muted">&times; ' + esc(normalized.quantity) + '</span>' : '') + '</td>');
+            var nameCell = $('<td></td>').css('overflowWrap', 'anywhere')
+                .html(esc(name) + (normalized.quantity != null ? ' <span class="text-muted">&times; ' + esc(normalized.quantity) + '</span>' : ''));
+            tr.append(nameCell);
             tr.append('<td><span class="badge badge-' + (row.status === 'error' ? 'danger' : row.status === 'needs-review' ? 'warning' : row.status === 'create-item' ? 'success' : 'info') + '">' + esc(statusLabel(row.status)) + '</span></td>');
-            var detail = $('<td></td>');
+            var detail = $('<td></td>').css('overflowWrap', 'anywhere');
             (row.errors || []).forEach(function (e) {
                 detail.append('<div class="text-danger"><small>' + esc(e.message) + '</small></div>');
             });
@@ -1197,14 +1142,11 @@ PosnicPro.purchaseIntake = (function () {
                 detail.append('<div><small class="text-muted">' + esc(row.match.item_name) + '</small></div>');
             }
             tr.append(detail);
-            var actions = $('<td class="text-nowrap"></td>');
-            /* A name-candidate or any decision row can be flipped between
-               "use the matched item" and "create a new one" - the operator's
-               choice feeds the next review, never a silent merge. When the
-               row carries a barcode the item does not have yet, confirming
-               is a REVIEWED ATTACHMENT (attach-existing), so the scanned
-               code joins the item as an alternate instead of vanishing;
-               the primary barcode is never overwritten. */
+            var actions = $('<td></td>').css('overflowWrap', 'anywhere');
+            /* A decision row flips between "use the matched item" and "create
+               new"; when the row carries a barcode the item lacks, confirming
+               is a REVIEWED ATTACHMENT - the scanned code joins the item as an
+               alternate and the primary barcode is never overwritten. */
             if (row.status === 'needs-review' && row.match && row.match.item_id) {
                 var attach = !!(row.match && row.match.barcode_on_item === false
                     && row.match.strategy !== 'conflict' && (row.normalized || {}).barcode);
@@ -1235,9 +1177,7 @@ PosnicPro.purchaseIntake = (function () {
         host.append(table);
 
         var unresolved = (data.rows || []).some(function (r) { return r.status === 'error' || r.status === 'needs-review'; });
-        /* A missing supplier is a BLOCKING problem, not a footnote: the
-           purchase order cannot exist without one, so 'Review clean' with
-           an enabled Commit was a lie the click itself had to correct. */
+        /* A missing supplier is blocking: a purchase order cannot exist without one. */
         var supplierMissing = !!(data.supplier && data.supplier.status !== 'existing');
         $('#po_intake_commit_btn').prop('disabled', unresolved || supplierMissing || !state.reviewToken);
         if (unresolved) {
@@ -1268,9 +1208,8 @@ PosnicPro.purchaseIntake = (function () {
                 return;
             }
             state.committed = response.data;
-            /* PI-017: these rows are now committed item values, so their
-               brand/size may join the session suggestions. Transient input
-               is never harvested anywhere - only this committed state. */
+            /* PI-017: committed attribute values may join the session
+               suggestions; transient input is never harvested. */
             $('#po_intake_rows tr').each(function () {
                 var attrs = rowAttributes(this) || {};
                 if (attrs.brand && engine() && engine().registerSuggestion) engine().registerSuggestion('brand', attrs.brand);
@@ -1283,17 +1222,31 @@ PosnicPro.purchaseIntake = (function () {
         });
     }
 
-    /* A refused commit never costs the operator their typed rows: the grid
-       is untouched, the server's own sentence is the toast, and every
-       row-keyed rejection is pinned onto the numbered row it belongs to.
-       The generic sentence is kept for network failures only, where the
-       server said nothing at all. */
+    function lockCompletedRows(rowKeys) {
+        var keys = {};
+        (rowKeys || []).forEach(function (key) { keys[String(key)] = true; });
+        $('#po_intake_rows tr').each(function () {
+            var rowEl = $(this);
+            if (!keys[String(rowEl.attr('data-row-key'))]) return;
+            rowEl.addClass('po-intake-write-complete');
+            rowEl.find('input').prop('readonly', true).css('background', '#f4f5f7');
+            rowEl.find('select,button').prop('disabled', true);
+        });
+    }
+
+    /* A refused commit never costs the operator their typed rows: the grid is
+       untouched and every row-keyed rejection is pinned onto its numbered row. */
     function handleCommitFailure(response, xhr) {
         var body = response || failureBody(xhr) || {};
         var data = body.data && typeof body.data === 'object' ? body.data : {};
         var message = body.message || t('lang_intake_commit_failed', 'The batch could not be committed.');
         if (data.code === 'partial-failure' && data.completed_row_keys && data.completed_row_keys.length) {
+            lockCompletedRows(data.completed_row_keys);
             message += ' ' + t('lang_intake_partial_detail', 'Some rows were written before the failure; committing again reuses them.');
+            message += ' ' + t('lang_intake_written_rows_locked', 'Written rows are locked because editing them cannot change the catalog row already created.');
+        }
+        if (data.code === 'written-row-changed' && data.completed_row_keys && data.completed_row_keys.length) {
+            lockCompletedRows(data.completed_row_keys);
         }
         if (data.code === 'review-mismatch') {
             message = t('lang_intake_review_again', 'The rows changed since the review - review again before committing.');
@@ -1301,18 +1254,14 @@ PosnicPro.purchaseIntake = (function () {
         var unplaced = applyServerRowErrors(data.rows);
         if (unplaced.length) message += ' ' + unplaced.join(' ');
         PosnicPro.alert('error', message);
-        /* The review token survives a commit refusal only when the rows
-           themselves were accepted and the failure was infrastructural;
-           validation answers mean the payload must be re-reviewed after
-           the operator edits, which the input listeners already force. */
+        /* The token survives refusal only when the failure was infrastructural;
+           validation answers mean re-review, which the input listeners force. */
         $('#po_intake_commit_btn').prop('disabled', !state.reviewToken);
     }
 
-    /* After commit the grid is READ-ONLY evidence of what was written.
-       Editing it and committing again cannot write the edit - the batch id
-       is the idempotency key and the server reuses what the batch already
-       wrote - so rather than letting the operator walk into that trap the
-       rows lock until "Start a new batch" rotates everything. */
+    /* After commit the grid is read-only evidence: the batch id is the
+       idempotency key and the server reuses what it wrote, so the rows lock
+       until "Start a new batch" rotates everything. */
     function lockCommittedGrid() {
         $('#po_intake_rows input').prop('readonly', true).css('background', '#f4f5f7');
         $('#po_intake_rows select').prop('disabled', true);
@@ -1320,10 +1269,9 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     /*
-     * The honest receive action: open the ordinary purchase-order receive
-     * overlay for the committed order. Quantities are confirmed by a person
-     * in that flow; intake itself never writes stock, and receiving has no
-     * batch-level idempotency key yet, so this is a ROUTE, not a write.
+     * The honest receive action routes to the ordinary purchase-order receive
+     * overlay, where a person confirms quantities; intake itself never writes
+     * stock, so this is a ROUTE, not a write.
      */
     function receiveCommitted() {
         if (!state.committed || !state.committed.purchase_order) return;
@@ -1343,11 +1291,8 @@ PosnicPro.purchaseIntake = (function () {
         });
     }
 
-    /* PI-019: a committed batch must be unmistakable. The rows stay available
-       for review behind one deliberate click, but collapsed behind a banner
-       that says what they are - read-only evidence, not a fresh editable
-       batch. Returning to New Purchase Order later in the session shows the
-       same bannered summary instead of a grid that merely LOOKS editable. */
+    /* PI-019: a committed batch must be unmistakable - the rows collapse
+       behind a read-only banner instead of a grid that merely LOOKS editable. */
     function collapseCommittedGrid() {
         var wrap = $('#po_intake_grid_wrap');
         if (!wrap.length) return;
@@ -1363,9 +1308,6 @@ PosnicPro.purchaseIntake = (function () {
         var toggle = $('<button type="button" class="btn btn-sm btn-outline-primary ml-auto"></button>')
             .text(t('lang_intake_show_committed_rows', 'Review committed rows'));
         toggle.on('click', function () {
-            /* Read the collapse off the display itself rather than jQuery
-               visibility, so the toggle answers the same way on every row
-               count and layout. */
             var show = wrap.css('display') === 'none';
             wrap.toggle(show);
             toggle.text(show
@@ -1403,17 +1345,12 @@ PosnicPro.purchaseIntake = (function () {
     }
 
     /*
-     * Labels use the shelf-label injected-entry contract:
-     * PosnicShelfLabels.open(null, { entries, quantityBasis, source }).
-     *
-     * The wizard prices what it prints, so the entries carry AUTHORITATIVE
-     * label pricing - label_price, currency digits and any pricing error -
-     * loaded fresh from the items API in one batch query (the saleItems id
-     * filter plus label_pricing), never reconstructed from grid text. Rows
-     * without barcodes are excluded by the wizard with their names shown -
-     * never silently skipped. Before receipt the honest basis is the
-     * ORDERED quantity; fractional counts round up to whole labels, which
-     * the operator can correct in the wizard before printing.
+     * Labels use the shelf-label injected-entry contract
+     * (PosnicShelfLabels.open(null, { entries, quantityBasis, source })).
+     * Entries carry AUTHORITATIVE label pricing loaded fresh from the items
+     * API, never reconstructed from grid text; rows without barcodes are
+     * excluded with their names shown, never silently skipped. Before receipt
+     * the honest basis is the ORDERED quantity, rounded up to whole labels.
      */
     function printLabels() {
         if (!state.committed) return;
@@ -1465,16 +1402,12 @@ PosnicPro.purchaseIntake = (function () {
         });
     }
 
-    /* Paste and scanner wiring is delegated once on the grid container so
-       rows added later behave identically. */
     $(document).on('paste', '#po_intake_rows input', handlePaste);
     $(document).on('keydown', '#po_intake_rows input, #po_intake_rows select', handleKeydown);
     /* Any manual edit invalidates the review: committing a payload that
-       differs from what was reviewed is exactly what the token prevents,
-       so the UI forces a fresh review instead of failing later. */
+       differs from what was reviewed is exactly what the token prevents. */
     $(document).on('input', '#po_intake_rows input, #po_supplier_name, #po_expected_date', function () {
-        /* A stored decision belongs to the exact reviewed row content. Never
-           carry it across changed input, even though the row key itself is stable. */
+        /* A stored decision belongs to the exact reviewed row content. */
         state.decisions = {};
         state.reviewToken = null;
         $('#po_intake_commit_btn').prop('disabled', true);
@@ -1485,11 +1418,8 @@ PosnicPro.purchaseIntake = (function () {
         decide($(this).attr('data-row-key'), $(this).attr('data-resolution'), $(this).attr('data-item-id'));
     });
 
-    /* Item-type selection and attribute edits: the type picker redraws the
-       attribute inputs its variant fields ask for; every change is both a
-       review invalidation (the row's identity inputs changed) and a live
-       generation trigger, debounced so a typist is not outrun by the
-       server. */
+    /* Type and attribute edits invalidate the review and trigger debounced
+       live generation. */
     $(document).on('change', '#po_intake_rows select[data-col="item_type"]', function () {
         var rowEl = $(this).closest('tr');
         renderAttributes(rowEl);
@@ -1511,26 +1441,22 @@ PosnicPro.purchaseIntake = (function () {
     $(document).on('input', '#po_intake_rows input[data-col="quantity"], #po_intake_rows input[data-col="cost_price"]', function () {
         var rowEl = $(this).closest('tr');
         refreshNameSuggestion(rowEl);
-        /* Typed quantities are not scheme inputs, so a generated SKU never
-           regenerates for them - but a typeless row typed after consent was
-           given has no other trigger, and its first real content is what
-           makes it a supplier line. */
+        /* Typed quantities are not scheme inputs, but a typeless row's first
+           real content is its only generation trigger. */
         var sku = rowEl.find('input[data-col="sku"]');
         if (!$.trim(sku.val() || '')) scheduleGenerate(rowEl);
     });
     $(document).on('input', '#po_intake_rows input[data-col="name"], #po_intake_rows input[data-col="selling_price"]', function () {
         $(this).attr('data-generated', $.trim($(this).val() || '') ? '' : '1');
     });
-    /* A hand-edited SKU becomes the operator's own: the generator never
-       overwrites it again on this row. Clearing the field back to blank
-       hands control back - blank fields are exactly what generation fills. */
+    /* A hand-edited SKU is never overwritten again on this row; clearing it
+       back to blank hands control back to generation. */
     $(document).on('input', '#po_intake_rows input[data-col="sku"]', function () {
         $(this).attr('data-generated', $.trim($(this).val() || '') ? '' : '1');
+        $(this).removeAttr('data-sku-receipt');
     });
-    /* Consent often arrives after the first physical rows have already been
-       typed: ticking the box resolves every eligible row immediately. Unticking
-       withdraws only SKUs this module generated and the operator never edited;
-       a typed or hand-corrected SKU is the operator's own and is never cleared. */
+    /* Ticking the box resolves every eligible row immediately; unticking
+       withdraws only SKUs this module generated and the operator never edited. */
     $(document).on('change', '#po_intake_gen_sku', function () {
         $(this).data('genManual', true);
         invalidateReview();
@@ -1538,7 +1464,7 @@ PosnicPro.purchaseIntake = (function () {
             $('#po_intake_rows tr').each(function () { scheduleGenerate($(this)); });
             return;
         }
-        $('#po_intake_rows input[data-col="sku"][data-generated="1"]').val('').removeAttr('data-generated');
+        $('#po_intake_rows input[data-col="sku"][data-generated="1"]').val('').removeAttr('data-generated').removeAttr('data-sku-receipt');
     });
     $(document).on('change', '#po_intake_gen_barcode', function () {
         $(this).data('genManual', true);
@@ -1546,12 +1472,9 @@ PosnicPro.purchaseIntake = (function () {
     });
 
     /*
-     * Rows keyed in from a physical supplier sheet are work. A browser
-     * refresh or crash used to discard the whole unreviewed batch without a
-     * word - the grid reverted to empty and the intake panel closed. The
-     * browser's own leave confirmation is the honest floor: it cannot save
-     * the rows, but it never lets them go silently. A committed batch is
-     * evidence, not a draft, and no longer warns.
+     * Rows keyed in from a physical supplier sheet are work: the browser's
+     * own leave confirmation never lets an unreviewed batch go silently. A
+     * committed batch is evidence, not a draft, and no longer warns.
      */
     if (!window.__poIntakeUnloadArmed) {
         window.__poIntakeUnloadArmed = true;

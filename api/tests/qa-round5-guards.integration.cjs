@@ -80,7 +80,13 @@ function writeCtx() {
 
 test('create refuses a negative selling price', async () => {
   const result = await items.upsertItem(
-    { name: 'Negative price probe', itemid: 'NEG-1', selling_price: -2, available_quantity: 1, unit: 'Pc' },
+    {
+      name: 'Negative price probe',
+      itemid: 'NEG-1',
+      selling_price: -2,
+      available_quantity: 1,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -91,7 +97,13 @@ test('create refuses a negative selling price', async () => {
 
 test('create refuses a negative opening quantity', async () => {
   const result = await items.upsertItem(
-    { name: 'Negative qty probe', itemid: 'NEG-2', selling_price: 10, available_quantity: -3, unit: 'Pc' },
+    {
+      name: 'Negative qty probe',
+      itemid: 'NEG-2',
+      selling_price: 10,
+      available_quantity: -3,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -101,7 +113,13 @@ test('create refuses a negative opening quantity', async () => {
 
 test('create refuses an astronomical quantity', async () => {
   const result = await items.upsertItem(
-    { name: 'Huge qty probe', itemid: 'HUGE-1', selling_price: 1, available_quantity: 1e21, unit: 'Pc' },
+    {
+      name: 'Huge qty probe',
+      itemid: 'HUGE-1',
+      selling_price: 1,
+      available_quantity: 1e21,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -112,7 +130,14 @@ test('create refuses an astronomical quantity', async () => {
 
 test('an ordinary create inside the bounds still writes', async () => {
   const result = await items.upsertItem(
-    { name: 'Honest qty probe', itemid: 'OK-1', selling_price: 10, mrp_price: 12, available_quantity: 50, unit: 'Pc' },
+    {
+      name: 'Honest qty probe',
+      itemid: 'OK-1',
+      selling_price: 10,
+      mrp_price: 12,
+      available_quantity: 50,
+      unit: 'Pc',
+    },
     '',
     writeCtx()
   );
@@ -139,7 +164,7 @@ test('intake review rejects an unrealistic quantity before commit', async () => 
           row_key: 'r1',
           name: 'Huge Qty Item',
           barcode: 'BC-HUGE-TEST',
-          quantity: 999999999999999999999,
+          quantity: 1e21,
           cost_price: 1,
           selling_price: 2,
         },

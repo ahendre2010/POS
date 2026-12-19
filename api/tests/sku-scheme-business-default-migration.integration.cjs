@@ -170,6 +170,22 @@ test('inactive per-type rows are operator decisions and are not collapsed', asyn
   assert.equal(inactive.active, false);
 });
 
+test('legacy duplicate schemes collapse to the lane that allocated furthest without rewinding it', async () => {
+  const typeId = new ObjectId();
+  await db.collection('item_types').insertOne(type(typeId, 'SHT', '{type}-{seq:4}', ''));
+  await db.collection('sku_schemes').insertMany([
+    scheme({ item_type: String(typeId), template: '{type}-{brand}-{seq:3}', next_seq: 4, created_date: new Date('2024-01-01') }),
+    scheme({ item_type: String(typeId), template: '{type}-{size}-{seq:3}', next_seq: 9, created_date: new Date('2024-06-01') }),
+  ]);
+
+  await migrate(db);
+
+  const survivors = await db.collection('sku_schemes').find({ item_type: String(typeId) }).toArray();
+  assert.equal(survivors.length, 1);
+  const lane = await db.collection('sku_scheme_counters').findOne({ scheme_id: survivors[0]._id });
+  assert.ok((lane ? lane.next_seq : survivors[0].next_seq) >= 9);
+});
+
 test('the new partial indexes allow one default plus many subcategory overrides and reject duplicates', async () => {
   const typeId = new ObjectId();
   await db.collection('item_types').insertOne(type(typeId, 'SHT', '{type}-{brand}-{seq:3}'));

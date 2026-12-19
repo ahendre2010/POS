@@ -2,23 +2,10 @@
 
 /*
  * Purchase-driven inventory onboarding (fork-docs/research/inventory-onboarding-design.md).
- *
- * One reviewed batch moves a supplier invoice or packing list into catalog
- * items plus exactly one purchase order. The two rules this service never
- * breaks:
- *
- *   1. REVIEW BEFORE WRITE. Preview writes nothing. Commit re-runs the same
- *      validation and matching and rejects a payload whose review_token does
- *      not match what the operator actually saw.
- *   2. STOCK IS NEVER WRITTEN HERE. The purchase order is the commercial
- *      plan; physical stock arrives only through the ordinary receiving
- *      flow. receive_now is documented below - when it cannot be done
- *      idempotently the operator is routed into normal receiving instead of
- *      a faked stock write.
- *
- * Item creation is delegated to services/item-intake-batches, which owns
- * intake validation, generation orchestration and batch/row idempotency.
- * This service never duplicates barcode validation or item construction.
+ * Preview writes nothing; commit re-runs validation and rejects a payload whose
+ * review_token does not match what the operator saw. Stock is never written here -
+ * physical stock arrives only through the ordinary receiving flow. Item creation is
+ * delegated to services/item-intake-batches.
  */
 
 const crypto = require('crypto');
@@ -26,9 +13,7 @@ const { ObjectId } = require('mongodb');
 const itemBarcodes = require('../utils/item-barcodes');
 
 const MAX_ROWS = 500;
-/* One supplier line never carries more than this many pieces - the same
-   ceiling the item master write enforces, so review and commit never
-   disagree. */
+/* Same ceiling the item master write enforces, so review and commit never disagree. */
 const MAX_ROW_QUANTITY = 10000000;
 const BATCH_ID_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 const ROW_KEY_PATTERN = /^.{1,80}$/;
@@ -46,24 +31,21 @@ const text = (value, max = 200) =>
     .slice(0, max);
 
 const normalizeName = (value) => text(value, 300).toLowerCase().replace(/\s+/g, ' ');
-const normalizeCode = (value) => text(value, 120);
+const normalizeCode = (value) => text(value, 1000);
 
 function objectIdOrNull(value) {
   return value && ObjectId.isValid(String(value)) ? new ObjectId(String(value)) : null;
 }
 
-/*
- * Canonical row shape. Anything the client sent that does not survive this
- * normalization is not part of the review - and therefore cannot change the
- * outcome of a commit either.
- */
+/* Anything that does not survive this normalization cannot change a commit either. */
 function canonicalRow(raw, index) {
   const row = raw && typeof raw === 'object' ? raw : {};
   const num = (v) => (v === '' || v == null ? null : Number(v));
   return {
     row_key: text(row.row_key, 80) || 'row-' + (index + 1),
-    name: text(row.name, 300),
+    name: text(row.name, 1000),
     sku: normalizeCode(row.sku),
+    sku_generation_receipt: text(row.sku_generation_receipt, 1000),
     barcode: normalizeCode(row.barcode),
     quantity: num(row.quantity),
     cost_price: num(row.cost_price),
@@ -149,12 +131,9 @@ function scopeWall(context) {
 
 /*
  * Reference resolution is SHARED with the catalog batch service
- * (services/intake-references.js): same branch scope, same field names,
- * same exact-name rule. The review verdict must be the commit verdict - a
- * reference the preview resolves but item creation cannot would surface
- * only mid-commit as a partial failure, which is exactly the dishonesty
- * this workflow exists to prevent. Suppliers follow the account sharing
- * setting; everything else stays branch-scoped.
+ * (services/intake-references.js): the review verdict must be the commit
+ * verdict. Suppliers follow the account sharing setting; everything else
+ * stays branch-scoped.
  */
 const intakeReferences = require('./intake-references');
 
@@ -169,9 +148,8 @@ async function resolveReference(db, collectionName, input, context, nameFields) 
     entity: collectionName === 'suppliers' ? 'suppliers' : collectionName,
   });
   if (resolved && resolved.document && resolved.ambiguous) {
-    /* Several active rows share this exact name. Picking the first would be
-       an arbitrary decision the catalog batch service refuses to make - the
-       review verdict must match the commit verdict, so this is surfaced. */
+    /* Picking the first of several same-named rows would diverge from the
+       commit verdict, so the ambiguity is surfaced. */
     return { status: 'ambiguous', id: null, name: value };
   }
   if (resolved && resolved.document) {
@@ -179,6 +157,7 @@ async function resolveReference(db, collectionName, input, context, nameFields) 
       status: 'resolved',
       id: String(resolved.document._id),
       name: pickName(resolved.document, nameFields),
+      document: resolved.document,
     };
   }
   return { status: 'missing', id: null, name: value };
@@ -192,27 +171,36 @@ function pickName(doc, nameFields) {
 }
 
 async function resolveSupplier(db, supplier, context) {
-  /* Blank is not missing: an operator who has not chosen a supplier yet is
-     in a different position from one who typed a name that does not exist.
-     Blank is a warning at worst; a wrong supplied name needs a decision. */
   if (!supplier.id && !supplier.name) return { status: 'blank', id: null, name: '' };
-  /* A chosen id wins; when it resolves to nothing the typed name still gets
-     its chance, exactly like the reference picker on the order form. */
   const fields = ['supplier_name', 'name', 'company_name'];
-  for (const candidate of [supplier.id, supplier.name]) {
-    if (!text(candidate)) continue;
-    const resolved = await resolveReference(db, 'suppliers', candidate, context, fields);
-    if (resolved.status === 'resolved') {
-      return { status: 'existing', id: resolved.id, name: resolved.name };
+  const byId = text(supplier.id)
+    ? await resolveReference(db, 'suppliers', supplier.id, context, fields)
+    : null;
+  if (byId && byId.status === 'resolved') {
+    const typedName = text(supplier.name);
+    if (
+      typedName &&
+      !fields.some((field) => text(byId.document && byId.document[field]) === typedName)
+    ) {
+      /* The hidden id is only meaningful while it still describes the visible
+         supplier text; otherwise retrying by name is safer than billing the
+         wrong party. */
+      return { status: 'mismatch', id: null, name: typedName };
+    }
+    return { status: 'existing', id: byId.id, name: byId.name };
+  }
+  if (text(supplier.name)) {
+    const byName = await resolveReference(db, 'suppliers', supplier.name, context, fields);
+    if (byName.status === 'resolved') {
+      return { status: 'existing', id: byName.id, name: byName.name };
     }
   }
   return { status: 'missing', id: null, name: supplier.name || supplier.id };
 }
 
 /*
- * Item matching, in contract order: exact barcode (primary or alternate)
- * beats exact SKU/itemid beats exact normalized name - and only the first
- * two are authoritative. A name match is always a reviewable candidate.
+ * Match order: exact barcode beats exact SKU beats exact normalized name;
+ * only the first two are authoritative - a name match is always reviewable.
  */
 async function matchItems(db, rows, context, batchId) {
   const collection = db.collection('items');
@@ -222,10 +210,9 @@ async function matchItems(db, rows, context, batchId) {
     ...(license ? { license } : {}),
     del_status: { $nin: [1, '1', true] },
     ...(branchId ? { $and: [itemBarcodes.branchScope(branchId)] } : {}),
-    /* Items this very batch already wrote are excluded from matching: on a
-       retried commit they are the batch's own product, reused by row key -
-       treating them as incoming matches would change the review fingerprint
-       and make every honest retry fail its own token check. */
+    /* Items this batch already wrote are excluded: treating them as incoming
+       matches on a retried commit would change the review fingerprint and fail
+       the token check. */
     ...(batchId ? { intake_batch_id: { $ne: batchId } } : {}),
   };
 
@@ -264,10 +251,9 @@ async function matchItems(db, rows, context, batchId) {
 
   const byName = new Map();
   if (names.length) {
-    /* Exact normalized name only: anchored, case-insensitive, whitespace
-       already collapsed by normalization. */
-    const escaped = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    const regex = new RegExp('^(' + escaped.join('|') + ')$', 'i');
+    const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const patterns = names.map((name) => name.split(' ').map(escapeRegex).join('\\s+'));
+    const regex = new RegExp('^\\s*(?:' + patterns.join('|') + ')\\s*$', 'i');
     const found = await collection.find({ ...base, name: regex }).toArray();
     for (const item of found) {
       const key = normalizeName(item.name);
@@ -282,13 +268,17 @@ async function matchItems(db, rows, context, batchId) {
 
 function validateRowNumbers(row) {
   const errors = [];
+  if (row.name && row.name.length > 200) {
+    errors.push({ field: 'name', message: 'Product name is too long.' });
+  }
+  if (row.barcode && row.barcode.length > 64) {
+    errors.push({ field: 'barcode', message: 'A barcode cannot exceed 64 characters.' });
+  }
   if (!Number.isFinite(row.quantity) || row.quantity == null || row.quantity <= 0) {
     errors.push({ field: 'quantity', message: MESSAGES.quantity });
   } else if (row.quantity > MAX_ROW_QUANTITY) {
-    /* An upper bound, not just a lower one: 1e+21 is finite and passed the
-       greater-than-zero test, was reviewed as 'clean' and would have
-       written a stock position no shop on earth holds. Past ten million
-       pieces on one supplier line the number is a typing error. */
+    /* 1e+21 is finite and would pass the greater-than-zero test; past ten
+       million pieces on one supplier line the number is a typing error. */
     errors.push({
       field: 'quantity',
       message:
@@ -305,10 +295,8 @@ function validateRowNumbers(row) {
   if (row.selling_price != null && (!Number.isFinite(row.selling_price) || row.selling_price < 0)) {
     errors.push({ field: 'selling_price', message: MESSAGES.price });
   }
-  /* MRP is optional - blank falls back to the selling price in the catalog
-     batch - but a SUPPLIED value is validated here exactly as the commit
-     validates it. A number the review accepts may never be one the commit
-     rejects. */
+  /* A supplied MRP is validated exactly as the commit validates it - a
+     number the review accepts may never be one the commit rejects. */
   if (row.mrp_price != null && (!Number.isFinite(row.mrp_price) || row.mrp_price < 0)) {
     errors.push({ field: 'mrp_price', message: 'MRP must be zero or more.' });
   }
@@ -332,6 +320,17 @@ async function preview(db, payload, context) {
   }
   if (!canonical.rows.length) return failure('Add at least one row.');
   if (canonical.rows.length > MAX_ROWS) return failure('At most ' + MAX_ROWS + ' rows per batch.');
+  if (canonical.expected_date) {
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(canonical.expected_date);
+    const parsed = dateOnly ? new Date(canonical.expected_date + 'T00:00:00Z') : null;
+    if (
+      !parsed ||
+      Number.isNaN(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== canonical.expected_date
+    ) {
+      return failure('Expected date must be a valid calendar date.');
+    }
+  }
 
   const keys = new Set();
   for (const row of canonical.rows) {
@@ -361,10 +360,9 @@ async function preview(db, payload, context) {
       if (seenSkus.has(row.sku)) seenSkus.get(row.sku).push(row.row_key);
       else seenSkus.set(row.sku, [row.row_key]);
     }
-    /* Posnic has no lot/batch merge semantics: the same product name on two
-       rows cannot become two catalog entries or silently repeated order
-       lines. The operator combines or renames them deliberately. Matching
-       is the same trimmed lowercase comparison exact-name matching uses. */
+    /* Posnic has no lot/batch merge semantics: the same name on two rows
+       cannot become two catalog entries, so the operator combines or renames
+       them deliberately. */
     if (row.name) {
       const nameKey = normalizeName(row.name);
       if (seenNames.has(nameKey)) seenNames.get(nameKey).push(row.row_key);
@@ -373,7 +371,7 @@ async function preview(db, payload, context) {
   }
 
   const rows = [];
-  const fingerprint = {};
+  const fingerprint = { __supplier: supplier.status + ':' + (supplier.id || '') };
   for (const row of canonical.rows) {
     const errors = validateRowNumbers(row);
     const warnings = [];
@@ -400,9 +398,43 @@ async function preview(db, payload, context) {
       });
     }
 
-    /* Operator-explicit resolutions win, but the target item is re-verified
-       server-side - never trust a client-computed item id. */
-    if (row.resolution === 'attach-existing' || row.resolution === 'use-existing') {
+    if (row.resolution === 'create-item') {
+      /* Explicit creation skips matching, not uniqueness validation. */
+      if (row.barcode && (matches.byBarcode.get(row.barcode) || []).length) {
+        errors.push({
+          field: 'barcode',
+          message: 'This barcode is already used by an item in this branch.',
+        });
+      }
+      if (row.sku && (matches.bySku.get(row.sku) || []).length) {
+        errors.push({
+          field: 'sku',
+          message: 'This SKU is already used by an item in this branch.',
+        });
+      }
+      if (!errors.length) {
+        const license = objectIdOrNull(context.licenseId);
+        const branchId = objectIdOrNull(context.branchId);
+        const exactClash = await db.collection('items').findOne(
+          {
+            ...(license ? { license } : {}),
+            ...(branchId ? { $and: [itemBarcodes.branchScope(branchId)] } : {}),
+            intake_batch_id: { $ne: canonical.batch_id },
+            name: row.name,
+            barcode_id: row.barcode,
+            mrp_price: row.mrp_price == null ? row.selling_price : row.mrp_price,
+            company_price: row.cost_price == null ? 0 : row.cost_price,
+            selling_price: row.selling_price,
+            del_status: { $nin: [1, '1', true] },
+          },
+          { projection: { _id: 1 } }
+        );
+        if (exactClash) {
+          errors.push({ field: 'name', message: 'This item details already exist in our system' });
+        }
+      }
+    } else if (row.resolution === 'attach-existing' || row.resolution === 'use-existing') {
+      /* Operator-chosen item ids are re-verified server-side. */
       const targetId = objectIdOrNull(row.existing_item_id);
       if (!targetId) {
         errors.push({ field: 'existing_item_id', message: 'Choose the existing item first.' });
@@ -412,8 +444,6 @@ async function preview(db, payload, context) {
         const target = await db.collection('items').findOne({
           _id: targetId,
           ...(license ? { license } : {}),
-          /* A guessed ObjectId from ANOTHER branch is not a valid target:
-             the same branch wall the commit attach lookup uses. */
           ...(branchId ? { $and: [itemBarcodes.branchScope(branchId)] } : {}),
           del_status: { $nin: [1, '1', true] },
         });
@@ -435,11 +465,8 @@ async function preview(db, payload, context) {
                 });
               }
             } else {
-              /* The confirmed item does not carry this barcode yet, so commit
-                 will attach it as a reviewed alternate. A code that belongs
-                 to a DIFFERENT item can never be attached - catch that here,
-                 before anything is written, rather than as a partial failure
-                 mid-commit. */
+              /* A code that belongs to a DIFFERENT item can never be attached
+                 as a reviewed alternate - catch it here, not mid-commit. */
               const other = matches.byBarcode.get(row.barcode) || [];
               const conflict = other.find((item) => String(item._id) !== String(target._id));
               if (conflict) {
@@ -459,10 +486,8 @@ async function preview(db, payload, context) {
         }
       }
     } else {
-      /* Contract order: barcode, then SKU, then name-as-candidate - with one
-         cross-identifier guard: when the barcode and the SKU each match a
-         DIFFERENT existing item, neither may win silently. That row is a
-         conflict the operator resolves by hand. */
+      /* When the barcode and the SKU each match a DIFFERENT existing item,
+         neither may win silently - the operator resolves the conflict. */
       const barcodeHit = row.barcode ? matches.byBarcode.get(row.barcode) : null;
       const skuHit = row.sku ? matches.bySku.get(row.sku) : null;
       if (
@@ -513,9 +538,7 @@ async function preview(db, payload, context) {
       }
     }
 
-    /* Reference resolution. Missing references are needs-review, never a
-       guess - the operator picks an existing one or creates it in the
-       owning module. */
+    /* Missing references are needs-review, never a guess. */
     const refs = {};
     for (const field of ['category', 'unit', 'tax']) {
       const spec = intakeReferences.REFERENCE_SPECS[field];
@@ -586,9 +609,7 @@ async function preview(db, payload, context) {
       row.barcode &&
       match.barcode_on_item === false
     ) {
-      /* A SKU says one thing and the barcode says nothing yet: either the
-         supplier changed packaging (attach as alternate, reviewed) or these
-         are different products (create). Never merge this silently. */
+      /* Packaging change or different product - never merge silently. */
       status = 'needs-review';
       warnings.push({
         field: 'barcode',
@@ -616,13 +637,9 @@ async function preview(db, payload, context) {
       status = 'create-item';
     }
 
-    /* A row that will CREATE a catalog item needs a selling price: the
-       ordinary item form requires one unless the item is explicitly
-       open-price, and intake has no open-price concept. The catalog batch
-       service rejects a blank selling price, so the review must reject it
-       too - otherwise the row would sail through review and fail only
-       mid-commit as a partial failure. Rows that use an existing item
-       already carry their shop price and are not asked again. */
+    /* A create-item row needs a selling price because the catalog batch
+       service rejects a blank one; the review must reject it too rather than
+       fail mid-commit. Rows using an existing item already carry their price. */
     if (
       status === 'create-item' &&
       (row.selling_price == null || !Number.isFinite(row.selling_price) || row.selling_price < 0)
@@ -631,7 +648,14 @@ async function preview(db, payload, context) {
       status = 'error';
     }
 
-    fingerprint[row.row_key] = status + ':' + (match.item_id || '');
+    fingerprint[row.row_key] =
+      status +
+      ':' +
+      (match.item_id || '') +
+      ':' +
+      ['category', 'unit', 'tax']
+        .map((field) => refs[field].status + '=' + (refs[field].id || ''))
+        .join(',');
     rows.push({
       row_key: row.row_key,
       status,
@@ -664,9 +688,7 @@ async function preview(db, payload, context) {
 }
 
 async function defaultItemIntake() {
-  /* The catalog batch boundary (fork-docs/research/inventory-onboarding-design.md).
-     Loaded lazily so this service can be tested with the contract mocked in
-     branches where the sibling worker's service has not been integrated yet. */
+  /* Lazy so this service can be tested with the contract mocked. */
   return require('./item-intake-batches');
 }
 
@@ -701,11 +723,9 @@ async function commit(db, payload, context, deps = {}) {
       })),
     };
   }
-  /* A purchase order cannot exist without a supplier in Posnic, so a blank
-     or unknown supplier stops the commit BEFORE anything is written - the
-     failure is named, never hidden inside a partial batch. Blank references
-     on rows (category/unit/tax/SKU) stay valid: item creation assigns the
-     branch numeric itemid and blank references simply mean "unspecified". */
+  /* A purchase order cannot exist without a supplier, so a blank or unknown
+     one stops the commit before anything is written. Blank row references
+     (category/unit/tax/SKU) stay valid and simply mean "unspecified". */
   if (reviewed.supplier.status === 'blank') {
     return {
       ok: false,
@@ -717,7 +737,7 @@ async function commit(db, payload, context, deps = {}) {
     return {
       ok: false,
       error: 'Choose an existing supplier or create one first.',
-      code: 'supplier-missing',
+      code: reviewed.supplier.status === 'mismatch' ? 'supplier-mismatch' : 'supplier-missing',
     };
   }
 
@@ -727,23 +747,102 @@ async function commit(db, payload, context, deps = {}) {
   const batchId = reviewed.batch_id;
   const rowsResult = [];
   const completed = [];
+  const pendingAttachments = [];
+  const mergeWrittenRows = async () => {
+    const written = await itemsCollection
+      .find(
+        { intake_batch_id: batchId, ...wall },
+        { projection: { intake_row_key: 1, itemid: 1, barcode_id: 1 } }
+      )
+      .toArray();
+    for (const item of written) {
+      const rowKey = String(item.intake_row_key || '');
+      if (!rowKey) continue;
+      const prior = rowsResult.find((row) => row.row_key === rowKey);
+      const truthful = {
+        row_key: rowKey,
+        status: 'existing',
+        item_id: String(item._id),
+        itemid: item.itemid,
+        barcode_id: item.barcode_id,
+      };
+      if (prior) Object.assign(prior, truthful, { errors: [] });
+      else rowsResult.push(truthful);
+      if (!completed.includes(rowKey)) completed.push(rowKey);
+    }
+  };
+
+  const createInputFor = (r) => ({
+    row_key: r.row_key,
+    name: r.normalized.name,
+    sku: r.normalized.sku,
+    sku_generation_receipt: r.normalized.sku_generation_receipt,
+    barcode: r.normalized.barcode,
+    alternate_barcodes: [],
+    selling_price: r.normalized.selling_price,
+    cost_price: r.normalized.cost_price,
+    mrp_price: r.normalized.mrp_price,
+    category: r.references.category.id || r.normalized.category,
+    unit: r.references.unit.id || r.normalized.unit,
+    tax: r.references.tax.id || r.normalized.tax,
+    supplier: reviewed.supplier.id || reviewed.supplier.name,
+    item_type: r.normalized.item_type,
+    attributes: r.normalized.attributes,
+    brand: (r.normalized.attributes || {}).brand || '',
+    generate: r.normalized.generate,
+  });
 
   return itemBarcodes.withWriteLock(context, async () => {
-    /* Idempotent order reuse first: a retried commit after a crash returns
-       the order the first attempt already created. */
     let order = await ordersCollection.findOne({ intake_batch_id: batchId, ...wall });
+    if (order && order.intake_review_token !== reviewed.review_token) {
+      return {
+        ok: false,
+        code: 'batch-already-committed',
+        error:
+          'This batch already wrote its purchase order. Start a new batch instead of changing it.',
+        purchase_order: { id: String(order._id || order.id), po_id: order.po_id || null },
+      };
+    }
     const itemIdByRow = {};
 
     try {
       for (const row of reviewed.rows) {
-        /* Reuse an item this batch already wrote - the batch/row key is the
-           idempotency key, so a retried commit can never double-create. */
+        /* batch/row key is the idempotency key: a retried commit never double-creates. */
         const reuse = await itemsCollection.findOne({
           intake_batch_id: batchId,
           intake_row_key: row.row_key,
           ...wall,
         });
         if (reuse) {
+          const fingerprintService = itemIntake.rowFingerprint
+            ? itemIntake
+            : require('./item-intake-batches');
+          const fingerprint = fingerprintService.rowFingerprint(createInputFor(row), null);
+          if (
+            fingerprint &&
+            reuse.intake_row_fingerprint &&
+            reuse.intake_row_fingerprint !== fingerprint
+          ) {
+            await mergeWrittenRows();
+            const changed = rowsResult.find((entry) => entry.row_key === row.row_key);
+            if (changed) {
+              changed.errors = [
+                {
+                  field: 'write',
+                  message:
+                    'This row was already written with different reviewed content. Completed intake rows cannot be edited in place.',
+                },
+              ];
+            }
+            return {
+              ok: false,
+              code: 'written-row-changed',
+              error:
+                'A row already written in this batch was changed. Restore the reviewed values and commit again, or finish the batch before correcting the catalog item.',
+              completed_row_keys: completed,
+              rows: rowsResult,
+            };
+          }
           itemIdByRow[row.row_key] = String(reuse._id);
           rowsResult.push({ row_key: row.row_key, status: 'existing', item_id: String(reuse._id) });
           completed.push(row.row_key);
@@ -760,12 +859,10 @@ async function commit(db, payload, context, deps = {}) {
               }
             );
           }
-          /* Attach-reviewed scanned codes as ALTERNATES only, and only for
-             rows the operator explicitly reviewed as attachments (the UI
-             sends attach-existing for a confirmed name match whose barcode
-             is not on file). A plain use-existing never attaches: a SKU
-             match carrying an unknown barcode is an identifier conflict the
-             review surfaces, never something to merge silently. */
+          /* Attach scanned codes as ALTERNATES only, and only for rows the
+             operator explicitly reviewed as attachments; a plain use-existing
+             never attaches. */
+          let alreadyAttached = true;
           if (row.status === 'attach-existing') {
             const target = await itemsCollection.findOne({ _id: targetId, ...wallFilter(wall) });
             if (!target) {
@@ -774,9 +871,9 @@ async function commit(db, payload, context, deps = {}) {
               });
             }
             const code = row.normalized.barcode;
-            /* Attach-reviewed scanned codes as ALTERNATES only. A primary
-               manufacturer barcode is never overwritten in this flow. */
-            if (code && !itemBarcodes.codes(target).includes(code)) {
+            /* A primary manufacturer barcode is never overwritten in this flow. */
+            alreadyAttached = !code || itemBarcodes.codes(target).includes(code);
+            if (code && !alreadyAttached) {
               const conflict = await itemBarcodes.findConflict(itemsCollection, [code], {
                 branchId: wall.branch_id,
                 licenseId: wall.license,
@@ -787,43 +884,20 @@ async function commit(db, payload, context, deps = {}) {
                   intakePartial: true,
                 });
               }
-              await itemsCollection.updateOne(
-                { _id: target._id },
-                { $addToSet: { barcodes: code }, $set: { updated_date: new Date() } }
-              );
+              pendingAttachments.push({ rowKey: row.row_key, targetId: target._id, code });
             }
           }
           itemIdByRow[row.row_key] = String(targetId);
           rowsResult.push({ row_key: row.row_key, status: 'existing', item_id: String(targetId) });
-          completed.push(row.row_key);
+          if (row.status === 'attach-existing' && alreadyAttached) completed.push(row.row_key);
         }
       }
 
-      /* Rows that need a new catalog item go through the catalog batch
-         service in one call - generation, validation and construction stay
-         in exactly one place. */
       const toCreate = reviewed.rows.filter(
         (r) => r.status === 'create-item' && !itemIdByRow[r.row_key]
       );
       if (toCreate.length) {
-        const createRows = toCreate.map((r) => ({
-          row_key: r.row_key,
-          name: r.normalized.name,
-          sku: r.normalized.sku,
-          barcode: r.normalized.barcode,
-          alternate_barcodes: [],
-          selling_price: r.normalized.selling_price,
-          cost_price: r.normalized.cost_price,
-          mrp_price: r.normalized.mrp_price,
-          category: r.references.category.id || r.normalized.category,
-          unit: r.references.unit.id || r.normalized.unit,
-          tax: r.references.tax.id || r.normalized.tax,
-          supplier: reviewed.supplier.id || reviewed.supplier.name,
-          item_type: r.normalized.item_type,
-          attributes: r.normalized.attributes,
-          brand: (r.normalized.attributes || {}).brand || '',
-          generate: r.normalized.generate,
-        }));
+        const createRows = toCreate.map(createInputFor);
         const created = await itemIntake.createBatch(createRows, context, {
           batchId,
           allowGeneration: true,
@@ -847,7 +921,11 @@ async function commit(db, payload, context, deps = {}) {
             });
           }
         }
-        if ((created.rows || []).some((r) => r.status === 'rejected')) {
+        if (
+          created.status === 'partial-failure' ||
+          (created.rows || []).some((r) => r.status === 'rejected')
+        ) {
+          await mergeWrittenRows();
           return {
             ok: false,
             code: 'partial-failure',
@@ -859,9 +937,21 @@ async function commit(db, payload, context, deps = {}) {
         }
       }
 
+      for (const attachment of pendingAttachments) {
+        const attached = await itemsCollection.updateOne(
+          { _id: attachment.targetId, ...wallFilter(wall) },
+          { $addToSet: { barcodes: attachment.code }, $set: { updated_date: new Date() } }
+        );
+        if (!attached.matchedCount) {
+          throw Object.assign(new Error('Row ' + attachment.rowKey + ': item not found.'), {
+            intakePartial: true,
+          });
+        }
+        if (!completed.includes(attachment.rowKey)) completed.push(attachment.rowKey);
+      }
+
       /* Exactly one purchase order per batch, created through the ordinary
-         repository so line shape, totals and numbering stay identical to a
-         hand-keyed order. */
+         repository. */
       if (!order) {
         const PurchaseOrderRepository =
           deps.orderRepository || require('../repositories/purchase-order.repository');
@@ -869,10 +959,8 @@ async function commit(db, payload, context, deps = {}) {
           typeof PurchaseOrderRepository === 'function'
             ? new PurchaseOrderRepository()
             : PurchaseOrderRepository;
-        /* Snapshot the AUTHORITATIVE barcode from the written/matched items,
-           not the pasted row: a row whose barcode was generated during the
-           catalog batch has a blank normalized barcode, and the order line
-           must carry the same code the label and scan-back will use. */
+        /* Snapshot the barcode from the written/matched items, not the pasted
+           row: a generated barcode is blank on the normalized row. */
         const lineItemIds = [
           ...new Set(
             Object.values(itemIdByRow)
@@ -907,31 +995,52 @@ async function commit(db, payload, context, deps = {}) {
             notes: reviewed.canonical.notes,
             status: 'ordered',
             intake_batch_id: batchId,
+            intake_review_token: reviewed.review_token,
             items: lines,
           },
           '',
           context
         );
         if (!result.status) {
-          throw Object.assign(
-            new Error(result.message || 'The purchase order could not be saved.'),
-            {
-              intakePartial: true,
+          if (
+            result.code === 'duplicate-key' &&
+            result.keyValue &&
+            result.keyValue.intake_batch_id === batchId
+          ) {
+            const competing = await ordersCollection.findOne({ intake_batch_id: batchId, ...wall });
+            if (competing && competing.intake_review_token === reviewed.review_token) {
+              order = competing;
+            } else if (competing) {
+              return {
+                ok: false,
+                code: 'batch-already-committed',
+                error:
+                  'This batch already wrote its purchase order. Start a new batch instead of changing it.',
+                purchase_order: {
+                  id: String(competing._id || competing.id),
+                  po_id: competing.po_id || null,
+                },
+              };
             }
-          );
+          }
+          if (!order) {
+            throw Object.assign(
+              new Error(result.message || 'The purchase order could not be saved.'),
+              {
+                intakePartial: true,
+              }
+            );
+          }
+        } else {
+          order = { _id: result.data.id, po_id: result.data.po_id };
         }
-        order = { _id: result.data.id, po_id: result.data.po_id };
       }
 
       const orderId = String(order._id || order.id);
       /*
-       * receive_now: the honest limitation. The existing receiving write
-       * path has no batch-level idempotency key, so creating a receiving
-       * here could double-count stock on a retried commit - the exact
-       * failure the batch/row keys exist to prevent. Instead of faking it,
-       * the purchase order is returned and the operator is routed into the
-       * normal receiving flow, where quantities are confirmed against what
-       * physically arrived.
+       * receive_now: the receiving write path has no batch-level idempotency
+       * key, so creating a receiving here could double-count stock on a
+       * retried commit. The operator is routed into normal receiving instead.
        */
       const response = {
         ok: true,
@@ -941,10 +1050,9 @@ async function commit(db, payload, context, deps = {}) {
         receive_now: reviewed.canonical.receive_now === true,
         receive_now_status:
           reviewed.canonical.receive_now === true ? 'manual-receiving-required' : 'not-requested',
-        /* Keep the operator's intake order end to end. Creation intentionally
-           runs after existing-item attachment, which can otherwise reorder
-           rowsResult and make printed labels disagree with the numbered
-           physical pieces the operator is holding. */
+        /* Rows stay in intake order so printed labels match the numbered
+           physical pieces; creation runs after attachment, which can
+           otherwise reorder rowsResult. */
         rows: reviewed.rows
           .map((reviewedRow) =>
             rowsResult.find((resultRow) => resultRow.row_key === reviewedRow.row_key)
@@ -953,24 +1061,27 @@ async function commit(db, payload, context, deps = {}) {
       };
       return response;
     } catch (error) {
-      if (error && error.intakePartial) {
-        return {
-          ok: false,
-          code: 'partial-failure',
-          error: error.message,
-          completed_row_keys: completed,
-          rows: rowsResult,
-        };
+      /* Once the write section is entered, an untagged database/runtime failure
+         is ambiguous too: report the rows the database can prove were written
+         so the client does not treat a silent partial commit as a clean retry. */
+      try {
+        await mergeWrittenRows();
+      } catch (_) {
+        /* The original failure remains authoritative when even recovery state cannot be read. */
       }
-      throw error;
+      return {
+        ok: false,
+        code: 'partial-failure',
+        error: error && error.message ? error.message : 'The purchase intake commit failed.',
+        completed_row_keys: completed,
+        rows: rowsResult,
+      };
     }
   });
 }
 
 function wallFilter(wall) {
-  /* License plus branch, matching every other item lookup in this service -
-     an explicit operator choice is still scoped to their own branch. */
-  const filter = {};
+  const filter = { del_status: { $nin: [1, '1', true] } };
   if (wall.license) filter.license = wall.license;
   if (wall.branch_id) filter.$and = [itemBarcodes.branchScope(wall.branch_id)];
   return filter;

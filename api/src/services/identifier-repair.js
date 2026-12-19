@@ -33,6 +33,110 @@ function blankBarcodePredicate() {
   };
 }
 
+function normalizeIds(input) {
+  if (!Array.isArray(input)) return [];
+  return [...new Set(input.map(objectId).filter(Boolean).map(String))]
+    .slice(0, MAX_ITEMS + 1)
+    .map((id) => new ObjectId(id));
+}
+
+/* Explicit operator-invoked barcode repair for items that have none. */
+async function generateMissingBarcodes(db, context, rawIds) {
+  const ids = normalizeIds(rawIds);
+  if (!ids.length) return { error: 'Choose the items to generate barcodes for.', code: 'no-items' };
+  if (ids.length > MAX_ITEMS) {
+    return { error: `At most ${MAX_ITEMS} items can be repaired in one go.`, code: 'too-many' };
+  }
+  const license = objectId(context.licenseId || context.license);
+  const branch = objectId(context.branchId);
+  const branchRow = await db
+    .collection('branches')
+    .findOne({ _id: branch, license }, { projection: { inventory_internal_identifiers: 1 } });
+  const setting = internalIdentifiers.normalizeSetting(
+    branchRow && branchRow.inventory_internal_identifiers
+  );
+  if (!setting.enabled || !setting.generate_barcode) {
+    return {
+      error: 'Internal barcode generation is not enabled for this branch.',
+      code: 'generation-disabled',
+    };
+  }
+  const collection = db.collection('items');
+  const items = await collection
+    .find({
+      _id: { $in: ids },
+      license,
+      del_status: { $nin: [1, '1', true] },
+      $and: [itemBarcodes.branchScope(branch)],
+    })
+    .toArray();
+  const results = [];
+  await itemBarcodes.withWriteLock(context, async () => {
+    for (const item of items) {
+      if (itemBarcodes.codes(item).length) {
+        results.push({
+          item_id: String(item._id),
+          barcode: item.barcode_id || itemBarcodes.codes(item)[0],
+          status: 'unchanged',
+        });
+        continue;
+      }
+      const part = await internalIdentifiers.generateValues({
+        collection,
+        branchId: branch,
+        licenseId: license,
+        requests: [{ rowKey: String(item._id), kind: 'barcode' }],
+        exclude: results.filter((r) => r.barcode).map((r) => r.barcode),
+      });
+      const value = part.values[String(item._id)] && part.values[String(item._id)].value;
+      if (!value) {
+        results.push({
+          item_id: String(item._id),
+          barcode: '',
+          status: 'failed',
+          message:
+            (part.errors[String(item._id)] && part.errors[String(item._id)].message) ||
+            'Generation failed.',
+        });
+        continue;
+      }
+      const written = await collection.updateOne(
+        {
+          _id: item._id,
+          license,
+          del_status: { $nin: [1, '1', true] },
+          $and: [itemBarcodes.branchScope(branch), blankBarcodePredicate()],
+        },
+        {
+          $set: {
+            barcode_id: value,
+            'identifier_provenance.barcode': 'generated-internal',
+            updated_date: new Date(),
+            updated_by: context.userName || '',
+          },
+        }
+      );
+      results.push({
+        item_id: String(item._id),
+        barcode: written.matchedCount ? value : '',
+        status: written.matchedCount ? 'generated' : 'unchanged',
+      });
+    }
+  });
+  const found = new Set(items.map((item) => String(item._id)));
+  for (const id of ids) {
+    if (!found.has(String(id))) {
+      results.push({
+        item_id: String(id),
+        barcode: '',
+        status: 'failed',
+        message: 'That item was not found in this branch.',
+      });
+    }
+  }
+  return { results };
+}
+
 /*
  * Reviewed repair may infer only a leading item-type token. Ordinary creation
  * never uses this heuristic; unmatched rows stay typeless.
@@ -492,6 +596,7 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
 }
 
 module.exports = {
+  generateMissingBarcodes,
   relabelLegacySkus,
   isLegacyIntegerSku,
   inferTypeFromName,

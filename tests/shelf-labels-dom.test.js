@@ -21,6 +21,11 @@ function setup(failBulk = false, noBarcode = false, delayedBulk = false, pages =
     const items = Array.from({ length: pages ? 60 : 30 }, (_, i) => ({ _id: String(i), name: 'Product ' + i, barcode_id: noBarcode ? '' : '7622202828256', label_price: 1.75, mrp_price: '2.50', label_currency_digits: 2 }));
     let releaseBulk;
     const requests = [];
+    const identifierPolicy = { enabled: true, generate_barcode: true, generate_sku: true };
+    w.PosnicIdentifierSettings = {
+        cached: () => identifierPolicy,
+        refresh: done => done(identifierPolicy)
+    };
     w.PosnicPro = {
         i18n: { t: (_key, fallback) => fallback },
         local: { get: key => ({ branchname: 'Test Shop', currencySign: '£' })[key] },
@@ -627,6 +632,37 @@ test('supplied entries without barcodes are visibly listed and excluded rather t
     row[0].click();
     assert.equal(row.find('input[type=checkbox]').prop('checked'), false);
     assert.match($('#sl-selection-count').text(), /^0 products · 0 labels$/);
+    dom.window.close();
+});
+
+test('a refreshed policy-off result still hides generation after the first product page load', async () => {
+    const { dom, w, $ } = setup(false, true);
+    let refreshNow;
+    w.PosnicIdentifierSettings.cached = () => ({ enabled: true, generate_barcode: true, generate_sku: true });
+    w.PosnicIdentifierSettings.refresh = done => {
+        refreshNow = () => done({ enabled: false, generate_barcode: false, generate_sku: false });
+    };
+    await w.PosnicShelfLabels.open();
+    for (let i = 0; i < 5; i++) await tick();
+    $('#sl-products .sl-product-row').first()[0].click();
+    assert.equal($('#sl-excluded .sl-generate-barcodes').length, 1,
+        'the cached enabled policy is what the first render honestly knows');
+    refreshNow();
+    await tick();
+    assert.equal($('#sl-excluded .sl-generate-barcodes').length, 0,
+        'the authoritative refreshed policy replaces the stale cached consent');
+    dom.window.close();
+});
+
+test('the in-place generation escape stays hidden when the branch identifier policy is off', async () => {
+    const { dom, w, $ } = setup();
+    w.PosnicIdentifierSettings.cached = () => ({ enabled: false, generate_barcode: false, generate_sku: false });
+    w.PosnicIdentifierSettings.refresh = done => done(w.PosnicIdentifierSettings.cached());
+    const entries = [{ item: { _id: 'missing-a', name: 'No barcode flour', barcode_id: '', label_price: 1.5, label_currency_digits: 2 }, copies: 6 }];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'ordered', source: { type: 'purchase-intake' } });
+    await tick();
+    assert.equal($('#sl-excluded').prop('hidden'), false);
+    assert.equal($('#sl-excluded .sl-generate-barcodes').length, 0);
     dom.window.close();
 });
 

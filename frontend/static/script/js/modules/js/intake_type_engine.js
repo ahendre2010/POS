@@ -1,19 +1,10 @@
 /*
- * The scheme-driven item-type engine, shared by every bulk-entry surface.
- *
- * One engine, two doors: purchase intake (supplier stock rows) and the
- * upstream bulk item add grid both ask the same questions - which type is
- * this piece, which attributes does its SKU scheme encode, what should the
- * SKU be. Before this module existed each surface grew its own copy of that
- * logic, which is exactly the parallel universe the upstream direction is
- * meant to avoid. Everything here is transport- and markup-only: the engine
- * never writes an item, never decides consent, and never owns a grid row.
- * Consent (the per-batch generation boxes) stays with the host surface;
- * this module only answers questions.
- *
- * Load once per page: the types and variant masters are one fetch shared by
- * every consumer, because a till entering a catalogue has no reason to ask
- * the server the same question twice.
+ * The scheme-driven item-type engine, shared by every bulk-entry surface so
+ * the logic is not duplicated per page. Transport- and markup-only: the
+ * engine never writes an item, never decides consent, and never owns a grid
+ * row - the per-batch generation consent stays with the host surface.
+ * Types and variant masters are fetched once per page and shared by every
+ * consumer.
  */
 PosnicPro.intakeTypeEngine = (function () {
     var state = {
@@ -44,9 +35,8 @@ PosnicPro.intakeTypeEngine = (function () {
         });
     }
 
-    /* Fetch the types and the variant masters once. Every listener runs when
-       the answer lands; a failure answers empty rather than hanging the page,
-       because free typing must always work without the masters. */
+    /* Free typing must always work without the masters, so a fetch failure
+       answers empty rather than hanging the page. */
     function load(done) {
         if (state.itemTypes) { if (done) done(); return; }
         if (done) state.listeners.push(done);
@@ -89,10 +79,9 @@ PosnicPro.intakeTypeEngine = (function () {
         return appendUnique(state.catalogSuggestions[field], value);
     }
 
-    /* Items carry brand as a first-class catalog fact. Size is older and
-       messier: seeded intake rows use it as a scheme attribute, while variant
-       families persist it as the variant axis/value. Read every honest shape
-       rather than inventing another item schema for the typeahead. */
+    /* Size is read from every shape it persists in - a seeded scheme
+       attribute, a variant axis/value pair, or a plain item field - rather
+       than inventing another item schema for the typeahead. */
     function harvestItem(item) {
         if (!item || typeof item !== 'object') return;
         addCatalogValue('brand', item.brand);
@@ -119,11 +108,10 @@ PosnicPro.intakeTypeEngine = (function () {
         return { rows: [], pages: 1 };
     }
 
-    /* The item list API deliberately caps a page at 100 rows, so the walk is
-       sequential rather than one unbounded catalogue export. It happens once
-       per sitting and uses the ordinary branch-scoped items read: license and
-       branch isolation are enforced by the API exactly as they are for the
-       item list itself. */
+    /* The items API caps a page at 100 rows, so the walk is sequential. It
+       happens once per sitting over the ordinary branch-scoped items read,
+       so license and branch isolation are enforced exactly as for the item
+       list itself. */
     function loadCatalogSuggestions() {
         if (state.catalogLoaded || state.catalogLoading) return;
         state.catalogLoading = true;
@@ -193,9 +181,8 @@ PosnicPro.intakeTypeEngine = (function () {
         return fields;
     }
 
-    /* The questions come from the SELECTED TYPE'S SCHEME, not only from the
-       controlled variant masters. A scheme that says {brand} must ask for
-       brand even when brand is deliberately free text rather than a master;
+    /* A scheme that says {brand} must ask for brand even when brand is
+       deliberately free text rather than a controlled variant master;
        controlled size/colour fields then join any scheme-only fields. */
     function attributeFields(type) {
         if (!type) return [];
@@ -224,9 +211,8 @@ PosnicPro.intakeTypeEngine = (function () {
     }
 
     function fieldLabel(field) {
-        /* Literal translation keys: the coverage scanner cannot read a
-           composed key, and an untranslated placeholder is what a shop types
-           into. Unknown fields fall back to their own name. */
+        /* Literal translation keys only: the coverage scanner cannot read a
+           composed key. Unknown fields fall back to their own name. */
         return field === 'size' ? t('lang_intake_attr_size', 'Size')
             : field === 'colour' ? t('lang_intake_attr_colour', 'Colour')
             : field === 'brand' ? t('lang_intake_attr_brand', 'Brand')
@@ -235,11 +221,10 @@ PosnicPro.intakeTypeEngine = (function () {
 
     /*
      * Render the attribute inputs a type needs into the host element.
-     * Colour/size/brand are free-text inputs with datalist typeahead from
-     * the seeded masters when one exists - never forced selects, because a
-     * supplier's shade card does not ask permission before inventing a colour.
-     * `inputClass` names the inputs so the host surface can find them; the
-     * change callback lets the host re-derive names and SKUs.
+     * Colour/size/brand are free text with datalist typeahead, never forced
+     * selects - a supplier's shade card does not ask permission before
+     * inventing a colour. `inputClass` names the inputs so the host surface
+     * can find them; the change callback lets the host re-derive names/SKUs.
      */
     function renderInputs(host, rowKey, type, inputClass, options) {
         host = $(host);
@@ -261,24 +246,21 @@ PosnicPro.intakeTypeEngine = (function () {
                 .attr('placeholder', label)
                 .attr('aria-label', label);
             var values = suggestions(type, field);
-            /* Brand/size suggestions can arrive a beat after the row because
-               they are harvested from the branch catalogue. Attach an empty
-               datalist up front for those two fields and fill it in place;
-               other free-text attributes still get a list only when a master
-               has answers. */
+            /* Brand/size suggestions are harvested from the branch catalogue
+               and can arrive after the row, so those two fields always get a
+               datalist up front to fill in place; other attributes get one
+               only when a master has answers. */
             if (values.length || field === 'brand' || field === 'size') {
                 input.attr('list', listId);
                 var datalist = $('<datalist></datalist>').attr('id', listId);
                 values.forEach(function (value) { datalist.append($('<option></option>').attr('value', value)); });
                 host.append(datalist);
             }
-            /* PI-017: suggestions are harvested ONLY from committed catalog
-               items and the variant masters. The blur change event used to
-               register whatever the cell held, and Enter-navigation blurs
-               cells mid-typing - so keystroke fragments ('e', 'P') leaked
-               into every later row's datalist. Committed rows are registered
-               by the committing surface (purchase intake commit) through
-               registerSuggestion, never transient input. */
+            /* PI-017: suggestions come ONLY from committed catalog items and
+               the variant masters, never transient input - Enter-navigation
+               blurs cells mid-typing, so keystroke fragments would leak into
+               every later row's datalist. Committed rows are registered by
+               the committing surface through registerSuggestion. */
             host.append(input);
         });
     }
@@ -329,11 +311,10 @@ PosnicPro.intakeTypeEngine = (function () {
     }
 
     /*
-     * Ask the scheme-driven generator for a SKU. This only ever SUGGESTS:
-     * the server renders the scheme and allocates its sequence, and the host
-     * surface decides which blank field the answer may fill. Whether the
-     * question may be asked at all - the per-batch generation consent - is
-     * the host's decision, made before calling this.
+     * Ask the scheme-driven generator for a SKU. This only ever SUGGESTS -
+     * the host surface decides which blank field the answer may fill, and
+     * whether the question may be asked at all (the per-batch generation
+     * consent) is the host's decision, made before calling this.
      */
     function suggestSku(typeId, attributes, ok, fail) {
         PosnicPro.post({
@@ -352,11 +333,8 @@ PosnicPro.intakeTypeEngine = (function () {
         });
     }
 
-    /* The catalog is not static within a sitting: seeding another vertical
-       in Settings adds types the loaded answer does not have. The seed hands
-       the engine a forget, and the next load asks the server again - the
-       alternative was a full page reload as the only way to meet types the
-       shop had JUST created. */
+    /* Seeding another vertical in Settings mid-sitting adds types the
+       loaded answer does not have: forget, and the next load asks again. */
     function invalidate() {
         state.itemTypes = null;
         state.loading = false;

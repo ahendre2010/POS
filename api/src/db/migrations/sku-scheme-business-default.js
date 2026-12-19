@@ -3,34 +3,14 @@
 /*
  * Migration 006 - business-level SKU scheme ownership.
  *
- * The first scheme implementation materialized one row per item type because
- * the catalog carried a template hint on every type. Most of those rows were
- * exact copies of the branch fallback: configuration noise an operator had to
- * read before finding the one decision that mattered. The ownership model is
- * now:
- *
- *   item-type override -> subcategory override -> business default
- *
- * This migration makes existing data honest under that model:
- *
- * - one default is guaranteed per branch;
- * - active per-type rows identical to the default are removed after their
- *   sequence high-water mark is folded into the default's local lane;
- * - legacy embedded item_types.sku_scheme hints are promoted only when they
- *   genuinely differ from the default. When every type in a subcategory carries
- *   the same differing template, one subcategory override replaces the copies;
- * - non-uniform or inactive rows are left as explicit item-type overrides,
- *   because deactivation and per-type differences are operator decisions the
- *   migration cannot honestly collapse;
- * - the obsolete embedded hint is then unset from item_types.
- *
- * Sequence lanes remain installation-local. Consolidation preserves the highest
- * known next sequence of the rows it replaces; gaps are harmless, reusing an
- * allocated number is not. The burn-and-retry uniqueness check remains the
- * final protection for numbers generated before the upgrade.
- *
- * Idempotent throughout: repeated runs find no embedded hints, no redundant
- * copies and the same partial unique indexes.
+ * Collapses the first implementation's per-item-type copies into the
+ * item-type override -> subcategory override -> business default model:
+ * guarantees one default per branch, removes redundant copies after folding
+ * their sequence high-water marks into the default's lane, promotes legacy
+ * embedded item_types.sku_scheme hints only where they genuinely differ
+ * (uniform subcategories become one subcategory override), and unsets the
+ * obsolete embedded hint. Sequence lanes stay installation-local; gaps are
+ * harmless, reusing an allocated number is not. Idempotent throughout.
  */
 
 const { stableSchemeId } = require('../../services/sku-scheme-identity');
@@ -80,22 +60,48 @@ module.exports = async function skuSchemeBusinessDefault(db) {
   const typesCol = db.collection('item_types');
   const countersCol = db.collection('sku_scheme_counters');
 
-  /* Old databases can have item_type as an ObjectId on hand-written rows while
-     seeded rows used strings. Resolution compares strings, so normalize before
-     grouping or indexing. */
+  /* Hand-written rows can carry item_type as an ObjectId while seeded rows
+     used strings; resolution compares strings. */
   const legacyTyped = await schemesCol.find({ item_type: { $type: 'objectId' } }).toArray();
   for (const row of legacyTyped) {
     await schemesCol.updateOne({ _id: row._id }, { $set: { item_type: String(row.item_type) } });
   }
 
-  /* The 005 compound index treated item_type:null as one key and therefore
-     makes subcategory overrides impossible beside the default. Drop it before
-     consolidation inserts any subcategory row; the partial replacements are
-     created best-effort at the end. */
+  /* The 005 compound index treated item_type:null as one key, blocking
+     subcategory overrides beside the default; drop it before consolidation
+     inserts any subcategory row. */
   try {
     await schemesCol.dropIndex('sku_schemes_unique_type_per_branch');
   } catch (error) {
     /* absent on a database that never completed 005 - not fatal */
+  }
+
+  const duplicateGroups = new Map();
+  for (const scheme of await schemesCol.find({}).toArray()) {
+    const key = [
+      String(scheme.license || ''),
+      String(scheme.branch_id || ''),
+      String(scheme.item_type || ''),
+      String(scheme.subcategory_id || ''),
+    ].join('::');
+    if (!duplicateGroups.has(key)) duplicateGroups.set(key, []);
+    duplicateGroups.get(key).push(scheme);
+  }
+  for (const duplicates of duplicateGroups.values()) {
+    if (duplicates.length < 2) continue;
+    const ranked = [];
+    for (const scheme of duplicates)
+      ranked.push({ scheme, next: await laneNext(countersCol, scheme) });
+    ranked.sort((a, b) => {
+      const seq = b.next - a.next;
+      if (seq) return seq;
+      return new Date(a.scheme.created_date || 0) - new Date(b.scheme.created_date || 0);
+    });
+    const survivor = ranked[0].scheme;
+    await raiseLane(countersCol, survivor, Math.max(...ranked.map((row) => row.next)));
+    const losers = ranked.slice(1).map((row) => row.scheme._id);
+    await schemesCol.deleteMany({ _id: { $in: losers } });
+    await countersCol.deleteMany({ scheme_id: { $in: losers } });
   }
 
   const pairRows = await schemesCol
@@ -232,9 +238,8 @@ module.exports = async function skuSchemeBusinessDefault(db) {
       } else {
         highWater = Math.max(highWater, await laneNext(countersCol, existing));
         if (norm(existing.template) !== template || existing.active === false) {
-          /* An existing subcategory row is the operator-visible override. Do
-             not rewrite it during consolidation; differing type rows stay as
-             more-specific exceptions instead of being consumed below. */
+          /* An existing subcategory row is the operator-visible override;
+             differing type rows stay as more-specific exceptions. */
           continue;
         }
       }
@@ -248,8 +253,8 @@ module.exports = async function skuSchemeBusinessDefault(db) {
       await countersCol.deleteMany({ scheme_id: { $in: consumedSchemeIds } });
     }
 
-    /* Non-uniform legacy hints that never materialized still need a row or
-       they would silently stop applying. These stay item-type specific. */
+    /* Non-materialized legacy hints still need a row or they would silently
+       stop applying. */
     schemes = await schemesCol.find(wall).toArray();
     const afterExplicit = new Map(
       schemes

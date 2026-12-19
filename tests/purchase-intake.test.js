@@ -361,8 +361,8 @@ test('printLabels uses the shelf-label injected-entry contract with ordered quan
   } finally { dom.window.close(); }
 });
 
-test('a partial failure is surfaced honestly, never as success', () => {
-  const { dom, PosnicPro, alerts } = boot({
+test('a partial failure is surfaced honestly and written rows lock against silent correction', () => {
+  const { dom, $, PosnicPro, alerts } = boot({
     commitError: { code: 'partial-failure', completed_row_keys: ['r1'] },
   });
   try {
@@ -372,7 +372,13 @@ test('a partial failure is surfaced honestly, never as success', () => {
     PosnicPro.purchaseIntake.commit();
     assert.ok(alerts.some((a) => a.startsWith('error')), 'an error alert is shown');
     assert.ok(alerts.some((a) => /reuses them|could not be committed/.test(a)), 'the message names the reuse behavior');
+    assert.ok(alerts.some((a) => /Written rows are locked/.test(a)), 'the message explains the locked rows');
     assert.ok(!alerts.some((a) => a.startsWith('success')), 'never a false success');
+    const rowEl = $('#po_intake_rows tr[data-row-key="r1"]');
+    assert.equal(rowEl.find('input[data-col="name"]').prop('readonly'), true,
+      'the written catalog row cannot be silently edited for the same batch');
+    assert.equal(rowEl.find('button').first().prop('disabled'), true,
+      'row actions on the written row are disabled');
   } finally { dom.window.close(); }
 });
 
@@ -624,4 +630,55 @@ test('PI-019: a committed batch collapses behind an unmistakable read-only banne
     assert.equal($('#po_intake_rows input[data-col="name"]').first().prop('readonly'), false,
       'a new batch is editable again');
   } finally { dom.window.close(); }
+});
+
+test('a cleared batch restores generation checkboxes to the enabled branch policy', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    dom.window.PosnicIdentifierSettings = {
+      cached: () => ({ enabled: true, generate_barcode: true, generate_sku: true }),
+      refresh: (done) => done({ enabled: true, generate_barcode: true, generate_sku: true }),
+    };
+    PosnicPro.purchaseIntake.toggle();
+    $('#po_intake_gen_barcode').prop('checked', false).data('genManual', true);
+    $('#po_intake_gen_sku').prop('checked', false).data('genManual', true);
+    PosnicPro.purchaseIntake.clearRows();
+    assert.equal($('#po_intake_gen_barcode').is(':checked'), true,
+      'manual batch opt-out does not survive into the next batch');
+    assert.equal($('#po_intake_gen_sku').is(':checked'), true);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('review rows wrap long unbroken values inside a fixed table layout', () => {
+  const longValue = 'X'.repeat(240);
+  const { dom, $, PosnicPro } = boot({
+    preview: {
+      batch_id: 'pi-long',
+      review_token: 'token-long',
+      supplier: { status: 'existing', id: 'sup1', name: 'ABC Traders' },
+      rows: [{
+        row_key: 'r1',
+        status: 'error',
+        match: { strategy: null, item_id: null, item_name: '', ambiguous: false },
+        normalized: { name: longValue, quantity: 1 },
+        errors: [{ field: 'barcode', message: longValue }],
+        warnings: [],
+      }],
+      counts: { create: 0, existing: 0, errors: 1, warnings: 0 },
+    },
+  });
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['890', '', longValue, '1', '1', '2', '', '', '', '']);
+    PosnicPro.purchaseIntake.review();
+    const table = $('#po_intake_review table')[0];
+    assert.equal(table.style.tableLayout, 'fixed');
+    assert.equal(table.style.width, '100%');
+    assert.equal($('#po_intake_review tbody td').eq(0)[0].style.overflowWrap, 'anywhere');
+    assert.equal($('#po_intake_review tbody td').eq(2)[0].style.overflowWrap, 'anywhere');
+  } finally {
+    dom.window.close();
+  }
 });

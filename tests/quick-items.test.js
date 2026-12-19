@@ -35,6 +35,16 @@ function boot() {
     /* The words a module writes now come through i18n. Answer the way the
        real t() answers with no pack loaded: the English it was handed. */
     i18n: { t: (key, english) => english },
+    intakeTypeEngine: {
+      types: () => [],
+      typeById: () => null,
+      load: (done) => done(),
+      renderInputs: () => {},
+      readInputs: () => ({}),
+      suggestedName: () => '',
+      schemeAttributeFields: () => [],
+      suggestSku: (typeId, attrs, ok) => ok({ sku: 'GEN-001', receipt: 'signed-receipt', warnings: [] }),
+    },
 
     HideSideBarModal: () => {},
     get: (params, ok) => {
@@ -174,6 +184,40 @@ test('the grid shows name and price only until asked for more', () => {
   assert.strictEqual(shown($('#bulk_rows tr').last().find('[data-col="barcode"]')), true);
 });
 
+test('a short numeric barcode in the current paste order is not mistaken for quantity', () => {
+  const { $, dom, PosnicPro } = boot();
+  PosnicPro.bulkitems.showDataTablePage();
+
+  paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
+    'Rice 5kg\t480\t410\t123\tGrocery');
+
+  assert.strictEqual($('#bulk_rows tr').first().find('[data-col="barcode"]').val(), '123');
+  assert.strictEqual($('#bulk_rows tr').first().find('[data-col="category"]').val(), 'Grocery');
+});
+
+test('a legacy blank quantity column is ignored in place rather than shifting barcode', () => {
+  const { $, dom, PosnicPro } = boot();
+  PosnicPro.bulkitems.showDataTablePage();
+
+  paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
+    'Rice 5kg\t480\t410\t\t8901234567890\tGrocery');
+
+  assert.strictEqual($('#bulk_rows tr').first().find('[data-col="barcode"]').val(), '8901234567890');
+  assert.strictEqual($('#bulk_rows tr').first().find('[data-col="category"]').val(), 'Grocery');
+});
+
+test('a legacy quantity column is rejected instead of shifted into barcode', () => {
+  const { $, dom, PosnicPro } = boot();
+  PosnicPro.bulkitems.showDataTablePage();
+
+  paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
+    'Rice 5kg\t480\t410\t25\t\tGrocery');
+
+  assert.strictEqual($('#bulk_rows tr').first().find('[data-col="name"]').val(), '');
+  assert.strictEqual($('#bulk_rows tr').first().find('[data-col="barcode"]').val(), '');
+  assert.ok($('#bulk_status').text().indexOf('quantity column') !== -1);
+});
+
 test('a paste wider than the visible grid opens the rest of it', () => {
   // Filling a column nobody can see would save data the person pasting never
   // got to check.
@@ -232,6 +276,7 @@ test('saving the grid posts one reviewed batch, not one request per row', () => 
   // records is the server's half of the contract.
   assert.strictEqual(rice.category, 'Grocery');
   assert.strictEqual(rice.barcode, '8901234567890');
+  assert.strictEqual(rice.mrp_price, null, 'a blank pasted MRP is left for the server default');
 
   // Pressing Save all twice must not enter the shop's catalogue twice.
   PosnicPro.bulkitems.saveAll();
@@ -312,4 +357,33 @@ test('purchase quick-create asks cost and selling but never writes opening stock
     'the shared popup must not keep purchase cost open for sale quick-create');
   assert.equal($('#quick_item_qty').css('display') !== 'none', true,
     'sale quick-create keeps its opening-stock question');
+});
+
+test('an unedited generated bulk SKU carries its receipt, while editing or pasting drops it', () => {
+  let booted = boot();
+  booted.PosnicPro.bulkitems.showDataTablePage();
+  let row = booted.$('#bulk_rows tr').first();
+  row.find('[data-col="name"]').val('Generated SKU item').trigger('input');
+  row.find('[data-col="selling_price"]').val('10');
+  row.find('[data-col="sku"]').val('GEN-001').attr('data-generated', '1').attr('data-sku-receipt', 'signed-receipt');
+  booted.PosnicPro.bulkitems.saveAll();
+  assert.strictEqual(booted.sent[0].rows[0].sku_generation_receipt, 'signed-receipt');
+
+  booted = boot();
+  booted.PosnicPro.bulkitems.showDataTablePage();
+  row = booted.$('#bulk_rows tr').first();
+  row.find('[data-col="name"]').val('Edited SKU item').trigger('input');
+  row.find('[data-col="selling_price"]').val('10');
+  const sku = row.find('[data-col="sku"]').val('GEN-001').attr('data-generated', '1').attr('data-sku-receipt', 'signed-receipt');
+  sku.val('EDITED-001').trigger('input');
+  booted.PosnicPro.bulkitems.saveAll();
+  assert.strictEqual(booted.sent[0].rows[0].sku_generation_receipt, '');
+
+  booted = boot();
+  booted.PosnicPro.bulkitems.showDataTablePage();
+  row = booted.$('#bulk_rows tr').first();
+  row.find('[data-col="sku"]').val('GEN-001').attr('data-generated', '1').attr('data-sku-receipt', 'signed-receipt');
+  paste(booted.$, booted.dom, row.find('[data-col="name"]'), 'Pasted item\t10\t8\t\t\t\tPASTED-SKU');
+  assert.strictEqual(row.find('[data-col="sku"]').attr('data-generated'), undefined);
+  assert.strictEqual(row.find('[data-col="sku"]').attr('data-sku-receipt'), undefined);
 });

@@ -191,7 +191,7 @@
         cells.forEach(function (item) { page.appendChild(item ? label(doc, item, s, barcode) : doc.createElement('div')); });
         return page;
     }
-    var state = { entries: [], byId: new Map(), viewIds: [], filters: {}, step: 0, furthestStep: 0, page: 0, productPage: 1, totalPages: 1, total: 0, loading: false, printing: false, bulkLoading: false, token: 0, loadError: null, completeKey: null, injected: false, source: null };
+    var state = { entries: [], byId: new Map(), viewIds: [], filters: {}, step: 0, furthestStep: 0, page: 0, productPage: 1, totalPages: 1, total: 0, loading: false, printing: false, bulkLoading: false, token: 0, policyToken: 0, loadError: null, completeKey: null, injected: false, source: null };
     var searchTimer;
     function entryKey(entry) { return String(entry.key || entry.item._id); }
     function $() { return root.jQuery.apply(null, arguments); }
@@ -326,8 +326,7 @@
             var input = $('<input type="number" class="sl-input" min="1" max="999">').val(e.copies).attr('aria-label', t('lang_print_copies', 'Copies') + ' ' + e.item.name);
             input.on('change', function () {
                 e.copies = Number(this.value);
-                /* Same rule as the selection row: a hand-edited count is a
-                   custom quantity, whatever basis it started from. */
+                /* A hand-edited count is a custom quantity, whatever basis it started from. */
                 e.quantityBasis = 'custom';
                 $('#sl-from').val(1); state.page = 0; refresh();
             });
@@ -448,6 +447,28 @@
             context.text(t('lang_sl_supplied_selection', 'Supplied selection') + ': ' + type + (source.batch_id ? ' · ' + source.batch_id : '')).prop('hidden', false);
         }
     }
+    function renderMissingNotice() {
+        var missing = state.entries.filter(function (e) {
+            if (entryBarcode(e.item)) return false;
+            return state.injected || e.selected;
+        });
+        var missingHost = $('#sl-excluded').empty().prop('hidden', !missing.length);
+        if (!missing.length) return;
+        missingHost.append($('<strong>').text((state.injected
+            ? t('lang_sl_missing_barcode_excluded_count', '{count} product(s) excluded because no barcode is available.')
+            : t('lang_sl_missing_barcode_selected_count', '{count} selected product(s) have no barcode - labels would print without one.')
+        ).replace('{count}', missing.length)));
+        var list = $('<ul>');
+        missing.forEach(function (e) { list.append($('<li>').text(e.item.name)); });
+        missingHost.append(list);
+        if (state.barcodePolicy && state.barcodePolicy.enabled && state.barcodePolicy.generate_barcode) {
+            var generateButton = $('<button type="button" class="btn btn-sm btn-primary sl-generate-barcodes">')
+                .text(t('lang_sl_generate_barcodes', 'Generate barcodes and include them'))
+                .prop('disabled', !!state.generatingBarcodes);
+            generateButton.on('click', function () { generateMissingBarcodes(missing); });
+            missingHost.append(generateButton, $('<span>').text(' ' + t('lang_sl_generate_barcodes_hint', 'Internal barcodes are written onto the products so every future print and scan finds them.')));
+        }
+    }
     function renderRows() {
         configureEntryMode();
         var body = $('#sl-products').empty(), current = state.entries.filter(function (e) { return state.viewIds.includes(entryKey(e)); });
@@ -455,7 +476,7 @@
             var excluded = state.injected && e.excluded;
             var row = $('<div class="sl-product-row">').toggleClass('sl-product-excluded', excluded), checked = $('<input type="checkbox">').prop('checked', e.selected).prop('disabled', excluded).attr('aria-label', t('lang_select', 'Select') + ' ' + e.item.name);
             checked.attr('id', 'sl-product-select-' + index);
-            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); /* the barcodeless warning and its generation escape live in the row render - a selection change is exactly what arms or disarms them */ renderRows(); });
+            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); renderMissingNotice(); });
             var name = $('<label>').attr('for', checked.attr('id')).css({ margin: 0, cursor: excluded ? 'default' : 'pointer' }).text(e.item.name).append($('<small>').text(e.item.barcode_id || t('lang_sl_no_barcode', 'No barcode')));
             if (state.injected && e.quantityBasis) name.append($('<small class="sl-product-basis">').text(quantityBasisLabel(e.quantityBasis) + (excluded ? ' · ' + t('lang_sl_excluded', 'Excluded') : '')));
             if (e.sourceRow) name.append($('<small class="sl-product-basis">').text(sourceRowLabel(e.sourceRow)));
@@ -467,45 +488,14 @@
             var copies = $('<input type="number" min="1" max="999" class="sl-input">').val(e.copies).prop('disabled', excluded).attr('aria-label', t('lang_print_copies', 'Copies') + ' ' + e.item.name);
             copies.on('change', function () {
                 e.copies = Number(this.value);
-                /* A hand-edited count is no longer the ordered/received/stock
-                   quantity it started as - the basis label must not keep
-                   claiming otherwise. */
+                /* A hand-edited count is a custom quantity, whatever basis it started from. */
                 e.quantityBasis = 'custom';
                 state.page = 0; state.furthestStep = 0; refresh();
             });
             row.append(checked, name, $('<div class="sl-product-price">').text(money), copies); body.append(row);
         });
         if (!current.length) body.append($('<div class="sl-empty">').text(state.loading ? t('lang_sl_loading_products', 'Loading products…') : t('lang_sl_no_matches', 'No matching products.')));
-        /* Barcodeless rows surface wherever they bite: an injected selection
-           excludes them outright, while a hand-picked row stays selectable
-           (a text-only label is a legitimate print) but must not silently
-           produce a barcodeless label - the selected ones are named here
-           with the same in-place generation escape. */
-        var missing = state.entries.filter(function (e) {
-            if (entryBarcode(e.item)) return false;
-            return state.injected || e.selected;
-        });
-        var missingHost = $('#sl-excluded').empty().prop('hidden', !missing.length);
-        if (missing.length) {
-            missingHost.append($('<strong>').text((state.injected
-                ? t('lang_sl_missing_barcode_excluded_count', '{count} product(s) excluded because no barcode is available.')
-                : t('lang_sl_missing_barcode_selected_count', '{count} selected product(s) have no barcode - labels would print without one.')
-            ).replace('{count}', missing.length)));
-            var list = $('<ul>');
-            missing.forEach(function (e) { list.append($('<li>').text(e.item.name)); });
-            missingHost.append(list);
-            /* No dead end: the barcode these rows lack can be generated right
-               here, in place, for exactly the excluded items. The server
-               writes real branch-unique internal barcodes onto the items -
-               this is not a print-only invention - and the rows become
-               ordinary selectable labels in the same sitting. Items the
-               generation cannot cover stay excluded with the reason shown. */
-            var generateButton = $('<button type="button" class="btn btn-sm btn-primary sl-generate-barcodes">')
-                .text(t('lang_sl_generate_barcodes', 'Generate barcodes and include them'))
-                .prop('disabled', !!state.generatingBarcodes);
-            generateButton.on('click', function () { generateMissingBarcodes(missing); });
-            missingHost.append(generateButton, $('<span>').text(' ' + t('lang_sl_generate_barcodes_hint', 'Internal barcodes are written onto the products so every future print and scan finds them.')));
-        }
+        renderMissingNotice();
         $('#sl-listed').text(state.productPage + ' / ' + state.totalPages + ' · ' + state.total + ' ' + t('lang_sl_products_count', 'products'));
         $('#sl-product-prev').prop('disabled', state.loading || state.productPage <= 1); $('#sl-product-next').prop('disabled', state.loading || state.productPage >= state.totalPages);
         $('#sl-product-note').text(state.injected ? t('lang_sl_injected_note', 'This selection was supplied by the calling workflow. Rows without barcodes are excluded and cannot be selected here.') : t('lang_sl_none_automatic', 'Click a product row or checkbox to select or deselect it.'));
@@ -535,9 +525,7 @@
                 if (!entry) return;
                 var barcode = String(result.barcode || '').trim();
                 if (!barcode) { failures.push(entry.item.name + (result.message ? ': ' + result.message : '')); return; }
-                /* The written barcode becomes the item's own in this session:
-                   the row is no longer excluded and joins the selection it
-                   was always meant to print with. */
+                /* The written barcode becomes the item's own in this session. */
                 entry.item.barcode_id = barcode;
                 entry.excluded = false;
                 entry.selected = true;
@@ -614,6 +602,9 @@
         state.token++; state.entries = []; state.byId = new Map(); state.viewIds = []; state.step = 0; state.furthestStep = 0; state.page = 0; state.loading = false; state.bulkLoading = false; state.loadError = null; state.completeKey = null;
         state.injected = !!injectedEntries; state.source = injectedEntries ? Object.assign({}, options.source || {}) : null;
         state.total = 0; state.totalPages = 1; state.productPage = 1;
+        state.barcodePolicy = root.PosnicIdentifierSettings && root.PosnicIdentifierSettings.cached
+            ? root.PosnicIdentifierSettings.cached()
+            : null;
         if (injectedEntries) {
             state.entries = injectedEntries;
             injectedEntries.forEach(function (entry) { state.byId.set(entryKey(entry), entry); });
@@ -659,6 +650,16 @@
         $('#document_width').val(Number($('#sl-width').val()) / 25.4); $('#document_height').val(Number($('#sl-height').val()) / 25.4);
         $('#view_print_lable').modal('show'); setStep(0); renderRows(); loadPrinters();
         var scopeToken = state.token;
+        var policyToken = ++state.policyToken;
+        if (root.PosnicIdentifierSettings && root.PosnicIdentifierSettings.refresh) {
+            root.PosnicIdentifierSettings.refresh(function (policy) {
+                /* Product paging owns state.token; policy refresh belongs to
+                   this modal opening and must survive that first page load. */
+                if (policyToken !== state.policyToken) return;
+                state.barcodePolicy = policy;
+                renderRows();
+            });
+        }
         if (!state.injected) root.PosnicPro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (response) {
             if (!$('#view_print_lable').hasClass('show') || !response) return;
             var category = $('#sl-category').val(); $('#sl-category option:not(:first)').remove();
@@ -839,12 +840,10 @@
     }
     init();
     /*
-     * Authoritative label-priced items for a set of ids, in as few requests
-     * as the API allows. The items list caps a page at 100 while an intake
-     * batch can hold 500 rows, so the id list is chunked and the responses
-     * merged - without this every row past the hundredth would falsely
-     * report missing. Callback style matches the callers: done(items),
-     * fail().
+     * Authoritative label-priced items for a set of ids. The items list caps
+     * a page at 100 while an intake batch can hold 500 rows, so the id list
+     * is chunked and the responses merged - without this every row past the
+     * hundredth would falsely report missing.
      */
     function loadLabelPricedItems(ids, done, fail) {
         var unique = [];

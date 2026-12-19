@@ -139,3 +139,15 @@ test('a zero-quantity deferred line is not received with the delivery', () => {
     assert.equal(payload.price_updates, undefined, 'no catalogue price write rides the receiving');
   } finally { dom.window.close(); }
 });
+
+test('editing the visible purchase-order supplier text drops the hidden selected supplier id', () => {
+  const { dom, $ } = boot();
+  try {
+    $('#po_supplier_id').val('supplier-a');
+    $('#po_supplier_name').val('Supplier A');
+    $('#po_supplier_name').val('Supplier B').trigger('input');
+    assert.equal($('#po_supplier_id').val(), '');
+  } finally {
+    dom.window.close();
+  }
+});

@@ -222,9 +222,11 @@
                         <a href="#/items" onclick="PosnicPro.importTableFile('items');"><lang class="lang_import_the_csv">import
                         the CSV</lang></a> <lang class="lang_instead_that_takes_the_full_set_of_fields">instead - that takes the full set of fields.</lang>
                         <lang class="lang_bulk_intake_column_order">Choose the item type first and its attributes compose the name for you, exactly like
-                        purchase intake. Pasting fills columns in this order: name, selling price, cost, barcode,
-                        category, then SKU, unit, tax, MRP and supplier under More columns - the item type is chosen
-                        per row, never pasted. Rows are checked
+                        purchase intake. Paste either the current order - name, selling price, cost, barcode,
+                        category, then SKU, unit, tax, MRP and supplier under More columns - or the original
+                        spreadsheet order with quantity after cost. A blank legacy quantity cell is ignored; a
+                        non-empty quantity column is rejected because stock is counted through purchases and receiving. The item type
+                        is chosen per row, never pasted. Rows are checked
                         together before anything is written - one bad row stops the batch, never half of it.
                         Stock is counted through purchases and receiving, not typed in here.</lang>
                     </p>

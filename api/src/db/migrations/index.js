@@ -49,8 +49,12 @@ module.exports = [
   },
   {
     id: '007-identifier-generation-repair',
-    description:
-      'Preserve pre-consent scheme generation where consent is absent and remove invalid scheme templates',
+    description: 'Remove invalid SKU scheme templates without inferring generation consent',
     up: require('./identifier-generation-repair'),
+  },
+  {
+    id: '008-intake-idempotency-backstops',
+    description: 'Enforce purchase-intake batch and row idempotency keys at the database',
+    up: require('./intake-idempotency-backstops'),
   },
 ];

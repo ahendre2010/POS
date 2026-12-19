@@ -2231,6 +2231,9 @@ class ItemRepository extends BaseModel {
       if (context.intakeBatchId && context.intakeRowKey) {
         updateData.intake_batch_id = String(context.intakeBatchId).slice(0, 100);
         updateData.intake_row_key = String(context.intakeRowKey).slice(0, 80);
+        if (context.intakeRowFingerprint) {
+          updateData.intake_row_fingerprint = String(context.intakeRowFingerprint).slice(0, 128);
+        }
         if (data.identifier_provenance && typeof data.identifier_provenance === 'object') {
           const clean = (value) =>
             ['generated-internal', 'operator', 'imported'].includes(value) ? value : null;

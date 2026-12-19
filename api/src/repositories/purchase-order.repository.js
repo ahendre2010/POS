@@ -68,12 +68,9 @@ class PurchaseOrderRepository extends BaseModel {
         qty_received: 0,
         unit_cost: unitCost,
         line_total: Math.round(qty * unitCost * 100) / 100,
-        /* Purchase-intake rows are physically numbered supplier rows. Keeping
-           the reviewed row key on the plan line is what lets labels printed
-           after receiving still name the piece the operator counted. Ordinary
-           hand-keyed lines simply carry no such claim. The presence marker is
-           repository-internal: an explicit empty key from a current client is
-           different from an older client that never knew the field. */
+        /* The intake row key lets labels printed after receiving name the
+           piece the operator counted. The presence marker is internal: an
+           explicit empty key differs from an old client that never knew it. */
         ...(intakeRowKey ? { intake_row_key: intakeRowKey } : {}),
         ...(hasIntakeRowKey ? { intake_row_key_present: true } : {}),
       });
@@ -123,12 +120,14 @@ class PurchaseOrderRepository extends BaseModel {
       const now = new Date();
       const collection = await this.getCollection(this.collectionName);
 
-      /* Intake batches (fork-docs/research/inventory-onboarding-design.md): the
-         batch id is the idempotency key that lets a retried purchase-intake
-         commit reuse this order instead of planning it twice. */
+      /* The batch id is the idempotency key letting a retried intake commit
+         reuse this order instead of planning it twice. */
       const intakeBatchId = String((data && data.intake_batch_id) || '')
         .trim()
         .slice(0, 100);
+      const intakeReviewToken = String((data && data.intake_review_token) || '')
+        .trim()
+        .slice(0, 128);
 
       const doc = {
         branch_id: wall.branch_id,
@@ -156,6 +155,7 @@ class PurchaseOrderRepository extends BaseModel {
       };
       if (wall.license) doc.license = wall.license;
       if (intakeBatchId) doc.intake_batch_id = intakeBatchId;
+      if (intakeReviewToken) doc.intake_review_token = intakeReviewToken;
 
       if (id && ObjectId.isValid(String(id))) {
         const existing = await collection.findOne({ _id: new ObjectId(String(id)), ...wall });
@@ -167,9 +167,8 @@ class PurchaseOrderRepository extends BaseModel {
             message: 'Only draft or ordered purchase orders can be edited',
           };
         }
-        /* Editing keeps identity and any received history; the received
-           quantities are re-attached by line item_id so an edit cannot
-           erase what already arrived. */
+        /* Editing re-attaches received quantities by item_id so an edit
+           cannot erase what already arrived. */
         const receivedByItem = new Map(
           (existing.items || []).map((l) => [String(l.item_id), Number(l.qty_received) || 0])
         );
@@ -180,8 +179,8 @@ class PurchaseOrderRepository extends BaseModel {
           if (!intakeKeysByItem.has(key)) intakeKeysByItem.set(key, []);
           intakeKeysByItem.get(key).push(String(line.intake_row_key));
         }
-        /* The initial doc stripped the presence marker, so derive the same
-           fact from the parsed lines before falling back for old clients. */
+        /* Derive the presence fact from the parsed lines before falling
+           back for old clients. */
         const explicitKeyByIndex = parsed.lines.map((line) => line.intake_row_key_present === true);
         doc.items = doc.items.map((l, index) => {
           const keyQueue = intakeKeysByItem.get(String(l.item_id)) || [];
@@ -224,7 +223,14 @@ class PurchaseOrderRepository extends BaseModel {
       };
     } catch (error) {
       console.error('Error in PurchaseOrderRepository.upsertOrder:', error);
-      return { status: false, data: null, message: error.message };
+      return {
+        status: false,
+        data: null,
+        message: error.message,
+        ...(error && (error.code === 11000 || error.code === 11001)
+          ? { code: 'duplicate-key', keyValue: error.keyValue || {} }
+          : {}),
+      };
     }
   }
 
@@ -386,18 +392,16 @@ class PurchaseOrderRepository extends BaseModel {
       if (!draft) {
         return { status: false, data: null, message: 'Only drafts can be deleted' };
       }
-      /* purchase_orders sync branch-scoped, so a delete cannot be a silent
-         hard delete: the recycle_bin lane is how synchronized collections in
-         Posnic carry deletions (the same pattern receivings use). */
-      const recycleCollection = await this.getCollection('recycle_bin');
-      await recycleCollection.insertOne({
-        collection_name: 'purchase_orders',
-        document: draft,
-        deleted_date: new Date(),
-        deleted_by: BaseModel.loggedUserName || 'system',
-        deleted_by_id: BaseModel.loggedUser || null,
-        license: wall.license || BaseModel.license,
-      });
+      /* purchase_orders sync branch-scoped, so deletions go through the
+         recycle_bin lane like receivings, never a silent hard delete. */
+      const backup = await BaseModel.deletedDocumentBackup('purchase_orders', draft);
+      if (!backup.status) {
+        return {
+          status: false,
+          data: null,
+          message: backup.message || 'The deletion backup could not be written',
+        };
+      }
       await collection.deleteOne({ _id: draft._id });
       return { status: true, data: { deleted: 1 }, message: 'Draft deleted' };
     } catch (error) {

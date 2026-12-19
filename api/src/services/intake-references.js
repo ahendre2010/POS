@@ -46,6 +46,9 @@ function inactiveSafe(query = {}) {
     ...query,
     is_deleted: { $ne: true },
     del_status: { $nin: [1, '1', true] },
+    is_active: { $ne: false },
+    active: { $ne: false },
+    status: { $ne: 'inactive' },
   };
 }
 
@@ -57,8 +60,7 @@ const text = (value) => String(value ?? '').trim();
 
 /*
  * Resolve one reference value - valid ObjectId first, then exact active name.
- * Never a guess, never a fuzzy match. Returns { document, ambiguous } or null
- * for blank input, the shape the catalog batch service already used.
+ * Never a fuzzy match. Returns { document, ambiguous } or null for blank input.
  */
 async function resolveReference(collection, input, options = {}) {
   const { branchId, licenseId, nameFields = ['name'], entity } = options;
@@ -93,12 +95,8 @@ async function resolveReference(collection, input, options = {}) {
 }
 
 /*
- * The one reference spec map both intake services use. Field names cover the
- * real schema spellings in either writing order: units carry both name and
- * value, tax groups carry name (and legacy tax_name), suppliers carry name
- * (and legacy supplier_name / company_name). Exact match against any one of
- * them - never a fuzzy guess. The key is the logical field, the value the
- * collection and the name fields to try.
+ * The one reference spec map both intake services use. Name fields cover the
+ * legacy schema spellings; exact match against any one of them.
  */
 const REFERENCE_SPECS = Object.freeze({
   category: { collection: 'categories', nameFields: ['name', 'category_name'] },

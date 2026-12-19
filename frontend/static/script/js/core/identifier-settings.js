@@ -1,20 +1,12 @@
 /*
  * The shop's internal identifier policy, read by the intake grids.
  *
- * The authoritative copy lives on the synchronized branch document and is
- * served by items/internalIdentifierSettings (readable with ordinary item
- * permission - the values are three non-sensitive booleans, and the people
- * who scan items into a grid are exactly the people who need to know whether
- * the generation boxes exist). The settings page is NOT the only reader, so
- * this helper fetches the API instead of trusting a cache that nothing was
- * writing.
- *
- * The policy is PER BRANCH, so the cache is keyed by branch: switching
- * branches in one browser must never show the previous branch's generation
- * boxes. Failure is safe in both directions regardless: an unreadable
- * setting means the boxes stay hidden, and even a stale "on" answer cannot
- * invent consent because the server re-checks the stored branch document
- * before generating a single value.
+ * The authoritative copy lives on the synchronized branch document, served
+ * readable with ordinary item permission - the values are three non-sensitive
+ * booleans. The policy is PER BRANCH, so the cache is keyed by branch:
+ * switching branches must never show the previous branch's generation boxes.
+ * Even a stale "on" answer cannot invent consent because the server re-checks
+ * the stored branch document before generating a single value.
  */
 (function (root) {
     'use strict';
@@ -63,9 +55,8 @@
                 var branch = branchKey();
                 memory[branch] = normalize(response.data.values);
                 try {
-                    /* localStorage stores STRINGS - passing the object would
-                       persist "[object Object]" and the cross-page cache
-                       would never be readable again. */
+                    /* localStorage stores STRINGS - the object would persist
+                       as "[object Object]" and never be readable again. */
                     root.PosnicPro.local.set('inventory_internal_identifiers', JSON.stringify({
                         branch: branch,
                         values: memory[branch]
@@ -75,8 +66,7 @@
             if (typeof done === 'function') done(cached());
         }, function () {
             /* Offline or permission-denied: the last known answer for THIS
-               branch, if any. Generation itself is enforced server-side
-               either way. */
+               branch, if any; generation is enforced server-side either way. */
             if (typeof done === 'function') done(cached());
         });
     }
