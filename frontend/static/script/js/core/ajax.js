@@ -151,12 +151,11 @@ PosnicPro.request = function (params, callback, failure = null) {
                 }
             }
 
-            // A mismatch is rejected before routing, so one JSON retry replays nothing executed.
-            var jsonPayload = params.contentType === undefined || params.contentType === 'application/json' ||
-                /^application\/json\b/i.test(String(params.contentType || ''));
+            // A newly loaded sign-in page can submit before any credentialed
+            // read has supplied its token. This rejection precedes verification.
             if (xhr.status === 403 && refreshed && response && response.code === 'CSRF_TOKEN_MISMATCH' &&
-                    jsonPayload && !/^(GET|HEAD|OPTIONS)$/i.test(method) && !params.retriedCsrf) {
-                return PosnicPro.request(Object.assign({}, params, { retriedCsrf: true }), callback, failure);
+                    params.url === 'users/verify' && method === 'POST' && !params.retriedLoginCsrf) {
+                return PosnicPro.request(Object.assign({}, params, { retriedLoginCsrf: true }), callback, failure);
             }
 
             if (xhr.status === 422 && String(params.url).replace(/^\//, '') === 'sales/updateOrder' &&

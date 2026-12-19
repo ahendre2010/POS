@@ -60,6 +60,7 @@ function boot() {
   dom.window.$ = $;
   dom.window.jQuery = $;
 
+  const gets = [];
   const posts = [];
   const puts = [];
   const alerts = [];
@@ -81,6 +82,7 @@ function boot() {
     itemStockPreference: { load: () => {}, save: (v, ok) => ok() },
     get: (params, ok) => {
       const url = typeof params === 'string' ? params : params.url;
+      gets.push(url);
       if (url === 'setup/catalog') return ok({ type: 'success', data: JSON.parse(JSON.stringify(MENU)) });
       if (url === 'setup/item-types') {
         state.itemTypeLoads += 1;
@@ -106,6 +108,9 @@ function boot() {
       if (url === 'items/internalIdentifierSettings') {
         return ok({ type: 'success', data: { values: { ...state.identifier }, canManage: true } });
       }
+      if (url === 'items/repair-legacy-skus') {
+        return ok({ type: 'success', data: { confirmed: false, eligible: state.repair.eligible, preview: state.repair.preview.map((row) => ({ ...row })) } });
+      }
       return ok({ type: 'success', data: { canManage: true, enabled: false, days: 3, values: {}, schemes: [] } });
     },
     post: (params, ok) => {
@@ -113,7 +118,7 @@ function boot() {
       if (params.url === 'items/repair-legacy-skus') {
         const body = JSON.parse(params.data);
         if (body.confirm === true) return ok({ type: 'success', data: { confirmed: true, results: state.repairResults.map((row) => ({ ...row })) } });
-        return ok({ type: 'success', data: { confirmed: false, eligible: state.repair.eligible, preview: state.repair.preview.map((row) => ({ ...row })) } });
+        throw new Error('repair dry-run must use GET');
       }
       if (params.url === 'items/skuSchemes') return ok({ type: 'success', data: { warnings: [] } });
       return ok({
@@ -131,7 +136,7 @@ function boot() {
   dom.window.hasher = { hash: '', setHash(value) { this.hash = value; } };
   new dom.window.Function('PosnicPro', '$', 'window', 'document',
     fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
-  return { dom, $, PosnicPro, posts, puts, alerts, state };
+  return { dom, $, PosnicPro, gets, posts, puts, alerts, state };
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -372,7 +377,7 @@ test('the dedicated review route is registered before generic item detail routin
 });
 
 test('item identifier settings use the core save path and legacy repair opens the dedicated review screen', async () => {
-  const { dom, $, posts } = boot();
+  const { dom, $, gets, posts } = boot();
   try {
     $('a[href="#inv-sub-identifiers"]').trigger('shown.bs.tab');
     await wait(10);
@@ -418,8 +423,8 @@ test('item identifier settings use the core save path and legacy repair opens th
        decisions already made on them from the confirmation payload. */
     $('#sku_review_filter').val('no such item').trigger('input');
     assert.match($('#sku_review_summary').text(), /0 of 2 shown/);
-    assert.equal(posts.filter((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm !== true).length >= 2, true,
-      'visibility and review are dry runs only');
+    assert.equal(gets.filter((url) => url === 'items/repair-legacy-skus').length >= 2, true,
+      'visibility and review are read-only GET dry runs');
     $('#sku_review_apply_footer').trigger('click');
     await wait(10);
     const confirm = posts.find((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm === true);
@@ -431,11 +436,11 @@ test('item identifier settings use the core save path and legacy repair opens th
     assert.match($('#sku_review_results').text(), /Relabeled/);
     assert.equal($('#sku_review_table_wrap').prop('hidden'), true, 'final outcomes replace the decision table');
     assert.equal($('#sku_review_next_batch').length, 1, 'a completed batch offers the next review pass');
-    const dryRuns = posts.filter((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm !== true).length;
+    const dryRuns = gets.filter((url) => url === 'items/repair-legacy-skus').length;
     $('#sku_review_next_batch').trigger('click');
     await wait(10);
-    assert.equal(posts.filter((row) => row.url === 'items/repair-legacy-skus' && row.body.confirm !== true).length, dryRuns + 1,
-      'the next-batch action performs a fresh dry run');
+    assert.equal(gets.filter((url) => url === 'items/repair-legacy-skus').length, dryRuns + 1,
+      'the next-batch action performs a fresh GET dry run');
     assert.equal($('#sku_review_table_wrap').prop('hidden'), false, 'remaining rows are reviewable again');
   } finally { dom.window.close(); }
 });

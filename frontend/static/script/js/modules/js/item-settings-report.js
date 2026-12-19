@@ -542,7 +542,7 @@
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', function () { loadIdentifierSetting(); refreshLegacySectionVisibility(); });
     // Show repair only when the silent dry-run finds eligible rows.
     function refreshLegacySectionVisibility() {
-        PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
+        PosnicPro.get({ url: 'items/repair-legacy-skus' }, function (response) {
             if (response.type !== 'success' || !response.data) return;
             $('#legacy_sku_section').prop('hidden', !response.data.eligible);
         }, function () { /* silent - no repair noise on a healthy shop */ });
@@ -754,7 +754,7 @@
             setSkuReviewApplyEnabled(false);
             $('#sku_review_summary').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
             $('#sku_review_results').prop('hidden', true).empty();
-            PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
+            PosnicPro.get({ url: 'items/repair-legacy-skus' }, function (response) {
                 if (response.type !== 'success' || !response.data) { $('#sku_review_summary').text(''); legacyRepairFailed(); return; }
                 renderRepairReview(response.data);
             }, function (xhr) { $('#sku_review_summary').text(''); legacyRepairFailed(xhr); });

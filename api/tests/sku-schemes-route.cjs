@@ -28,6 +28,7 @@ test('the isolated SKU router exposes exactly the preserved item-prefixed endpoi
     'put /skuSchemes/:id',
     'delete /skuSchemes/:id',
     'get /internalIdentifierSettings',
+    'get /repair-legacy-skus',
     'post /repair-legacy-skus',
   ]);
 });
@@ -87,7 +88,7 @@ test('authentication is endpoint-specific so public item storefront routes still
      endpoints themselves. */
   expect(router.stack.some((layer) => !layer.route)).toBe(false);
   const endpoints = router.stack.filter((layer) => layer.route);
-  expect(endpoints.length).toBe(6);
+  expect(endpoints.length).toBe(7);
   for (const layer of endpoints) {
     expect(layer.route.stack.some((handler) => handler.handle === protect)).toBe(true);
   }

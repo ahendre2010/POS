@@ -35,6 +35,7 @@ async function fixture(t) {
     app.use(csrf.protect);
     app.get('/setting/getSettings', (_req, res) => res.json({ status: true }));
     app.post('/users/verify', express.json(), (req, res) => res.json({ received: req.body }));
+    app.get('/items/repair-legacy-skus', (_req, res) => res.json({ preview: true }));
     app.post('/items/repair-legacy-skus', express.json(), (req, res) => res.json({ received: req.body }));
     app.post('/setting/updateBranchLogo', multer().single('file'), (req, res) => {
         uploads++;
@@ -107,16 +108,31 @@ test('sign-in uses the reflected token when the form is submitted before a crede
 });
 
 
-test('an ordinary first write retries once after learning its reflected token', async (t) => {
+test('the repair preview is a safe GET and authorizes the later confirm write', async (t) => {
     const f = await fixture(t);
-    const result = await new Promise((resolve, reject) => {
-        f.p.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, resolve, reject);
+    const preview = await new Promise((resolve, reject) => {
+        f.p.get('items/repair-legacy-skus', resolve, reject);
     });
-    assert.deepEqual(result.received, {});
-    assert.deepEqual(f.seen.map(r => r.path).filter((path) => path === '/items/repair-legacy-skus'),
-        ['/items/repair-legacy-skus', '/items/repair-legacy-skus']);
+    assert.equal(preview.preview, true);
     assert.equal(f.p.csrfToken, f.expected);
-    assert.deepEqual(f.alerts, []);
+    const confirmed = await new Promise((resolve, reject) => {
+        f.p.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({ confirm: true }) }, resolve, reject);
+    });
+    assert.deepEqual(confirmed.received, { confirm: true });
+    assert.deepEqual(f.seen.map((row) => row.method + ' ' + row.path), [
+        'GET /items/repair-legacy-skus',
+        'POST /items/repair-legacy-skus',
+    ]);
+});
+
+test('an ordinary first write is not automatically replayed after a CSRF refusal', async (t) => {
+    const f = await fixture(t);
+    const status = await new Promise((resolve) => {
+        f.p.post({ url: 'setting/save', data: JSON.stringify({}) }, () => resolve(200), (xhr) => resolve(xhr.status));
+    });
+    assert.equal(status, 403);
+    assert.deepEqual(f.seen.map((row) => row.method + ' ' + row.path), ['POST /setting/save']);
+    assert.equal(f.p.csrfToken, f.expected, 'the refusal still teaches the next explicit attempt its token');
 });
 
 test('a settings read authorizes the logo upload and preserves its multipart bytes and fields', async (t) => {

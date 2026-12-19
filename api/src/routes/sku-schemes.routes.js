@@ -52,15 +52,14 @@ router.get(
   protect,
   preferenceHandler(internalIdentifierSettings.read)
 );
-router.post(
-  '/repair-legacy-skus',
-  protect,
-  repairHandler((db, ctx, body) =>
-    identifierRepair.relabelLegacySkus(db, ctx, {
-      confirm: body.confirm === true,
-      decisions: body.decisions,
-    })
-  )
-);
+const dryRunRepair = (db, ctx) => identifierRepair.relabelLegacySkus(db, ctx, { confirm: false });
+const confirmRepair = (db, ctx, body) =>
+  identifierRepair.relabelLegacySkus(db, ctx, {
+    confirm: body.confirm === true,
+    decisions: body.decisions,
+  });
+
+router.get('/repair-legacy-skus', protect, repairHandler(dryRunRepair));
+router.post('/repair-legacy-skus', protect, repairHandler(confirmRepair));
 
 module.exports = router;
