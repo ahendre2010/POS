@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "આ બારકોડ પહેલેથી જ \"નો છે",
   "This barcode appears on more than one pasted row.": "આ બારકોડ એક કરતાં વધુ પેસ્ટ કરેલી પંક્તિ પર દેખાય છે.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "આ બારકોડ હજી મેળ ખાતી આઇટમ પર નથી - પુષ્ટિ કરવાથી તેને વૈકલ્પિક બારકોડ તરીકે જોડે છે.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "આ ઉત્પાદન નામ એક કરતાં વધુ પેસ્ટ કરેલી પંક્તિ પર દેખાય છે - પંક્તિઓને જોડો અથવા એકનું નામ બદલો."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "આ ઉત્પાદન નામ એક કરતાં વધુ પેસ્ટ કરેલી પંક્તિ પર દેખાય છે - પંક્તિઓને જોડો અથવા એકનું નામ બદલો.",
+  "A barcode cannot exceed 64 characters.": "બારકોડ 64 અક્ષરોથી વધુ ન હોઈ શકે.",
+  "Each identifier request needs a row key and kind barcode or sku.": "દરેક ઓળખકર્તા વિનંતીને એક પંક્તિ કી અને પ્રકારની બારકોડ અથવા skuની જરૂર હોય છે.",
+  "Product name is too long.": "ઉત્પાદનનું નામ ખૂબ લાંબુ છે.",
+  "That item was not found in this branch.": "તે વસ્તુ આ શાખામાં મળી ન હતી.",
+  "This SKU is already used by an item in this branch.": "આ SKU પહેલેથી જ આ શાખામાં એક આઇટમ દ્વારા ઉપયોગમાં લેવાય છે.",
+  "This barcode is already used by an item in this branch.": "આ બારકોડનો ઉપયોગ આ શાખામાંની એક આઇટમ દ્વારા પહેલેથી જ કરવામાં આવ્યો છે.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "આ પંક્તિ પહેલાથી જ અલગ સમીક્ષા કરેલ સામગ્રી સાથે લખવામાં આવી હતી. પૂર્ણ ઇન્ટેક પંક્તિઓ સ્થાને સંપાદિત કરી શકાતી નથી."
 }

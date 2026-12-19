@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "यह बारकोड पहले से ही \"का है",
   "This barcode appears on more than one pasted row.": "यह बारकोड एक से अधिक चिपकाई गई पंक्तियों पर दिखाई देता है।",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "यह बारकोड अभी तक मिलान किए गए आइटम पर नहीं है - पुष्टि करने वाला इसे वैकल्पिक बारकोड के रूप में जोड़ता है।",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "यह उत्पाद नाम एक से अधिक चिपकाई गई पंक्तियों पर दिखाई देता है - पंक्तियों को संयोजित करें या एक का नाम बदलें।"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "यह उत्पाद नाम एक से अधिक चिपकाई गई पंक्तियों पर दिखाई देता है - पंक्तियों को संयोजित करें या एक का नाम बदलें।",
+  "A barcode cannot exceed 64 characters.": "एक बारकोड 64 अक्षरों से अधिक नहीं हो सकता।",
+  "Each identifier request needs a row key and kind barcode or sku.": "प्रत्येक पहचानकर्ता अनुरोध को एक पंक्ति कुंजी और प्रकार बारकोड या SKU की आवश्यकता होती है।",
+  "Product name is too long.": "उत्पाद का नाम बहुत लंबा है.",
+  "That item was not found in this branch.": "वह वस्तु इस शाखा में नहीं मिली.",
+  "This SKU is already used by an item in this branch.": "यह SKU पहले से ही इस शाखा में एक आइटम द्वारा उपयोग किया जा रहा है।",
+  "This barcode is already used by an item in this branch.": "यह बारकोड पहले से ही इस शाखा में एक आइटम द्वारा उपयोग किया जाता है।",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "यह पंक्ति पहले से ही अलग-अलग समीक्षा की गई सामग्री के साथ लिखी गई थी। पूर्ण सेवन पंक्तियों को यथास्थान संपादित नहीं किया जा सकता।"
 }

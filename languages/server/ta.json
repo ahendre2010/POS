@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "இந்த பார்கோடு ஏற்கனவே \"",
   "This barcode appears on more than one pasted row.": "இந்த பார்கோடு ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும்.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "இந்த பார்கோடு இன்னும் பொருந்திய பொருளில் இல்லை - உறுதிசெய்தல் அதை மாற்று பார்கோடாக இணைக்கிறது.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "இந்த தயாரிப்பு பெயர் ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும் - வரிசைகளை இணைக்கவும் அல்லது ஒன்றை மறுபெயரிடவும்."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "இந்த தயாரிப்பு பெயர் ஒன்றுக்கு மேற்பட்ட ஒட்டப்பட்ட வரிசைகளில் தோன்றும் - வரிசைகளை இணைக்கவும் அல்லது ஒன்றை மறுபெயரிடவும்.",
+  "A barcode cannot exceed 64 characters.": "பார்கோடு 64 எழுத்துகளுக்கு மேல் இருக்கக்கூடாது.",
+  "Each identifier request needs a row key and kind barcode or sku.": "ஒவ்வொரு அடையாளங்காட்டி கோரிக்கைக்கும் ஒரு வரிசை விசை மற்றும் வகையான பார்கோடு அல்லது sku தேவை.",
+  "Product name is too long.": "தயாரிப்பு பெயர் மிக நீளமாக உள்ளது.",
+  "That item was not found in this branch.": "இந்தக் கிளையில் அந்தப் பொருள் கிடைக்கவில்லை.",
+  "This SKU is already used by an item in this branch.": "இந்த SKU ஏற்கனவே இந்தக் கிளையில் உள்ள ஒரு உருப்படியால் பயன்படுத்தப்பட்டது.",
+  "This barcode is already used by an item in this branch.": "இந்த பார்கோடு ஏற்கனவே இந்தக் கிளையில் உள்ள ஒரு உருப்படியால் பயன்படுத்தப்பட்டது.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "இந்த வரிசை ஏற்கனவே வெவ்வேறு மதிப்பாய்வு செய்யப்பட்ட உள்ளடக்கத்துடன் எழுதப்பட்டது. பூர்த்தி செய்யப்பட்ட உட்கொள்ளும் வரிசைகளை இடத்தில் திருத்த முடியாது."
 }

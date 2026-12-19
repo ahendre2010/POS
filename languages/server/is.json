@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Þetta strikamerki tilheyrir nú þegar \"",
   "This barcode appears on more than one pasted row.": "Þetta strikamerki birtist á fleiri en einni límdu línu.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Þetta strikamerki er ekki enn á hlutnum sem samsvarar - sem staðfestir að það festir það sem varastrikamerkjamerki.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Þetta vöruheiti birtist á fleiri en einni límdri línu - sameinaðu línurnar eða endurnefna eina."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Þetta vöruheiti birtist á fleiri en einni límdri línu - sameinaðu línurnar eða endurnefna eina.",
+  "A barcode cannot exceed 64 characters.": "Strikamerki má ekki vera meira en 64 stafir.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Hver auðkennisbeiðni þarf línulykil og væn strikamerki eða sku.",
+  "Product name is too long.": "Vöruheiti er of langt.",
+  "That item was not found in this branch.": "Sá hlutur fannst ekki í þessu útibúi.",
+  "This SKU is already used by an item in this branch.": "Þetta SKU er nú þegar notað af hlut í þessu útibúi.",
+  "This barcode is already used by an item in this branch.": "Þetta strikamerki er þegar notað af hlut í þessu útibúi.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Þessi röð var þegar skrifuð með öðru yfirfarnu efni. Ekki er hægt að breyta fullbúnum inntakslínum á sínum stað."
 }

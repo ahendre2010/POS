@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} ustvarjen.",
   "lang_bulk_created_existing_count": "{created} ustvarjen; {existing}že v datoteki.",
   "lang_bulk_fix_rows_first": "Popravi označene vrstice v stolpcu Status - nič še ni napisano.",
-  "lang_bulk_intake_column_order": "Najprej izberite vrsto artikla in njegovi atributi sestavijo ime za vas, natanko tako kot pri nakupu. Lepljenje zapolni stolpce v tem vrstnem redu: ime, prodajna cena, stroški, črtna koda, kategorija, nato SKU, enota, davek, MRP in dobavitelj v stolpcih Več – vrsta artikla je izbrana na vrstico, nikoli prilepljena. Vrstice se preverijo skupaj, preden se karkoli napiše - ena slaba vrstica ustavi paket, nikoli polovica. Zaloga se šteje preko nakupov in prejemov, tukaj se ne vpisuje.",
+  "lang_bulk_intake_column_order": "Najprej izberite vrsto artikla in njegovi atributi sestavijo ime za vas, natanko tako kot pri nakupu. Prilepite bodisi trenutno naročilo – ime, prodajno ceno, ceno, črtno kodo, kategorijo, nato SKU, enoto, davek, MRP in dobavitelja pod več stolpcev – ali prvotno naročilo preglednice s količino po stroških. Prazna podedovana količinska celica je prezrta; neprazen stolpec s količino je zavrnjen, ker se zaloga šteje skozi nakupe in prevzeme. Vrsta elementa je izbrana na vrstico, nikoli ni prilepljena. Vrstice se preverijo skupaj, preden se kar koli napiše - ena slaba vrstica ustavi paket, nikoli polovica. Zaloga se šteje skozi nakupe in prejeme, ne vnaša se tukaj.",
   "lang_bulk_legacy_done": "{saved} shranjeno.",
   "lang_bulk_legacy_done_failed": "{saved} shranjeno; {failed}potrebuje pozornost - glejte stolpec Status.",
   "lang_bulk_legacy_saving_count": "Shranjevanje elementov{count}enega za drugim (starejši strežnik) ...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Naročena količina",
   "lang_sl_quantity_basis_received": "Prejeta količina",
   "lang_sl_quantity_basis_stock": "Količina zaloge",
-  "lang_sl_supplied_selection": "Priložen izbor"
+  "lang_sl_supplied_selection": "Priložen izbor",
+  "lang_bulk_quantity_column_not_accepted": "Ta pasta ima stolpec s količino. Odstranite ta stolpec in znova prilepite; zaloga se šteje z nakupi in prejemom, ne z dodajanjem kosovnega artikla.",
+  "lang_intake_written_rows_locked": "Napisane vrstice so zaklenjene, ker njihovo urejanje ne more spremeniti že ustvarjene vrstice kataloga."
 }

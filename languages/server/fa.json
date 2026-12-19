@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "این بارکد قبلا متعلق به \"",
   "This barcode appears on more than one pasted row.": "این بارکد در بیش از یک ردیف چسبانده شده ظاهر می شود.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "این بارکد هنوز روی مورد منطبق نیست - تأیید آن را به عنوان بارکد جایگزین پیوست می کند.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "این نام محصول در بیش از یک ردیف چسبانده شده ظاهر می شود - ردیف ها را ترکیب کنید یا نام یکی را تغییر دهید."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "این نام محصول در بیش از یک ردیف چسبانده شده ظاهر می شود - ردیف ها را ترکیب کنید یا نام یکی را تغییر دهید.",
+  "A barcode cannot exceed 64 characters.": "بارکد نمی تواند بیش از 64 کاراکتر باشد.",
+  "Each identifier request needs a row key and kind barcode or sku.": "هر درخواست شناسه به یک کلید ردیف و بارکد نوع یا sku نیاز دارد.",
+  "Product name is too long.": "نام محصول خیلی طولانی است.",
+  "That item was not found in this branch.": "آن مورد در این شعبه یافت نشد.",
+  "This SKU is already used by an item in this branch.": "این SKU قبلاً توسط یک مورد در این شاخه استفاده می شود.",
+  "This barcode is already used by an item in this branch.": "این بارکد قبلاً توسط یک مورد در این شعبه استفاده می شود.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "این ردیف قبلاً با محتوای بررسی شده متفاوت نوشته شده بود. ردیف های ورودی تکمیل شده را نمی توان در جای خود ویرایش کرد."
 }

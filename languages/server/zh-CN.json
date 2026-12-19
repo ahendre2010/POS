@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "该条形码已经属于“",
   "This barcode appears on more than one pasted row.": "此条形码出现在多个粘贴行上。",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "该条形码尚未出现在匹配的商品上 - 确认将其附加为备用条形码。",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "该产品名称出现在多个粘贴行上 - 合并这些行或重命名其中一行。"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "该产品名称出现在多个粘贴行上 - 合并这些行或重命名其中一行。",
+  "A barcode cannot exceed 64 characters.": "条形码不能超过 64 个字符。",
+  "Each identifier request needs a row key and kind barcode or sku.": "每个标识符请求都需要一个行键和种类条形码或 SKU。",
+  "Product name is too long.": "产品名称太长。",
+  "That item was not found in this branch.": "在此分支中未找到该项目。",
+  "This SKU is already used by an item in this branch.": "此 SKU 已被该分支中的商品使用。",
+  "This barcode is already used by an item in this branch.": "该条形码已被该分支中的项目使用。",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "这一行已经写有不同的审阅内容。无法就地编辑已完成的摄入行。"
 }

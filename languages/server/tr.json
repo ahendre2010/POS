@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "This barcode already belongs to \"",
   "This barcode appears on more than one pasted row.": "Bu barkod birden fazla yapıştırılan satırda görünüyor.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Bu barkod henüz eşleşen üründe yok; onaylandığında alternatif barkod olarak eklenir.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Bu ürün adı yapıştırılan birden fazla satırda görünüyor; satırları birleştirin veya birini yeniden adlandırın."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Bu ürün adı yapıştırılan birden fazla satırda görünüyor; satırları birleştirin veya birini yeniden adlandırın.",
+  "A barcode cannot exceed 64 characters.": "Barkod 64 karakteri aşamaz.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Her tanımlayıcı isteğinin bir satır anahtarına ve tür barkoduna veya SKU'ya ihtiyacı vardır.",
+  "Product name is too long.": "Ürün adı çok uzun.",
+  "That item was not found in this branch.": "Bu ürün bu dalda bulunamadı.",
+  "This SKU is already used by an item in this branch.": "Bu SKU zaten bu daldaki bir öğe tarafından kullanılıyor.",
+  "This barcode is already used by an item in this branch.": "Bu barkod zaten bu daldaki bir öğe tarafından kullanılıyor.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Bu satır zaten farklı incelenen içerikle yazılmıştı. Tamamlanan alım satırları yerinde düzenlenemez."
 }

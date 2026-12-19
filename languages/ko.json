@@ -5647,7 +5647,7 @@
   "lang_bulk_created_count": "{created}가 생성되었습니다.",
   "lang_bulk_created_existing_count": "{created}가 생성되었습니다.  {existing}가 이미 파일에 있습니다.",
   "lang_bulk_fix_rows_first": "상태 열에 표시된 행을 수정합니다. 아직 아무것도 기록되지 않았습니다.",
-  "lang_bulk_intake_column_order": "품목 유형을 먼저 선택하면 구매 접수와 마찬가지로 해당 속성이 이름을 구성합니다. 붙여넣으면 이름, 판매 가격, 비용, 바코드, 카테고리, SKU, 단위, 세금, MRP, 공급업체 순서로 열이 채워집니다. 추가 열 아래에 항목 유형이 행별로 선택되며 붙여넣지 않습니다. 행은 기록되기 전에 함께 검사됩니다. 잘못된 행 하나가 배치를 중지하고 전체의 절반은 중지하지 않습니다. 재고는 여기에 입력하는 것이 아니라 구매 및 입고를 통해 계산됩니다.",
+  "lang_bulk_intake_column_order": "품목 유형을 먼저 선택하면 구매 접수와 마찬가지로 해당 속성이 이름을 구성합니다. 현재 주문(이름, 판매 가격, 비용, 바코드, 카테고리, SKU, 단위, 세금, MRP 및 공급업체)을 추가 열 아래에 붙여넣거나 비용 뒤에 수량을 포함한 원본 스프레드시트 주문을 붙여넣습니다. 빈 레거시 수량 셀은 무시됩니다. 비어 있지 않은 수량 열은 구매 및 입고를 통해 재고가 계산되므로 거부됩니다. 항목 유형은 행별로 선택되며 붙여넣지 않습니다. 행은 기록되기 전에 함께 확인됩니다. 잘못된 행 하나가 배치를 중지하고 전체의 절반은 중지하지 않습니다. 재고는 여기에 입력하는 것이 아니라 구매 및 입고를 통해 계산됩니다.",
   "lang_bulk_legacy_done": "{saved}가 저장되었습니다.",
   "lang_bulk_legacy_done_failed": "{saved}가 저장되었습니다. {failed}주의가 필요합니다. 상태 열을 참조하세요.",
   "lang_bulk_legacy_saving_count": "{count} 항목을 한 번에 하나씩 저장 중(이전 서버)...",
@@ -5760,5 +5760,7 @@
   "lang_sl_quantity_basis_ordered": "주문 수량",
   "lang_sl_quantity_basis_received": "입고수량",
   "lang_sl_quantity_basis_stock": "재고 수량",
-  "lang_sl_supplied_selection": "제공되는 선택"
+  "lang_sl_supplied_selection": "제공되는 선택",
+  "lang_bulk_quantity_column_not_accepted": "이 페이스트에는 수량 열이 있습니다. 해당 열을 제거하고 다시 붙여넣습니다. 재고는 대량 품목 추가가 아닌 구매 및 입고를 통해 계산됩니다.",
+  "lang_intake_written_rows_locked": "기록된 행을 편집하면 이미 생성된 카탈로그 행을 변경할 수 없으므로 잠겨 있습니다."
 }

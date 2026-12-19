@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Kode batang ini sudah menjadi milik \"",
   "This barcode appears on more than one pasted row.": "Kode batang ini muncul di lebih dari satu baris yang ditempel.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Kode batang ini belum ada pada item yang cocok - konfirmasi akan melampirkannya sebagai kode batang alternatif.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Nama produk ini muncul di lebih dari satu baris yang ditempel - gabungkan baris tersebut atau ganti namanya."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Nama produk ini muncul di lebih dari satu baris yang ditempel - gabungkan baris tersebut atau ganti namanya.",
+  "A barcode cannot exceed 64 characters.": "Barcode tidak boleh melebihi 64 karakter.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengenal memerlukan kunci baris dan jenis kode batang atau sku.",
+  "Product name is too long.": "Nama produk terlalu panjang.",
+  "That item was not found in this branch.": "Item itu tidak ditemukan di cabang ini.",
+  "This SKU is already used by an item in this branch.": "SKU ini sudah digunakan oleh item di cabang ini.",
+  "This barcode is already used by an item in this branch.": "Barcode ini sudah digunakan oleh item di cabang ini.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Baris ini sudah ditulis dengan konten ulasan berbeda. Baris masukan yang sudah selesai tidak dapat diedit pada tempatnya."
 }

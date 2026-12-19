@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "This barcode already belongs to \"",
   "This barcode appears on more than one pasted row.": "이 바코드는 두 개 이상의 붙여넣은 행에 나타납니다.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "이 바코드는 아직 일치하는 항목에 없습니다. 확인하면 대체 바코드로 첨부됩니다.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "이 제품 이름은 붙여넣은 행 2개 이상에 나타납니다. 행을 결합하거나 이름을 바꾸세요."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "이 제품 이름은 붙여넣은 행 2개 이상에 나타납니다. 행을 결합하거나 이름을 바꾸세요.",
+  "A barcode cannot exceed 64 characters.": "바코드는 64자를 초과할 수 없습니다.",
+  "Each identifier request needs a row key and kind barcode or sku.": "각 식별자 요청에는 행 키와 종류 바코드 또는 SKU가 필요합니다.",
+  "Product name is too long.": "제품명이 너무 깁니다.",
+  "That item was not found in this branch.": "이 지점에서 해당 항목을 찾을 수 없습니다.",
+  "This SKU is already used by an item in this branch.": "이 SKU는 이 분기의 품목에서 이미 사용되었습니다.",
+  "This barcode is already used by an item in this branch.": "이 바코드는 이 분기의 항목에서 이미 사용되었습니다.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "이 행은 이미 다른 검토 내용으로 작성되었습니다. 완료된 섭취 행은 그 자리에서 편집할 수 없습니다."
 }

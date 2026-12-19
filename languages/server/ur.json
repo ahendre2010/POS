@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "یہ بارکوڈ پہلے ہی سے تعلق رکھتا ہے \"",
   "This barcode appears on more than one pasted row.": "یہ بارکوڈ ایک سے زیادہ چسپاں قطاروں پر ظاہر ہوتا ہے۔",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "یہ بارکوڈ ابھی تک مماثل آئٹم پر نہیں ہے - تصدیق کرنے سے اسے ایک متبادل بارکوڈ کے طور پر منسلک کیا جاتا ہے۔",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "یہ پروڈکٹ کا نام ایک سے زیادہ پیسٹ کردہ قطاروں پر ظاہر ہوتا ہے - قطاروں کو یکجا کریں یا ایک کا نام تبدیل کریں۔"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "یہ پروڈکٹ کا نام ایک سے زیادہ پیسٹ کردہ قطاروں پر ظاہر ہوتا ہے - قطاروں کو یکجا کریں یا ایک کا نام تبدیل کریں۔",
+  "A barcode cannot exceed 64 characters.": "ایک بار کوڈ 64 حروف سے زیادہ نہیں ہو سکتا۔",
+  "Each identifier request needs a row key and kind barcode or sku.": "ہر شناخت کنندہ کی درخواست کو ایک قطار کی کلید اور قسم کے بارکوڈ یا sku کی ضرورت ہوتی ہے۔",
+  "Product name is too long.": "پروڈکٹ کا نام بہت بڑا ہے۔",
+  "That item was not found in this branch.": "وہ چیز اس برانچ میں نہیں ملی۔",
+  "This SKU is already used by an item in this branch.": "یہ SKU پہلے ہی اس برانچ میں ایک آئٹم کے ذریعے استعمال کیا جا چکا ہے۔",
+  "This barcode is already used by an item in this branch.": "یہ بارکوڈ پہلے ہی اس برانچ میں ایک آئٹم کے ذریعے استعمال کیا جا چکا ہے۔",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "یہ قطار پہلے ہی مختلف جائزہ شدہ مواد کے ساتھ لکھی گئی تھی۔ مکمل انٹیک قطاروں کی جگہ پر ترمیم نہیں کی جا سکتی۔"
 }

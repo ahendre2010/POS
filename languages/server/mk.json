@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Овој баркод веќе припаѓа на \"",
   "This barcode appears on more than one pasted row.": "Овој баркод се појавува на повеќе од еден залепен ред.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Овој бар-код сè уште не е на совпаднатиот елемент - потврдувајќи го прикачува како алтернативен бар-код.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ова име на производ се појавува на повеќе од еден залепен ред - комбинирајте ги редовите или преименувајте еден."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ова име на производ се појавува на повеќе од еден залепен ред - комбинирајте ги редовите или преименувајте еден.",
+  "A barcode cannot exceed 64 characters.": "Бар-код не смее да надмине 64 знаци.",
+  "Each identifier request needs a row key and kind barcode or sku.": "На секое барање за идентификатор му треба клуч за ред и вид баркод или sku.",
+  "Product name is too long.": "Името на производот е предолго.",
+  "That item was not found in this branch.": "Таа ставка не беше пронајдена во оваа гранка.",
+  "This SKU is already used by an item in this branch.": "Овој SKU веќе го користи ставка во оваа гранка.",
+  "This barcode is already used by an item in this branch.": "Овој баркод веќе го користи ставка во оваа гранка.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Овој ред веќе беше напишан со различна прегледана содржина. Завршените редови за внес не може да се уредуваат на место."
 }

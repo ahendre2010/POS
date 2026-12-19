@@ -5725,7 +5725,7 @@
   "lang_bulk_created_count": "{created} dibuat.",
   "lang_bulk_created_existing_count": "{created} dibuat; {existing}sudah ada di file.",
   "lang_bulk_fix_rows_first": "Perbaiki baris yang ditandai di kolom Status - belum ada yang ditulis.",
-  "lang_bulk_intake_column_order": "Pilih jenis item terlebih dahulu dan atributnya akan menyusun nama untuk Anda, persis seperti asupan pembelian. Menempel mengisi kolom dalam urutan ini: nama, harga jual, biaya, barcode, kategori, lalu SKU, satuan, pajak, MRP dan pemasok di bawah kolom Lainnya - jenis barang dipilih per baris, tidak pernah ditempel. Baris-baris diperiksa bersama-sama sebelum sesuatu ditulis - satu baris yang buruk menghentikan kumpulan, tidak pernah setengahnya. Stok dihitung melalui pembelian dan penerimaan, bukan diketik disini.",
+  "lang_bulk_intake_column_order": "Pilih jenis item terlebih dahulu dan atributnya akan menyusun nama untuk Anda, persis seperti asupan pembelian. Tempelkan pesanan saat ini - nama, harga jual, biaya, kode batang, kategori, lalu SKU, unit, pajak, MRP, dan pemasok di bawah kolom Lainnya - atau pesanan spreadsheet asli dengan jumlah setelah biaya. Sel kuantitas lama yang kosong diabaikan; kolom jumlah yang tidak kosong ditolak karena stok dihitung melalui pembelian dan penerimaan. Jenis item dipilih per baris, tidak pernah ditempel. Baris-baris diperiksa bersama-sama sebelum sesuatu ditulis - satu baris yang buruk menghentikan kumpulan, tidak pernah setengahnya. Stok dihitung melalui pembelian dan penerimaan, bukan diketik disini.",
   "lang_bulk_legacy_done": "{saved} disimpan.",
   "lang_bulk_legacy_done_failed": "{saved} disimpan; {failed}perlu perhatian - lihat kolom Status.",
   "lang_bulk_legacy_saving_count": "Menyimpan item{count}satu per satu (server lama)...",
@@ -5838,5 +5838,7 @@
   "lang_sl_quantity_basis_ordered": "Kuantitas yang dipesan",
   "lang_sl_quantity_basis_received": "Kuantitas yang diterima",
   "lang_sl_quantity_basis_stock": "Kuantitas stok",
-  "lang_sl_supplied_selection": "Pilihan yang disediakan"
+  "lang_sl_supplied_selection": "Pilihan yang disediakan",
+  "lang_bulk_quantity_column_not_accepted": "Pasta ini memiliki kolom kuantitas. Hapus kolom itu dan tempel lagi; stok dihitung melalui pembelian dan penerimaan, bukan Penambahan Barang Massal.",
+  "lang_intake_written_rows_locked": "Baris yang ditulis terkunci karena pengeditannya tidak dapat mengubah baris katalog yang sudah dibuat."
 }

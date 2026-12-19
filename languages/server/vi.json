@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Mã vạch này đã thuộc về \"",
   "This barcode appears on more than one pasted row.": "Mã vạch này xuất hiện trên nhiều hàng được dán.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Mã vạch này chưa có trên mặt hàng trùng khớp - việc xác nhận sẽ gắn nó làm mã vạch thay thế.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tên sản phẩm này xuất hiện trên nhiều hàng được dán - kết hợp các hàng hoặc đổi tên một hàng."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tên sản phẩm này xuất hiện trên nhiều hàng được dán - kết hợp các hàng hoặc đổi tên một hàng.",
+  "A barcode cannot exceed 64 characters.": "Mã vạch không thể vượt quá 64 ký tự.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Mỗi yêu cầu số nhận dạng cần có khóa hàng và loại mã vạch hoặc sku.",
+  "Product name is too long.": "Tên sản phẩm quá dài.",
+  "That item was not found in this branch.": "Mục đó không được tìm thấy trong chi nhánh này.",
+  "This SKU is already used by an item in this branch.": "SKU này đã được sử dụng bởi một mặt hàng trong nhánh này.",
+  "This barcode is already used by an item in this branch.": "Mã vạch này đã được sử dụng bởi một mặt hàng trong chi nhánh này.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Hàng này đã được viết với nội dung được đánh giá khác. Các hàng tiếp nhận đã hoàn thành không thể được chỉnh sửa tại chỗ."
 }

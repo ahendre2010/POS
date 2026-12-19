@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} utworzony.",
   "lang_bulk_created_existing_count": "{created} utworzony; {existing}już w pliku.",
   "lang_bulk_fix_rows_first": "Popraw zaznaczone wiersze w kolumnie Status - nic nie zostało jeszcze zapisane.",
-  "lang_bulk_intake_column_order": "Najpierw wybierz typ przedmiotu, a jego atrybuty utworzą dla Ciebie nazwę, dokładnie tak samo jak liczba zakupów. Wklejanie wypełnia kolumny w następującej kolejności: nazwa, cena sprzedaży, koszt, kod kreskowy, kategoria, następnie SKU, jednostka, podatek, MRP i dostawca w obszarze Więcej kolumn - typ artykułu wybierany jest w każdym wierszu, nigdy nie jest wklejany. Wiersze są sprawdzane razem, zanim cokolwiek zostanie zapisane — jeden zły wiersz zatrzymuje partię, nigdy połowę. Zapasy są liczone na podstawie zakupów i odbioru, a nie wpisywane tutaj.",
+  "lang_bulk_intake_column_order": "Najpierw wybierz typ przedmiotu, a jego atrybuty utworzą dla Ciebie nazwę, dokładnie tak samo jak liczba zakupów. Wklej bieżące zamówienie – nazwę, cenę sprzedaży, koszt, kod kreskowy, kategorię, następnie SKU, jednostkę, podatek, MRP i dostawcę w kolumnach Więcej – lub oryginalne zamówienie z arkusza kalkulacyjnego z ilością po koszcie. Pusta komórka ilościowa starszego typu jest ignorowana; niepusta kolumna ilości jest odrzucana, ponieważ zapasy są liczone na etapie zakupów i odbioru. Typ elementu jest wybierany w każdym wierszu i nigdy nie jest wklejany. Wiersze są sprawdzane razem, zanim cokolwiek zostanie zapisane — jeden zły wiersz zatrzymuje partię, nigdy połowę. Zapasy są liczone na podstawie zakupów i odbioru, a nie wpisywane tutaj.",
   "lang_bulk_legacy_done": "{saved} zapisane.",
   "lang_bulk_legacy_done_failed": "{saved} zapisane; {failed}wymaga uwagi — zobacz kolumnę Status.",
   "lang_bulk_legacy_saving_count": "Zapisywanie elementów{count}pojedynczo (starszy serwer)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Zamówiona ilość",
   "lang_sl_quantity_basis_received": "Otrzymana ilość",
   "lang_sl_quantity_basis_stock": "Ilość zapasów",
-  "lang_sl_supplied_selection": "Dostarczony wybór"
+  "lang_sl_supplied_selection": "Dostarczony wybór",
+  "lang_bulk_quantity_column_not_accepted": "Ta pasta ma kolumnę ilości. Usuń tę kolumnę i wklej ponownie; zapasy są liczone na podstawie zakupów i odbioru, a nie masowego dodawania pozycji.",
+  "lang_intake_written_rows_locked": "Zapisane wiersze są zablokowane, ponieważ ich edycja nie może zmienić już utworzonego wiersza katalogu."
 }

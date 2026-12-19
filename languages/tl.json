@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "nilikha ang {created}.",
   "lang_bulk_created_existing_count": "{created} nilikha;  Nasa file na ang {existing}.",
   "lang_bulk_fix_rows_first": "Ayusin ang mga row na minarkahan sa column na Status - wala pang nakasulat.",
-  "lang_bulk_intake_column_order": "Piliin muna ang uri ng item at ang mga katangian nito ang bumubuo ng pangalan para sa iyo, katulad ng pagbili ng paggamit. Ang pag-paste ay pumupuno sa mga column sa ganitong pagkakasunud-sunod: pangalan, presyo ng pagbebenta, gastos, barcode, kategorya, pagkatapos ay SKU, unit, buwis, MRP at supplier sa ilalim ng Higit pang mga column - ang uri ng item ay pinili sa bawat row, hindi kailanman na-paste. Ang mga row ay sama-samang sinusuri bago ang anumang bagay ay nakasulat - isang masamang row ang huminto sa batch, hindi kailanman kalahati nito. Ang stock ay binibilang sa pamamagitan ng mga pagbili at pagtanggap, hindi nai-type dito.",
+  "lang_bulk_intake_column_order": "Piliin muna ang uri ng item at ang mga katangian nito ang bumubuo ng pangalan para sa iyo, eksakto tulad ng pagbili ng paggamit. I-paste ang alinman sa kasalukuyang order - pangalan, presyo ng pagbebenta, gastos, barcode, kategorya, pagkatapos ay SKU, unit, buwis, MRP at supplier sa ilalim ng Higit pang mga column - o ang orihinal na order ng spreadsheet na may dami pagkatapos ng gastos. Binabalewala ang isang blangkong legacy na dami ng cell; tinatanggihan ang column na hindi walang laman na dami dahil binibilang ang stock sa pamamagitan ng mga pagbili at pagtanggap. Ang uri ng item ay pinili sa bawat hilera, hindi kailanman na-paste. Ang mga row ay sama-samang sinusuri bago ang anumang bagay ay nakasulat - isang masamang row ang huminto sa batch, hindi kailanman kalahati nito. Ang stock ay binibilang sa pamamagitan ng mga pagbili at pagtanggap, hindi nai-type dito.",
   "lang_bulk_legacy_done": "na-save ang {saved}.",
   "lang_bulk_legacy_done_failed": "na-save ang {saved};  kailangan ng{failed}ng pansin - tingnan ang column ng Status.",
   "lang_bulk_legacy_saving_count": "Sine-save ang{count}item nang paisa-isa (mas lumang server)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Dami ng inorder",
   "lang_sl_quantity_basis_received": "Natanggap na dami",
   "lang_sl_quantity_basis_stock": "Dami ng stock",
-  "lang_sl_supplied_selection": "Ibinigay na seleksyon"
+  "lang_sl_supplied_selection": "Ibinigay na seleksyon",
+  "lang_bulk_quantity_column_not_accepted": "May column ng dami ang paste na ito. Alisin ang column na iyon at i-paste muli; ang stock ay binibilang sa pamamagitan ng mga pagbili at pagtanggap, hindi ang Bulk Item Add.",
+  "lang_intake_written_rows_locked": "Naka-lock ang mga nakasulat na row dahil hindi mababago ng pag-edit sa kanila ang row ng catalog na nagawa na."
 }

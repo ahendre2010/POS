@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} izveidots.",
   "lang_bulk_created_existing_count": "{created} izveidots; {existing}jau ir failā.",
   "lang_bulk_fix_rows_first": "Labojiet kolonnā Statuss atzīmētās rindas - vēl nekas nav uzrakstīts.",
-  "lang_bulk_intake_column_order": "Vispirms izvēlieties preces veidu, un tā atribūti izveidos nosaukumu jūsu vietā, tieši tāpat kā pirkuma apjoms. Ielīmēšana aizpilda kolonnas šādā secībā: nosaukums, pārdošanas cena, izmaksas, svītrkods, kategorija, pēc tam SKU, vienība, nodoklis, MRP un piegādātājs sadaļā Citas kolonnas — preces veids tiek izvēlēts katrā rindā, nekad netiek ielīmēts. Rindas tiek pārbaudītas kopā, pirms kaut kas tiek rakstīts — viena nepareiza rinda aptur partiju, nevis pusi no tās. Krājumi tiek skaitīti, veicot pirkumus un saņemšanu, nevis šeit ierakstot.",
+  "lang_bulk_intake_column_order": "Vispirms izvēlieties preces veidu, un tā atribūti izveidos nosaukumu jūsu vietā, tieši tāpat kā pirkuma apjoms. Ielīmējiet vai nu pašreizējo pasūtījumu — nosaukumu, pārdošanas cenu, maksu, svītrkodu, kategoriju, pēc tam SKU, vienību, nodokli, MRP un piegādātāju sadaļā Citas kolonnas — vai sākotnējo izklājlapas pasūtījumu ar daudzumu pēc izmaksām. Tukša mantotā daudzuma šūna tiek ignorēta; aile, kas nav tukša, tiek noraidīta, jo krājumi tiek uzskaitīti, veicot pirkumus un saņemšanu. Vienuma veids tiek izvēlēts katrai rindai, nekad nav ielīmēts. Rindas tiek pārbaudītas kopā, pirms kaut kas tiek rakstīts — viena nepareiza rinda aptur partiju, nevis pusi no tās. Krājumi tiek skaitīti, pērkot un saņemot, nevis šeit ierakstot.",
   "lang_bulk_legacy_done": "{saved} saglabāts.",
   "lang_bulk_legacy_done_failed": "{saved} saglabāts; {failed}ir jāpievērš uzmanība — skatiet sleju Statuss.",
   "lang_bulk_legacy_saving_count": "Notiek{count}vienumu saglabāšana pa vienam (vecāks serveris)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Pasūtītais daudzums",
   "lang_sl_quantity_basis_received": "Saņemtais daudzums",
   "lang_sl_quantity_basis_stock": "Krājumu daudzums",
-  "lang_sl_supplied_selection": "Piegādātā izvēle"
+  "lang_sl_supplied_selection": "Piegādātā izvēle",
+  "lang_bulk_quantity_column_not_accepted": "Šai pastai ir daudzuma kolonna. Noņemiet šo kolonnu un ielīmējiet vēlreiz; krājumi tiek skaitīti, veicot pirkumus un saņemot, nevis lielapjoma preces pievienošanu.",
+  "lang_intake_written_rows_locked": "Rakstītās rindas ir bloķētas, jo to rediģēšana nevar mainīt jau izveidoto kataloga rindu."
 }

@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Tento čárový kód již patří „",
   "This barcode appears on more than one pasted row.": "Tento čárový kód se objeví na více než jednom vloženém řádku.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tento čárový kód ještě není na odpovídající položce - potvrzení jej připojí jako alternativní čárový kód.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tento název produktu se objeví na více než jednom vloženém řádku – slučte řádky nebo jeden přejmenujte."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tento název produktu se objeví na více než jednom vloženém řádku – slučte řádky nebo jeden přejmenujte.",
+  "A barcode cannot exceed 64 characters.": "Čárový kód nesmí přesáhnout 64 znaků.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Každý požadavek na identifikátor potřebuje klíč řádku a druh čárového kódu nebo sku.",
+  "Product name is too long.": "Název produktu je příliš dlouhý.",
+  "That item was not found in this branch.": "Tato položka nebyla v této pobočce nalezena.",
+  "This SKU is already used by an item in this branch.": "Toto SKU již používá položka v této větvi.",
+  "This barcode is already used by an item in this branch.": "Tento čárový kód již používá položka v této pobočce.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Tento řádek již byl napsán s jiným recenzovaným obsahem. Dokončené řádky sání nelze na místě upravovat."
 }

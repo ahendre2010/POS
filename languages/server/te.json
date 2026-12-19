@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "ఈ బార్‌కోడ్ ఇప్పటికే \"కి చెందినది",
   "This barcode appears on more than one pasted row.": "ఈ బార్‌కోడ్ ఒకటి కంటే ఎక్కువ అతికించిన అడ్డు వరుసలలో కనిపిస్తుంది.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ఈ బార్‌కోడ్ ఇంకా సరిపోలిన ఐటెమ్‌లో లేదు - నిర్ధారిస్తూ దానిని ప్రత్యామ్నాయ బార్‌కోడ్‌గా జత చేస్తుంది.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "ఈ ఉత్పత్తి పేరు అతికించిన ఒకటి కంటే ఎక్కువ వరుసలలో కనిపిస్తుంది - అడ్డు వరుసలను కలపండి లేదా ఒకదాని పేరు మార్చండి."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "ఈ ఉత్పత్తి పేరు అతికించిన ఒకటి కంటే ఎక్కువ వరుసలలో కనిపిస్తుంది - అడ్డు వరుసలను కలపండి లేదా ఒకదాని పేరు మార్చండి.",
+  "A barcode cannot exceed 64 characters.": "బార్‌కోడ్ 64 అక్షరాలను మించకూడదు.",
+  "Each identifier request needs a row key and kind barcode or sku.": "ప్రతి ఐడెంటిఫైయర్ అభ్యర్థనకు అడ్డు వరుస కీ మరియు రకమైన బార్‌కోడ్ లేదా sku అవసరం.",
+  "Product name is too long.": "ఉత్పత్తి పేరు చాలా పొడవుగా ఉంది.",
+  "That item was not found in this branch.": "ఈ శాఖలో ఆ అంశం కనుగొనబడలేదు.",
+  "This SKU is already used by an item in this branch.": "ఈ SKU ఇప్పటికే ఈ శాఖలోని ఒక అంశం ద్వారా ఉపయోగించబడింది.",
+  "This barcode is already used by an item in this branch.": "ఈ బార్‌కోడ్ ఇప్పటికే ఈ బ్రాంచ్‌లోని ఒక అంశం ద్వారా ఉపయోగించబడింది.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "ఈ అడ్డు వరుస ఇప్పటికే విభిన్న సమీక్షించబడిన కంటెంట్‌తో వ్రాయబడింది. పూర్తయిన ఇన్‌టేక్ అడ్డు వరుసలు స్థానంలో సవరించబడవు."
 }

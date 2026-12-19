@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Этот штрих-код уже принадлежит \"",
   "This barcode appears on more than one pasted row.": "Этот штрих-код появляется более чем в одной вставленной строке.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Этого штрих-кода еще нет на соответствующем товаре — при подтверждении он прикрепляется как альтернативный штрих-код.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Это название продукта появляется более чем в одной вставленной строке — объедините строки или переименуйте одну."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Это название продукта появляется более чем в одной вставленной строке — объедините строки или переименуйте одну.",
+  "A barcode cannot exceed 64 characters.": "Штрих-код не может превышать 64 символов.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Для каждого запроса идентификатора требуется ключ строки и штрих-код или артикул типа.",
+  "Product name is too long.": "Название продукта слишком длинное.",
+  "That item was not found in this branch.": "Этот товар не был найден в этой ветке.",
+  "This SKU is already used by an item in this branch.": "Этот SKU уже используется товаром в этой ветке.",
+  "This barcode is already used by an item in this branch.": "Этот штрих-код уже используется товаром в этой ветке.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Эта строка уже была написана с другим проверенным содержанием. Заполненные строки ввода нельзя редактировать на месте."
 }

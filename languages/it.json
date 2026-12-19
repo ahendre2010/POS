@@ -5725,7 +5725,7 @@
   "lang_bulk_created_count": "{created} creato.",
   "lang_bulk_created_existing_count": "{created} creato; {existing}già in archivio.",
   "lang_bulk_fix_rows_first": "Correggi le righe contrassegnate nella colonna Stato: non è stato ancora scritto nulla.",
-  "lang_bulk_intake_column_order": "Scegli prima il tipo di articolo e i suoi attributi comporranno il nome per te, esattamente come l'acquisizione degli acquisti. Incollando si riempiono le colonne in questo ordine: nome, prezzo di vendita, costo, codice a barre, categoria, quindi SKU, unità, imposta, MRP e fornitore in Altre colonne: il tipo di articolo viene scelto per riga, mai incollato. Le righe vengono controllate insieme prima che venga scritto qualsiasi cosa: una riga errata interrompe il batch, mai la metà. Le scorte vengono conteggiate attraverso gli acquisti e le ricevute, non digitate qui.",
+  "lang_bulk_intake_column_order": "Scegli prima il tipo di articolo e i suoi attributi comporranno il nome per te, esattamente come l'acquisizione degli acquisti. Incolla l'ordine corrente (nome, prezzo di vendita, costo, codice a barre, categoria, quindi SKU, unità, imposta, MRP e fornitore in Altre colonne) oppure l'ordine del foglio di calcolo originale con la quantità dopo il costo. Una cella di quantità preesistente vuota viene ignorata; una colonna di quantità non vuota viene rifiutata perché lo stock viene conteggiato tramite acquisti e ricevimenti. Il tipo di elemento viene scelto per riga, mai incollato. Le righe vengono controllate insieme prima che venga scritto qualsiasi cosa: una riga errata interrompe il batch, mai la metà. Le scorte vengono conteggiate attraverso gli acquisti e le ricevute, non digitate qui.",
   "lang_bulk_legacy_done": "{saved} salvato.",
   "lang_bulk_legacy_done_failed": "{saved} salvato; {failed}richiede attenzione: vedere la colonna Stato.",
   "lang_bulk_legacy_saving_count": "Salvataggio degli elementi{count}uno alla volta (server precedente)...",
@@ -5838,5 +5838,7 @@
   "lang_sl_quantity_basis_ordered": "Quantità ordinata",
   "lang_sl_quantity_basis_received": "Quantità ricevuta",
   "lang_sl_quantity_basis_stock": "Quantità di scorta",
-  "lang_sl_supplied_selection": "Selezione fornita"
+  "lang_sl_supplied_selection": "Selezione fornita",
+  "lang_bulk_quantity_column_not_accepted": "Questa pasta ha una colonna di quantità. Rimuovi quella colonna e incollala di nuovo; lo stock viene conteggiato tramite gli acquisti e la ricezione, non tramite l'aggiunta di articoli in blocco.",
+  "lang_intake_written_rows_locked": "Le righe scritte sono bloccate perché modificandole non è possibile modificare la riga del catalogo già creata."
 }

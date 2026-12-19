@@ -5725,7 +5725,7 @@
   "lang_bulk_created_count": "{created} criado.",
   "lang_bulk_created_existing_count": "{created} criado; {existing}já está em arquivo.",
   "lang_bulk_fix_rows_first": "Corrija as linhas marcadas na coluna Status - nada foi escrito ainda.",
-  "lang_bulk_intake_column_order": "Escolha primeiro o tipo de item e seus atributos compõem o nome para você, exatamente como a entrada de compra. A colagem preenche as colunas nesta ordem: nome, preço de venda, custo, código de barras, categoria, depois SKU, unidade, imposto, MRP e fornecedor em Mais colunas - o tipo de item é escolhido por linha, nunca colado. As linhas são verificadas juntas antes de qualquer coisa ser escrita - uma linha incorreta interrompe o lote, nunca metade dele. O estoque é contabilizado através de compras e recebimentos, não digitado aqui.",
+  "lang_bulk_intake_column_order": "Escolha primeiro o tipo de item e seus atributos compõem o nome para você, exatamente como a entrada de compra. Cole o pedido atual - nome, preço de venda, custo, código de barras, categoria, depois SKU, unidade, imposto, MRP e fornecedor em Mais colunas - ou o pedido original da planilha com quantidade após custo. Uma célula de quantidade herdada em branco é ignorada; uma coluna de quantidade não vazia é rejeitada porque o estoque é contado através de compras e recebimentos. O tipo de item é escolhido por linha, nunca colado. As linhas são verificadas juntas antes de qualquer coisa ser escrita - uma linha incorreta interrompe o lote, nunca metade dele. O estoque é contabilizado através de compras e recebimentos, não digitado aqui.",
   "lang_bulk_legacy_done": "{saved} salvo.",
   "lang_bulk_legacy_done_failed": "{saved} salvo; {failed}precisa de atenção - consulte a coluna Status.",
   "lang_bulk_legacy_saving_count": "Salvando itens{count}um de cada vez (servidor mais antigo)...",
@@ -5838,5 +5838,7 @@
   "lang_sl_quantity_basis_ordered": "Quantidade solicitada",
   "lang_sl_quantity_basis_received": "Quantidade recebida",
   "lang_sl_quantity_basis_stock": "Quantidade em estoque",
-  "lang_sl_supplied_selection": "Seleção fornecida"
+  "lang_sl_supplied_selection": "Seleção fornecida",
+  "lang_bulk_quantity_column_not_accepted": "Esta pasta possui uma coluna de quantidade. Remova essa coluna e cole novamente; o estoque é contado por meio de compras e recebimento, não pela adição de itens em massa.",
+  "lang_intake_written_rows_locked": "As linhas escritas são bloqueadas porque editá-las não pode alterar a linha do catálogo já criada."
 }

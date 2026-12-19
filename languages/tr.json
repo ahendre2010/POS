@@ -5647,7 +5647,7 @@
   "lang_bulk_created_count": "{created} oluşturuldu.",
   "lang_bulk_created_existing_count": "{created} oluşturuldu; {existing}zaten dosyada.",
   "lang_bulk_fix_rows_first": "Durum sütununda işaretlenen satırları düzeltin; henüz hiçbir şey yazılmadı.",
-  "lang_bulk_intake_column_order": "Önce öğe türünü seçin; tıpkı satın alma alımı gibi, özellikleri sizin için adı oluşturur. Yapıştırma işlemi şu sırayla sütunları doldurur: ad, satış fiyatı, maliyet, barkod, kategori, ardından Daha fazla sütun altında SKU, birim, vergi, MRP ve tedarikçi - kalem türü satır başına seçilir, asla yapıştırılmaz. Herhangi bir şey yazılmadan önce satırlar birlikte kontrol edilir; hatalı bir satır, partiyi durdurur, asla yarısını durduramaz. Stok, buraya yazılmayan, satın alma ve teslim alma yoluyla sayılır.",
+  "lang_bulk_intake_column_order": "Önce öğe türünü seçin; tıpkı satın alma alımında olduğu gibi, özellikleri sizin için adı oluşturur. Geçerli siparişi (ad, satış fiyatı, maliyet, barkod, kategori, ardından SKU, birim, vergi, MRP ve tedarikçiyi Diğer sütunlar altına) veya orijinal e-tablo siparişini maliyetten sonra miktarla birlikte yapıştırın. Boş bir eski miktar hücresi göz ardı edilir; boş olmayan miktar sütunu reddedilir çünkü stok, satın alma ve teslim alma yoluyla sayılır. Öğe türü satır başına seçilir, asla yapıştırılmaz. Herhangi bir şey yazılmadan önce satırlar birlikte kontrol edilir; hatalı bir satır, partiyi durdurur, asla yarısını durduramaz. Stok, buraya yazılmadan, satın alma ve teslim alma yoluyla sayılır.",
   "lang_bulk_legacy_done": "{saved} kaydedildi.",
   "lang_bulk_legacy_done_failed": "{saved} kaydedildi;  {failed}'nin dikkat edilmesi gerekiyor - Durum sütununa bakın.",
   "lang_bulk_legacy_saving_count": "{count} öğeleri teker teker kaydediliyor (eski sunucu)...",
@@ -5760,5 +5760,7 @@
   "lang_sl_quantity_basis_ordered": "Sipariş edilen miktar",
   "lang_sl_quantity_basis_received": "Alınan miktar",
   "lang_sl_quantity_basis_stock": "Stok miktarı",
-  "lang_sl_supplied_selection": "Sağlanan seçim"
+  "lang_sl_supplied_selection": "Sağlanan seçim",
+  "lang_bulk_quantity_column_not_accepted": "Bu macunun bir miktar sütunu vardır. Bu sütunu kaldırın ve tekrar yapıştırın; stok, Toplu Ürün Ekleme yoluyla değil, satın alma ve teslim alma yoluyla sayılır.",
+  "lang_intake_written_rows_locked": "Yazılı satırlar kilitlidir çünkü bunların düzenlenmesi, önceden oluşturulmuş katalog satırını değiştiremez."
 }

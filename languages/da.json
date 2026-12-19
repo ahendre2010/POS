@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} oprettet.",
   "lang_bulk_created_existing_count": "{created} oprettet; {existing}allerede på fil.",
   "lang_bulk_fix_rows_first": "Ret de rækker, der er markeret i kolonnen Status - intet er skrevet endnu.",
-  "lang_bulk_intake_column_order": "Vælg varetypen først, og dens attributter komponerer navnet for dig, nøjagtigt som købsindtaget. Indsættelse udfylder kolonner i denne rækkefølge: navn, salgspris, pris, stregkode, kategori, derefter SKU, enhed, moms, MRP og leverandør under Flere kolonner - varetypen vælges pr. række, indsættes aldrig. Rækker kontrolleres sammen, før der skrives noget - en dårlig række stopper partiet, aldrig halvdelen. Lager tælles ved køb og modtagelse, ikke indtastet her.",
+  "lang_bulk_intake_column_order": "Vælg varetypen først, og dens attributter komponerer navnet for dig, nøjagtigt som købsindtaget. Indsæt enten den aktuelle ordre - navn, salgspris, pris, stregkode, kategori, derefter SKU, enhed, moms, MRP og leverandør under Flere kolonner - eller den originale regnearksordre med mængde efter pris. En tom ældre mængdecelle ignoreres; en ikke-tom mængde kolonne afvises, fordi lager tælles ved køb og modtagelse. Varetypen vælges pr. række, indsættes aldrig. Rækker kontrolleres sammen, før der skrives noget - en dårlig række stopper partiet, aldrig halvdelen. Lager tælles ved køb og modtagelse, ikke indtastet her.",
   "lang_bulk_legacy_done": "{saved} gemt.",
   "lang_bulk_legacy_done_failed": "{saved} gemt; {failed}har brug for opmærksomhed - se kolonnen Status.",
   "lang_bulk_legacy_saving_count": "Gemmer {count}-emner én ad gangen (ældre server)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Bestilt antal",
   "lang_sl_quantity_basis_received": "Modtaget mængde",
   "lang_sl_quantity_basis_stock": "Lagermængde",
-  "lang_sl_supplied_selection": "Leveres udvalg"
+  "lang_sl_supplied_selection": "Leveres udvalg",
+  "lang_bulk_quantity_column_not_accepted": "Denne pasta har en mængde kolonne. Fjern den kolonne og indsæt igen; lager tælles gennem køb og modtagelse, ikke bulk vare Tilføj.",
+  "lang_intake_written_rows_locked": "Skrevne rækker er låst, fordi redigering af dem ikke kan ændre den allerede oprettede katalogrække."
 }

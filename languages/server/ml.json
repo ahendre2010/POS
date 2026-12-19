@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "ഈ ബാർകോഡ് ഇതിനകം \"",
   "This barcode appears on more than one pasted row.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ബാർകോഡ് ദൃശ്യമാകുന്നു.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ഈ ബാർകോഡ് ഇതുവരെ പൊരുത്തപ്പെടുന്ന ഇനത്തിൽ ഇല്ല - സ്ഥിരീകരിക്കുന്നത് അതിനെ ഒരു ഇതര ബാർകോഡായി അറ്റാച്ചുചെയ്യുന്നു.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ഉൽപ്പന്നത്തിൻ്റെ പേര് ദൃശ്യമാകുന്നു - വരികൾ സംയോജിപ്പിക്കുക അല്ലെങ്കിൽ ഒന്നിൻ്റെ പേര് മാറ്റുക."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "ഒട്ടിച്ച ഒന്നിലധികം വരികളിൽ ഈ ഉൽപ്പന്നത്തിൻ്റെ പേര് ദൃശ്യമാകുന്നു - വരികൾ സംയോജിപ്പിക്കുക അല്ലെങ്കിൽ ഒന്നിൻ്റെ പേര് മാറ്റുക.",
+  "A barcode cannot exceed 64 characters.": "ഒരു ബാർകോഡ് 64 പ്രതീകങ്ങളിൽ കൂടരുത്.",
+  "Each identifier request needs a row key and kind barcode or sku.": "ഓരോ ഐഡൻ്റിഫയർ അഭ്യർത്ഥനയ്ക്കും ഒരു വരി കീയും തരത്തിലുള്ള ബാർകോഡും അല്ലെങ്കിൽ sku ആവശ്യമാണ്.",
+  "Product name is too long.": "ഉൽപ്പന്നത്തിൻ്റെ പേര് ദൈർഘ്യമേറിയതാണ്.",
+  "That item was not found in this branch.": "ആ സാധനം ഈ ശാഖയിൽ കണ്ടില്ല.",
+  "This SKU is already used by an item in this branch.": "ഈ ശാഖയിലെ ഒരു ഇനം ഈ SKU ഇതിനകം തന്നെ ഉപയോഗിച്ചിട്ടുണ്ട്.",
+  "This barcode is already used by an item in this branch.": "ഈ ബ്രാഞ്ചിലെ ഒരു ഇനം ഈ ബാർകോഡ് ഇതിനകം ഉപയോഗിച്ചിട്ടുണ്ട്.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "അവലോകനം ചെയ്‌ത വ്യത്യസ്‌ത ഉള്ളടക്കം ഉപയോഗിച്ച് ഈ വരി ഇതിനകം എഴുതിയതാണ്. പൂർത്തിയാക്കിയ ഇൻടേക്ക് വരികൾ സ്ഥലത്ത് എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല."
 }

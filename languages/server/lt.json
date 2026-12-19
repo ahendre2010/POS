@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Šis brūkšninis kodas jau priklauso \"",
   "This barcode appears on more than one pasted row.": "Šis brūkšninis kodas rodomas daugiau nei vienoje įklijuotoje eilutėje.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Šio brūkšninio kodo dar nėra ant atitikusios prekės – patvirtinus jis pridedamas kaip alternatyvus brūkšninis kodas.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkto pavadinimas rodomas daugiau nei vienoje įklijuotoje eilutėje – sujunkite eilutes arba pervardykite vieną."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkto pavadinimas rodomas daugiau nei vienoje įklijuotoje eilutėje – sujunkite eilutes arba pervardykite vieną.",
+  "A barcode cannot exceed 64 characters.": "Brūkšninis kodas negali būti ilgesnis nei 64 simboliai.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Kiekvienai identifikatoriaus užklausai reikalingas eilutės raktas ir brūkšninis kodas arba SKU.",
+  "Product name is too long.": "Produkto pavadinimas per ilgas.",
+  "That item was not found in this branch.": "Šios prekės šiame skyriuje nerasta.",
+  "This SKU is already used by an item in this branch.": "Šį SKU jau naudoja šio skyriaus elementas.",
+  "This barcode is already used by an item in this branch.": "Šį brūkšninį kodą jau naudoja šio skyriaus elementas.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Ši eilutė jau buvo parašyta su skirtingu peržiūrėtu turiniu. Užbaigtų įleidimo eilučių negalima redaguoti vietoje."
 }

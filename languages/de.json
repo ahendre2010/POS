@@ -5725,7 +5725,7 @@
   "lang_bulk_created_count": "{created} erstellt.",
   "lang_bulk_created_existing_count": "{created} erstellt; {existing}bereits gespeichert.",
   "lang_bulk_fix_rows_first": "Korrigieren Sie die in der Statusspalte markierten Zeilen – es wurde noch nichts geschrieben.",
-  "lang_bulk_intake_column_order": "Wählen Sie zuerst den Artikeltyp und seine Attribute bilden den Namen für Sie, genau wie beim Kaufeingang. Beim Einfügen werden die Spalten in dieser Reihenfolge ausgefüllt: Name, Verkaufspreis, Kosten, Barcode, Kategorie, dann SKU, Einheit, Steuer, MRP und Lieferant unter Weitere Spalten – der Artikeltyp wird pro Zeile ausgewählt und nie eingefügt. Zeilen werden zusammen überprüft, bevor etwas geschrieben wird – eine fehlerhafte Zeile stoppt den Stapel, niemals die Hälfte davon. Der Bestand wird durch Einkäufe und Wareneingang gezählt und hier nicht eingegeben.",
+  "lang_bulk_intake_column_order": "Wählen Sie zuerst den Artikeltyp und seine Attribute bilden den Namen für Sie, genau wie beim Kaufeingang. Fügen Sie entweder die aktuelle Bestellung ein – Name, Verkaufspreis, Kosten, Barcode, Kategorie, dann SKU, Einheit, Steuer, MRP und Lieferant unter „Weitere Spalten“ – oder die ursprüngliche Tabellenbestellung mit Menge nach Kosten. Eine leere Zelle mit der alten Menge wird ignoriert. Eine nicht leere Mengenspalte wird abgelehnt, da der Bestand durch Einkäufe und Wareneingänge gezählt wird. Der Elementtyp wird pro Zeile ausgewählt und nie eingefügt. Zeilen werden zusammen überprüft, bevor etwas geschrieben wird – eine fehlerhafte Zeile stoppt den Stapel, niemals die Hälfte davon. Der Bestand wird durch Einkäufe und Wareneingang gezählt und hier nicht eingegeben.",
   "lang_bulk_legacy_done": "{saved} gespeichert.",
   "lang_bulk_legacy_done_failed": "{saved} gespeichert; {failed}benötigt Aufmerksamkeit – siehe Spalte „Status“.",
   "lang_bulk_legacy_saving_count": "{count}-Elemente einzeln speichern (älterer Server) ...",
@@ -5838,5 +5838,7 @@
   "lang_sl_quantity_basis_ordered": "Bestellte Menge",
   "lang_sl_quantity_basis_received": "Erhaltene Menge",
   "lang_sl_quantity_basis_stock": "Lagermenge",
-  "lang_sl_supplied_selection": "Gelieferte Auswahl"
+  "lang_sl_supplied_selection": "Gelieferte Auswahl",
+  "lang_bulk_quantity_column_not_accepted": "Diese Paste verfügt über eine Mengenspalte. Entfernen Sie diese Spalte und fügen Sie sie erneut ein. Der Lagerbestand wird durch Einkäufe und Wareneingang gezählt, nicht durch das Hinzufügen von Massenartikeln.",
+  "lang_intake_written_rows_locked": "Geschriebene Zeilen sind gesperrt, da durch deren Bearbeitung die bereits erstellte Katalogzeile nicht geändert werden kann."
 }

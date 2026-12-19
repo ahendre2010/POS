@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "ಈ ಬಾರ್‌ಕೋಡ್ ಈಗಾಗಲೇ \"ಗೆ ಸೇರಿದೆ",
   "This barcode appears on more than one pasted row.": "ಈ ಬಾರ್‌ಕೋಡ್ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಂಟಿಸಿದ ಸಾಲುಗಳಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ಈ ಬಾರ್‌ಕೋಡ್ ಹೊಂದಿಕೆಯಾಗುವ ಐಟಂನಲ್ಲಿ ಇನ್ನೂ ಇಲ್ಲ - ದೃಢೀಕರಣವು ಅದನ್ನು ಪರ್ಯಾಯ ಬಾರ್‌ಕೋಡ್‌ನಂತೆ ಲಗತ್ತಿಸುತ್ತದೆ.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "ಈ ಉತ್ಪನ್ನದ ಹೆಸರು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಂಟಿಸಿದ ಸಾಲುಗಳಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ - ಸಾಲುಗಳನ್ನು ಸಂಯೋಜಿಸಿ ಅಥವಾ ಒಂದನ್ನು ಮರುಹೆಸರಿಸಿ."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "ಈ ಉತ್ಪನ್ನದ ಹೆಸರು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಂಟಿಸಿದ ಸಾಲುಗಳಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ - ಸಾಲುಗಳನ್ನು ಸಂಯೋಜಿಸಿ ಅಥವಾ ಒಂದನ್ನು ಮರುಹೆಸರಿಸಿ.",
+  "A barcode cannot exceed 64 characters.": "ಬಾರ್‌ಕೋಡ್ 64 ಅಕ್ಷರಗಳನ್ನು ಮೀರಬಾರದು.",
+  "Each identifier request needs a row key and kind barcode or sku.": "ಪ್ರತಿ ಐಡೆಂಟಿಫಯರ್ ವಿನಂತಿಗೆ ಸಾಲು ಕೀ ಮತ್ತು ರೀತಿಯ ಬಾರ್‌ಕೋಡ್ ಅಥವಾ sku ಅಗತ್ಯವಿದೆ.",
+  "Product name is too long.": "ಉತ್ಪನ್ನದ ಹೆಸರು ತುಂಬಾ ಉದ್ದವಾಗಿದೆ.",
+  "That item was not found in this branch.": "ಈ ಶಾಖೆಯಲ್ಲಿ ಆ ಐಟಂ ಕಂಡುಬಂದಿಲ್ಲ.",
+  "This SKU is already used by an item in this branch.": "ಈ SKU ಅನ್ನು ಈಗಾಗಲೇ ಈ ಶಾಖೆಯಲ್ಲಿ ಐಟಂ ಬಳಸಲಾಗಿದೆ.",
+  "This barcode is already used by an item in this branch.": "ಈ ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಈಗಾಗಲೇ ಈ ಶಾಖೆಯಲ್ಲಿರುವ ಐಟಂ ಬಳಸಲಾಗಿದೆ.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "ಈ ಸಾಲನ್ನು ಈಗಾಗಲೇ ವಿಭಿನ್ನ ಪರಿಶೀಲಿಸಿದ ವಿಷಯದೊಂದಿಗೆ ಬರೆಯಲಾಗಿದೆ. ಪೂರ್ಣಗೊಂಡ ಸೇವನೆಯ ಸಾಲುಗಳನ್ನು ಸ್ಥಳದಲ್ಲಿ ಸಂಪಾದಿಸಲಾಗುವುದಿಲ್ಲ."
 }

@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} stvorio.",
   "lang_bulk_created_existing_count": "{created} stvoren; {existing}već u arhivi.",
   "lang_bulk_fix_rows_first": "Ispravite retke označene u stupcu Status - još ništa nije napisano.",
-  "lang_bulk_intake_column_order": "Najprije odaberite vrstu artikla, a njegovi atributi sastavljaju naziv za vas, točno kao kod kupnje. Lijepljenjem se ispunjavaju stupci ovim redoslijedom: naziv, prodajna cijena, trošak, crtični kod, kategorija, zatim SKU, jedinica, porez, MRP i dobavljač pod Više stupaca - vrsta stavke bira se po retku, nikad se ne lijepi. Redovi se zajedno provjeravaju prije nego što se bilo što napiše - jedan loš red zaustavlja seriju, nikad polovicu. Zalihe se broje kroz kupnje i primanja, ovdje se ne upisuju.",
+  "lang_bulk_intake_column_order": "Najprije odaberite vrstu artikla i njegovi atributi sastavljaju naziv za vas, baš kao kod kupnje. Zalijepite trenutnu narudžbu - naziv, prodajnu cijenu, trošak, crtični kod, kategoriju, zatim SKU, jedinicu, porez, MRP i dobavljača pod Više stupaca - ili izvornu narudžbu proračunske tablice s količinom nakon cijene. Prazna naslijeđena ćelija količine se zanemaruje; neprazan stupac količine je odbijen jer se zaliha broji kroz kupnju i prijem. Vrsta stavke bira se po retku, nikad se ne lijepi. Redovi se zajedno provjeravaju prije nego što se bilo što napiše - jedan loš red zaustavlja seriju, nikad polovicu. Zalihe se broje kroz kupnje i primanja, ovdje se ne upisuju.",
   "lang_bulk_legacy_done": "{saved} spremljeno.",
   "lang_bulk_legacy_done_failed": "{saved} spremljeno; {failed}treba pozornost - pogledajte stupac Status.",
   "lang_bulk_legacy_saving_count": "Spremanje{count}stavki jednu po jednu (stariji poslužitelj)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Naručena količina",
   "lang_sl_quantity_basis_received": "Primljena količina",
   "lang_sl_quantity_basis_stock": "Količina zaliha",
-  "lang_sl_supplied_selection": "Isporučen izbor"
+  "lang_sl_supplied_selection": "Isporučen izbor",
+  "lang_bulk_quantity_column_not_accepted": "Ova pasta ima stupac količine. Uklonite taj stupac i ponovno zalijepite; zalihe se broje kroz kupnje i primanja, a ne kroz skupni dodatak artikla.",
+  "lang_intake_written_rows_locked": "Pisani redovi su zaključani jer se njihovim uređivanjem ne može promijeniti već kreirani red kataloga."
 }

@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Denne stregkode tilhører allerede \"",
   "This barcode appears on more than one pasted row.": "Denne stregkode vises på mere end én indsat række.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Denne stregkode er ikke på den matchede vare endnu - bekræftelse vedhæfter den som en alternativ stregkode.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dette produktnavn vises på mere end én indsat række - kombiner rækkerne eller omdøb én."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dette produktnavn vises på mere end én indsat række - kombiner rækkerne eller omdøb én.",
+  "A barcode cannot exceed 64 characters.": "En stregkode må ikke overstige 64 tegn.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Hver identifikationsanmodning skal have en rækketast og en type stregkode eller sku.",
+  "Product name is too long.": "Produktnavnet er for langt.",
+  "That item was not found in this branch.": "Denne vare blev ikke fundet i denne filial.",
+  "This SKU is already used by an item in this branch.": "Denne SKU bruges allerede af en vare i denne gren.",
+  "This barcode is already used by an item in this branch.": "Denne stregkode bruges allerede af en vare i denne filial.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Denne række er allerede skrevet med andet anmeldt indhold. Fuldførte indtagsrækker kan ikke redigeres på plads."
 }

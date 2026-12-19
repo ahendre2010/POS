@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Tento čiarový kód už patrí „",
   "This barcode appears on more than one pasted row.": "Tento čiarový kód sa zobrazuje vo viac ako jednom prilepenom riadku.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tento čiarový kód ešte nie je na zhodnej položke – po potvrdení sa pripojí ako alternatívny čiarový kód.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tento názov produktu sa zobrazuje vo viac ako jednom prilepenom riadku – skombinujte riadky alebo jeden premenujte."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tento názov produktu sa zobrazuje vo viac ako jednom prilepenom riadku – skombinujte riadky alebo jeden premenujte.",
+  "A barcode cannot exceed 64 characters.": "Čiarový kód nemôže presiahnuť 64 znakov.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Každá požiadavka na identifikátor potrebuje kľúč riadka a druh čiarového kódu alebo SKU.",
+  "Product name is too long.": "Názov produktu je príliš dlhý.",
+  "That item was not found in this branch.": "Táto položka sa v tejto pobočke nenašla.",
+  "This SKU is already used by an item in this branch.": "Tento kód SKU už používa položka v tejto pobočke.",
+  "This barcode is already used by an item in this branch.": "Tento čiarový kód už používa položka v tejto pobočke.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Tento riadok už bol napísaný s iným recenzovaným obsahom. Dokončené vstupné riadky nie je možné upravovať na mieste."
 }

@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} loodud.",
   "lang_bulk_created_existing_count": "{created} loodud; {existing}on juba failis.",
   "lang_bulk_fix_rows_first": "Parandage Status veerus märgitud read - midagi pole veel kirjutatud.",
-  "lang_bulk_intake_column_order": "Valige esmalt kauba tüüp ja selle atribuudid koostavad teie jaoks nime, täpselt nagu ostukogus. Kleepimine täidab veerud järgmises järjestuses: nimi, müügihind, maksumus, vöötkood, kategooria, seejärel SKU, ühik, maks, MRP ja tarnija jaotises Rohkem veerge – kauba tüüp valitakse rea kohta, seda ei kleebita kunagi. Ridu kontrollitakse koos enne, kui midagi kirjutatakse – üks vigane rida peatab partii, mitte kunagi pool sellest. Laoseisu loetakse ostude ja vastuvõtmise teel, mitte siia sisestada.",
+  "lang_bulk_intake_column_order": "Valige esmalt kauba tüüp ja selle atribuudid koostavad teie jaoks nime, täpselt nagu ostukogus. Kleepige veergude Veel alla kas praegune tellimus – nimi, müügihind, maksumus, vöötkood, kategooria, seejärel SKU, ühik, maks, MRP ja tarnija – või algne arvutustabeli tellimus koos kogusega pärast kulu. Tühja pärandkoguse lahtrit ignoreeritakse; mittetühi koguse veerg lükatakse tagasi, kuna laoseisu loetakse ostude ja vastuvõtmise kaudu. Üksuse tüüp valitakse rea kohta, seda ei kleebi kunagi. Ridu kontrollitakse koos enne, kui midagi kirjutatakse – üks vigane rida peatab partii, mitte kunagi pool sellest. Laoseisu loetakse ostude ja vastuvõtmise teel, mitte siia sisestada.",
   "lang_bulk_legacy_done": "{saved} salvestatud.",
   "lang_bulk_legacy_done_failed": "{saved} salvestatud; {failed}vajab tähelepanu – vaadake veergu Olek.",
   "lang_bulk_legacy_saving_count": "{count} üksuste ükshaaval salvestamine (vanem server)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Tellitud kogus",
   "lang_sl_quantity_basis_received": "Vastuvõetud kogus",
   "lang_sl_quantity_basis_stock": "Lao kogus",
-  "lang_sl_supplied_selection": "Tarnitud valik"
+  "lang_sl_supplied_selection": "Tarnitud valik",
+  "lang_bulk_quantity_column_not_accepted": "This paste has a quantity column. Remove that column and paste again; Laoseisu arvestatakse ostude ja vastuvõtmise, mitte kauba hulgi lisamise teel.",
+  "lang_intake_written_rows_locked": "Kirjutatud read lukustatakse, kuna nende redigeerimine ei saa muuta juba loodud kataloogirida."
 }

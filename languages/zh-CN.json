@@ -5647,7 +5647,7 @@
   "lang_bulk_created_count": "{created} 创建了。",
   "lang_bulk_created_existing_count": "{created} 创建； {existing}已经存档。",
   "lang_bulk_fix_rows_first": "修复“状态”列中标记的行 - 尚未写入任何内容。",
-  "lang_bulk_intake_column_order": "首先选择物品类型，其属性为您组成名称，就像购买量一样。粘贴按此顺序填充列：名称、销售价格、成本、条形码、类别，然后是“更多列”下的 SKU、单位、税费、MRP 和供应商 - 每行选择项目类型，从不粘贴。在写入任何内容之前，都会对行进行一起检查 - 一个坏行会停止批处理，而不是一半。库存是通过采购和接收来计算的，而不是在这里输入。",
+  "lang_bulk_intake_column_order": "首先选择物品类型，其属性为您组成名称，就像购买量一样。将当前订单（名称、销售价格、成本、条形码、类别，然后是 SKU、单位、税费、MRP 和供应商）粘贴到“更多”列下，或者在成本后粘贴数量的原始电子表格订单。空白的旧数量单元格将被忽略；非空数量列将被拒绝，因为库存是通过采购和接收来计算的。项目类型是按行选择的，从不粘贴。在写入任何内容之前，都会对行进行一起检查 - 一个坏行会停止批处理，而不是一半。库存是通过采购和接收来计算的，而不是在这里输入。",
   "lang_bulk_legacy_done": "{saved} 已保存。",
   "lang_bulk_legacy_done_failed": "{saved} 已保存； {failed}需要注意 - 请参阅“状态”列。",
   "lang_bulk_legacy_saving_count": "一次保存一个{count}项目（较旧的服务器）...",
@@ -5760,5 +5760,7 @@
   "lang_sl_quantity_basis_ordered": "订购数量",
   "lang_sl_quantity_basis_received": "收到数量",
   "lang_sl_quantity_basis_stock": "库存数量",
-  "lang_sl_supplied_selection": "提供选择"
+  "lang_sl_supplied_selection": "提供选择",
+  "lang_bulk_quantity_column_not_accepted": "该粘贴有一个数量栏。删除该列并再次粘贴；库存是通过采购和接收来计算的，而不是通过批量添加来计算。",
+  "lang_intake_written_rows_locked": "写入的行被锁定，因为编辑它们无法更改已创建的目录行。"
 }

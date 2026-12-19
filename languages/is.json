@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} búin til.",
   "lang_bulk_created_existing_count": "{created} búin til; {existing}þegar á skrá.",
   "lang_bulk_fix_rows_first": "Lagaðu línurnar sem eru merktar í Staða dálknum - ekkert hefur verið skrifað ennþá.",
-  "lang_bulk_intake_column_order": "Veldu vörutegundina fyrst og eiginleikar hennar setja saman nafnið fyrir þig, nákvæmlega eins og innkaup. Líming fyllir dálka í þessari röð: nafn, söluverð, kostnaður, strikamerki, flokkur, svo Vörunúmer, eining, skattur, MRP og birgir undir Fleiri dálka - vörutegundin er valin í hverri röð, aldrei límt. Línur eru merktar saman áður en eitthvað er skrifað - ein slæm röð stoppar lotuna, aldrei helmingur hennar. Birgðir eru taldar með kaupum og móttöku, ekki slegið inn hér.",
+  "lang_bulk_intake_column_order": "Veldu vörutegundina fyrst og eiginleikar hennar setja saman nafnið fyrir þig, nákvæmlega eins og innkaupainntaka. Límdu annaðhvort núverandi pöntun - nafn, söluverð, kostnað, strikamerki, flokk, síðan SKU, einingu, skatt, MRP og birgir undir Fleiri dálka - eða upprunalegu töflureiknispöntunina með magni eftir kostnaði. Autt gamalt magnhólf er hunsað; ótómur magndálkur er hafnað vegna þess að birgðir eru taldar með kaupum og móttöku. Atriðategundin er valin í hverri röð, aldrei límt. Línur eru merktar saman áður en eitthvað er skrifað - ein slæm röð stoppar lotuna, aldrei helmingur hennar. Birgðir eru taldar með kaupum og móttöku, ekki slegið inn hér.",
   "lang_bulk_legacy_done": "{saved} vistað.",
   "lang_bulk_legacy_done_failed": "{saved} vistað; {failed}þarf athygli - sjá stöðu dálkinn.",
   "lang_bulk_legacy_saving_count": "Vistar{count}atriði eitt í einu (eldri þjónn)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Pantað magn",
   "lang_sl_quantity_basis_received": "Móttekið magn",
   "lang_sl_quantity_basis_stock": "Lagermagn",
-  "lang_sl_supplied_selection": "Úrval fylgir"
+  "lang_sl_supplied_selection": "Úrval fylgir",
+  "lang_bulk_quantity_column_not_accepted": "Þetta líma er með magndálki. Fjarlægðu þann dálk og límdu aftur; birgðir eru taldar með kaupum og móttöku, ekki magnvörubæti.",
+  "lang_intake_written_rows_locked": "Skrifaðar línur eru læstar vegna þess að breyting á þeim getur ekki breytt vörulistalínunni sem þegar hefur verið búin til."
 }

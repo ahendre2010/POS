@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} létrehozva.",
   "lang_bulk_created_existing_count": "{created} létrehozva; {existing}már fájlban van.",
   "lang_bulk_fix_rows_first": "Javítsd ki az Állapot oszlopban megjelölt sorokat - még nem írtak semmit.",
-  "lang_bulk_intake_column_order": "Először válassza ki a cikk típusát, és annak attribútumai állítják össze a nevet, pontosan úgy, mint a vásárlási idő. A beillesztés a következő sorrendben tölti ki az oszlopokat: név, eladási ár, költség, vonalkód, kategória, majd cikkszám, egység, adó, MRP és szállító a További oszlopok alatt – a cikk típusa soronként van kiválasztva, soha nem kerül beillesztésre. A sorokat együtt ellenőrzik, mielőtt bármit is írnának – egy rossz sor leállítja a köteget, soha nem a fele. A készletet a vásárlás és az átvétel során számoljuk, itt nem írjuk be.",
+  "lang_bulk_intake_column_order": "Először válassza ki a cikk típusát, és annak attribútumai állítják össze a nevet, pontosan úgy, mint a vásárlási idő. Illessze be az aktuális rendelést – név, eladási ár, költség, vonalkód, kategória, majd SKU, egység, adó, MRP és szállító a További oszlopokba – vagy az eredeti táblázatos rendelést a költség utáni mennyiséggel. Az üres örökölt mennyiségcellát figyelmen kívül hagyja; a nem üres mennyiség oszlopot elutasítjuk, mert a készletet a vásárláson és átvételen keresztül számolják. Az elem típusa soronként van kiválasztva, soha nem kerül beillesztésre. A sorokat együtt ellenőrzik, mielőtt bármit is írnának – egy rossz sor leállítja a köteget, soha nem a fele. A készletet a vásárlás és az átvétel során számoljuk, itt nem írjuk be.",
   "lang_bulk_legacy_done": "{saved} mentve.",
   "lang_bulk_legacy_done_failed": "{saved} mentve; {failed}figyelmet igényel – lásd az Állapot oszlopot.",
   "lang_bulk_legacy_saving_count": "{count} elemek mentése egyenként (régebbi szerver)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Rendelt mennyiség",
   "lang_sl_quantity_basis_received": "Fogadott mennyiség",
   "lang_sl_quantity_basis_stock": "Raktári mennyiség",
-  "lang_sl_supplied_selection": "Mellékelt választék"
+  "lang_sl_supplied_selection": "Mellékelt választék",
+  "lang_bulk_quantity_column_not_accepted": "Ennek a pasztának van egy mennyiség oszlopa. Távolítsa el az oszlopot, és illessze be újra; A készletet a vásárlás és az átvétel, nem pedig a tételek tömeges hozzáadása számolja el.",
+  "lang_intake_written_rows_locked": "Az írott sorok zárolva vannak, mert szerkesztésük nem módosíthatja a már létrehozott katalógussort."
 }

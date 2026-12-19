@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "บาร์โค้ดนี้เป็นของ \" แล้ว",
   "This barcode appears on more than one pasted row.": "บาร์โค้ดนี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "บาร์โค้ดนี้ไม่ได้อยู่ในรายการที่ตรงกัน - เป็นการยืนยันว่าแนบเป็นบาร์โค้ดสำรอง",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "ชื่อผลิตภัณฑ์นี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว - รวมแถวหรือเปลี่ยนชื่อหนึ่งแถว"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "ชื่อผลิตภัณฑ์นี้ปรากฏบนแถวที่วางมากกว่าหนึ่งแถว - รวมแถวหรือเปลี่ยนชื่อหนึ่งแถว",
+  "A barcode cannot exceed 64 characters.": "บาร์โค้ดต้องมีความยาวไม่เกิน 64 ตัวอักษร",
+  "Each identifier request needs a row key and kind barcode or sku.": "คำขอตัวระบุแต่ละรายการจำเป็นต้องมีคีย์แถวและบาร์โค้ดหรือ SKU",
+  "Product name is too long.": "ชื่อผลิตภัณฑ์ยาวเกินไป",
+  "That item was not found in this branch.": "ไม่พบรายการนั้นในสาขานี้",
+  "This SKU is already used by an item in this branch.": "SKU นี้ถูกใช้ไปแล้วโดยรายการในสาขานี้",
+  "This barcode is already used by an item in this branch.": "บาร์โค้ดนี้ถูกใช้แล้วโดยรายการในสาขานี้",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "แถวนี้เขียนแล้วโดยมีเนื้อหาที่ผ่านการตรวจสอบต่างกัน ไม่สามารถแก้ไขแถวไอดีที่เสร็จสมบูรณ์ได้"
 }

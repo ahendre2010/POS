@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Dan il-barcode diġà jappartjeni għal \"",
   "This barcode appears on more than one pasted row.": "Dan il-barcode jidher fuq aktar minn ringiela pasted waħda.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Dan il-barcode għadu mhux fuq l-oġġett imqabbel - il-konferma tehmeż bħala barcode alternattiv.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dan l-isem tal-prodott jidher fuq aktar minn ringiela pasted waħda - għaqqad ir-ringieli jew semmi mill-ġdid waħda."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Dan l-isem tal-prodott jidher fuq aktar minn ringiela pasted waħda - għaqqad ir-ringieli jew semmi mill-ġdid waħda.",
+  "A barcode cannot exceed 64 characters.": "Barcode ma jistax jaqbeż l-64 karattru.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Kull talba ta' identifikatur teħtieġ ċavetta ta' ringiela u barcode jew sku tat-tip.",
+  "Product name is too long.": "L-isem tal-prodott huwa twil wisq.",
+  "That item was not found in this branch.": "Dak l-oġġett ma nstabx f'din il-fergħa.",
+  "This SKU is already used by an item in this branch.": "Dan l-SKU diġà jintuża minn oġġett f'din il-fergħa.",
+  "This barcode is already used by an item in this branch.": "Dan il-barcode huwa diġà użat minn oġġett f'din il-fergħa.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Din ir-ringiela kienet diġà miktuba b'kontenut rivedut differenti. Ringieli ta' teħid kompluti ma jistgħux jiġu editjati f'posthom."
 }

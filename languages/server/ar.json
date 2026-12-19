@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "هذا الرمز الشريطي ينتمي بالفعل إلى \"",
   "This barcode appears on more than one pasted row.": "يظهر هذا الباركود على أكثر من صف ملصق.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "هذا الرمز الشريطي ليس موجودًا على العنصر المطابق بعد - مما يؤكد إرفاقه كرمز شريطي بديل.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "يظهر اسم المنتج هذا في أكثر من صف واحد ملصق - قم بدمج الصفوف أو إعادة تسمية أحدها."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "يظهر اسم المنتج هذا في أكثر من صف واحد ملصق - قم بدمج الصفوف أو إعادة تسمية أحدها.",
+  "A barcode cannot exceed 64 characters.": "لا يمكن أن يتجاوز الرمز الشريطي 64 حرفًا.",
+  "Each identifier request needs a row key and kind barcode or sku.": "يحتاج كل طلب معرف إلى مفتاح صف ونوع باركود أو SKU.",
+  "Product name is too long.": "اسم المنتج طويل جدًا.",
+  "That item was not found in this branch.": "لم يتم العثور على هذا العنصر في هذا الفرع.",
+  "This SKU is already used by an item in this branch.": "تم استخدام SKU هذا بالفعل بواسطة عنصر في هذا الفرع.",
+  "This barcode is already used by an item in this branch.": "هذا الرمز الشريطي مستخدم بالفعل بواسطة عنصر في هذا الفرع.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "تمت كتابة هذا الصف بالفعل بمحتوى تمت مراجعته بشكل مختلف. لا يمكن تعديل صفوف الإدخال المكتملة في مكانها."
 }

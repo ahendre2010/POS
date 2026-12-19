@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} kreiran.",
   "lang_bulk_created_existing_count": "{created} kreiran; {existing}je već u fajlu.",
   "lang_bulk_fix_rows_first": "Popravite redove označene u koloni Status - još ništa nije napisano.",
-  "lang_bulk_intake_column_order": "Prvo odaberite tip artikla i njegovi atributi sastavljaju ime za vas, baš kao i unos kupovine. Lepljenjem se popunjavaju kolone ovim redosledom: naziv, prodajna cena, cena, bar kod, kategorija, zatim SKU, jedinica, porez, MRP i dobavljač pod Više kolona - tip artikla se bira po redu, nikada se ne lepi. Redovi se provjeravaju zajedno prije nego što se bilo šta upiše - jedan loš red zaustavlja seriju, a nikada pola. Zalihe se računaju kroz kupovinu i primanje, a ne upisuju se ovdje.",
+  "lang_bulk_intake_column_order": "Prvo odaberite tip artikla i njegovi atributi sastavljaju ime za vas, baš kao i unos kupovine. Zalijepite trenutnu narudžbu - naziv, prodajnu cijenu, cijenu, bar kod, kategoriju, zatim SKU, jedinicu, porez, MRP i dobavljača u kolone Više - ili originalnu narudžbu u tabeli sa količinom nakon cijene. Prazna naslijeđena ćelija se zanemaruje; kolona koja nije prazna se odbija jer se zalihe računaju kroz kupovinu i prijem. Tip stavke se bira po redu, nikada se ne lijepi. Redovi se provjeravaju zajedno prije nego što se bilo šta upiše - jedan loš red zaustavlja seriju, a nikada pola. Zalihe se računaju kroz kupovinu i primanje, a ne upisuju se ovdje.",
   "lang_bulk_legacy_done": "{saved} sačuvan.",
   "lang_bulk_legacy_done_failed": "{saved} saved; {failed}treba obratiti pažnju - pogledajte stupac Status.",
   "lang_bulk_legacy_saving_count": "Spremanje{count}stavki jednu po jednu (stariji server)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Naručena količina",
   "lang_sl_quantity_basis_received": "Primljena količina",
   "lang_sl_quantity_basis_stock": "Količina zaliha",
-  "lang_sl_supplied_selection": "Isporučeni izbor"
+  "lang_sl_supplied_selection": "Isporučeni izbor",
+  "lang_bulk_quantity_column_not_accepted": "Ova pasta ima kolonu za količinu. Uklonite tu kolonu i ponovo zalijepite; Zalihe se računaju kroz kupovinu i primanje, a ne masovno dodavanje artikala.",
+  "lang_intake_written_rows_locked": "Napisani redovi su zaključani jer njihovo uređivanje ne može promijeniti već kreirani red kataloga."
 }

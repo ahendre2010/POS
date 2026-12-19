@@ -5647,7 +5647,7 @@
   "lang_bulk_created_count": "{created} 創建了。",
   "lang_bulk_created_existing_count": "{created} 創建；{existing}已經存檔。",
   "lang_bulk_fix_rows_first": "修復“狀態”列中標記的行 - 尚未寫入任何內容。",
-  "lang_bulk_intake_column_order": "首先選擇物品類型，其屬性為您組成名稱，就像購買量一樣。貼上依此順序填入欄位：名稱、銷售價格、成本、條碼、類別，然後是「更多列」下的 SKU、單位、稅費、MRP 和供應商 - 每行選擇項目類型，從不貼上。在寫入任何內容之前，都會對行進行一起檢查 - 一個壞行會停止批次處理，而不是一半。庫存是透過採購和接收來計算的，而不是在這裡輸入。",
+  "lang_bulk_intake_column_order": "首先選擇物品類型，其屬性為您組成名稱，就像購買量一樣。將當前訂單（名稱、銷售價格、成本、條碼、類別，然後是 SKU、單位、稅費、MRP 和供應商）貼到「更多」列下，或在成本後貼上數量的原始電子表格訂單。空白的旧数量单元格将被忽略；非空数量列将被拒绝，因为库存是通过采购和接收来计算的。項目類型是按行選擇的，從不貼上。在寫入任何內容之前，都會對行進行一起檢查 - 一個壞行會停止批次處理，而不是一半。庫存是透過採購和接收來計算的，而不是在這裡輸入。",
   "lang_bulk_legacy_done": "{saved} 已儲存。",
   "lang_bulk_legacy_done_failed": "{saved} 已儲存；{failed}需要注意 - 請參閱「狀態」欄位。",
   "lang_bulk_legacy_saving_count": "一次儲存一個{count}專案（較舊的伺服器）...",
@@ -5760,5 +5760,7 @@
   "lang_sl_quantity_basis_ordered": "訂購數量",
   "lang_sl_quantity_basis_received": "收到數量",
   "lang_sl_quantity_basis_stock": "庫存數量",
-  "lang_sl_supplied_selection": "提供選擇"
+  "lang_sl_supplied_selection": "提供選擇",
+  "lang_bulk_quantity_column_not_accepted": "該貼有一個數量欄。刪除該列並再次貼上；庫存是透過採購和接收來計算的，而不是透過批量添加來計算。",
+  "lang_intake_written_rows_locked": "寫入的行被鎖定，因為編輯它們無法更改已建立的目錄行。"
 }

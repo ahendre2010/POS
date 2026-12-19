@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "See vöötkood kuulub juba \"",
   "This barcode appears on more than one pasted row.": "See vöötkood kuvatakse rohkem kui ühel kleebitud real.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "See vöötkood ei ole veel sobitatud üksusel – kinnitamine lisab selle alternatiivse vöötkoodina.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "See tootenimi esineb rohkem kui ühel kleebitud real – ühendage read või nimetage üks ümber."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "See tootenimi esineb rohkem kui ühel kleebitud real – ühendage read või nimetage üks ümber.",
+  "A barcode cannot exceed 64 characters.": "Vöötkood ei tohi ületada 64 tähemärki.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Iga identifikaatori päring vajab reavõtit ja vöötkoodi või SKU-d.",
+  "Product name is too long.": "Toote nimi on liiga pikk.",
+  "That item was not found in this branch.": "Seda üksust sellest harust ei leitud.",
+  "This SKU is already used by an item in this branch.": "Seda SKU-d juba kasutab selle haru üksus.",
+  "This barcode is already used by an item in this branch.": "Seda vöötkoodi kasutab selle haru üksus juba.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "See rida oli juba kirjutatud erineva arvustatud sisuga. Lõpetatud sisselaske ridu ei saa paigas redigeerida."
 }

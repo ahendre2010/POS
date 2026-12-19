@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Den här streckkoden tillhör redan \"",
   "This barcode appears on more than one pasted row.": "Den här streckkoden visas på mer än en inklistrad rad.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Den här streckkoden finns inte på den matchade artikeln ännu - genom att bekräfta bifogas den som en alternativ streckkod.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Detta produktnamn visas på mer än en inklistrad rad - kombinera raderna eller byt namn på en."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Detta produktnamn visas på mer än en inklistrad rad - kombinera raderna eller byt namn på en.",
+  "A barcode cannot exceed 64 characters.": "En streckkod får inte överstiga 64 tecken.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Varje identifieringsbegäran behöver en radnyckel och typ streckkod eller sku.",
+  "Product name is too long.": "Produktnamnet är för långt.",
+  "That item was not found in this branch.": "Den artikeln hittades inte i den här grenen.",
+  "This SKU is already used by an item in this branch.": "Denna SKU används redan av en vara i denna gren.",
+  "This barcode is already used by an item in this branch.": "Den här streckkoden används redan av en vara i denna gren.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Den här raden har redan skrivits med annat granskat innehåll. Slutförda intagsrader kan inte redigeras på plats."
 }

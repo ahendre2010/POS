@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Deze streepjescode hoort al bij \"",
   "This barcode appears on more than one pasted row.": "Deze streepjescode verschijnt op meer dan één geplakte rij.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Deze streepjescode staat nog niet op het overeenkomende artikel. Als u bevestigt, wordt deze als alternatieve streepjescode toegevoegd.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Deze productnaam verschijnt op meer dan één geplakte rij. Combineer de rijen of hernoem er één."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Deze productnaam verschijnt op meer dan één geplakte rij. Combineer de rijen of hernoem er één.",
+  "A barcode cannot exceed 64 characters.": "Een streepjescode mag niet langer zijn dan 64 tekens.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Voor elk identificatieverzoek is een rijsleutel en een soort streepjescode of SKU nodig.",
+  "Product name is too long.": "Productnaam is te lang.",
+  "That item was not found in this branch.": "Dat item is niet gevonden in dit filiaal.",
+  "This SKU is already used by an item in this branch.": "Deze SKU wordt al gebruikt door een artikel in deze branche.",
+  "This barcode is already used by an item in this branch.": "Deze barcode wordt al gebruikt door een artikel in dit filiaal.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Deze rij is al geschreven met verschillende beoordeelde inhoud. Voltooide intakerijen kunnen niet ter plaatse worden bewerkt."
 }

@@ -5647,7 +5647,7 @@
   "lang_bulk_created_count": "{created} dicipta.",
   "lang_bulk_created_existing_count": "{created} dicipta; {existing}sudah ada dalam fail.",
   "lang_bulk_fix_rows_first": "Betulkan baris yang ditanda dalam lajur Status - tiada apa yang ditulis lagi.",
-  "lang_bulk_intake_column_order": "Pilih jenis item dahulu dan atributnya membentuk nama untuk anda, sama seperti pengambilan pembelian. Menampal mengisi lajur dalam susunan ini: nama, harga jualan, kos, kod bar, kategori, kemudian SKU, unit, cukai, MRP dan pembekal di bawah Lagi lajur - jenis item dipilih setiap baris, tidak pernah ditampal. Baris disemak bersama sebelum apa-apa ditulis - satu baris yang buruk menghentikan kumpulan, tidak pernah separuh daripadanya. Stok dikira melalui pembelian dan penerimaan, bukan ditaip di sini.",
+  "lang_bulk_intake_column_order": "Pilih jenis item dahulu dan atributnya membentuk nama untuk anda, sama seperti pengambilan pembelian. Tampal sama ada pesanan semasa - nama, harga jualan, kos, kod bar, kategori, kemudian SKU, unit, cukai, MRP dan pembekal di bawah Lagi lajur - atau pesanan hamparan asal dengan kuantiti selepas kos. Sel kuantiti warisan kosong diabaikan; lajur kuantiti tidak kosong ditolak kerana stok dikira melalui pembelian dan penerimaan. Jenis item dipilih setiap baris, tidak pernah ditampal. Baris diperiksa bersama-sama sebelum apa-apa ditulis - satu baris yang buruk menghentikan kumpulan, tidak sekali-kali separuh daripadanya. Stok dikira melalui pembelian dan penerimaan, bukan ditaip di sini.",
   "lang_bulk_legacy_done": "{saved} disimpan.",
   "lang_bulk_legacy_done_failed": "{saved} disimpan; {failed}memerlukan perhatian - lihat lajur Status.",
   "lang_bulk_legacy_saving_count": "Menyimpan item{count}satu demi satu (pelayan lama)...",
@@ -5760,5 +5760,7 @@
   "lang_sl_quantity_basis_ordered": "Kuantiti yang dipesan",
   "lang_sl_quantity_basis_received": "Kuantiti yang diterima",
   "lang_sl_quantity_basis_stock": "Kuantiti stok",
-  "lang_sl_supplied_selection": "Pilihan yang dibekalkan"
+  "lang_sl_supplied_selection": "Pilihan yang dibekalkan",
+  "lang_bulk_quantity_column_not_accepted": "Tampalan ini mempunyai lajur kuantiti. Alih keluar lajur itu dan tampal semula; stok dikira melalui pembelian dan penerimaan, bukan Tambah Item Pukal.",
+  "lang_intake_written_rows_locked": "Baris bertulis dikunci kerana mengeditnya tidak boleh mengubah baris katalog yang telah dibuat."
 }

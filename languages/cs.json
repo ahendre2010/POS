@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} vytvořen.",
   "lang_bulk_created_existing_count": "vytvořeno {created}; {existing}již v souboru.",
   "lang_bulk_fix_rows_first": "Opravte řádky označené ve sloupci Stav – zatím nebylo nic zapsáno.",
-  "lang_bulk_intake_column_order": "Nejprve vyberte typ položky a její atributy vám vytvoří název, přesně jako příjem nákupu. Vložením se vyplní sloupce v tomto pořadí: název, prodejní cena, náklady, čárový kód, kategorie, poté SKU, jednotka, daň, MRP a dodavatel v části Další sloupce - typ položky se vybírá na řádek, nikdy se nevkládá. Řádky jsou kontrolovány společně, než se něco zapíše - jeden špatný řádek zastaví dávku, nikdy polovinu. Zásoby se počítají prostřednictvím nákupů a příjmu, nezapisují se zde.",
+  "lang_bulk_intake_column_order": "Nejprve vyberte typ položky a její atributy vám vytvoří název, přesně jako příjem nákupu. Vložte buď aktuální objednávku – název, prodejní cenu, náklady, čárový kód, kategorii, poté SKU, jednotku, daň, MRP a dodavatele do Více sloupců – nebo původní tabulkovou objednávku s množstvím po nákladech. Prázdná buňka staršího množství je ignorována; neprázdný sloupec množství je odmítnut, protože zásoby se počítají prostřednictvím nákupů a příjmu. Typ položky se vybírá na řádek, nikdy se nevkládá. Řádky jsou kontrolovány společně, než se něco zapíše - jeden špatný řádek zastaví dávku, nikdy polovinu. Zásoby se počítají prostřednictvím nákupů a příjmu, nezapisují se zde.",
   "lang_bulk_legacy_done": "{saved} uložen.",
   "lang_bulk_legacy_done_failed": "{saved} uložen; {failed}vyžadují pozornost – viz sloupec Stav.",
   "lang_bulk_legacy_saving_count": "Ukládání položek{count}po jedné (starší server)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Objednané množství",
   "lang_sl_quantity_basis_received": "Přijaté množství",
   "lang_sl_quantity_basis_stock": "Skladové množství",
-  "lang_sl_supplied_selection": "Dodávaný výběr"
+  "lang_sl_supplied_selection": "Dodávaný výběr",
+  "lang_bulk_quantity_column_not_accepted": "Tato pasta má sloupec množství. Odstraňte tento sloupec a vložte jej znovu; zásoby se počítají prostřednictvím nákupů a příjmu, nikoli hromadného přidání položky.",
+  "lang_intake_written_rows_locked": "Zapsané řádky jsou uzamčeny, protože jejich úpravou nelze změnit již vytvořený řádek katalogu."
 }

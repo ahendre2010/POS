@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} sukurtas.",
   "lang_bulk_created_existing_count": "{created} sukurtas; {existing}jau yra faile.",
   "lang_bulk_fix_rows_first": "Pataisykite eilutes, pažymėtas stulpelyje Būsena – dar nieko neparašyta.",
-  "lang_bulk_intake_column_order": "Pirmiausia pasirinkite prekės tipą, o jo atributai sudarys jums pavadinimą, lygiai taip pat, kaip ir perkant. Įklijuojant užpildomi stulpeliai tokia tvarka: pavadinimas, pardavimo kaina, kaina, brūkšninis kodas, kategorija, tada SKU, vienetas, mokestis, MRP ir tiekėjas skiltyje Daugiau stulpelių – prekės tipas pasirenkamas eilutėje, niekada neįklijuojamas. Eilutės tikrinamos kartu prieš ką nors rašant – viena bloga eilutė sustabdo partiją, o ne pusę jos. Atsargos skaičiuojamos perkant ir gavus, čia neįvedamos.",
+  "lang_bulk_intake_column_order": "Pirmiausia pasirinkite prekės tipą, o jo atributai sudarys jums pavadinimą, lygiai taip pat, kaip perkant. Įklijuokite dabartinį užsakymą – pavadinimą, pardavimo kainą, kainą, brūkšninį kodą, kategoriją, tada SKU, vienetą, mokestį, MRP ir tiekėją į „Daugiau“ stulpelius – arba pradinį skaičiuoklės užsakymą su kiekiu po kainos. Tuščias pasenęs kiekio langelis ignoruojamas; netuščias kiekio stulpelis atmetamas, nes atsargos skaičiuojamos perkant ir gaunant. Elemento tipas pasirenkamas eilutėje, niekada neįklijuojamas. Eilutės tikrinamos kartu prieš ką nors rašant – viena bloga eilutė sustabdo partiją, o ne pusę jos. Atsargos skaičiuojamos perkant ir gavus, čia neįvedamos.",
   "lang_bulk_legacy_done": "{saved} išsaugotas.",
   "lang_bulk_legacy_done_failed": "{saved} išsaugotas; {failed}reikia dėmesio – žr. stulpelį Būsena.",
   "lang_bulk_legacy_saving_count": "Išsaugomi{count}elementai po vieną (senesnis serveris)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Užsakytas kiekis",
   "lang_sl_quantity_basis_received": "Gautas kiekis",
   "lang_sl_quantity_basis_stock": "Atsargų kiekis",
-  "lang_sl_supplied_selection": "Pateiktas pasirinkimas"
+  "lang_sl_supplied_selection": "Pateiktas pasirinkimas",
+  "lang_bulk_quantity_column_not_accepted": "Ši pasta turi kiekio stulpelį. Pašalinkite tą stulpelį ir vėl įklijuokite; atsargos skaičiuojamos perkant ir gaunant, o ne masiškai pridedant.",
+  "lang_intake_written_rows_locked": "Parašytos eilutės yra užrakintos, nes jas redaguojant negalima pakeisti jau sukurtos katalogo eilutės."
 }

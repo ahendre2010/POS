@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Ce code-barres appartient déjà à \"",
   "This barcode appears on more than one pasted row.": "Ce code-barres apparaît sur plusieurs lignes collées.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ce code-barres ne figure pas encore sur l'article correspondant. Lors de la confirmation, il sera joint en tant que code-barres alternatif.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ce nom de produit apparaît sur plusieurs lignes collées : combinez les lignes ou renommez-en une."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ce nom de produit apparaît sur plusieurs lignes collées : combinez les lignes ou renommez-en une.",
+  "A barcode cannot exceed 64 characters.": "Un code-barres ne peut pas dépasser 64 caractères.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Chaque demande d'identifiant nécessite une clé de ligne et un type de code-barres ou sku.",
+  "Product name is too long.": "Le nom du produit est trop long.",
+  "That item was not found in this branch.": "Cet élément n'a pas été trouvé dans cette branche.",
+  "This SKU is already used by an item in this branch.": "Ce SKU est déjà utilisé par un article de cette branche.",
+  "This barcode is already used by an item in this branch.": "Ce code barre est déjà utilisé par un article de cette branche.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Cette ligne a déjà été écrite avec un contenu révisé différent. Les lignes d'admission complétées ne peuvent pas être modifiées sur place."
 }

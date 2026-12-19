@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} skapad.",
   "lang_bulk_created_existing_count": "{created} skapad; {existing}redan på fil.",
   "lang_bulk_fix_rows_first": "Fixa raderna markerade i statuskolumnen - inget har skrivits ännu.",
-  "lang_bulk_intake_column_order": "Välj artikeltypen först och dess attribut komponerar namnet åt dig, precis som inköpsintaget. Klistrar fyller kolumner i denna ordning: namn, försäljningspris, kostnad, streckkod, kategori, sedan SKU, enhet, moms, MRP och leverantör under Fler kolumner - artikeltypen väljs per rad, klistras aldrig in. Rader kontrolleras tillsammans innan något skrivs - en dålig rad stoppar partiet, aldrig hälften. Lager räknas genom köp och mottagande, ej inskrivet här.",
+  "lang_bulk_intake_column_order": "Välj artikeltypen först och dess attribut komponerar namnet åt dig, precis som inköpsintaget. Klistra in antingen den aktuella beställningen - namn, försäljningspris, kostnad, streckkod, kategori, sedan SKU, enhet, moms, MRP och leverantör under Fler kolumner - eller den ursprungliga kalkylbladsordern med kvantitet efter kostnad. En tom äldre kvantitetscell ignoreras; en kolumn för icke-tom kvantitet avvisas eftersom lager räknas genom köp och mottagande. Artikeltypen väljs per rad, klistras aldrig in. Rader kontrolleras tillsammans innan något skrivs - en dålig rad stoppar partiet, aldrig hälften. Lager räknas genom köp och mottagande, ej inskrivet här.",
   "lang_bulk_legacy_done": "{saved} sparad.",
   "lang_bulk_legacy_done_failed": "{saved} sparad; {failed}behöver uppmärksamhet - se statuskolumnen.",
   "lang_bulk_legacy_saving_count": "Sparar {count}-objekt ett i taget (äldre server)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Beställd kvantitet",
   "lang_sl_quantity_basis_received": "Mottagen kvantitet",
   "lang_sl_quantity_basis_stock": "Lagermängd",
-  "lang_sl_supplied_selection": "Levereras urval"
+  "lang_sl_supplied_selection": "Levereras urval",
+  "lang_bulk_quantity_column_not_accepted": "Denna pasta har en kvantitetskolumn. Ta bort den kolumnen och klistra in igen; lager räknas genom köp och mottagande, inte bulkartikel.",
+  "lang_intake_written_rows_locked": "Skriftliga rader är låsta eftersom redigering av dem inte kan ändra katalograden som redan skapats."
 }

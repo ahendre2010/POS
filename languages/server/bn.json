@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "This barcode already belongs to \"",
   "This barcode appears on more than one pasted row.": "এই বারকোড একাধিক পেস্ট করা সারিতে প্রদর্শিত হয়।",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "এই বারকোডটি এখনও মিলে যাওয়া আইটেমে নেই - নিশ্চিত করা এটিকে একটি বিকল্প বারকোড হিসাবে সংযুক্ত করে৷",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "এই পণ্যের নামটি একাধিক আটকানো সারিতে প্রদর্শিত হয় - সারিগুলিকে একত্রিত করুন বা একটির নাম পরিবর্তন করুন৷"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "এই পণ্যের নামটি একাধিক আটকানো সারিতে প্রদর্শিত হয় - সারিগুলিকে একত্রিত করুন বা একটির নাম পরিবর্তন করুন৷",
+  "A barcode cannot exceed 64 characters.": "একটি বারকোড 64 অক্ষরের বেশি হতে পারে না।",
+  "Each identifier request needs a row key and kind barcode or sku.": "প্রতিটি শনাক্তকারী অনুরোধের জন্য একটি সারি কী এবং ধরনের বারকোড বা sku প্রয়োজন৷",
+  "Product name is too long.": "পণ্যের নামটি অনেক বড়৷",
+  "That item was not found in this branch.": "সেই জিনিসটি এই শাখায় পাওয়া যায়নি।",
+  "This SKU is already used by an item in this branch.": "এই SKU ইতিমধ্যেই এই শাখার একটি আইটেম দ্বারা ব্যবহার করা হয়েছে৷",
+  "This barcode is already used by an item in this branch.": "এই বারকোডটি ইতিমধ্যেই এই শাখার একটি আইটেম দ্বারা ব্যবহার করা হয়েছে৷",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "এই সারিটি ইতিমধ্যেই বিভিন্ন পর্যালোচনা করা বিষয়বস্তু দিয়ে লেখা হয়েছে৷ সম্পূর্ণ গ্রহণ সারি জায়গায় সম্পাদনা করা যাবে না."
 }

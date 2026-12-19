@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Ang barcode na ito ay pag-aari na ni \"",
   "This barcode appears on more than one pasted row.": "Lumilitaw ang barcode na ito sa higit sa isang naka-paste na row.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ang barcode na ito ay wala pa sa katugmang item - ang pagkumpirma ay nakakabit dito bilang isang kahaliling barcode.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Lumalabas ang pangalan ng produkto na ito sa higit sa isang naka-paste na row - pagsamahin ang mga row o palitan ang pangalan ng isa."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Lumalabas ang pangalan ng produkto na ito sa higit sa isang naka-paste na row - pagsamahin ang mga row o palitan ang pangalan ng isa.",
+  "A barcode cannot exceed 64 characters.": "Ang isang barcode ay hindi maaaring lumampas sa 64 na mga character.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Ang bawat kahilingan sa identifier ay nangangailangan ng row key at uri ng barcode o sku.",
+  "Product name is too long.": "Masyadong mahaba ang pangalan ng produkto.",
+  "That item was not found in this branch.": "Hindi nakita ang item na iyon sa branch na ito.",
+  "This SKU is already used by an item in this branch.": "Ang SKU na ito ay ginagamit na ng isang item sa branch na ito.",
+  "This barcode is already used by an item in this branch.": "Ang barcode na ito ay ginagamit na ng isang item sa sangay na ito.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Ang row na ito ay naisulat na gamit ang ibang nasuri na nilalaman. Ang mga nakumpletong hilera ng paggamit ay hindi maaaring i-edit sa lugar."
 }

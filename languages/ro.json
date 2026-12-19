@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} creat.",
   "lang_bulk_created_existing_count": "{created} creat; {existing}deja în dosar.",
   "lang_bulk_fix_rows_first": "Remediați rândurile marcate în coloana Stare - încă nu a fost scris nimic.",
-  "lang_bulk_intake_column_order": "Alegeți mai întâi tipul de articol, iar atributele acestuia compun numele pentru dvs., exact ca aportul de achiziție. Lipirea umple coloanele în această ordine: nume, preț de vânzare, cost, cod de bare, categorie, apoi SKU, unitate, taxă, MRP și furnizor sub Mai multe coloane - tipul articolului este ales pe rând, nu este niciodată lipit. Rândurile sunt verificate împreună înainte de a fi scris ceva - un rând prost oprește lotul, niciodată jumătate din el. Stocurile sunt contorizate prin achiziții și primiri, nu sunt introduse aici.",
+  "lang_bulk_intake_column_order": "Alegeți mai întâi tipul de articol, iar atributele acestuia compun numele pentru dvs., exact ca aportul de achiziție. Lipiți fie comanda curentă - nume, preț de vânzare, cost, cod de bare, categorie, apoi SKU, unitate, taxă, MRP și furnizor sub Mai multe coloane - sau comanda originală din foaia de calcul cu cantitatea după cost. O celulă de cantitate necompletată este ignorată; o coloană de cantitate negoală este respinsă deoarece stocul este contorizat prin achiziții și primire. Tipul de articol este ales pe rând, nu este niciodată lipit. Rândurile sunt verificate împreună înainte de a fi scris ceva - un rând prost oprește lotul, niciodată jumătate din el. Stocurile sunt contorizate prin achiziții și primiri, nu sunt introduse aici.",
   "lang_bulk_legacy_done": "{saved} salvat.",
   "lang_bulk_legacy_done_failed": "{saved} salvat; {failed}necesită atenție - vezi coloana Stare.",
   "lang_bulk_legacy_saving_count": "Se salvează elementele{count}pe rând (server mai vechi)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Cantitate comandata",
   "lang_sl_quantity_basis_received": "Cantitatea primita",
   "lang_sl_quantity_basis_stock": "Cantitatea stocului",
-  "lang_sl_supplied_selection": "Selecție furnizată"
+  "lang_sl_supplied_selection": "Selecție furnizată",
+  "lang_bulk_quantity_column_not_accepted": "Această pastă are o coloană de cantitate. Scoateți acea coloană și lipiți din nou; stocul este contorizat prin achiziții și primire, nu prin adăugare de articole în vrac.",
+  "lang_intake_written_rows_locked": "Rândurile scrise sunt blocate deoarece editarea lor nu poate modifica rândul de catalog deja creat."
 }

@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Ovaj crtični kod već pripada \"",
   "This barcode appears on more than one pasted row.": "Ovaj crtični kod pojavljuje se u više od jednog zalijepljenog reda.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ovaj crtični kod još nije na podudarnoj stavci - potvrdom se prilaže kao alternativni crtični kod.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ovaj naziv proizvoda pojavljuje se u više od jednog zalijepljenog retka - spojite retke ili preimenujte jedan."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ovaj naziv proizvoda pojavljuje se u više od jednog zalijepljenog retka - spojite retke ili preimenujte jedan.",
+  "A barcode cannot exceed 64 characters.": "Crtični kod ne smije premašiti 64 znaka.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Svaki zahtjev za identifikator treba ključ retka i vrstu crtičnog koda ili sku.",
+  "Product name is too long.": "Naziv proizvoda je predug.",
+  "That item was not found in this branch.": "Ta stavka nije pronađena u ovoj grani.",
+  "This SKU is already used by an item in this branch.": "Ovaj SKU već koristi stavka u ovoj grani.",
+  "This barcode is already used by an item in this branch.": "Ovaj crtični kod već koristi stavka u ovoj grani.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Ovaj je red već napisan s različitim pregledanim sadržajem. Dovršeni ulazni redovi ne mogu se uređivati ​​na mjestu."
 }

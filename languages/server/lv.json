@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Šis svītrkods jau pieder \"",
   "This barcode appears on more than one pasted row.": "Šis svītrkods parādās vairāk nekā vienā ielīmētajā rindā.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Šis svītrkods vēl nav uz atbilstošās preces — apstiprinot, tas tiek pievienots kā alternatīvs svītrkods.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkta nosaukums parādās vairāk nekā vienā ielīmētajā rindā — apvienojiet rindas vai pārdēvējiet vienu."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Šis produkta nosaukums parādās vairāk nekā vienā ielīmētajā rindā — apvienojiet rindas vai pārdēvējiet vienu.",
+  "A barcode cannot exceed 64 characters.": "Svītrkods nedrīkst pārsniegt 64 rakstzīmes.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Katram identifikatora pieprasījumam ir nepieciešama rindas atslēga un veida svītrkods vai SKU.",
+  "Product name is too long.": "Produkta nosaukums ir pārāk garš.",
+  "That item was not found in this branch.": "Šī prece netika atrasta šajā filiālē.",
+  "This SKU is already used by an item in this branch.": "Šo SKU jau izmanto šīs filiāles vienums.",
+  "This barcode is already used by an item in this branch.": "Šo svītrkodu jau izmanto šīs filiāles vienums.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Šī rinda jau bija rakstīta ar atšķirīgu pārskatīto saturu. Pabeigtās ieplūdes rindas nevar rediģēt vietā."
 }

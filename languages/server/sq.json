@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Ky barkod tashmë i përket \"",
   "This barcode appears on more than one pasted row.": "Ky barkod shfaqet në më shumë se një rresht të ngjitur.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ky barkod nuk është ende në artikullin e përputhur - duke konfirmuar e bashkëngjit atë si një barkod alternativ.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ky emër produkti shfaqet në më shumë se një rresht të ngjitur - kombinoni rreshtat ose riemërtoni njërin."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ky emër produkti shfaqet në më shumë se një rresht të ngjitur - kombinoni rreshtat ose riemërtoni njërin.",
+  "A barcode cannot exceed 64 characters.": "Një barkod nuk mund të kalojë 64 karaktere.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Çdo kërkesë identifikuese ka nevojë për një çelës rreshti dhe një barkod ose sku.",
+  "Product name is too long.": "Emri i produktit është shumë i gjatë.",
+  "That item was not found in this branch.": "Ky artikull nuk u gjet në këtë degë.",
+  "This SKU is already used by an item in this branch.": "Kjo SKU përdoret tashmë nga një artikull në këtë degë.",
+  "This barcode is already used by an item in this branch.": "Ky barkod përdoret tashmë nga një artikull në këtë degë.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Ky rresht ishte shkruar tashmë me përmbajtje të ndryshme të rishikuara. Rreshtat e marrjes së përfunduar nuk mund të modifikohen në vend."
 }

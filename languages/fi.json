@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} luotu.",
   "lang_bulk_created_existing_count": "{created} luotu; {existing}on jo tiedostossa.",
   "lang_bulk_fix_rows_first": "Korjaa Tila-sarakkeeseen merkityt rivit - mitään ei ole vielä kirjoitettu.",
-  "lang_bulk_intake_column_order": "Valitse ensin tuotetyyppi ja sen attribuutit muodostavat nimen puolestasi, aivan kuten ostojen määrä. Liitäminen täyttää sarakkeet tässä järjestyksessä: nimi, myyntihinta, hinta, viivakoodi, luokka, sitten SKU, yksikkö, vero, MRP ja toimittaja kohdassa Lisää sarakkeita - nimiketyyppi valitaan riviä kohden, ei koskaan liitetty. Rivit tarkistetaan yhdessä ennen kuin mitään kirjoitetaan - yksi huono rivi pysäyttää erän, ei koskaan puolta siitä. Varasto lasketaan ostojen ja vastaanoton kautta, ei kirjoiteta tähän.",
+  "lang_bulk_intake_column_order": "Valitse ensin tuotetyyppi ja sen attribuutit muodostavat nimen puolestasi, aivan kuten ostojen määrä. Liitä Lisää-sarakkeisiin joko nykyinen tilaus - nimi, myyntihinta, hinta, viivakoodi, luokka, sitten SKU, yksikkö, vero, MRP ja toimittaja - tai alkuperäinen laskentataulukkotilaus, jossa on määrä kulujen jälkeen. Tyhjä vanha määräsolu ohitetaan; ei-tyhjä määräsarake hylätään, koska varasto lasketaan ostojen ja vastaanoton kautta. Kohdetyyppi valitaan rivikohtaisesti, ei koskaan liitetty. Rivit tarkistetaan yhdessä ennen kuin mitään kirjoitetaan - yksi huono rivi pysäyttää erän, ei koskaan puolta siitä. Varasto lasketaan ostojen ja vastaanoton kautta, ei kirjoiteta tähän.",
   "lang_bulk_legacy_done": "{saved} tallennettu.",
   "lang_bulk_legacy_done_failed": "{saved} tallennettu; {failed}tarvitsee huomiota - katso Tila-sarake.",
   "lang_bulk_legacy_saving_count": "Tallennetaan {count}-kohteita yksi kerrallaan (vanhempi palvelin)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Tilattu määrä",
   "lang_sl_quantity_basis_received": "Vastaanotettu määrä",
   "lang_sl_quantity_basis_stock": "Varastomäärä",
-  "lang_sl_supplied_selection": "Toimitettu valikoima"
+  "lang_sl_supplied_selection": "Toimitettu valikoima",
+  "lang_bulk_quantity_column_not_accepted": "Tässä tahnassa on määräsarake. Poista sarake ja liitä se uudelleen. varasto lasketaan ostojen ja vastaanottamisen kautta, ei joukkotuotelisäyksen kautta.",
+  "lang_intake_written_rows_locked": "Kirjoitetut rivit on lukittu, koska niiden muokkaaminen ei voi muuttaa jo luotua luetteloriviä."
 }

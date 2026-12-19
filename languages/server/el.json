@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Αυτός ο γραμμωτός κώδικας ανήκει ήδη στο \"",
   "This barcode appears on more than one pasted row.": "Αυτός ο γραμμωτός κώδικας εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Αυτός ο γραμμωτός κώδικας δεν υπάρχει ακόμη στο αντιστοιχισμένο στοιχείο - επιβεβαιώνοντας τον επισυνάπτει ως εναλλακτικό γραμμωτό κώδικα.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Αυτό το όνομα προϊόντος εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές - συνδυάστε τις σειρές ή μετονομάστε μία."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Αυτό το όνομα προϊόντος εμφανίζεται σε περισσότερες από μία επικολλημένες σειρές - συνδυάστε τις σειρές ή μετονομάστε μία.",
+  "A barcode cannot exceed 64 characters.": "Ένας γραμμωτός κώδικας δεν μπορεί να υπερβαίνει τους 64 χαρακτήρες.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Κάθε αίτημα αναγνωριστικού χρειάζεται ένα κλειδί σειράς και ένα είδος γραμμικού κώδικα ή sku.",
+  "Product name is too long.": "Το όνομα προϊόντος είναι πολύ μεγάλο.",
+  "That item was not found in this branch.": "Αυτό το στοιχείο δεν βρέθηκε σε αυτόν τον κλάδο.",
+  "This SKU is already used by an item in this branch.": "Αυτό το SKU χρησιμοποιείται ήδη από ένα στοιχείο σε αυτόν τον κλάδο.",
+  "This barcode is already used by an item in this branch.": "Αυτός ο γραμμωτός κώδικας χρησιμοποιείται ήδη από ένα αντικείμενο σε αυτόν τον κλάδο.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Αυτή η σειρά έχει ήδη γραφτεί με διαφορετικό αναθεωρημένο περιεχόμενο. Δεν είναι δυνατή η επεξεργασία των ολοκληρωμένων σειρών εισαγωγής στη θέση τους."
 }

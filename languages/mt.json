@@ -5644,7 +5644,7 @@
   "lang_bulk_created_count": "{created} maħluqa.",
   "lang_bulk_created_existing_count": "{created} maħluqa; {existing}diġà fil-fajl.",
   "lang_bulk_fix_rows_first": "Waħħal ir-ringieli mmarkati fil-kolonna Status - għadu ma nkiteb xejn.",
-  "lang_bulk_intake_column_order": "Agħżel it-tip ta 'oġġett l-ewwel u l-attributi tiegħu jikkomponu l-isem għalik, eżattament bħall-konsum tax-xiri. It-twaħħil jimla kolonni f'din l-ordni: l-isem, il-prezz tal-bejgħ, l-ispiża, il-barcode, il-kategorija, imbagħad SKU, l-unità, it-taxxa, l-MRP u l-fornitur taħt Aktar kolonni - it-tip ta 'oġġett jintgħażel għal kull ringiela, qatt ma pasted. Ir-ringieli jiġu ċċekkjati flimkien qabel ma tinkiteb xi ħaġa - ringiela waħda ħażina twaqqaf il-lott, qatt nofsu. L-istokk jingħadd permezz tax-xiri u r-riċeviment, mhux ittajpjat hawn.",
+  "lang_bulk_intake_column_order": "Agħżel it-tip ta 'oġġett l-ewwel u l-attributi tiegħu jikkomponu l-isem għalik, eżattament bħall-konsum tax-xiri. Pasta jew l-ordni attwali - isem, prezz tal-bejgħ, spiża, barcode, kategorija, imbagħad SKU, unità, taxxa, MRP u fornitur taħt Aktar kolonni - jew l-ordni oriġinali tal-ispreadsheet bil-kwantità wara l-ispiża. Ċellula ta' kwantità wirt vojta tiġi injorata; kolonna ta' kwantità mhux vojta tiġi rrifjutata minħabba li l-istokk jingħadd permezz tax-xiri u r-riċeviment. It-tip ta 'oġġett huwa magħżul għal kull ringiela, qatt ma pasted. Ir-ringieli jiġu ċċekkjati flimkien qabel ma tinkiteb xi ħaġa - ringiela waħda ħażina twaqqaf il-lott, qatt nofsu. L-istokk jingħadd permezz tax-xiri u r-riċeviment, mhux ittajpjat hawn.",
   "lang_bulk_legacy_done": "{saved} salvati.",
   "lang_bulk_legacy_done_failed": "{saved} salvati; {failed}jeħtieġu attenzjoni - ara l-kolonna Status.",
   "lang_bulk_legacy_saving_count": "Iffrankar ta' oġġetti{count}wieħed kull darba (server antik)...",
@@ -5757,5 +5757,7 @@
   "lang_sl_quantity_basis_ordered": "Kwantità ordnata",
   "lang_sl_quantity_basis_received": "Kwantità riċevuta",
   "lang_sl_quantity_basis_stock": "Kwantità tal-istokk",
-  "lang_sl_supplied_selection": "Għażla pprovduta"
+  "lang_sl_supplied_selection": "Għażla pprovduta",
+  "lang_bulk_quantity_column_not_accepted": "Din il-pejst għandha kolonna tal-kwantità. Neħħi dik il-kolonna u erġa pejst; l-istokk jingħadd permezz tax-xiri u r-riċeviment, mhux Bulk Item Add.",
+  "lang_intake_written_rows_locked": "Ringieli miktuba huma msakkra minħabba li l-editjar tagħhom ma jistax ibiddel ir-ringiela tal-katalogu diġà maħluqa."
 }

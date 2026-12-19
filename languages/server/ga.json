@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Is le \"",
   "This barcode appears on more than one pasted row.": "Tá an barrachóid seo le feiceáil ar níos mó ná ró ghreamaithe amháin.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Níl an barrachóid seo ar an mír chomhoiriúnaithe fós - má dheimhnítear go bhfuil sé ceangailte mar bharrachód malartach.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tá an t-ainm táirge seo le feiceáil ar níos mó ná sraith ghreamaithe amháin - cuir na sraitheanna le chéile nó athainmnigh ceann amháin."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tá an t-ainm táirge seo le feiceáil ar níos mó ná sraith ghreamaithe amháin - cuir na sraitheanna le chéile nó athainmnigh ceann amháin.",
+  "A barcode cannot exceed 64 characters.": "Ní féidir le barrachód dul thar 64 carachtar.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Teastaíonn eochair ró agus barrachód cineálta nó sku do gach iarratas aitheantóra.",
+  "Product name is too long.": "Tá ainm an táirge ró-fhada.",
+  "That item was not found in this branch.": "Ní bhfuarthas an mhír sin sa bhrainse seo.",
+  "This SKU is already used by an item in this branch.": "Tá an SKU seo in úsáid cheana féin ag mír sa bhrainse seo.",
+  "This barcode is already used by an item in this branch.": "Tá an barrachóid seo in úsáid ag mír sa bhrainse seo cheana féin.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Scríobhadh an tsraith seo cheana féin le hábhar athbhreithnithe difriúil. Ní féidir na sraitheanna iontógála comhlánaithe a chur in eagar i bhfeidhm."
 }

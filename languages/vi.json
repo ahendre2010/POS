@@ -5647,7 +5647,7 @@
   "lang_bulk_created_count": "{created} đã được tạo.",
   "lang_bulk_created_existing_count": "{created} đã được tạo; {existing}đã có trong hồ sơ.",
   "lang_bulk_fix_rows_first": "Sửa các hàng được đánh dấu trong cột Trạng thái - chưa có gì được viết.",
-  "lang_bulk_intake_column_order": "Trước tiên hãy chọn loại vật phẩm và các thuộc tính của nó sẽ soạn tên cho bạn, giống hệt như lượng mua hàng. Việc dán sẽ điền vào các cột theo thứ tự sau: tên, giá bán, chi phí, mã vạch, danh mục, sau đó là SKU, đơn vị, thuế, MRP và nhà cung cấp trong các cột Khác - loại mặt hàng được chọn trên mỗi hàng, không bao giờ được dán. Các hàng được kiểm tra cùng nhau trước khi viết bất cứ thứ gì - một hàng xấu sẽ dừng cả lô, không bao giờ là một nửa. Hàng tồn kho được tính thông qua mua hàng và nhận hàng, không ghi vào đây.",
+  "lang_bulk_intake_column_order": "Trước tiên hãy chọn loại vật phẩm và các thuộc tính của nó sẽ soạn tên cho bạn, giống hệt như lượng mua hàng. Dán đơn đặt hàng hiện tại - tên, giá bán, chi phí, mã vạch, danh mục, sau đó là SKU, đơn vị, thuế, MRP và nhà cung cấp trong cột Khác - hoặc đơn đặt hàng bảng tính ban đầu với số lượng sau chi phí. Ô số lượng kế thừa trống sẽ bị bỏ qua; cột số lượng không trống sẽ bị từ chối vì hàng tồn kho được tính thông qua mua và nhận. Loại mục được chọn trên mỗi hàng, không bao giờ được dán. Các hàng được kiểm tra cùng nhau trước khi viết bất cứ thứ gì - một hàng xấu sẽ dừng cả lô, không bao giờ là một nửa. Hàng tồn kho được tính thông qua mua hàng và nhận hàng, không ghi vào đây.",
   "lang_bulk_legacy_done": "{saved} đã được lưu.",
   "lang_bulk_legacy_done_failed": "{saved} đã lưu; {failed}cần chú ý - xem cột Trạng thái.",
   "lang_bulk_legacy_saving_count": "Đang lưu từng mục{count}một lần (máy chủ cũ hơn)...",
@@ -5760,5 +5760,7 @@
   "lang_sl_quantity_basis_ordered": "Số lượng đặt hàng",
   "lang_sl_quantity_basis_received": "Số lượng đã nhận",
   "lang_sl_quantity_basis_stock": "Số lượng hàng tồn kho",
-  "lang_sl_supplied_selection": "Lựa chọn được cung cấp"
+  "lang_sl_supplied_selection": "Lựa chọn được cung cấp",
+  "lang_bulk_quantity_column_not_accepted": "Dán này có một cột số lượng. Xóa cột đó và dán lại; Hàng tồn kho được tính thông qua mua hàng và nhận hàng, không phải Thêm hàng loạt.",
+  "lang_intake_written_rows_locked": "Các hàng đã viết bị khóa vì việc chỉnh sửa chúng không thể thay đổi hàng danh mục đã được tạo."
 }

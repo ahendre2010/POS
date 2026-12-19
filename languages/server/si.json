@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "මෙම තීරු කේතය දැනටමත් අයත් වන්නේ \"",
   "This barcode appears on more than one pasted row.": "මෙම තීරු කේතය අලවන ලද පේළි එකකට වඩා වැඩි ගණනක දිස්වේ.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "මෙම තීරු කේතය තවම ගැළපෙන අයිතමයේ නැත - තහවුරු කිරීමෙන් එය විකල්ප තීරු කේතයක් ලෙස අමුණයි.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "මෙම නිෂ්පාදන නාමය අලවන ලද පේළි එකකට වඩා දිස් වේ - පේළි ඒකාබද්ධ කරන්න හෝ එකක් නැවත නම් කරන්න."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "මෙම නිෂ්පාදන නාමය අලවන ලද පේළි එකකට වඩා දිස් වේ - පේළි ඒකාබද්ධ කරන්න හෝ එකක් නැවත නම් කරන්න.",
+  "A barcode cannot exceed 64 characters.": "තීරු කේතයක් අක්ෂර 64 ඉක්මවිය නොහැක.",
+  "Each identifier request needs a row key and kind barcode or sku.": "සෑම හඳුනාගැනීමේ ඉල්ලීමකටම පේළි යතුරක් සහ කාරුණික තීරු කේතයක් හෝ sku අවශ්‍ය වේ.",
+  "Product name is too long.": "නිෂ්පාදනයේ නම දිග වැඩියි.",
+  "That item was not found in this branch.": "එම භාණ්ඩය මෙම ශාඛාවේ සොයාගත නොහැකි විය.",
+  "This SKU is already used by an item in this branch.": "මෙම SKU දැනටමත් මෙම ශාඛාවේ අයිතමයක් භාවිතා කරයි.",
+  "This barcode is already used by an item in this branch.": "මෙම තීරු කේතය දැනටමත් මෙම ශාඛාවේ අයිතමයක් භාවිතා කරයි.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "මෙම පේළිය දැනටමත් විවිධ සමාලෝචනය කළ අන්තර්ගතයන් සමඟ ලියා ඇත. සම්පූර්ණ කරන ලද ඇතුළත් කිරීමේ පේළි තැනින් තැන සංස්කරණය කළ නොහැක."
 }

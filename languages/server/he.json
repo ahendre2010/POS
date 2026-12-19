@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "ברקוד זה כבר שייך ל\"",
   "This barcode appears on more than one pasted row.": "ברקוד זה מופיע ביותר משורה אחת מודבקת.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "ברקוד זה עדיין לא נמצא בפריט המותאם - אישור מצרף אותו כברקוד חלופי.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "שם מוצר זה מופיע ביותר משורה מודבקת אחת - שלבו את השורות או שנה שם אחת."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "שם מוצר זה מופיע ביותר משורה מודבקת אחת - שלבו את השורות או שנה שם אחת.",
+  "A barcode cannot exceed 64 characters.": "ברקוד לא יכול לעלות על 64 תווים.",
+  "Each identifier request needs a row key and kind barcode or sku.": "כל בקשת מזהה צריכה מפתח שורה וברקוד חביב או מק\"ט.",
+  "Product name is too long.": "שם המוצר ארוך מדי.",
+  "That item was not found in this branch.": "פריט זה לא נמצא בסניף זה.",
+  "This SKU is already used by an item in this branch.": "SKU זה כבר נמצא בשימוש על ידי פריט בסניף זה.",
+  "This barcode is already used by an item in this branch.": "ברקוד זה כבר נמצא בשימוש על ידי פריט בסניף זה.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "שורה זו כבר נכתבה עם תוכן שנבדק אחר. לא ניתן לערוך שורות הכנסה שהושלמו במקום."
 }

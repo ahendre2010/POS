@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Acest cod de bare aparține deja „",
   "This barcode appears on more than one pasted row.": "Acest cod de bare apare pe mai multe rânduri lipite.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Acest cod de bare nu este încă pe articolul potrivit - confirmarea îl atașează ca cod de bare alternativ.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Acest nume de produs apare pe mai multe rânduri lipite - combinați rândurile sau redenumiți unul."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Acest nume de produs apare pe mai multe rânduri lipite - combinați rândurile sau redenumiți unul.",
+  "A barcode cannot exceed 64 characters.": "Un cod de bare nu poate depăși 64 de caractere.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Fiecare solicitare de identificare are nevoie de o cheie de rând și un cod de bare sau un cod de tip tip.",
+  "Product name is too long.": "Numele produsului este prea lung.",
+  "That item was not found in this branch.": "Acest articol nu a fost găsit în această ramură.",
+  "This SKU is already used by an item in this branch.": "Acest SKU este deja folosit de un articol din această ramură.",
+  "This barcode is already used by an item in this branch.": "Acest cod de bare este deja folosit de un articol din această ramură.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Acest rând a fost deja scris cu conținut revizuit diferit. Rândurile de admisie finalizate nu pot fi editate în loc."
 }

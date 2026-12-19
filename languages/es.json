@@ -5721,7 +5721,7 @@
   "lang_bulk_created_count": "{created} creado.",
   "lang_bulk_created_existing_count": "{created} creado; {existing}ya está archivado.",
   "lang_bulk_fix_rows_first": "Corrija las filas marcadas en la columna Estado; aún no se ha escrito nada.",
-  "lang_bulk_intake_column_order": "Elija primero el tipo de artículo y sus atributos componerán el nombre para usted, exactamente como el ingreso de compras. Al pegar se llenan las columnas en este orden: nombre, precio de venta, costo, código de barras, categoría, luego SKU, unidad, impuesto, MRP y proveedor en Más columnas: el tipo de artículo se elige por fila, nunca se pega. Las filas se verifican juntas antes de escribir algo: una fila incorrecta detiene el lote, nunca la mitad. Las existencias se cuentan a través de compras y recepciones, no se ingresan aquí.",
+  "lang_bulk_intake_column_order": "Elija primero el tipo de artículo y sus atributos componerán el nombre para usted, exactamente como el ingreso de compras. Pegue el pedido actual (nombre, precio de venta, costo, código de barras, categoría, luego SKU, unidad, impuesto, MRP y proveedor en Más columnas) o el pedido de la hoja de cálculo original con la cantidad después del costo. Se ignora una celda de cantidad heredada en blanco; una columna de cantidad que no está vacía se rechaza porque el stock se cuenta a través de compras y recepción. El tipo de elemento se elige por fila, nunca se pega. Las filas se verifican juntas antes de escribir algo: una fila incorrecta detiene el lote, nunca la mitad. Las existencias se cuentan a través de compras y recepciones, no se ingresan aquí.",
   "lang_bulk_legacy_done": "{saved} guardado.",
   "lang_bulk_legacy_done_failed": "{saved} guardado; {failed}necesita atención; consulte la columna Estado.",
   "lang_bulk_legacy_saving_count": "Guardando elementos{count}uno a la vez (servidor anterior)...",
@@ -5834,5 +5834,7 @@
   "lang_sl_quantity_basis_ordered": "Cantidad pedida",
   "lang_sl_quantity_basis_received": "Cantidad recibida",
   "lang_sl_quantity_basis_stock": "Cantidad de existencias",
-  "lang_sl_supplied_selection": "Selección suministrada"
+  "lang_sl_supplied_selection": "Selección suministrada",
+  "lang_bulk_quantity_column_not_accepted": "Esta pasta tiene una columna de cantidad. Elimine esa columna y péguela nuevamente; el stock se cuenta a través de las compras y la recepción, no a través de la adición de artículos al por mayor.",
+  "lang_intake_written_rows_locked": "Las filas escritas están bloqueadas porque al editarlas no se puede cambiar la fila del catálogo ya creada."
 }

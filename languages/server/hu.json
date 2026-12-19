@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Ez a vonalkód már a következőhöz tartozik",
   "This barcode appears on more than one pasted row.": "Ez a vonalkód egynél több beillesztett sorban jelenik meg.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Ez a vonalkód még nem szerepel az egyező tételen – a megerősítéssel alternatív vonalkódként csatolja.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ez a terméknév egynél több beillesztett sorban jelenik meg – egyesítse a sorokat, vagy nevezzen át egyet."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Ez a terméknév egynél több beillesztett sorban jelenik meg – egyesítse a sorokat, vagy nevezzen át egyet.",
+  "A barcode cannot exceed 64 characters.": "A vonalkód nem haladhatja meg a 64 karaktert.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Minden azonosító kérésnek szüksége van egy sorkulcsra és egy vonalkódra vagy kódra.",
+  "Product name is too long.": "A termék neve túl hosszú.",
+  "That item was not found in this branch.": "Ez az elem nem található ebben az ágban.",
+  "This SKU is already used by an item in this branch.": "Ezt az SKU-t már használja egy elem ebben az ágban.",
+  "This barcode is already used by an item in this branch.": "Ezt a vonalkódot már használja egy elem ebben az ágban.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Ez a sor már más ellenőrzött tartalommal íródott. A befejezett beviteli sorok nem szerkeszthetők a helyükön."
 }

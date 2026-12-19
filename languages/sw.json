@@ -5725,7 +5725,7 @@
   "lang_bulk_created_count": "{created} imeundwa.",
   "lang_bulk_created_existing_count": "{created} imeundwa; {existing}tayari kwenye faili.",
   "lang_bulk_fix_rows_first": "Rekebisha safu mlalo zilizowekwa alama kwenye safu wima ya Hali - hakuna kilichoandikwa bado.",
-  "lang_bulk_intake_column_order": "Chagua aina ya bidhaa kwanza na sifa zake hutungie jina, kama vile ulaji wa ununuzi. Kubandika hujaza safu wima kwa mpangilio huu: jina, bei ya kuuza, gharama, msimbo pau, kategoria, kisha SKU, kitengo, kodi, MRP na mtoa huduma chini ya Safu wima Zaidi - aina ya bidhaa huchaguliwa kwa kila safu, haibandikwi kamwe. Safu mlalo huangaliwa pamoja kabla ya chochote kuandikwa - safu mlalo moja mbaya husimamisha kundi, kamwe nusu yake. Hisa huhesabiwa kupitia ununuzi na kupokea, sio kuandikwa hapa.",
+  "lang_bulk_intake_column_order": "Chagua aina ya bidhaa kwanza na sifa zake hutungie jina, kama vile ulaji wa ununuzi. Bandika agizo la sasa - jina, bei ya kuuza, gharama, msimbo pau, kategoria, kisha SKU, kitengo, kodi, MRP na mtoa huduma chini ya Safu wima Zaidi - au agizo asili la lahajedwali lenye kiasi baada ya gharama. Seli tupu ya wingi wa urithi imepuuzwa; safu wima ya kiasi isiyo tupu imekataliwa kwa sababu hisa huhesabiwa kupitia ununuzi na upokeaji. Aina ya kipengee huchaguliwa kwa kila safu, haijabandikwa. Safu mlalo huangaliwa pamoja kabla ya chochote kuandikwa - safu mlalo moja mbaya husimamisha kundi, kamwe nusu yake. Hisa huhesabiwa kupitia ununuzi na kupokea, sio kuandikwa hapa.",
   "lang_bulk_legacy_done": "{saved} imehifadhiwa.",
   "lang_bulk_legacy_done_failed": "{saved} imehifadhiwa; {failed}inahitaji kuzingatiwa - tazama safu ya Hali.",
   "lang_bulk_legacy_saving_count": "Inahifadhi vitu vya{count}moja baada ya nyingine (seva ya zamani)...",
@@ -5838,5 +5838,7 @@
   "lang_sl_quantity_basis_ordered": "Kiasi kilichoagizwa",
   "lang_sl_quantity_basis_received": "Kiasi kilichopokelewa",
   "lang_sl_quantity_basis_stock": "Kiasi cha hisa",
-  "lang_sl_supplied_selection": "Uteuzi uliotolewa"
+  "lang_sl_supplied_selection": "Uteuzi uliotolewa",
+  "lang_bulk_quantity_column_not_accepted": "Bandika hili lina safu wima ya wingi. Ondoa safu hiyo na ubandike tena; Hisa huhesabiwa kupitia ununuzi na kupokea, sio Ongeza Bidhaa kwa Wingi.",
+  "lang_intake_written_rows_locked": "Safu mlalo zilizoandikwa zimefungwa kwa sababu kuzihariri hakuwezi kubadilisha safu mlalo ya katalogi ambayo tayari imeundwa."
 }

@@ -5725,7 +5725,7 @@
   "lang_bulk_created_count": "{created} créé.",
   "lang_bulk_created_existing_count": "{created} créé ; {existing}déjà dans le dossier.",
   "lang_bulk_fix_rows_first": "Corrigez les lignes marquées dans la colonne Statut - rien n'a encore été écrit.",
-  "lang_bulk_intake_column_order": "Choisissez d'abord le type d'article et ses attributs composent le nom pour vous, exactement comme la prise d'achat. Le collage remplit les colonnes dans cet ordre : nom, prix de vente, coût, code-barres, catégorie, puis SKU, unité, taxe, MRP et fournisseur sous Plus de colonnes - le type d'article est choisi par ligne, jamais collé. Les lignes sont vérifiées ensemble avant que quoi que ce soit ne soit écrit - une mauvaise ligne arrête le lot, jamais la moitié. Le stock est compté au travers des achats et des réceptions, et non saisi ici.",
+  "lang_bulk_intake_column_order": "Choisissez d'abord le type d'article et ses attributs composent le nom pour vous, exactement comme la prise d'achat. Collez soit la commande actuelle (nom, prix de vente, coût, code-barres, catégorie, puis SKU, unité, taxe, MRP et fournisseur sous Plus de colonnes) ou la commande originale de la feuille de calcul avec la quantité après coût. Une cellule de quantité héritée vide est ignorée ; une colonne de quantité non vide est rejetée car le stock est compté au fil des achats et des réceptions. Le type d'élément est choisi par ligne, jamais collé. Les lignes sont vérifiées ensemble avant que quoi que ce soit ne soit écrit - une mauvaise ligne arrête le lot, jamais la moitié. Le stock est compté au travers des achats et des réceptions, et non saisi ici.",
   "lang_bulk_legacy_done": "{saved} enregistré.",
   "lang_bulk_legacy_done_failed": "{saved} enregistré ; {failed}a besoin d'attention - voir la colonne Statut.",
   "lang_bulk_legacy_saving_count": "Sauvegarde des éléments{count}un par un (ancien serveur)...",
@@ -5838,5 +5838,7 @@
   "lang_sl_quantity_basis_ordered": "Quantité commandée",
   "lang_sl_quantity_basis_received": "Quantité reçue",
   "lang_sl_quantity_basis_stock": "Quantité en stock",
-  "lang_sl_supplied_selection": "Sélection fournie"
+  "lang_sl_supplied_selection": "Sélection fournie",
+  "lang_bulk_quantity_column_not_accepted": "Cette pâte a une colonne de quantité. Supprimez cette colonne et collez-la à nouveau ; le stock est compté par les achats et les réceptions, et non par l'ajout d'articles en masse.",
+  "lang_intake_written_rows_locked": "Les lignes écrites sont verrouillées car leur modification ne peut pas modifier la ligne du catalogue déjà créée."
 }

@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "This barcode already belongs to \"",
   "This barcode appears on more than one pasted row.": "このバーコードは、貼り付けられた複数の行に表示されます。",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "このバーコードは一致するアイテムにまだありません。確認すると、代替バーコードとして添付されます。",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "この製品名は貼り付けられた複数の行に表示されます。行を結合するか、行の名前を変更してください。"
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "この製品名は貼り付けられた複数の行に表示されます。行を結合するか、行の名前を変更してください。",
+  "A barcode cannot exceed 64 characters.": "バーコードは 64 文字を超えることはできません。",
+  "Each identifier request needs a row key and kind barcode or sku.": "各識別子リクエストには、行キーと種類のバーコードまたは SKU が必要です。",
+  "Product name is too long.": "商品名が長すぎます。",
+  "That item was not found in this branch.": "そのアイテムはこのブランチでは見つかりませんでした。",
+  "This SKU is already used by an item in this branch.": "この SKU は、このブランチ内のアイテムによってすでに使用されています。",
+  "This barcode is already used by an item in this branch.": "このバーコードは、このブランチのアイテムによってすでに使用されています。",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "この行は、すでに別のレビュー済みコンテンツで書き込まれています。完了したインテーク行をその場で編集することはできません。"
 }

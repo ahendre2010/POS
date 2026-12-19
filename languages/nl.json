@@ -5781,7 +5781,7 @@
   "lang_bulk_created_count": "{created} gemaakt.",
   "lang_bulk_created_existing_count": "{created} gemaakt; {existing}al in bestand.",
   "lang_bulk_fix_rows_first": "Corrigeer de rijen die zijn gemarkeerd in de kolom Status - er is nog niets geschreven.",
-  "lang_bulk_intake_column_order": "Kies eerst het itemtype en de kenmerken ervan vormen de naam voor u, precies zoals bij de aankoopintake. Door te plakken worden de kolommen in deze volgorde gevuld: naam, verkoopprijs, kosten, streepjescode, categorie, vervolgens SKU, eenheid, belasting, MRP en leverancier onder Meer kolommen - het itemtype wordt per rij gekozen, nooit geplakt. Rijen worden samen gecontroleerd voordat er iets wordt geschreven: één slechte rij stopt de batch, nooit de helft ervan. De voorraad wordt geteld via aankopen en ontvangen, niet hier getypt.",
+  "lang_bulk_intake_column_order": "Kies eerst het itemtype en de kenmerken ervan vormen de naam voor u, precies zoals bij de aankoopintake. Plak de huidige bestelling (naam, verkoopprijs, kosten, streepjescode, categorie en vervolgens SKU, eenheid, belasting, MRP en leverancier onder de kolommen Meer) of de oorspronkelijke spreadsheetbestelling met het aantal na de kosten. Een lege oude hoeveelheidscel wordt genegeerd; een niet-lege hoeveelheidskolom wordt afgewezen omdat de voorraad wordt geteld via aankopen en ontvangen. Het itemtype wordt per rij gekozen, nooit geplakt. Rijen worden samen gecontroleerd voordat er iets wordt geschreven: één slechte rij stopt de batch, nooit de helft ervan. De voorraad wordt geteld via aankopen en ontvangen, niet hier getypt.",
   "lang_bulk_legacy_done": "{saved} opgeslagen.",
   "lang_bulk_legacy_done_failed": "{saved} opgeslagen; {failed}heeft aandacht nodig - zie de kolom Status.",
   "lang_bulk_legacy_saving_count": "{count}-items één voor één opslaan (oudere server)...",
@@ -5894,5 +5894,7 @@
   "lang_sl_quantity_basis_ordered": "Bestelde hoeveelheid",
   "lang_sl_quantity_basis_received": "Ontvangen hoeveelheid",
   "lang_sl_quantity_basis_stock": "Voorraadhoeveelheid",
-  "lang_sl_supplied_selection": "Bijgeleverde selectie"
+  "lang_sl_supplied_selection": "Bijgeleverde selectie",
+  "lang_bulk_quantity_column_not_accepted": "Deze pasta heeft een hoeveelheidskolom. Verwijder die kolom en plak opnieuw; De voorraad wordt geteld via aankopen en ontvangen, niet via het toevoegen van bulkartikelen.",
+  "lang_intake_written_rows_locked": "Geschreven rijen zijn vergrendeld omdat het bewerken ervan de reeds gemaakte catalogusrij niet kan wijzigen."
 }

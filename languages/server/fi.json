@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Tämä viivakoodi kuuluu jo \"",
   "This barcode appears on more than one pasted row.": "Tämä viivakoodi näkyy useammalla kuin yhdellä liitetyllä rivillä.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Tämä viivakoodi ei ole vielä vastaavassa tuotteessa – vahvistaminen liittää sen vaihtoehtoisena viivakoodina.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tämä tuotteen nimi esiintyy useammalla kuin yhdellä liitetyllä rivillä - yhdistä rivit tai nimeä yksi uudelleen."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "Tämä tuotteen nimi esiintyy useammalla kuin yhdellä liitetyllä rivillä - yhdistä rivit tai nimeä yksi uudelleen.",
+  "A barcode cannot exceed 64 characters.": "Viivakoodi ei saa ylittää 64 merkkiä.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Jokainen tunnistepyyntö vaatii riviavaimen ja tyyppisen viivakoodin tai SKU:n.",
+  "Product name is too long.": "Tuotteen nimi on liian pitkä.",
+  "That item was not found in this branch.": "Tätä tuotetta ei löytynyt tästä haarasta.",
+  "This SKU is already used by an item in this branch.": "Tämä SKU on jo tämän haaran kohteen käytössä.",
+  "This barcode is already used by an item in this branch.": "Tämä viivakoodi on jo tämän haaran kohteen käytössä.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Tämä rivi on jo kirjoitettu eri arvioidulla sisällöllä. Valmiita ottorivejä ei voi muokata paikoillaan."
 }

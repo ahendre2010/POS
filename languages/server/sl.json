@@ -1021,5 +1021,12 @@
   "This barcode already belongs to \"": "Ta črtna koda že pripada \"",
   "This barcode appears on more than one pasted row.": "Ta črtna koda se pojavi v več kot eni prilepljeni vrstici.",
   "This barcode is not on the matched item yet - confirming attaches it as an alternate barcode.": "Te črtne kode še ni na ujemajočem se artiklu – s potrditvijo jo pripnete kot nadomestno črtno kodo.",
-  "This product name appears on more than one pasted row - combine the rows or rename one.": "To ime izdelka se pojavi v več kot eni prilepljeni vrstici – združite vrstice ali eno preimenujte."
+  "This product name appears on more than one pasted row - combine the rows or rename one.": "To ime izdelka se pojavi v več kot eni prilepljeni vrstici – združite vrstice ali eno preimenujte.",
+  "A barcode cannot exceed 64 characters.": "Črtna koda ne sme presegati 64 znakov.",
+  "Each identifier request needs a row key and kind barcode or sku.": "Vsaka zahteva za identifikator potrebuje ključ vrstice in vrsto črtne kode ali sku.",
+  "Product name is too long.": "Ime izdelka je predolgo.",
+  "That item was not found in this branch.": "Tega artikla v tej veji ni bilo mogoče najti.",
+  "This SKU is already used by an item in this branch.": "Ta SKU že uporablja artikel v tej veji.",
+  "This barcode is already used by an item in this branch.": "To črtno kodo že uporablja artikel v tej veji.",
+  "This row was already written with different reviewed content. Completed intake rows cannot be edited in place.": "Ta vrstica je že bila napisana z drugačno pregledano vsebino. Izpolnjenih vnosnih vrstic ni mogoče urejati na mestu."
 }
