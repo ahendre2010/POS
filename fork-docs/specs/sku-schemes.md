@@ -161,7 +161,7 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
 ### `SKU-009`: Operator-reviewed numeric SKU and missing-barcode repair workflow
 
 - **Status:** `verified`
-- **Requirement:** Existing items with missing internal barcodes, bare legacy integer SKUs, or system-generated typeless numeric SKUs can be repaired only through an explicit row-by-row operator review. Repair never rewrites manufacturer or operator identifiers silently, and the operator can reject or replace the software-generated suggestion before anything is written.
+- **Requirement:** Existing items with bare legacy integer SKUs or system-generated typeless numeric SKUs can be repaired only through an explicit row-by-row operator review; the same reviewed rows can have missing internal barcodes filled. Repair never rewrites manufacturer or operator identifiers silently, and the operator can reject or replace the software-generated suggestion before anything is written.
 - **Acceptance criteria:**
   - Barcode filling is part of the branch-scoped reviewed repair batch and capped per call.
   - Existing barcodes are reported unchanged, not rewritten.
