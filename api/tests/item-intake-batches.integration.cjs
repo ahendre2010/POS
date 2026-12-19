@@ -119,10 +119,9 @@ test('the HTTP controller refuses callers without item write permission', async 
   expect(res.statusCode).toBe(403);
 });
 
-test('identifier candidates use the internal non-sequential eight-digit ranges', () => {
+test('internal barcode candidates use the non-sequential eight-digit range', () => {
   for (let i = 0; i < 30; i += 1) {
-    expect(internalIdentifiers.candidate('barcode')).toMatch(/^2\d{7}$/);
-    expect(internalIdentifiers.candidate('sku')).toMatch(/^9\d{7}$/);
+    expect(internalIdentifiers.candidate()).toMatch(/^2\d{7}$/);
   }
 });
 
@@ -132,7 +131,7 @@ test('direct identifier generation refuses duplicate row keys rather than overwr
     branchId: ctx.branchId,
     licenseId: ctx.licenseId,
     requests: [
-      { rowKey: 'same-row', kind: 'sku' },
+      { rowKey: 'same-row', kind: 'barcode' },
       { rowKey: 'same-row', kind: 'barcode' },
     ],
   });
@@ -140,32 +139,32 @@ test('direct identifier generation refuses duplicate row keys rather than overwr
   expect(result.errors['same-row'].code).toBe('invalid-request');
 });
 
-test('identifier settings normalize and persist on the synchronized branch document', async () => {
+test('identifier consent persists on the synchronized branch document and reads normalize it', async () => {
+  const SettingModel = require('../src/models/setting.model');
+  const model = new SettingModel();
+  model.setContext({
+    branchId: ctx.branchId,
+    licenseId: ctx.licenseId,
+    user: { _id: new ObjectId(), username: 'Test operator', access: {} },
+  });
+  const consent = { enabled: true, generate_barcode: true, generate_sku: false };
+  const saved = await model.updateCommonSettings({ inventory_internal_identifiers: consent });
+  expect(saved.status).toBe(true);
+  expect(await db.collection('branch_preferences').countDocuments()).toBe(0);
+  const branch = await db.collection('branches').findOne({ _id: ctx.branchId });
+  expect(branch.inventory_internal_identifiers).toEqual(consent);
+
   const req = {
     db,
     tenantContext: { branchId: ctx.branchId, licenseId: ctx.licenseId },
-    user: { usertype: 'admin', access: { setting: { read: true, write: true } } },
-    body: { enabled: true, generate_barcode: true, generate_sku: false },
+    user: {
+      usertype: 'staff',
+      access: { item: { read: true }, branch: { read: true, write: true } },
+    },
   };
-  const saved = await identifierSettings.save(req);
-  expect(saved.values).toEqual({ enabled: true, generate_barcode: true, generate_sku: false });
-  expect(await db.collection('branch_preferences').countDocuments()).toBe(0);
-  const branch = await db.collection('branches').findOne({ _id: ctx.branchId });
-  expect(branch.inventory_internal_identifiers).toEqual(saved.values);
-
   const loaded = await identifierSettings.read(req);
-  expect(loaded.values).toEqual(saved.values);
+  expect(loaded.values).toEqual(consent);
   expect(loaded.canManage).toBe(true);
-
-  await expect(identifierSettings.save({ ...req, body: 'yes' })).rejects.toThrow(
-    'Internal identifier settings must be an object.'
-  );
-  await expect(
-    identifierSettings.save({
-      ...req,
-      user: { usertype: 'cashier', access: { setting: { read: true, write: false } } },
-    })
-  ).rejects.toThrow('An administrator must choose the item identifier settings.');
 });
 
 test('batch id, row count and repeated row keys reject before any write', async () => {

@@ -15,16 +15,17 @@ test('POST /intake-batches is registered before parameterized item routes', () =
   expect(intake).toBeLessThan(parameterized);
 });
 
-test('identifier settings routes are registered in the fixed-path items router', () => {
-  /* In this fork the fixed /items paths live in sku-schemes.routes.js, mounted
-     immediately before the legacy item router, so the parameterised '/:id'
-     route can never claim them (see routes/index.js). */
+test('identifier settings read is registered in the fixed-path items router', () => {
+  /* Fixed /items paths live in sku-schemes.routes.js so the parameterised
+     legacy '/:id' route can never claim them. Writes go through the core
+     settings save and are permission-tested there. */
   const source = fs.readFileSync(path.join(__dirname, '../src/routes/sku-schemes.routes.js'), 'utf8');
-  expect(source.indexOf("router.put('/internalIdentifierSettings'")).toBeGreaterThan(-1);
-  expect(source.indexOf("router.get('/internalIdentifierSettings'")).toBeGreaterThan(-1);
+  expect(source).toMatch(/router\.get\(\s*['"]\/internalIdentifierSettings['"]/);
+  expect(source).not.toMatch(/router\.put\(\s*['"]\/internalIdentifierSettings['"]/);
   const index = fs.readFileSync(path.join(__dirname, '../src/routes/index.js'), 'utf8');
-  expect(index.indexOf("router.use('/items', skuSchemesRoutes)")).toBeGreaterThan(-1);
-  expect(index.indexOf("router.use('/items', skuSchemesRoutes)")).toBeLessThan(
-    index.indexOf("router.use('/items', itemsRoutes)")
-  );
+  const skuMount = index.indexOf("router.use('/items', skuSchemesRoutes);");
+  const itemMount = index.indexOf("router.use('/items', itemsRoutes);");
+  expect(skuMount).toBeGreaterThan(-1);
+  expect(itemMount).toBeGreaterThan(-1);
+  expect(skuMount).toBeLessThan(itemMount);
 });

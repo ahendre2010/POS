@@ -224,6 +224,15 @@ test('an override can be removed but the business default cannot', async (t) => 
   const db = await memoryDb(t);
   const w = wall();
   const context = contextOf(w);
+  await db.collection('item_types').insertOne({
+    _id: new ObjectId(),
+    license: w.license,
+    branch_id: w.branch_id,
+    name: 'Vest',
+    code: 'VST',
+    subcategory_id: 'inner-wear',
+    subcategory_label: 'Inner Wear',
+  });
   await skuSchemes.configureBusinessSchemes(db, context, {
     defaultTemplate: '{type}-{seq:3}',
     overrides: { 'inner-wear': '{type}-{brand}-{seq:4}' },
@@ -243,36 +252,55 @@ test('an override can be removed but the business default cannot', async (t) => 
   );
   const result = await skuSchemes.remove(schemeRequest(db, w, override._id));
   assert.equal(result.removed.id, String(override._id));
-  assert.equal(await db.collection('sku_schemes').findOne({ _id: override._id }), null);
+  const removed = await db.collection('sku_schemes').findOne({ _id: override._id });
+  assert.equal(removed.del_status, 1, 'synced schemes tombstone rather than disappearing silently');
+  assert.equal(removed.active, false);
   assert.ok(await db.collection('sku_schemes').findOne({ _id: branchDefault._id }), 'the default survives');
 });
 
-test('repair generation fills missing barcodes on existing items without touching present ones', async (t) => {
+test('repair generation fills missing barcodes on reviewed legacy items without touching present ones', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   const items = db.collection('items');
   const noBarcode = new ObjectId();
   const hasBarcode = new ObjectId();
   await items.insertMany([
-    { _id: noBarcode, license: w.license, branch_id: w.branch_id, name: 'A', itemid: 'X-001', barcode_id: '' },
-    { _id: hasBarcode, license: w.license, branch_id: w.branch_id, name: 'B', itemid: 'X-002', barcode_id: '8901234567' },
+    { _id: noBarcode, license: w.license, branch_id: w.branch_id, name: 'A', itemid: '101', barcode_id: '' },
+    { _id: hasBarcode, license: w.license, branch_id: w.branch_id, name: 'B', itemid: '102', barcode_id: '8901234567' },
   ]);
-  const result = await repair.generateMissingBarcodes(db, contextOf(w), [String(noBarcode), String(hasBarcode)]);
-  assert.ok(!result.error, JSON.stringify(result));
+  const result = await repair.relabelLegacySkus(db, contextOf(w), {
+    confirm: true,
+    decisions: [String(noBarcode), String(hasBarcode)].map((item_id) => ({
+      item_id,
+      relabel_sku: false,
+      fill_barcode: true,
+    })),
+  });
   const generated = result.results.find((r) => r.item_id === String(noBarcode));
   const unchanged = result.results.find((r) => r.item_id === String(hasBarcode));
-  assert.equal(generated.status, 'generated');
+  assert.equal(generated.status, 'repaired');
+  assert.equal(generated.barcode_status, 'generated');
   assert.match(generated.barcode, /^2\d{7}$/);
   assert.equal(unchanged.status, 'unchanged');
-  assert.equal(unchanged.barcode, '8901234567');
+  assert.equal(unchanged.barcode_status, 'unchanged');
   const after = await items.findOne({ _id: noBarcode });
   assert.equal(after.barcode_id, generated.barcode, 'the barcode is really written onto the item');
+  assert.equal((await items.findOne({ _id: hasBarcode })).barcode_id, '8901234567');
 });
 
 test('legacy integer SKUs relabel only on explicit confirmation', async (t) => {
   const db = await memoryDb(t);
   const w = wall();
   await seedBranch(db, w, { enabled: true, generate_sku: true, generate_barcode: true });
+  await db.collection('item_types').insertOne({
+    _id: new ObjectId(),
+    license: w.license,
+    branch_id: w.branch_id,
+    name: 'Legacy',
+    code: 'LGC',
+    subcategory_id: 'legacy-goods',
+    subcategory_label: 'Legacy Goods',
+  });
   await skuSchemes.configureBusinessSchemes(db, contextOf(w), {
     defaultTemplate: '{brand}-{seq:3}',
     overrides: {},
