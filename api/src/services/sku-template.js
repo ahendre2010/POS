@@ -40,11 +40,6 @@ function parseTemplate(template) {
   return segments;
 }
 
-/*
- * Validation is a save-time gate, not a render-time surprise. A template
- * that cannot produce a unique uppercase code is refused; a merely long or
- * unconventional one is accepted with warnings the settings page can show.
- */
 function validateTemplate(template) {
   const errors = [];
   const warnings = [];
@@ -87,9 +82,6 @@ function validateTemplate(template) {
       'A segment brace is unclosed or unknown. Use {type}, {brand}, {colour}, {size} or {seq:n}.'
     );
   }
-  /* Length guidance uses the fixed parts only: attribute lengths are not
-    knowable at save time, so the live warning at generation is the precise
-    one and this is the early one. */
   const fixedLength =
     segments.filter((s) => s.kind === 'text').reduce((n, s) => n + s.text.length, 0) +
     (seqs[0] ? seqs[0].width : 0);
@@ -132,20 +124,12 @@ function colourFragment(value, cap) {
     const hit = master.find((c) => String(c.name || '').toLowerCase() === name);
     if (hit && hit.code) return fragment(hit.code, cap || 4);
   } catch (e) {
-    /* The catalog file is static seed data; never let a lookup aid break generation. */
+    /* Colour master lookup is optional seed data. */
   }
   return fragment(value, cap || 4);
 }
 
-/*
- * Rendering uses one conservative, predictable profile: brand four
- * characters, colour four, size five. Values longer than those caps are
- * truncated, but the renderer never rewrites punctuation or strips vowels
- * adaptively. A generated SKU beyond 16 characters remains valid and earns
- * the soft scanning warning; readability and operator recognition are more
- * important than squeezing every combination into an arbitrary text length,
- * especially because scannable internal barcodes are separate values.
- */
+/* Fixed caps keep rendering predictable; length over 16 is a warning, never a rewrite. */
 const RENDER_PROFILE = { brand: 4, colour: 4, size: 5, other: 4 };
 
 function renderSegments(segments, { typeCode, attributes = {}, seq }, profile = RENDER_PROFILE) {
@@ -173,9 +157,6 @@ function renderSegments(segments, { typeCode, attributes = {}, seq }, profile = 
 }
 
 function collapseBlanks(rendered) {
-  /* Blank optional attributes (an unbranded piece, a one-size item) must not
-    leave doubled separators behind: fragments never contain dashes, so a
-    dash run is always an empty segment's artefact. */
   return rendered.replace(/-{2,}/g, '-').replace(/^-|-$/g, '');
 }
 

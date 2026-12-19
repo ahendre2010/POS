@@ -32,43 +32,13 @@ async function seedBranch(db, w, identifiers) {
   });
 }
 
-test('repair generation fills missing barcodes on existing items without touching present ones', async (t) => {
-  const db = await memoryDb(t);
-  const w = wall();
-  const items = db.collection('items');
-  const noBarcode = new ObjectId();
-  const hasBarcode = new ObjectId();
-  await items.insertMany([
-    { _id: noBarcode, license: w.license, branch_id: w.branch_id, name: 'A', itemid: 'X-001', barcode_id: '' },
-    { _id: hasBarcode, license: w.license, branch_id: w.branch_id, name: 'B', itemid: 'X-002', barcode_id: '8901234567' },
-  ]);
-  const result = await repair.generateMissingBarcodes(db, contextOf(w), [String(noBarcode), String(hasBarcode)]);
-  assert.ok(!result.error, JSON.stringify(result));
-  const generated = result.results.find((r) => r.item_id === String(noBarcode));
-  const unchanged = result.results.find((r) => r.item_id === String(hasBarcode));
-  assert.equal(generated.status, 'generated');
-  assert.match(generated.barcode, /^2\d{7}$/);
-  assert.equal(unchanged.status, 'unchanged');
-  assert.equal(unchanged.barcode, '8901234567');
-  const repaired = await items.findOne({ _id: noBarcode });
-  assert.equal(repaired.barcode_id, generated.barcode);
-  assert.equal(repaired.identifier_provenance.barcode, 'generated-internal');
-});
-
-
-test('barcode repair rejects an empty or oversized explicit item list as a client error', async (t) => {
-  const db = await memoryDb(t);
-  const w = wall();
-  await assert.rejects(
-    repair.generateMissingBarcodes(db, contextOf(w), []),
-    (error) => error.statusCode === 400 && /Choose the items/.test(error.message)
+async function setDefaultTemplate(db, w, template) {
+  await skuSchemes.seedSchemes(db, contextOf(w));
+  await db.collection('sku_schemes').updateOne(
+    { license: w.license, branch_id: w.branch_id, item_type: null, subcategory_id: null },
+    { $set: { template, updated_date: new Date() } }
   );
-  const ids = Array.from({ length: 201 }, () => String(new ObjectId()));
-  await assert.rejects(
-    repair.generateMissingBarcodes(db, contextOf(w), ids),
-    (error) => error.statusCode === 400 && /At most 200/.test(error.message)
-  );
-});
+}
 
 test('numeric SKU repair previews decisions and protects valid operator codes', async (t) => {
   const db = await memoryDb(t);
@@ -82,13 +52,11 @@ test('numeric SKU repair previews decisions and protects valid operator codes', 
     name: 'Bra',
     code: 'BRA',
   });
-  await skuSchemes.configureBusinessSchemes(db, contextOf(w), {
-    defaultTemplate: '{type}-{brand}-{seq:3}',
-    overrides: {},
-  });
+  await setDefaultTemplate(db, w, '{type}-{brand}-{seq:3}');
   const legacy = new ObjectId();
   const typed = new ObjectId();
   const paddedGenerated = new ObjectId();
+  const wideGenerated = new ObjectId();
   const paddedOperator = new ObjectId();
   await db.collection('items').insertMany([
     { _id: typed, license: w.license, branch_id: w.branch_id, name: 'Typed item', itemid: 'SHOP-CODE-1', barcode_id: '' },
@@ -98,6 +66,16 @@ test('numeric SKU repair previews decisions and protects valid operator codes', 
       branch_id: w.branch_id,
       name: 'Production Verify Blank Codes',
       itemid: '001',
+      barcode_id: '',
+      brand: 'Nike',
+      identifier_provenance: { sku: 'generated-internal' },
+    },
+    {
+      _id: wideGenerated,
+      license: w.license,
+      branch_id: w.branch_id,
+      name: 'Wide Generated Code',
+      itemid: '00000042',
       barcode_id: '',
       identifier_provenance: { sku: 'generated-internal' },
     },
@@ -115,7 +93,7 @@ test('numeric SKU repair previews decisions and protects valid operator codes', 
   const lanesBefore = await db.collection('sku_scheme_counters').find({}).sort({ _id: 1 }).toArray();
   const dry = await repair.relabelLegacySkus(db, contextOf(w), { confirm: false });
   assert.equal(dry.confirmed, false);
-  assert.equal(dry.eligible, 2, 'bare legacy plus provenance-generated typeless numerics are reviewable');
+  assert.equal(dry.eligible, 3, 'bare legacy plus provenance-generated typeless numerics are reviewable');
   const legacyPreview = dry.preview.find((row) => row.item_id === String(legacy));
   const generatedPreview = dry.preview.find((row) => row.item_id === String(paddedGenerated));
   assert.equal(legacyPreview.inferred_type, 'Bra');
@@ -125,7 +103,10 @@ test('numeric SKU repair previews decisions and protects valid operator codes', 
   assert.equal(legacyPreview.has_barcode, false);
   assert.equal(generatedPreview.typeless, true);
   assert.equal(generatedPreview.system_generated, true);
-  assert.equal(generatedPreview.expected_sku, '', 'a typeless row must not receive another meaningless numeric render');
+  assert.equal(generatedPreview.expected_sku, '', 'a branded typeless row still has no generated replacement');
+  const widePreview = dry.preview.find((row) => row.item_id === String(wideGenerated));
+  assert.ok(widePreview, 'width-8 generated typeless numerics are reviewable');
+  assert.equal(widePreview.expected_sku, '');
   assert.match(generatedPreview.preview_error, /No item type could be inferred/);
   assert.equal(dry.preview.some((row) => row.item_id === String(paddedOperator)), false, 'operator padded codes are valid identifiers');
   assert.equal((await db.collection('items').findOne({ _id: legacy })).itemid, '3', 'a dry run writes no item');
@@ -208,6 +189,39 @@ test('a row can skip SKU relabeling while still filling only its missing barcode
   assert.equal((await db.collection('items').findOne({ _id: barcodeOnly })).itemid, '7');
   assert.match((await db.collection('items').findOne({ _id: barcodeOnly })).barcode_id, /^2\d{7}$/);
   assert.equal((await db.collection('items').findOne({ _id: completelySkipped })).barcode_id || '', '');
+});
+
+
+test('a concurrent operator edit wins over repair and cross-tenant rows are ignored', async (t) => {
+  const db = await memoryDb(t);
+  const w = wall();
+  await seedBranch(db, w);
+  const legacy = new ObjectId();
+  const otherTenant = wall();
+  const outside = new ObjectId();
+  await db.collection('items').insertMany([
+    { _id: legacy, license: w.license, branch_id: w.branch_id, name: 'Legacy editable', itemid: '9', barcode_id: '' },
+    { _id: outside, license: otherTenant.license, branch_id: otherTenant.branch_id, name: 'Outside tenant', itemid: '9', barcode_id: '' },
+  ]);
+
+  const dry = await repair.relabelLegacySkus(db, contextOf(w), { confirm: false });
+  assert.equal(dry.preview.some((row) => row.item_id === String(outside)), false, 'another tenant is outside the review');
+  await db.collection('items').updateOne({ _id: legacy }, { $set: { itemid: 'OPERATOR-9' } });
+
+  const done = await repair.relabelLegacySkus(db, contextOf(w), {
+    confirm: true,
+    decisions: [
+      { item_id: String(legacy), relabel_sku: true, sku_mode: 'manual', sku: 'REPAIR-9', fill_barcode: false },
+      { item_id: String(outside), relabel_sku: true, sku_mode: 'manual', sku: 'TENANT-ESCAPE', fill_barcode: true },
+    ],
+  });
+  const unchanged = done.results.find((row) => row.item_id === String(legacy));
+  assert.equal(unchanged.status, 'unchanged');
+  assert.equal(unchanged.sku, 'OPERATOR-9');
+  assert.match(unchanged.message, /newer value was kept/);
+  assert.equal(done.results.some((row) => row.item_id === String(outside)), false, 'outside decisions are ignored');
+  assert.equal((await db.collection('items').findOne({ _id: legacy })).itemid, 'OPERATOR-9');
+  assert.equal((await db.collection('items').findOne({ _id: outside })).itemid, '9');
 });
 
 test('manual replacement SKUs must be unique in the branch and batch', async (t) => {

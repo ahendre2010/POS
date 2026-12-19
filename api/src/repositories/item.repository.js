@@ -387,8 +387,12 @@ class ItemRepository extends BaseModel {
    * one past the highest numeric itemid the branch has. Not a global counter,
    * but per branch and enough to stop the form's default "1" from stacking up.
    */
-  async resolveUniqueItemId(collection, branchId, provided, selfId) {
-    const filter = { branch_id: branchId };
+  async resolveUniqueItemId(collection, branchId, provided, selfId, licenseId) {
+    const filter = {
+      ...(licenseId ? { license: licenseId } : {}),
+      del_status: { $nin: [1, '1', true] },
+      $and: [itemBarcodes.branchScope(branchId)],
+    };
     if (provided) {
       const clash = { ...filter, itemid: provided };
       if (selfId && ObjectId.isValid(String(selfId)))
@@ -1781,17 +1785,8 @@ class ItemRepository extends BaseModel {
   }
 
   /*
-   * Consented internal identifier generation for an ordinary item create.
-   * The branch settings are the consent boundary: nothing generates merely
-   * because the server is capable of it, and generation fills only fields
-   * the operator left blank. A typed SKU/barcode is always honoured first.
-   * Type selection is explicit when a caller supplies item_type. Ordinary
-   * Add Item cannot yet persist that structured field, so no type is guessed
-   * from the item name: supplier and operator naming are inconsistent, and a
-   * wrong permanent prefix is worse than an honestly blank {type} segment.
-   * Failure never blocks the item write - the legacy unique fallback remains
-   * the safe degraded answer, and repair tooling can heal the row explicitly
-   * later.
+   * Consented blank-field identifier generation. Typed values win, item type
+   * must be explicit, and generation failure must not prevent stock creation.
    */
   async _applyCreateIdentifierPolicy(collection, data, branch, branchObjectId, licenseObjectId) {
     if (!branch || !branch.inventory_internal_identifiers) return {};
@@ -1821,9 +1816,7 @@ class ItemRepository extends BaseModel {
               .toArray()
           : [];
         if (itemType) {
-          /* Type-aware callers have used both ids and names for this field
-             historically. Resolve either to the canonical id before scheme
-             resolution; an unknown value still degrades to the default. */
+          // Accept either a type id or exact type name from type-aware callers.
           const explicit = types.find(
             (type) =>
               String(type._id) === itemType ||
@@ -1860,9 +1853,7 @@ class ItemRepository extends BaseModel {
         data.sku_id = rendered.sku;
         provenance.sku = 'generated-internal';
       } catch (error) {
-        /* Deliberately nonblocking: identifier policy must never make it
-           impossible to create stock. The numeric fallback below remains
-           unique, and the operator-invoked repair surface can heal it. */
+        console.warn('SKU generation failed during item create:', error.code || error.message);
       }
     }
 
@@ -1881,7 +1872,7 @@ class ItemRepository extends BaseModel {
           provenance.barcode = 'generated-internal';
         }
       } catch (error) {
-        /* same nonblocking contract as SKU generation */
+        console.warn('Barcode generation failed during item create:', error.code || error.message);
       }
     }
     return provenance;
@@ -2023,7 +2014,8 @@ class ItemRepository extends BaseModel {
         collection,
         branchObjectId,
         (data.sku_id || '').trim(),
-        id
+        id,
+        licenseObjectId
       );
 
       const updateData = {

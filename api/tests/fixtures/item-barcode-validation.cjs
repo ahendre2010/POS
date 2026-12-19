@@ -55,6 +55,14 @@ const seed = async (extra = {}) => {
   const { insertedId } = await db.collection('items').insertOne(doc);
   return { ...doc, _id: insertedId };
 };
+const setDefaultTemplate = async (template) => {
+  const skuSchemes = require('../../src/services/sku-schemes');
+  await skuSchemes.seedSchemes(db, ctx);
+  await db.collection('sku_schemes').updateOne(
+    { license: ctx.licenseId, branch_id: ctx.branchId, item_type: null, subcategory_id: null },
+    { $set: { template, updated_date: new Date() } }
+  );
+};
 beforeAll(
   async () => {
     mem = await MongoMemoryServer.create();
@@ -171,6 +179,24 @@ test('deleted records, another shop and a disjoint branch do not reserve a barco
   await seed({ license: new ObjectId() });
   await seed({ branch_access: [{ branch_id: new ObjectId() }] }); // stale branch_id
   expect((await repo.upsertItem(input({ name: 'New milk' }), '', ctx)).status).toBe(true);
+});
+
+test('SKU fallback uses shared active rows and ignores tombstones', async () => {
+  await seed({ name: 'Deleted numeric', itemid: '9', barcode_id: 'DEL-9', del_status: 1 });
+  await seed({
+    name: 'Shared numeric',
+    itemid: '2',
+    barcode_id: 'SHARED-2',
+    branch_id: new ObjectId(),
+    branch_access: [{ branch_id: ctx.branchId }],
+  });
+  const created = await repo.upsertItem(
+    input({ name: 'Numeric fallback', sku_id: '2', barcode_id: 'NUMERIC-NEW' }),
+    '',
+    ctx
+  );
+  expect(created.status).toBe(true);
+  expect(created.data.itemid).toBe('3');
 });
 
 test('legacy branch-only and multi-branch items reserve their scanned codes', async () => {
@@ -453,12 +479,7 @@ test('consented creation generates a scheme SKU and internal barcode without ove
     subcategory_id: 'inner-wear',
     subcategory_label: 'Inner Wear',
   });
-  const skuSchemes = require('../../src/services/sku-schemes');
-  await skuSchemes.configureBusinessSchemes(db, ctx, {
-    defaultTemplate: '{type}-{brand}-{colour}-{size}-{seq:3}',
-    overrides: {},
-  });
-
+  await setDefaultTemplate('{type}-{brand}-{colour}-{size}-{seq:3}');
   const created = await repo.upsertItem(
     input({
       name: 'Bra White 32-C',
@@ -524,11 +545,7 @@ test('long identifier fragments stay readable on item creation while blank brand
     name: 'Bra',
     code: 'BRA',
   });
-  const skuSchemes = require('../../src/services/sku-schemes');
-  await skuSchemes.configureBusinessSchemes(db, ctx, {
-    defaultTemplate: '{type}-{brand}-{colour}-{size}-{seq:3}',
-    overrides: {},
-  });
+  await setDefaultTemplate('{type}-{brand}-{colour}-{size}-{seq:3}');
   const longValue = await repo.upsertItem(
     input({
       name: 'Bra Amanté White 32-C',

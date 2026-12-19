@@ -584,6 +584,17 @@ describe('updateGeneralSetting', () => {
     });
   });
 
+  test('403 when a non-administrator writes identifier consent through the legacy save', async () => {
+    const req = mockReq({
+      body: { inventory_internal_identifiers: { enabled: true } },
+      user: { ...planBlockedUser, access: { branch: { read: true, write: false } } },
+    });
+    const res = mockRes();
+    await ctrl.updateGeneralSetting(req, res);
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(settingsService.updateGeneralSetting).not.toHaveBeenCalled();
+  });
+
   test('404 when service returns status:false', async () => {
     settingsService.updateGeneralSetting.mockResolvedValue(err('Not updated'));
     const res = mockRes();

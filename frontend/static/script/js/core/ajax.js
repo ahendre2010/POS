@@ -151,11 +151,7 @@ PosnicPro.request = function (params, callback, failure = null) {
                 }
             }
 
-            /* A freshly loaded page can navigate straight to a write workflow
-               before any credentialed read has supplied its token. The refusal
-               is pre-route and carries the replacement token, so retrying that
-               one rejected request is safe; anything the server actually ran is
-               never replayed. */
+            // A mismatch is rejected before routing, so one JSON retry replays nothing executed.
             var jsonPayload = params.contentType === undefined || params.contentType === 'application/json' ||
                 /^application\/json\b/i.test(String(params.contentType || ''));
             if (xhr.status === 403 && refreshed && response && response.code === 'CSRF_TOKEN_MISMATCH' &&

@@ -1,14 +1,6 @@
 'use strict';
 
-/*
- * Internal catalogue identifiers.
- *
- * Candidate formatting is deliberately stateless and testable without a
- * database: random, non-sequential values in Posnic's internal numeric ranges.
- * Uniqueness is checked in the branch before use. No counter is reserved, so
- * two independent offline tills cannot coordinate before sync; write-time
- * checks and the duplicate health scan are the reconciliation mechanism.
- */
+/* Random internal identifiers, collision-checked in the branch before use. */
 
 const { randomInt } = require('node:crypto');
 const { ObjectId } = require('mongodb');
@@ -16,7 +8,6 @@ const itemBarcodes = require('../utils/item-barcodes');
 
 const MAX_REQUESTS = 100;
 const MAX_COLLISIONS = 25;
-const KINDS = new Set(['barcode', 'sku']);
 
 const objectId = (value) =>
   value instanceof ObjectId
@@ -25,11 +16,9 @@ const objectId = (value) =>
       ? new ObjectId(String(value))
       : value;
 
-function candidate(kind) {
-  // Seven random digits after the fixed internal-use prefix. randomInt is
-  // uniform; padding keeps every value exactly eight digits.
+function candidate() {
   const suffix = String(randomInt(0, 10000000)).padStart(7, '0');
-  return `${kind === 'barcode' ? '2' : '9'}${suffix}`;
+  return `2${suffix}`;
 }
 
 function normalizeSetting(value) {
@@ -62,16 +51,11 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
 
   const values = {};
   const errors = {};
-  /* Values a caller already assigned in an earlier chunked call of the same
-     batch. They are not in the database yet, so the collision query cannot
-     see them; without this two chunks of one batch could hand out the same
-     random value. Barcode and sku ranges never overlap (2/9 prefixes), so a
-     bare-value exclusion set is safe across kinds. */
+  /* Exclusions cover values handed out earlier in the same batch but not yet written. */
   const used = new Set();
   if (exclude) {
     for (const value of exclude) {
       used.add(`barcode:${String(value)}`);
-      used.add(`sku:${String(value)}`);
     }
   }
   const rowKeyCounts = new Map();
@@ -84,17 +68,14 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
     const rowKey = String(request?.rowKey || request?.row_key || '').trim();
     const kind = String(request?.kind || '').trim();
     const key = rowKey || `row_${index + 1}`;
-    if (!rowKey || !KINDS.has(kind)) {
+    if (!rowKey || kind !== 'barcode') {
       errors[key] = {
         code: 'invalid-request',
-        message: 'Each identifier request needs a row key and kind barcode or sku.',
+        message: 'Each identifier request needs a row key and kind barcode.',
       };
       continue;
     }
     if (rowKeyCounts.get(rowKey) > 1) {
-      // The documented result is keyed by rowKey and holds one kind. Generate
-      // SKU and barcode in separate calls rather than letting one overwrite
-      // the other here.
       errors[rowKey] = {
         code: 'invalid-request',
         message: 'A row key can appear only once in one identifier generation call.',
@@ -105,40 +86,31 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
     let found = null;
     let lastConflict = null;
     for (let attempt = 0; attempt < MAX_COLLISIONS && !found; attempt += 1) {
-      const value = candidate(kind);
-      if (used.has(`${kind}:${value}`)) continue;
+      const value = candidate();
+      if (used.has(`barcode:${value}`)) continue;
 
-      if (kind === 'barcode') {
-        const clash = await itemBarcodes.findConflict(collection, [value], {
-          branchId: objectId(branchId),
-          licenseId: objectId(licenseId),
-        });
-        if (!clash) found = value;
-        else lastConflict = clash;
-      } else {
-        const clash = await skuConflict(collection, value, {
-          branchId: objectId(branchId),
-          licenseId: objectId(licenseId),
-        });
-        if (!clash) found = value;
-        else lastConflict = clash;
-      }
+      const clash = await itemBarcodes.findConflict(collection, [value], {
+        branchId: objectId(branchId),
+        licenseId: objectId(licenseId),
+      });
+      if (!clash) found = value;
+      else lastConflict = clash;
     }
 
     if (!found) {
       errors[rowKey] = {
         code: 'collision-exhausted',
-        message: `Could not find an unused internal ${kind} after ${MAX_COLLISIONS} attempts.`,
+        message: `Could not find an unused internal barcode after ${MAX_COLLISIONS} attempts.`,
         conflict: lastConflict ? String(lastConflict.item?._id || lastConflict._id || '') : '',
       };
       continue;
     }
 
-    used.add(`${kind}:${found}`);
+    used.add(`barcode:${found}`);
     values[rowKey] = {
-      kind,
+      kind: 'barcode',
       value: found,
-      symbology: kind === 'barcode' ? 'CODE128' : null,
+      symbology: 'CODE128',
       generated: true,
       scope: 'branch',
     };

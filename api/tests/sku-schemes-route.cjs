@@ -3,7 +3,7 @@
 /*
  * Route isolation and ordering regression for scheme-driven SKU generation.
  * The mounted API prefix must remain /items because the settings screen and
- * item creation and settings call items/skuSchemes and items/generate-sku.
+ * item creation and settings call items/skuSchemes and the review calls repair-legacy-skus.
  * routes/index.js starts database machinery when required in a bare process,
  * so its mount order is checked as source; the isolated router itself is
  * required and inspected as a real Express router.
@@ -27,10 +27,7 @@ test('the isolated SKU router exposes exactly the preserved item-prefixed endpoi
     'post /skuSchemes',
     'put /skuSchemes/:id',
     'delete /skuSchemes/:id',
-    'post /generate-sku',
     'get /internalIdentifierSettings',
-    'put /internalIdentifierSettings',
-    'post /generate-barcodes',
     'post /repair-legacy-skus',
   ]);
 });
@@ -90,7 +87,7 @@ test('authentication is endpoint-specific so public item storefront routes still
      endpoints themselves. */
   expect(router.stack.some((layer) => !layer.route)).toBe(false);
   const endpoints = router.stack.filter((layer) => layer.route);
-  expect(endpoints.length).toBe(9);
+  expect(endpoints.length).toBe(6);
   for (const layer of endpoints) {
     expect(layer.route.stack.some((handler) => handler.handle === protect)).toBe(true);
   }

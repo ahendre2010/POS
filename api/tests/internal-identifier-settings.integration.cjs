@@ -12,10 +12,9 @@ let db;
 let branchId;
 let license;
 
-function req(user, body) {
+function req(user) {
   return {
     user,
-    body,
     db,
     tenantContext: { branchId, licenseId: license },
   };
@@ -39,33 +38,21 @@ beforeEach(async () => {
   await db.collection('branches').insertOne({ _id: branchId, license, branch_name: 'Main' });
 });
 
-test('identifier consent defaults off, saves explicitly, and is readable by item operators', async () => {
+test('identifier consent defaults off and branch-write controls management visibility', async () => {
   const operator = { usertype: 'staff', access: { item: { read: true, write: true }, branch: { read: true } } };
   const beforeConsent = await settings.read(req(operator));
   assert.deepEqual(beforeConsent.values, { enabled: false, generate_barcode: false, generate_sku: false });
   assert.equal(beforeConsent.canManage, false);
 
-  await assert.rejects(
-    settings.save(req(operator, { enabled: true, generate_sku: true, generate_barcode: true })),
-    /administrator/
+  await db.collection('branches').updateOne(
+    { _id: branchId },
+    { $set: { inventory_internal_identifiers: { enabled: true, generate_sku: true, generate_barcode: true } } }
   );
-
   const manager = {
     usertype: 'staff',
     access: { item: { read: true }, branch: { read: true, write: true } },
   };
-  const saved = await settings.save(req(manager, { enabled: true, generate_sku: true, generate_barcode: true }));
-  assert.deepEqual(saved.values, { enabled: true, generate_sku: true, generate_barcode: true });
-  const branch = await db.collection('branches').findOne({ _id: branchId });
-  assert.deepEqual(branch.inventory_internal_identifiers, saved.values);
-
-  const afterConsent = await settings.read(req(operator));
-  assert.deepEqual(afterConsent.values, saved.values);
-});
-
-test('a partial or malformed write is normalized rather than inventing consent', async () => {
-  const manager = { usertype: 'owner' };
-  const saved = await settings.save(req(manager, { enabled: true, generate_sku: 'yes', generate_barcode: 1 }));
-  assert.deepEqual(saved.values, { enabled: true, generate_sku: false, generate_barcode: false });
-  await assert.rejects(settings.save(req(manager, null)), /object/);
+  const afterConsent = await settings.read(req(manager));
+  assert.deepEqual(afterConsent.values, { enabled: true, generate_sku: true, generate_barcode: true });
+  assert.equal(afterConsent.canManage, true);
 });

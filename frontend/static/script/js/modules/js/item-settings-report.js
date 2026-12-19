@@ -29,8 +29,9 @@
         $('#internal_identifier_status').text(PosnicPro.i18n.t('lang_loading', 'Loading…'));
         PosnicPro.get({ url: 'items/internalIdentifierSettings' }, function (response) {
             if (response.type !== 'success' || !response.data) { $('#internal_identifier_status').text(''); identifiersFailed(); return; }
-            renderIdentifierSetting(response.data.values, response.data.canManage);
-            identifierConsentDirty = false;
+            if (!identifierConsentDirty) {
+                renderIdentifierSetting(response.data.values, response.data.canManage);
+            }
         }, function () { $('#internal_identifier_status').text(''); identifiersFailed(); });
     }
     PosnicPro.itemIdentifierSettings = {
@@ -278,18 +279,11 @@
             PosnicPro.alert('error', PosnicPro.i18n.t('lang_catalog_seed_failed', 'Could not seed the catalog.'));
         });
     });
-    /* ---------------------------------------------------------------
-       SKU schemes: ONE business default, prominent first, and exceptions
-       only where a subcategory or item type genuinely differs. The Features
-       grid stays switches-only; this inventory page owns the policy. */
+    // SKU schemes use one business default plus explicit exceptions.
     function skuSchemesFailed() {
         PosnicPro.alert('error', PosnicPro.i18n.t('lang_sku_schemes_load_failed', 'Could not load the SKU schemes. Please try again.'));
     }
     function skuSchemeExample(template, typeCode, brand) {
-        /* A preview of the same collapse the server renders: a blank optional
-           segment leaves no doubled or trailing dash behind (SKU-011). The
-           server is authoritative - colour-master codes and the
-           sequence are its own - this is the operator-facing illustration. */
         return String(template || '')
             .replace(/\{type\}/g, typeCode || 'ABC')
             .replace(/\{brand\}/g, brand == null ? 'BRND' : brand)
@@ -303,8 +297,6 @@
         var first = ($('#sku_override_target option:first').data('code') || 'ABC');
         var template = $('#sku_default_template').val();
         $('#sku_default_example').text(template ? 'e.g. ' + skuSchemeExample(template, first) : '');
-        /* SKU-011 made visible: the operator sees exactly what leaving Brand
-           empty does before they create an unbranded item. */
         $('#sku_default_example_blank').text(template && /\{brand\}/.test(template)
             ? PosnicPro.i18n.t('lang_sku_blank_brand_example', 'Brand left blank: {sku} - blank fields are simply left out, never a doubled dash.')
                 .replace('{sku}', skuSchemeExample(template, first, ''))
@@ -344,9 +336,7 @@
         });
         (data.itemTypes || []).forEach(function (type) {
             if (!type.id || existingItemTypes[type.id]) return;
-            /* Item-type exceptions remain available even inside an overridden
-               subcategory: they are the more specific row in the documented
-               precedence chain. Only an exact existing type override is hidden. */
+            // Only an exact existing type override is hidden.
             targets.push({
                 value: 'item-type:' + type.id,
                 label: type.name + (type.subcategory_label ? ' (' + type.subcategory_label + ')' : '') + ' · ' + PosnicPro.i18n.t('lang_item_type', 'Item type'),
@@ -374,10 +364,6 @@
                 $('<button type="button" class="btn btn-sm btn-primary sku-scheme-save"></button>')
                     .text(PosnicPro.i18n.t('lang_save_title', 'Save')).prop('disabled', !canManage),
                 document.createTextNode(' '),
-                /* Removal is the honest undo for an exception that turned out
-                   unnecessary: the business default simply governs the type
-                   again. The default itself never gets this button - the API
-                   refuses it too - because generation needs exactly one. */
                 $('<button type="button" class="btn btn-sm btn-outline-danger sku-scheme-remove"></button>')
                     .text(PosnicPro.i18n.t('lang_remove_title', 'Remove')).prop('disabled', !canManage)
                     .attr('title', PosnicPro.i18n.t('lang_sku_override_remove_hint', 'Remove this override - the business default applies instead.'))
@@ -411,9 +397,6 @@
             loadSkuSchemes();
         }, function (xhr) {
             if (button) button.prop('disabled', false);
-            /* The server names the exact template problem ('needs exactly
-               one {seq:n} segment...') - hiding it behind the generic
-               sentence leaves the operator guessing what to correct. */
             var msg = '';
             try { msg = (JSON.parse(xhr.responseText) || {}).message || ''; } catch (e) { /* no body */ }
             PosnicPro.alert('error', msg || PosnicPro.i18n.t('lang_sku_scheme_save_failed', 'Could not save the SKU scheme.'));
@@ -440,8 +423,6 @@
         var button = $(this).prop('disabled', true);
         var tr = $(this).closest('tr');
         var label = $.trim(tr.find('td').first().text() || '');
-        /* A destructive click on a branch policy row confirms in the
-           operator's own words what falls back afterwards. */
         if (!window.confirm(PosnicPro.i18n.t('lang_sku_override_remove_confirm', 'Remove the SKU override for {target}? The business default template applies to it from then on - existing SKUs are not changed.').replace('{target}', label))) {
             button.prop('disabled', false);
             return;
@@ -559,10 +540,7 @@
     });
 
     $(document).on('shown.bs.tab', 'a[href="#inv-sub-identifiers"]', function () { loadIdentifierSetting(); refreshLegacySectionVisibility(); });
-    /* A fresh shop has no legacy problem, so it never sees one: the repair
-       section stays hidden unless the silent dry-run actually finds items
-       that qualify. It appears exactly when there is something to repair
-       and disappears again once nothing remains. */
+    // Show repair only when the silent dry-run finds eligible rows.
     function refreshLegacySectionVisibility() {
         PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
             if (response.type !== 'success' || !response.data) return;
@@ -576,12 +554,11 @@
         var enabled = $(this).prop('checked'), canWrite = !$('#internal_identifiers_enabled').prop('disabled');
         $('#internal_generate_barcode,#internal_generate_sku').prop('disabled', !canWrite || !enabled);
     });
-    /* Numeric-SKU repair is a reviewed batch workflow. Settings only exposes
-       the exceptional entry point; the row work happens on its own full page
-       because a repair batch can be long enough that a settings-card table
-       would hide exactly the rows the operator is meant to decide. */
-    function legacyRepairFailed() {
-        PosnicPro.alert('error', PosnicPro.i18n.t('lang_legacy_sku_repair_failed', 'Could not repair the legacy SKUs. Please try again.'));
+    function legacyRepairFailed(xhr) {
+        var denied = xhr && xhr.status === 403;
+        PosnicPro.alert('error', denied
+            ? PosnicPro.i18n.t('lang_you_do_not_have_permission_for_that', 'You do not have permission for that.')
+            : PosnicPro.i18n.t('lang_legacy_sku_repair_failed', 'Could not repair the legacy SKUs. Please try again.'));
     }
     function repairStatusLabel(status) {
         var labels = {
@@ -592,6 +569,10 @@
             failed: PosnicPro.i18n.t('lang_repair_status_failed', 'Failed')
         };
         return labels[status] || status || '';
+    }
+    var skuReviewDirty = false;
+    function confirmSkuReviewLeave() {
+        return !skuReviewDirty || window.confirm(PosnicPro.i18n.t('lang_discard_unsaved_changes', 'Discard unsaved changes?'));
     }
     function repairDecisionRows() {
         return $('#sku_review_rows tr').map(function () {
@@ -635,6 +616,7 @@
         updateSkuReviewSummary();
     }
     function renderRepairReview(data) {
+        skuReviewDirty = false;
         var body = $('#sku_review_rows').empty();
         $('#sku_review_results').prop('hidden', true).empty();
         $('#sku_review_table_wrap').prop('hidden', !data.eligible);
@@ -663,9 +645,7 @@
             var typeCell = $('<td></td>').appendTo(tr);
             if (row.inferred_type) typeCell.text(row.inferred_type);
             else typeCell.append($('<span class="badge badge-warning"></span>').text(PosnicPro.i18n.t('lang_typeless', 'Typeless')));
-            /* A typeless row has no trustworthy generated replacement. Start
-               it unchanged rather than offering a second meaningless numeric
-               code; the operator can still tick it and type the correct SKU. */
+            // Typeless rows start unchanged; the operator may type a replacement.
             var relabelBox = $('<input type="checkbox" class="legacy-relabel-sku">').prop('checked', hasGeneratedReplacement);
             $('<td class="text-center"></td>').appendTo(tr).append(relabelBox);
             var input = $('<input type="text" class="form-control form-control-sm legacy-new-sku" maxlength="120" spellcheck="false">')
@@ -682,11 +662,15 @@
                 barcodeCell.append($('<input type="checkbox" class="legacy-fill-barcode">').prop('checked', true));
             }
             relabelBox.on('change', function () {
+                skuReviewDirty = true;
                 input.prop('disabled', !relabelBox.prop('checked'));
                 updateSkuReviewBulkState();
                 updateSkuReviewSummary();
             });
-            input.on('input', updateSkuReviewSummary);
+            input.on('input', function () {
+                skuReviewDirty = true;
+                updateSkuReviewSummary();
+            });
         });
         updateSkuReviewBulkState();
         applySkuReviewFilter();
@@ -745,9 +729,10 @@
             $('#sku_review_filter').prop('disabled', true);
             $('#sku_review_summary').text('');
             setSkuReviewApplyEnabled(false);
+            skuReviewDirty = false;
             renderRepairResults($('#sku_review_results').prop('hidden', false), response.data.results || []);
             refreshLegacySectionVisibility();
-        }, function () { setSkuReviewApplyEnabled(true); legacyRepairFailed(); });
+        }, function (xhr) { setSkuReviewApplyEnabled(true); legacyRepairFailed(xhr); });
     }
     PosnicPro.skureview = {
         showDataTablePage: function () {
@@ -767,7 +752,7 @@
             PosnicPro.post({ url: 'items/repair-legacy-skus', data: JSON.stringify({}) }, function (response) {
                 if (response.type !== 'success' || !response.data) { $('#sku_review_summary').text(''); legacyRepairFailed(); return; }
                 renderRepairReview(response.data);
-            }, function () { $('#sku_review_summary').text(''); legacyRepairFailed(); });
+            }, function (xhr) { $('#sku_review_summary').text(''); legacyRepairFailed(xhr); });
         }
     };
     $(document).on('click', '#legacy_sku_review', function () {
@@ -778,17 +763,31 @@
         $('#sku_review_rows .legacy-relabel-sku').prop('checked', $(this).prop('checked')).trigger('change');
     });
     $(document).on('change', '#sku_review_barcode_all', function () {
+        skuReviewDirty = true;
         $('#sku_review_rows .legacy-fill-barcode').prop('checked', $(this).prop('checked'));
         updateSkuReviewSummary();
     });
     $(document).on('change', '#sku_review_rows .legacy-fill-barcode', function () {
+        skuReviewDirty = true;
         updateSkuReviewBulkState();
         updateSkuReviewSummary();
     });
     $(document).on('click', '#sku_review_apply,#sku_review_apply_footer', function () {
         submitSkuReview();
     });
-    $(document).on('click', '#sku_review_back,#sku_review_cancel', openIdentifierSettings);
+    $(document).on('click', '#sku_review_back,#sku_review_cancel', function () {
+        if (!confirmSkuReviewLeave()) return;
+        skuReviewDirty = false;
+        openIdentifierSettings();
+    });
+    $(window).on('hashchange.skureview', function () {
+        if (!skuReviewDirty || /items\/sku-review/i.test(window.location.hash || '')) return;
+        if (!window.confirm(PosnicPro.i18n.t('lang_discard_unsaved_changes', 'Discard unsaved changes?'))) {
+            hasher.replaceHash('items/sku-review');
+            return;
+        }
+        skuReviewDirty = false;
+    });
 
 })();
 $(document).on('click', '#inventory_approval_save', function () {

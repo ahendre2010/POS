@@ -25,8 +25,7 @@ The vertical slice is deliberately narrow:
 1. branch-owned SKU scheme configuration;
 2. installation-local sequence allocation;
 3. explicit opt-in generation during item creation;
-4. operator-reviewed repair of legacy numeric SKUs and missing internal barcodes;
-5. the small API primitives consumed by the immediately following purchase-intake slice.
+4. operator-reviewed repair of legacy numeric SKUs and missing internal barcodes.
 
 It is **not** the purchase-intake/variant-matrix slice. Normal Add Item still has no business-catalog item-type selector and items do not yet persist a structured `item_type`. Structured `item_type` and attribute values supplied by a caller are used for generation, but ordinary creation must not infer a type from inconsistent supplier or operator item names.
 
@@ -111,7 +110,7 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
 - **Status:** `verified`
 - **Requirement:** Generation fills only blank SKU/barcode fields. A typed or scanned identifier always wins. Structured item type is used when explicitly supplied; ordinary creation does not infer it from the item name.
 - **Acceptance criteria:**
-  - `POST /api/items/generate-sku` rejects a nonblank `sku` input and writes no item.
+  - No standalone generation probe can burn a sequence without an item/review write behind it.
   - Ordinary item creation preserves typed SKU and barcode values and records them as operator identifiers.
   - When generation consent is enabled, blank fields are filled and provenance is recorded as `generated-internal`.
   - When consent is absent or disabled, no identifier is generated.
@@ -124,7 +123,7 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
 - **Status:** `verified`
 - **Requirement:** Fixed SKU/identifier paths are never swallowed by the legacy parameterized item route, while public item endpoints remain reachable without a router-wide authentication guard.
 - **Acceptance criteria:**
-  - `/items/skuSchemes`, `/items/generate-sku`, `/items/generate-barcodes`, `/items/repair-legacy-skus`, and `/items/internalIdentifierSettings` are registered before legacy `/items/:id`.
+  - `/items/skuSchemes`, `/items/repair-legacy-skus`, and `/items/internalIdentifierSettings` are registered before legacy `/items/:id`.
   - Each fixed endpoint applies `protect` individually.
   - The shared `/items` mount does not apply a blanket guard that would break public kiosk/QR/mobile item endpoints.
   - Operational validation errors carry their intended HTTP status through the central error handler rather than becoming generic 500s.
@@ -144,7 +143,7 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
   - Identifier consent has no inner Save button. It is saved by the same Core Settings bottom Save action as the other settings on the page, and Reset reloads the stored consent.
   - An unrelated Core Settings save never writes stale or default identifier consent; consent is included only after the operator changes one of its controls.
   - Inline explanatory copy is limited to decision-critical consequences; longer template rules sit behind a compact disclosure rather than a documentation-length card.
-- **Verification:** `tests/catalog-seeding-settings.test.js` (nested settings destinations, no inner Save, read-only controls, template preview); `tests/settings-save-routing.test.js` (bottom-save dirty-consent payload and unrelated-save preservation); `tests/universal-search.test.js` (exact nested navigation and permission hiding); 2026-12-18 browser QA: concise copy, collapsed template rules, bottom Core Settings Save/Reset, no duplicate inner Save, and exact Settings/search navigation verified.
+- **Verification:** `tests/catalog-seeding-settings.test.js` (nested settings destinations, no inner Save, read-only controls, template preview); `tests/settings-save-routing.test.js` (bottom-save dirty-consent payload and unrelated-save preservation); `api/tests/unit/controllers/settings.controller.test.js` (the legacy bottom-save route refuses identifier-consent writes without branch-write); `tests/universal-search.test.js` (exact nested navigation and permission hiding); 2026-12-18 browser QA: concise copy, collapsed template rules, bottom Core Settings Save/Reset, no duplicate inner Save, and exact Settings/search navigation verified.
 
 ### `SKU-008`: One forward migration creating correct defaults, indexes, timestamps, and local lanes
 
@@ -181,8 +180,9 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
   - The confirmation response reports final actual SKU/barcode outcomes per row, including skipped, unchanged, failed, and repaired rows.
   - Universal search registers the exact **Numeric SKU review** destination with item-write permission; choosing it opens the batch screen without submitting anything.
   - Cancel/Back leaves the batch screen without writes and returns the operator to Item identifiers.
+  - Leaving the screen with edited row decisions asks before discarding them.
   - The repair entry in Item identifiers is hidden when no eligible rows exist.
-- **Verification:** `api/tests/identifier-repair.integration.cjs` (dry-run no-write/no-lane-use, exact preview/apply sequence without concurrent writes, generated-typeless refusal without lane consumption, valid operator-code exclusion, manual uniqueness, barcode-only and per-row decisions); `tests/catalog-seeding-settings.test.js` (dedicated route, filtering preserving hidden decisions, bulk controls, typeless manual choice); `tests/multipart-uploads-csrf.test.js` (first-write CSRF retry for direct page load); `tests/universal-search.test.js` (item-write search registration); 2026-12-18 browser QA summarized in §5.9.
+- **Verification:** `api/tests/identifier-repair.integration.cjs` (dry-run no-write/no-lane-use, exact preview/apply sequence without concurrent writes, generated-typeless refusal without lane consumption including branded typeless rows, width-8 generated numerics, valid operator-code exclusion, concurrent-edit-wins behavior, cross-tenant decision exclusion, manual uniqueness, barcode-only and per-row decisions); `tests/catalog-seeding-settings.test.js` (dedicated route, filtering preserving hidden decisions, bulk controls, typeless manual choice, discard confirmation); `tests/multipart-uploads-csrf.test.js` (first-write CSRF retry for direct page load); `tests/universal-search.test.js` (item-write search registration); 2026-12-18 browser QA summarized in §5.9.
 
 ### `SKU-010`: Default catalog SKU pattern `{type}-{brand}-{colour}-{size}-{seq:3}`
 
@@ -232,7 +232,7 @@ Generation fills blank fields only. It never overwrites a manufacturer barcode, 
 
 ## 4. Open questions
 
-None for this slice. The known structured-intake gap is owned by the purchase-intake slice, not left as an unowned question here.
+None for this slice.
 
 ---
 
@@ -296,9 +296,7 @@ Mounted through `api/src/routes/sku-schemes.routes.js` at `/items` before legacy
 - `POST /api/items/skuSchemes` (branch write) — creates one item-type or subcategory override; duplicate targets and copies of the default are refused.
 - `PUT /api/items/skuSchemes/:id` (branch write) — updates `{ template, active }` after validation.
 - `DELETE /api/items/skuSchemes/:id` (branch write) — tombstones an explicit override and folds its local sequence high-water mark into the lane of the scheme that inherits the type.
-- `POST /api/items/generate-sku` (item write) — accepts `{ item_type, attributes }`, refuses nonblank `sku`, allocates sequence and performs branch uniqueness checking, returns `{ sku, scheme_id, template, sequence, warnings }`; writes no item. This primitive is consumed by the following purchase-intake slice.
-- `GET /api/items/internalIdentifierSettings` (item read) / `PUT /api/items/internalIdentifierSettings` (branch write) — reads/saves explicit branch consent `{ enabled, generate_sku, generate_barcode }`; absent values normalize off.
-- `POST /api/items/generate-barcodes` (item write) — explicit repair of missing barcodes for supplied `item_ids` (max 200). The following purchase-intake/shelf-label slices use this primitive for operator-visible generation.
+- `GET /api/items/internalIdentifierSettings` (item read) — reads explicit branch consent `{ enabled, generate_sku, generate_barcode }` and whether the operator can manage it; absent values normalize off. Consent is written through Posnic’s existing Core Settings bottom-save route, which refuses this key without branch-write permission.
 - `POST /api/items/repair-legacy-skus` (item write) — dry-run by default; writes only with `confirm: true`. Dry-run returns row identity, inferred type, typeless/system-generated state, barcode state, and expected replacement without writing or consuming lanes. Confirmation accepts per-row `{ relabel_sku, fill_barcode, sku_mode, sku }` decisions and reports final outcomes. The browser workflow is the dedicated `items/sku-review` batch screen.
 
 ### 5.5 Ordinary item creation and consent
@@ -332,7 +330,7 @@ Public POS classification: `sku_schemes` (`branch`), `item_types` (`branch`), `i
 Known limitations:
 
 - Two independently offline installations can still mint colliding SKUs before convergence. Local lanes remove systematic counter clobbering; they cannot coordinate independent offline catalogs.
-- The write lock is process-local. Atomic Mongo lane updates and unique indexes are the cross-process backstop.
+- The write lock is process-local. Atomic Mongo lane updates and the unique lane index are the cross-process backstop for generated sequences; manual replacement SKU uniqueness still relies on the same pre-write check ordinary item creation uses.
 - Item-type override convergence is bounded by item-type identity convergence; deterministic scheme IDs cannot make independently created random item-type rows become one logical type.
 - Normal Add Item cannot supply a persisted structured item type yet, so its generated `{type}` segment is blank unless a type-aware caller supplied one. Such a system-generated typeless numeric SKU is reviewable under reopened SKU-009 only when provenance proves it was generated internally; the repair flow cannot infer a meaningful type where the item name does not start with one.
 - Live sale UI verification and live sync-device verification are separate operational evidence, not implied by unit/integration tests.
@@ -344,8 +342,8 @@ Known limitations:
 - `api/tests/sku-schemes.integration.cjs` — template validation, resolution, seeding, atomic allocation, collisions, cross-license/branch boundaries, tombstones, lane inheritance, permissions, no-write GETs.
 - `api/tests/sku-schemes-route.cjs` — route ordering/authentication shape.
 - `api/tests/sku-scheme-migration.integration.cjs` — migration correctness, idempotency, unique indexes, no consent backfill.
-- `api/tests/internal-identifier-settings.integration.cjs` — consent defaults, normalization, permissions, branch persistence.
-- `api/tests/identifier-repair.integration.cjs` — barcode repair, legacy dry-run/confirm, conditional locked writes, provenance.
+- `api/tests/internal-identifier-settings.integration.cjs` — consent read defaults and branch-write management visibility.
+- `api/tests/identifier-repair.integration.cjs` — legacy dry-run/confirm, barcode filling, conditional locked writes, concurrent-edit and tenant-boundary behavior, provenance.
 - `api/tests/fixtures/item-barcode-validation.cjs` — ordinary item creation consent, typed preservation, no name inference, generated provenance, real sale-search findability.
 - `api/tests/unit/services/sku-template.test.js` — validation/rendering unit coverage.
 - `api/tests/unit/utils/branch-access-errors.test.js` — operational HTTP status propagation and malformed-context fail-closed behavior.

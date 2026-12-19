@@ -1,16 +1,6 @@
 'use strict';
 
-/*
- * Repair generation for items that already exist.
- *
- * Item creation now generates identifiers at write time, but two populations never got
- * them: items written before generation existed (legacy integer fallback
- * SKUs, blank barcodes) and items whose operator simply never asked. This
- * service is the operator-invoked repair path for both - never automatic,
- * because rewriting a SKU already printed on a shelf tag is a decision a
- * person owns. It composes the same generation primitives item creation uses, in
- * the same write lock, with the same branch-scoped uniqueness proofs.
- */
+/* Operator-invoked repair for existing item identifiers; never automatic. */
 
 const { ObjectId } = require('mongodb');
 const itemBarcodes = require('../utils/item-barcodes');
@@ -26,40 +16,12 @@ const objectId = (value) =>
       ? new ObjectId(String(value))
       : null;
 
-/* A legacy fallback SKU is a short bare integer: the repository's historic
-   branch-unique numeric itemid, a plain unpadded counter value like "3" or
-   "27". Scheme-rendered SKUs carry letters and dashes, and even the
-   degenerate typeless render is zero-PADDED ("001") where the fallback
-   never is - so padding is the tell that keeps a second relabel run from
-   churning values the first one minted. Internal generated numerics are
-   exactly 8 digits with a 2 prefix. A long or lettered operator-typed code
-   is never touched. */
+/* Legacy fallback SKUs are unpadded integers; padded generated numerics are handled separately by provenance. */
 function isLegacyIntegerSku(value) {
   const text = String(value == null ? '' : value).trim();
   if (!/^[0-9]{1,7}$/.test(text)) return false;
   if (/^0[0-9]{2,}$/.test(text)) return false; // zero-padded: a sequence render, not the fallback
   return true;
-}
-
-async function loadItems(db, context, ids) {
-  const license = objectId(context.licenseId || context.license);
-  const branch = objectId(context.branchId);
-  return db
-    .collection('items')
-    .find({
-      _id: { $in: ids },
-      license,
-      del_status: { $nin: [1, '1', true] },
-      $and: [itemBarcodes.branchScope(branch)],
-    })
-    .toArray();
-}
-
-function normalizeIds(input) {
-  if (!Array.isArray(input)) return [];
-  return [...new Set(input.map(objectId).filter(Boolean).map(String))]
-    .slice(0, MAX_ITEMS + 1)
-    .map((id) => new ObjectId(id));
 }
 
 function blankBarcodePredicate() {
@@ -72,113 +34,8 @@ function blankBarcodePredicate() {
 }
 
 /*
- * Generate barcodes for existing items that have none. Items already
- * carrying a barcode are reported unchanged, never rewritten. The caller
- * supplies the exact item list; nothing scans or repairs automatically.
- */
-async function generateMissingBarcodes(db, context, rawIds) {
-  const ids = normalizeIds(rawIds);
-  if (!ids.length) fail('Choose the items to generate barcodes for.', 400);
-  if (ids.length > MAX_ITEMS) fail(`At most ${MAX_ITEMS} items can be repaired in one go.`, 400);
-  const license = objectId(context.licenseId || context.license);
-  const branch = objectId(context.branchId);
-  const collection = db.collection('items');
-  const results = [];
-  let items = [];
-  await itemBarcodes.withWriteLock(context, async () => {
-    /* Read inside the same write ordering ordinary item saves use. The dry
-       candidate list outside the lock is only a hint; the locked re-read is
-       the row being decided on. */
-    items = await loadItems(db, context, ids);
-    for (const item of items) {
-      if (itemBarcodes.codes(item).length) {
-        results.push({
-          item_id: String(item._id),
-          barcode: item.barcode_id || itemBarcodes.codes(item)[0],
-          status: 'unchanged',
-        });
-        continue;
-      }
-      const part = await internalIdentifiers.generateValues({
-        collection,
-        branchId: objectId(context.branchId),
-        licenseId: objectId(context.licenseId || context.license),
-        requests: [{ rowKey: String(item._id), kind: 'barcode' }],
-        exclude: results.filter((r) => r.status === 'generated').map((r) => r.barcode),
-      });
-      const value = part.values[String(item._id)] && part.values[String(item._id)].value;
-      if (!value) {
-        results.push({
-          item_id: String(item._id),
-          barcode: '',
-          status: 'failed',
-          message:
-            (part.errors[String(item._id)] && part.errors[String(item._id)].message) ||
-            'Generation failed.',
-        });
-        continue;
-      }
-      const written = await collection.updateOne(
-        {
-          _id: item._id,
-          license,
-          $and: [itemBarcodes.branchScope(branch), blankBarcodePredicate()],
-        },
-        {
-          $set: {
-            barcode_id: value,
-            'identifier_provenance.barcode': 'generated-internal',
-            updated_date: new Date(),
-            updated_by: context.userName || '',
-          },
-        }
-      );
-      if (!written.matchedCount) {
-        const current = await collection.findOne(
-          { _id: item._id },
-          { projection: { barcode_id: 1, barcodes: 1 } }
-        );
-        results.push({
-          item_id: String(item._id),
-          barcode: current ? itemBarcodes.codes(current)[0] || '' : '',
-          status: 'unchanged',
-        });
-        continue;
-      }
-      results.push({ item_id: String(item._id), barcode: value, status: 'generated' });
-    }
-  });
-  const found = new Set(items.map((item) => String(item._id)));
-  for (const id of ids) {
-    if (!found.has(String(id)))
-      results.push({
-        item_id: String(id),
-        barcode: '',
-        status: 'failed',
-        message: 'That item was not found in this branch.',
-      });
-  }
-  return { results };
-}
-
-/*
- * Operator opt-in relabeling of legacy integer fallback SKUs. Only items
- * whose SKU is unambiguously the historic numeric fallback qualify, and
- * only when the caller explicitly confirms: a printed shelf tag does not
- * rewrite itself, so the person choosing this sees exactly what will
- * change first (dry-run) and then confirms. Barcodes are filled where
- * missing in the same pass - an item being relabeled is an item being
- * prepared for labels anyway.
- */
-/*
- * Legacy rows carry no structured item type - but their names almost
- * always start with it, because the operator typed "Bra White 32-C" off a
- * physical piece. Prefix-matching against the branch's seeded item types
- * recovers exactly that leading token: longest match wins, a word
- * boundary must follow so "Brassiere" never matches "Bra", and anything
- * unmatched simply renders without a type fragment as before. This is
- * inference shown in the review, never silent restructuring: colour and
- * size stay untouchable because their tokens are not reliably separable.
+ * Reviewed repair may infer only a leading item-type token. Ordinary creation
+ * never uses this heuristic; unmatched rows stay typeless.
  */
 function inferTypeFromName(name, typeRows) {
   const text = String(name || '')
@@ -238,13 +95,7 @@ function normalizeRepairDecisions(input) {
   return { usingDefaults: false, map };
 }
 
-/*
- * A read-only preview renderer. It shares scheme resolution, validation and
- * collision rules with generation but never seeds a scheme, never increments
- * a lane and never writes an item. Batch-local reserved values keep twenty
- * preview rows from all showing the same next sequence; confirmation still
- * allocates live values because another write may have landed meanwhile.
- */
+/* Preview shares rendering rules without seeding schemes, consuming lanes, or writing items. */
 async function createSkuPreviewer(db, context) {
   const skuSchemes = require('./sku-schemes');
   const license = objectId(context.licenseId || context.license);
@@ -300,11 +151,8 @@ async function createSkuPreviewer(db, context) {
     for (let attempt = 0; attempt < MAX_ATTEMPT_PREVIEW; attempt += 1) {
       const seq = nextByScheme.get(schemeKey);
       const sku = skuSchemes.render(scheme.template, { typeCode, attributes, seq });
-      /* A typeless row whose render is only another number is not a
-         replacement. Refuse it before the batch-local lane moves, or every
-         discarded typeless preview would inflate the expected value shown
-         for a later typed row. */
-      if (!typeCode && /^\d+$/.test(sku || '')) {
+      // Refuse typeless generation before the batch-local preview lane moves.
+      if (!typeCode) {
         const error = new Error(
           'No item type could be inferred. Enter a replacement SKU or leave this SKU unchanged.'
         );
@@ -336,13 +184,20 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
   const license = objectId(context.licenseId || context.license);
   const branch = objectId(context.branchId);
   const collection = db.collection('items');
+  const normalized = normalizeRepairDecisions(decisions);
   const candidates = await collection
     .find(
       {
         license,
         del_status: { $nin: [1, '1', true] },
         $and: [itemBarcodes.branchScope(branch)],
-        itemid: { $regex: '^[0-9]{1,7}$' },
+        $or: [
+          { itemid: { $regex: '^([1-9][0-9]{0,6}|0[0-9]?)$' } },
+          {
+            itemid: { $regex: '^0[0-9]{2,7}$' },
+            'identifier_provenance.sku': 'generated-internal',
+          },
+        ],
       },
       {
         projection: {
@@ -355,6 +210,7 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
         },
       }
     )
+    .sort({ _id: 1 })
     .limit(MAX_ITEMS + 1)
     .toArray();
   const typeRows = await db
@@ -362,10 +218,6 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
     .find({ license, branch_id: branch, del_status: { $nin: [1, '1', true] } })
     .toArray();
   const infer = (item) => inferTypeFromName(item.name, typeRows);
-  /* Bare unpadded integers are the legacy fallback. Zero-padded numerics are
-     included only when provenance proves this software generated them; an
-     operator-typed padded code remains outside repair exactly as a valid
-     manufacturer-style code does. */
   const eligible = candidates.filter(isReviewableNumericSku).slice(0, MAX_ITEMS + 1);
   if (!confirm) {
     const previewer = await createSkuPreviewer(db, context);
@@ -403,16 +255,15 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
   }
 
   const skuSchemes = require('./sku-schemes');
-  const normalized = normalizeRepairDecisions(decisions);
   const results = [];
   await itemBarcodes.withWriteLock(context, async () => {
-    /* The dry-run/candidate scan happened before the lock. Re-read inside it
-       and make the eventual write conditional on the same numeric SKU, so a
-       concurrent operator edit or synchronized write always wins over repair. */
+    /* Conditional writes let a concurrent operator or synchronized value win. */
+    const reviewIds = new Set(eligible.slice(0, MAX_ITEMS).map((item) => String(item._id)));
+    for (const key of normalized.map.keys()) reviewIds.add(key);
     const current = await collection
       .find(
         {
-          _id: { $in: eligible.slice(0, MAX_ITEMS).map((item) => item._id) },
+          _id: { $in: [...reviewIds].map((id) => new ObjectId(id)) },
           license,
           del_status: { $nin: [1, '1', true] },
           $and: [itemBarcodes.branchScope(branch)],
@@ -429,7 +280,7 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
         }
       )
       .toArray();
-    const lockedEligible = current.filter(isReviewableNumericSku);
+    const lockedEligible = current;
     const batchSkuKeys = new Set();
     for (const item of lockedEligible.slice(0, MAX_ITEMS)) {
       const itemKey = String(item._id);
@@ -448,6 +299,16 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
         sku: item.itemid,
         barcode: '',
       };
+      if (!isReviewableNumericSku(item)) {
+        results.push({
+          ...base,
+          status: 'unchanged',
+          sku_action: 'skipped',
+          barcode_status: 'skipped',
+          message: 'The item changed before repair; the newer value was kept.',
+        });
+        continue;
+      }
       if (!decision.relabel_sku && !decision.fill_barcode) {
         results.push({
           ...base,
@@ -506,9 +367,6 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
           skuProvenance = 'operator';
         } else {
           try {
-            /* Legacy repair may use the leading type token because the operator
-               reviews the inference before confirming. Ordinary creation does not
-               use this heuristic. */
             const inferred = infer(item);
             if (!inferred) {
               throw new Error(
@@ -539,6 +397,7 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
               _id: item._id,
               license,
               itemid: item.itemid,
+              del_status: { $nin: [1, '1', true] },
               $and: [itemBarcodes.branchScope(branch)],
             },
             {
@@ -587,6 +446,7 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
               {
                 _id: item._id,
                 license,
+                del_status: { $nin: [1, '1', true] },
                 $and: [itemBarcodes.branchScope(branch), blankBarcodePredicate()],
               },
               {
@@ -632,7 +492,6 @@ async function relabelLegacySkus(db, context, { confirm, decisions } = {}) {
 }
 
 module.exports = {
-  generateMissingBarcodes,
   relabelLegacySkus,
   isLegacyIntegerSku,
   inferTypeFromName,

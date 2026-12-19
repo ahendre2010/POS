@@ -123,9 +123,6 @@ function boot() {
     },
     put: (params, ok) => {
       puts.push({ url: params.url, body: JSON.parse(params.data) });
-      if (params.url === 'items/internalIdentifierSettings') {
-        return ok({ type: 'success', data: { values: JSON.parse(params.data), canManage: true } });
-      }
       return ok({ type: 'success', data: { warnings: [] } });
     },
     delete: (params, ok) => ok({ type: 'success', data: {} }),
@@ -433,6 +430,22 @@ test('item identifier settings use the core save path and legacy repair opens th
     ]);
     assert.match($('#sku_review_results').text(), /Relabeled/);
     assert.equal($('#sku_review_table_wrap').prop('hidden'), true, 'final outcomes replace the decision table');
+  } finally { dom.window.close(); }
+});
+
+
+test('SKU review asks before discarding edited decisions', async () => {
+  const { dom, $ } = boot();
+  try {
+    dom.window.PosnicPro.skureview.showDataTablePage();
+    await wait(10);
+    dom.window.confirm = () => false;
+    $('#sku_review_rows tr[data-item-id="generated1"] .legacy-new-sku').val('MANUAL-001').trigger('input');
+    $('#sku_review_cancel').trigger('click');
+    assert.equal(dom.window.hasher.hash, '', 'a rejected confirmation keeps the operator on the review');
+    dom.window.confirm = () => true;
+    $('#sku_review_cancel').trigger('click');
+    assert.equal(dom.window.hasher.hash, 'settings/general', 'an accepted confirmation leaves knowingly');
   } finally { dom.window.close(); }
 });
 

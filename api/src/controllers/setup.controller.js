@@ -82,9 +82,6 @@ async function seedCatalog(req, res) {
   if (!ctx) return fail(res, 'A valid branch and license context is required', 403);
   const result = await businessCatalog.applyCatalog(db, selection, ctx);
   if (!result.status) return fail(res, result.message);
-  /* Catalog seeding is the write path that introduces item types after the
-     startup migration has already run. Materialize the branch default scheme
-     here rather than letting a later GET perform a checkpoint-visible write. */
   await require('../services/sku-schemes').seedSchemes(db, ctx);
   return ok(res, result, 'Catalog applied');
 }

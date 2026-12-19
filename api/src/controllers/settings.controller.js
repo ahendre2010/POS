@@ -4,6 +4,7 @@ const BaseController = require('./base.controller');
 const { clientIp } = require('../utils/client-ip');
 const SettingModel = require('../models/setting.model');
 const settingsService = require('../services/setting.service');
+const { allowed } = require('../utils/branch-access');
 
 console.log('[SETTINGS CONTROLLER] Module loaded - WhatsApp receipt functions available');
 
@@ -482,6 +483,17 @@ class SettingController extends BaseController {
    */
   async updateGeneralSetting(req, res) {
     try {
+      if (
+        req.body &&
+        req.body.inventory_internal_identifiers !== undefined &&
+        !allowed(req.user, 'branch', 'write')
+      ) {
+        return res.status(403).json({
+          type: 'error',
+          message: 'An administrator must choose the item identifier settings.',
+          data: null,
+        });
+      }
       const settingModel = this.createModelWithContext(req);
       settingsService.setModel(settingModel);
 

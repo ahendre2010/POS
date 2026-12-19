@@ -104,10 +104,7 @@
       },
     },
     {
-      /* Scheme viewing is intentionally item-read: operators creating items
-         need to know the format even when only a branch administrator may
-         change it. The click path opens the exact nested inventory tab;
-         write controls on that page enforce their own branch-write gate. */
+      // Viewing is item-read; the page enforces branch-write for editing.
       name: 'SKU schemes', nameKey: 'lang_sku_schemes', group: 'Settings',
       keywords: 'SKU template pattern business default SKU subcategory override item type sequence numbering stock keeping unit format inventory settings',
       phrases: ['SKU schemes', 'SKU template', 'SKU pattern', 'business default SKU', 'subcategory SKU override', 'item type SKU', 'sequence numbering'],
@@ -122,9 +119,7 @@
       run: openInventorySettingsTab('#inv-sub-identifiers'),
     },
     {
-      /* Repair writes item identifiers, so the direct batch screen is item-write
-         even though the settings entry that advertises it is item-read. Choosing
-         the action only opens review; nothing is submitted. */
+      // Opening review submits nothing; writes remain item-write.
       name: 'Numeric SKU review', nameKey: 'lang_numeric_sku_review_title', group: 'Inventory',
       keywords: 'repair legacy numeric SKU review relabel SKU batch item identifiers typeless generated code',
       phrases: ['Numeric SKU review', 'repair numeric SKUs', 'legacy numeric SKUs', 'relabel SKUs'],
@@ -494,9 +489,7 @@
         keywords: [page.name, 'settings', control.id.replace(/_/g, ' ')].join(' '),
       });
     }
-    /* Settings actions are controls too: a repair/review button is the exact
-       destination even though no label points at it. Hidden corrective UI is
-       deliberately absent from search until it is eligible. */
+    // Hidden corrective UI stays out of search until eligible.
     for (const button of document.querySelectorAll('#v-pills-tabContent button[id][data-search-aliases]')) {
       const pane = button.closest('[role=tabpanel][id^="v-pills-"]');
       if (!pane || button.closest('[hidden]')) continue;
@@ -719,9 +712,7 @@
       if (branchPanel && field.closest('#branchedit_new').getClientRects().length) {
         if (branchPanel.hidden) node(branchPanel.getAttribute('aria-labelledby')).click();
       } else if (!field || (!field.closest('#branch-admin-card') && !field.closest('.tab-pane.active'))) return;
-      /* Inventory settings nest tabs inside tabs. Reveal every ancestor pane,
-         outer first; showing only the inner tab leaves the control invisible
-         inside an inactive core section. */
+      // Reveal ancestor settings panes before activating a nested tab.
       const panes = [];
       for (let pane = field.closest('.tab-pane'); pane; pane = pane.parentElement && pane.parentElement.closest('.tab-pane'))
         panes.unshift(pane);

@@ -353,22 +353,6 @@ function fakeReq({ user, body, params } = {}) {
   };
 }
 
-test('the generate route refuses a non-blank SKU: never overwrite', async () => {
-  await assert.rejects(
-    skuSchemes.generate(fakeReq({ body: { item_type: String(typeId), sku: 'TYPED-1', attributes: {} } })),
-    /never overwritten/
-  );
-});
-
-test('the generate route requires item write permission', async () => {
-  await assert.rejects(
-    skuSchemes.generate(
-      fakeReq({ user: { usertype: 'staff', access: { item: { read: true, write: false } } }, body: { item_type: String(typeId) } })
-    ),
-    /permission/
-  );
-});
-
 test('scheme management authorizes on the branch write matrix key, the settings pattern', async () => {
   /* Regression: the check used to key on 'setting'/'settings', which does
      not exist in the role matrix - so it silently granted module
@@ -518,6 +502,16 @@ test('removing an item-type override folds its high-water lane into the inherite
     scheme_id: branchDefault._id,
   });
   assert.equal(defaultLane, null, 'the fallback default lane is not advanced when a subcategory inherits');
+
+  const revived = await skuSchemes.create(
+    fakeReq({ body: { item_type: String(typeId), template: '{type}-{size}-{seq:2}' } })
+  );
+  assert.equal(revived.scheme.id, typed.scheme.id, 'the same logical override is resurrected');
+  const allocation = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: { size: '42' },
+  });
+  assert.equal(allocation.sequence, 2, 'a resurrected override continues at its high-water lane');
 });
 
 test('the update route requires branch write permission and validates', async () => {

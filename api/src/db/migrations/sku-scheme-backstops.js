@@ -1,20 +1,6 @@
 'use strict';
 
-/*
- * Migration 005 - SKU scheme integrity backstops.
- *
- * Canonical production databases before this vertical slice have no SKU
- * scheme collection, so this migration is deliberately forward-looking rather
- * than archaeological: create the unique backstops, materialize one correct
- * business default where item types already exist, stamp it for checkpointed
- * synchronization, and seed the installation-local sequence lane. It does not
- * infer consent to generate identifiers; that remains an explicit branch
- * setting.
- *
- * Idempotent throughout: createIndex is idempotent, the deterministic default
- * insert tolerates an existing row, missing timestamps are repaired with a
- * normal update, and lane seeding is $setOnInsert.
- */
+/* Create scheme defaults, integrity indexes, and local lanes without granting generation consent. */
 
 const { defaultTemplate } = require('../../services/sku-schemes');
 const { stableSchemeId } = require('../../services/sku-scheme-identity');
@@ -32,9 +18,6 @@ module.exports = async function skuSchemeBackstops(db) {
   const countersCol = db.collection('sku_scheme_counters');
   const typesCol = db.collection('item_types');
 
-  /* Old experimental rows could carry item_type as an ObjectId while the
-     resolution contract compares strings. Normalization is harmless where no
-     such rows exist and keeps the unique keys honest where they do. */
   const legacyTyped = await schemesCol.find({ item_type: { $type: 'objectId' } }).toArray();
   for (const row of legacyTyped) {
     await schemesCol.updateOne(
@@ -164,9 +147,6 @@ module.exports = async function skuSchemeBackstops(db) {
     }
   }
 
-  /* Sequence lanes for any pre-existing override continue at their embedded
-     high-water mark. The lane remains installation-local even though the
-     scheme row itself synchronizes. */
   for (const scheme of await schemesCol.find({}).toArray()) {
     await countersCol.updateOne(
       { license: scheme.license, branch_id: scheme.branch_id, scheme_id: scheme._id },
