@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo-produkter och relaterad försäljning har tagits bort, inklusive blandad försäljning. Du kan börja med dina egna produkter.",
   "Enter a valid non-negative purchase rate.": "Ange en giltig icke-negativ köpkurs.",
   "Purchase not found in this branch.": "Köpet hittades inte i den här filialen.",
-  "A row key can appear only once in one identifier generation call.": "En radknapp kan endast visas en gång i ett anrop för generering av identifierare."
+  "A row key can appear only once in one identifier generation call.": "En radknapp kan endast visas en gång i ett anrop för generering av identifierare.",
+  "Another installation is already in progress on this server.": "En annan installation pågår redan på den här servern.",
+  "Setup credentials are only available on this machine before setup completes": "Inställningsuppgifter är endast tillgängliga på den här maskinen innan installationen är klar",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Installationen slutfördes, men slutförandet kunde inte registreras. Skicka in guiden igen.",
+  "Setup is already complete on this server. Sign in instead.": "Installationen är redan klar på den här servern. Logga in istället.",
+  "The SKU schemes could not be saved: ": "SKU-schemana kunde inte sparas: ",
+  "The catalog could not be seeded: ": "Katalogen kunde inte seedas: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Butiken skapades men dess filial gick inte att läsa tillbaka; installationen är ofullständig.",
+  "This setup was already completed.": "Denna inställning var redan klar.",
+  "Your shop is ready.": "Din butik är redo.",
+  "Setup could not start safely. Try again; nothing was installed.": "Installationen kunde inte starta säkert. Försök igen; ingenting var installerat.",
+  "Another account already uses that username or email.": "Ett annat konto använder redan det användarnamnet eller e-postadressen."
 }

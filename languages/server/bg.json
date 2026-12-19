@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо продуктите и свързаните с тях продажби са премахнати, включително смесени продажби. Можете да започнете със собствените си продукти.",
   "Enter a valid non-negative purchase rate.": "Въведете валиден неотрицателен процент на покупка.",
   "Purchase not found in this branch.": "Покупката не е намерена в този клон.",
-  "A row key can appear only once in one identifier generation call.": "Ключ за ред може да се появи само веднъж в едно извикване за генериране на идентификатор."
+  "A row key can appear only once in one identifier generation call.": "Ключ за ред може да се появи само веднъж в едно извикване за генериране на идентификатор.",
+  "Another installation is already in progress on this server.": "На този сървър вече се извършва друга инсталация.",
+  "Setup credentials are only available on this machine before setup completes": "Идентификационните данни за настройка са налични само на тази машина, преди настройката да завърши",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Настройката приключи, но завършването й не можа да бъде записано. Изпратете отново съветника.",
+  "Setup is already complete on this server. Sign in instead.": "Настройката вече е завършена на този сървър. Влезте вместо това.",
+  "The SKU schemes could not be saved: ": "SKU схемите не можаха да бъдат запазени: ",
+  "The catalog could not be seeded: ": "Каталогът не можа да бъде зареден: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Магазинът е създаден, но неговият клон не може да бъде прочетен; настройката е непълна.",
+  "This setup was already completed.": "Тази настройка вече е завършена.",
+  "Your shop is ready.": "Вашият магазин е готов.",
+  "Setup could not start safely. Try again; nothing was installed.": "Инсталирането не може да стартира безопасно. Опитайте отново; нищо не беше инсталирано.",
+  "Another account already uses that username or email.": "Друг акаунт вече използва това потребителско име или имейл."
 }

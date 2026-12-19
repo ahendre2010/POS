@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "मिश्रित विक्रीसह डेमो उत्पादने आणि संबंधित विक्री काढण्यात आपण आपल्या स्वतःच्या उत्पादनांसह प्रारंभ कर",
   "Enter a valid non-negative purchase rate.": "वैध नॉन-नकारात्मक खरेदी दर",
   "Purchase not found in this branch.": "या शाखेत खरेदी आढळली नाही.",
-  "A row key can appear only once in one identifier generation call.": "एका अभिज्ञापक जनरेशन कॉलमध्ये पंक्ती की फक्त एकदाच दिसू शकते."
+  "A row key can appear only once in one identifier generation call.": "एका अभिज्ञापक जनरेशन कॉलमध्ये पंक्ती की फक्त एकदाच दिसू शकते.",
+  "Another installation is already in progress on this server.": "या सर्व्हरवर दुसरी स्थापना आधीपासूनच प्रगतीपथावर आहे.",
+  "Setup credentials are only available on this machine before setup completes": "सेटअप क्रेडेन्शियल फक्त या मशीनवर सेटअप पूर्ण होण्यापूर्वी उपलब्ध आहेत",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "सेटअप पूर्ण झाले, परंतु त्याचे पूर्णत्व रेकॉर्ड केले जाऊ शकले नाही. विझार्ड पुन्हा सबमिट करा.",
+  "Setup is already complete on this server. Sign in instead.": "या सर्व्हरवर सेटअप आधीच पूर्ण झाला आहे. त्याऐवजी साइन इन करा.",
+  "The SKU schemes could not be saved: ": "SKU योजना जतन केल्या जाऊ शकल्या नाहीत: ",
+  "The catalog could not be seeded: ": "कॅटलॉग सीड केले जाऊ शकत नाही: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "दुकान तयार झाले पण त्याची शाखा परत वाचता आली नाही; सेटअप अपूर्ण आहे.",
+  "This setup was already completed.": "हा सेटअप आधीच पूर्ण झाला होता.",
+  "Your shop is ready.": "तुमचे दुकान तयार आहे.",
+  "Setup could not start safely. Try again; nothing was installed.": "सेटअप सुरक्षितपणे सुरू होऊ शकले नाही. पुन्हा प्रयत्न करा; काहीही स्थापित केले नाही.",
+  "Another account already uses that username or email.": "दुसरे खाते आधीपासूनच ते वापरकर्तानाव किंवा ईमेल वापरत आहे."
 }

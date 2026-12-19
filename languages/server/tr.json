@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo ürünleri ve ilgili satışlar, karışık satışlar da dahil olmak üzere kaldırıldı. Kendi ürünlerinizle başlayabilirsiniz.",
   "Enter a valid non-negative purchase rate.": "Negatif olmayan geçerli bir satın alma oranı girin.",
   "Purchase not found in this branch.": "Satın alma bu şubede bulunamadı.",
-  "A row key can appear only once in one identifier generation call.": "Bir satır anahtarı, bir tanımlayıcı oluşturma çağrısında yalnızca bir kez görünebilir."
+  "A row key can appear only once in one identifier generation call.": "Bir satır anahtarı, bir tanımlayıcı oluşturma çağrısında yalnızca bir kez görünebilir.",
+  "Another installation is already in progress on this server.": "Bu sunucuda başka bir kurulum zaten devam ediyor.",
+  "Setup credentials are only available on this machine before setup completes": "Kurulum kimlik bilgileri yalnızca kurulum tamamlanmadan önce bu makinede kullanılabilir",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Kurulum tamamlandı ancak tamamlandığı kaydedilemedi. Sihirbazı tekrar gönderin.",
+  "Setup is already complete on this server. Sign in instead.": "Bu sunucuda kurulum zaten tamamlandı. Bunun yerine oturum açın.",
+  "The SKU schemes could not be saved: ": "SKU şemaları kaydedilemedi: ",
+  "The catalog could not be seeded: ": "Katalogun çekirdeği oluşturulamadı: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Mağaza oluşturuldu ancak şubesi okunamadı; kurulum tamamlanmadı.",
+  "This setup was already completed.": "Bu kurulum zaten tamamlandı.",
+  "Your shop is ready.": "Dükkanınız hazır.",
+  "Setup could not start safely. Try again; nothing was installed.": "Kurulum güvenli bir şekilde başlatılamadı. Tekrar deneyin; hiçbir şey kurulmadı.",
+  "Another account already uses that username or email.": "Başka bir hesap zaten bu kullanıcı adını veya e-posta adresini kullanıyor."
 }

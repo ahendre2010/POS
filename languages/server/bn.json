@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "মিশ্র বিক্রয় সহ ডেমো পণ্য এবং সম্পর্কিত বিক্রয় সরানো হয়েছে। আপনি নিজের পণ্য দিয়ে শুরু করতে পারেন।",
   "Enter a valid non-negative purchase rate.": "একটি বৈধ অ-নেতিবাচক ক্রয় হার লিখুন।",
   "Purchase not found in this branch.": "এই শাখায় ক্রয় পাওয়া যায় নি।",
-  "A row key can appear only once in one identifier generation call.": "একটি শনাক্তকারী প্রজন্ম কলে একটি সারি কী শুধুমাত্র একবার উপস্থিত হতে পারে।"
+  "A row key can appear only once in one identifier generation call.": "একটি শনাক্তকারী প্রজন্ম কলে একটি সারি কী শুধুমাত্র একবার উপস্থিত হতে পারে।",
+  "Another installation is already in progress on this server.": "এই সার্ভারে ইতিমধ্যেই আরেকটি ইনস্টলেশন চলছে৷",
+  "Setup credentials are only available on this machine before setup completes": "সেটআপ শংসাপত্রগুলি সেটআপ সম্পূর্ণ হওয়ার আগে শুধুমাত্র এই মেশিনে উপলব্ধ",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "সেটআপ শেষ হয়েছে, কিন্তু এর সমাপ্তি রেকর্ড করা যায়নি। আবার উইজার্ড জমা দিন।",
+  "Setup is already complete on this server. Sign in instead.": "এই সার্ভারে সেটআপ ইতিমধ্যেই সম্পূর্ণ হয়েছে৷ পরিবর্তে সাইন ইন করুন.",
+  "The SKU schemes could not be saved: ": "SKU স্কিমগুলি সংরক্ষণ করা যায়নি: ",
+  "The catalog could not be seeded: ": "ক্যাটালগ বীজ করা যায়নি: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "দোকান তৈরি হয়েছে কিন্তু তার শাখা আর পড়া যায়নি; সেটআপ অসম্পূর্ণ।",
+  "This setup was already completed.": "এই সেটআপ ইতিমধ্যে সম্পন্ন হয়েছে.",
+  "Your shop is ready.": "আপনার দোকান প্রস্তুত.",
+  "Setup could not start safely. Try again; nothing was installed.": "সেটআপ নিরাপদে শুরু করা যায়নি। আবার চেষ্টা করুন; কিছুই ইনস্টল করা হয়নি।",
+  "Another account already uses that username or email.": "অন্য একটি অ্যাকাউন্ট ইতিমধ্যেই সেই ব্যবহারকারীর নাম বা ইমেল ব্যবহার করে৷"
 }

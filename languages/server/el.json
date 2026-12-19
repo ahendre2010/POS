@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Τα προϊόντα επίδειξης και οι σχετικές πωλήσεις έχουν αφαιρεθεί, συμπεριλαμβανομένων των μικτών πωλήσεων. Μπορείτε να ξεκινήσετε με τα δικά σας προϊόντα.",
   "Enter a valid non-negative purchase rate.": "Εισαγάγετε ένα έγκυρο μη αρνητικό ποσοστό αγοράς.",
   "Purchase not found in this branch.": "Η αγορά δεν βρέθηκε σε αυτόν τον κλάδο.",
-  "A row key can appear only once in one identifier generation call.": "Ένα κλειδί σειράς μπορεί να εμφανιστεί μόνο μία φορά σε μία κλήση δημιουργίας αναγνωριστικού."
+  "A row key can appear only once in one identifier generation call.": "Ένα κλειδί σειράς μπορεί να εμφανιστεί μόνο μία φορά σε μία κλήση δημιουργίας αναγνωριστικού.",
+  "Another installation is already in progress on this server.": "Μια άλλη εγκατάσταση βρίσκεται ήδη σε εξέλιξη σε αυτόν τον διακομιστή.",
+  "Setup credentials are only available on this machine before setup completes": "Τα διαπιστευτήρια εγκατάστασης είναι διαθέσιμα μόνο σε αυτό το μηχάνημα πριν ολοκληρωθεί η εγκατάσταση",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Η εγκατάσταση ολοκληρώθηκε, αλλά δεν ήταν δυνατή η εγγραφή της ολοκλήρωσής της. Υποβάλετε ξανά τον οδηγό.",
+  "Setup is already complete on this server. Sign in instead.": "Η εγκατάσταση έχει ήδη ολοκληρωθεί σε αυτόν τον διακομιστή. Αντ' αυτού, συνδεθείτε.",
+  "The SKU schemes could not be saved: ": "Δεν ήταν δυνατή η αποθήκευση των σχημάτων SKU: ",
+  "The catalog could not be seeded: ": "Δεν ήταν δυνατή η δημιουργία του καταλόγου: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Το κατάστημα δημιουργήθηκε αλλά το υποκατάστημά του δεν μπορούσε να διαβαστεί ξανά. η ρύθμιση δεν έχει ολοκληρωθεί.",
+  "This setup was already completed.": "Αυτή η ρύθμιση είχε ήδη ολοκληρωθεί.",
+  "Your shop is ready.": "Το κατάστημά σας είναι έτοιμο.",
+  "Setup could not start safely. Try again; nothing was installed.": "Η εγκατάσταση δεν μπόρεσε να ξεκινήσει με ασφάλεια. Δοκιμάστε ξανά. δεν εγκαταστάθηκε τίποτα.",
+  "Another account already uses that username or email.": "Ένας άλλος λογαριασμός χρησιμοποιεί ήδη αυτό το όνομα χρήστη ή τη διεύθυνση ηλεκτρονικού ταχυδρομείου."
 }

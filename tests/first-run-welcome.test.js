@@ -323,13 +323,25 @@ test('the welcome is a step-by-step assistant, not one crowded settings wall', (
     assert.match(cssCode, /\.first-run-step\.is-active\s*\{\s*display: block;/);
 });
 
-test('sample data is selected by default and starts in the background on Next', () => {
-    assert.match(modalCode, /id="fi_module_demo_data_enable"[\s\S]{0,90}checked/);
+test('sample data is a strict opt-in - clean start by default, close or skip installs nothing', () => {
+    const input = modalCode.match(/<input type="checkbox" class="feature-intro-toggle" id="fi_module_demo_data_enable"[\s\S]{0,150}?\/?>/);
+    assert.ok(input, 'the sample-data switch markup exists');
+    assert.ok(!/\bchecked\b/.test(input[0]), 'the shipped markup never preselects sample data');
+    assert.match(settingsCode, /module_demo_data_enable === true \|\| blob\.module_demo_data_enable === 'true'/);
+    assert.ok(!/module_demo_data_enable === false \|\| blob\.module_demo_data_enable === 'false'[\s\S]{0,30}\? true/.test(settingsCode),
+        'the inverted reading that preselected samples is gone');
     assert.match(modalCode, /Use sample data/);
     assert.match(settingsCode, /beginIntroDemoInstall: function/);
     assert.match(settingsCode, /if \(index === 0\) \{ PosnicPro\.features\.beginIntroDemoInstall\(\); \}/);
+    const begin = block(settingsCode, 'beginIntroDemoInstall: function', 'showIntroStep:');
+    assert.match(begin, /var selected = \$\('#fi_module_demo_data_enable'\)\.is\(':checked'\)/);
+    assert.match(begin, /if \(!selected\) \{/,
+        'an unchecked box short-circuits before any install');
+    const cleanBranch = begin.slice(begin.indexOf('if (!selected) {'), begin.indexOf('PosnicPro.settings.installIntroSamples'));
+    assert.ok(!/installIntroSamples/.test(cleanBranch), 'the clean path never installs');
     assert.match(settingsCode, /inlineTarget: '#feature_intro_demo_bg_status'/);
     assert.match(settingsCode, /installIntroSamples\(\{/);
+    assert.match(settingsCode, /if \(wantedDemo === true && PosnicPro\.features\._introDemoStarted !== true\) \{/);
 });
 
 test('choosing a clean start arms the sample-data removal path', () => {

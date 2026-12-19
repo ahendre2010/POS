@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Tá táirgí taispeána agus díolacháin ghaolmhara bainte, lena n-áirítear díolacháin mhe Is féidir leat tosú le do tháirgí féin.",
   "Enter a valid non-negative purchase rate.": "Cuir isteach ráta ceannaigh bailí neamh-dhiúltach.",
   "Purchase not found in this branch.": "Níl ceannach le fáil sa bhrainse seo.",
-  "A row key can appear only once in one identifier generation call.": "Ní féidir eochair ró a thaispeáint ach uair amháin i nglao giniúna aitheantóra amháin."
+  "A row key can appear only once in one identifier generation call.": "Ní féidir eochair ró a thaispeáint ach uair amháin i nglao giniúna aitheantóra amháin.",
+  "Another installation is already in progress on this server.": "Tá suiteáil eile ar siúl ar an bhfreastalaí seo cheana féin.",
+  "Setup credentials are only available on this machine before setup completes": "Níl dintiúir an tsocraithe ar fáil ar an meaisín seo ach amháin sula gcuirtear an socrú i gcrích",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Cuireadh deireadh leis an socrú, ach níorbh fhéidir é a chríochnú a thaifeadadh. Cuir isteach an draoi arís.",
+  "Setup is already complete on this server. Sign in instead.": "Tá an socrú críochnaithe ar an bhfreastalaí seo cheana féin. Sínigh isteach ina ionad sin.",
+  "The SKU schemes could not be saved: ": "Níorbh fhéidir na scéimeanna SKU a shábháil: ",
+  "The catalog could not be seeded: ": "Níorbh fhéidir an catalóg a shíolrú: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Cruthaíodh an siopa ach níorbh fhéidir a bhrainse a léamh ar ais; tá an socrú neamhiomlán.",
+  "This setup was already completed.": "Cuireadh an socrú seo i gcrích cheana féin.",
+  "Your shop is ready.": "Tá do shiopa réidh.",
+  "Setup could not start safely. Try again; nothing was installed.": "Níorbh fhéidir an tsuiteáil a thosú go sábháilte. Bain triail eile as; níor suiteáladh aon rud.",
+  "Another account already uses that username or email.": "Úsáideann cuntas eile an t-ainm úsáideora nó an ríomhphost sin cheana féin."
 }

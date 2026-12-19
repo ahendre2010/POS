@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produktet demo dhe shitjet e lidhura janë hequr, duke përfshirë shitjet e përziera. Ju mund të filloni me produktet tuaja.",
   "Enter a valid non-negative purchase rate.": "Futni një normë të vlefshme të blerjes jo negative.",
   "Purchase not found in this branch.": "Blerja nuk gjendet në këtë degë.",
-  "A row key can appear only once in one identifier generation call.": "Një çelës rresht mund të shfaqet vetëm një herë në një thirrje gjenerimi të identifikuesit."
+  "A row key can appear only once in one identifier generation call.": "Një çelës rresht mund të shfaqet vetëm një herë në një thirrje gjenerimi të identifikuesit.",
+  "Another installation is already in progress on this server.": "Një instalim tjetër është tashmë në proces në këtë server.",
+  "Setup credentials are only available on this machine before setup completes": "Kredencialet e konfigurimit disponohen vetëm në këtë makinë përpara se të përfundojë konfigurimi",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Konfigurimi përfundoi, por përfundimi i tij nuk mund të regjistrohej. Paraqitni përsëri magjistarin.",
+  "Setup is already complete on this server. Sign in instead.": "Konfigurimi ka përfunduar tashmë në këtë server. Identifikohu në vend të kësaj.",
+  "The SKU schemes could not be saved: ": "Skemat SKU nuk mund të ruheshin: ",
+  "The catalog could not be seeded: ": "Katalogu nuk mund të vendoset: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Dyqani u krijua por dega e tij nuk mund të lexohej; konfigurimi është i paplotë.",
+  "This setup was already completed.": "Ky konfigurim ishte përfunduar tashmë.",
+  "Your shop is ready.": "Dyqani juaj është gati.",
+  "Setup could not start safely. Try again; nothing was installed.": "Konfigurimi nuk mund të fillonte në mënyrë të sigurt. Provoni përsëri; asgjë nuk ishte instaluar.",
+  "Another account already uses that username or email.": "Një llogari tjetër e përdor tashmë atë emër përdoruesi ose email."
 }

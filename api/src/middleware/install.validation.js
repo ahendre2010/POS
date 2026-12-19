@@ -1,5 +1,5 @@
 const { body } = require('express-validator');
-const { FIELD_LIMITS, ERROR_MESSAGES } = require('../constants/install.constants');
+const { FIELD_LIMITS, ERROR_MESSAGES, DEFAULTS } = require('../constants/install.constants');
 const { ObjectId } = require('mongodb');
 
 /**
@@ -152,8 +152,120 @@ const verifyInstallationCredentials = (req, res, next) => {
   next();
 };
 
+const mapWizardPayload = (req, _res, next) => {
+  const body = req.body || {};
+  const shop = body.shop || {};
+  const admin = body.admin || {};
+  const { ObjectId: WizardObjectId } = require('mongodb');
+  req.body = {
+    setup_id: body.setup_id,
+    key: body.key,
+    secret: body.secret,
+    shop,
+    admin,
+    businessCategories: body.businessCategories,
+    skuSchemeDefault: body.skuSchemeDefault,
+    skuSchemeOverrides: body.skuSchemeOverrides,
+    printDesign: body.printDesign,
+    register_license: String(new WizardObjectId()),
+    register_companyname: typeof shop.name === 'string' ? shop.name : '',
+    register_address: typeof shop.address === 'string' ? shop.address : '',
+    register_fullnumber: typeof shop.phone === 'string' ? shop.phone : '',
+    register_userphone: typeof shop.phone === 'string' ? shop.phone : '',
+    register_country: typeof shop.country === 'string' ? shop.country : '',
+    register_countryid: typeof shop.country_id === 'string' ? shop.country_id : '',
+    register_state: typeof shop.state === 'string' ? shop.state : '',
+    register_city: typeof shop.city === 'string' ? shop.city : '',
+    register_currency: typeof shop.currency === 'string' ? shop.currency : '',
+    register_timezone: DEFAULTS.TIME_ZONE,
+    register_username: typeof admin.username === 'string' ? admin.username : '',
+    register_useremail: typeof admin.email === 'string' ? admin.email : '',
+    register_userpassword: typeof admin.password === 'string' ? admin.password : undefined,
+    register_password_confirm:
+      typeof admin.password_confirm === 'string' ? admin.password_confirm : undefined,
+    register_firstname: typeof admin.firstname === 'string' ? admin.firstname : '',
+    register_lastname: typeof admin.lastname === 'string' ? admin.lastname : '',
+    register_demo: false,
+    businessType: '',
+  };
+  next();
+};
+
+const validateWizard = [
+  body('setup_id')
+    .isString()
+    .withMessage('setup_id is required')
+    .trim()
+    .isLength({ min: 8, max: 128 })
+    .withMessage('setup_id must be between 8 and 128 characters'),
+
+  body('businessCategories')
+    .isArray({ min: 1 })
+    .withMessage('Choose at least one business category')
+    .bail()
+    .custom((ids) => {
+      const { selectedSubcategories } = require('../services/business-catalog');
+      const known = new Set(selectedSubcategories(ids).map((row) => row.id));
+      if ((ids || []).some((id) => !known.has(String(id)))) {
+        throw new Error('Choose business categories from the setup catalog');
+      }
+      return true;
+    }),
+  body('businessCategories.*')
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 100 })
+    .withMessage('Business category ids must be short strings'),
+
+  body('printDesign').optional({ nullable: true }).isObject(),
+  body('printDesign.paper')
+    .optional()
+    .isIn(['thermal', 'a4'])
+    .withMessage('printDesign.paper must be thermal or a4'),
+  body('printDesign.header').optional().isString().isLength({ max: 500 }),
+  body('printDesign.footer').optional().isString().isLength({ max: 500 }),
+  // Length cap only; malformed optional GSTINs are dropped in the service.
+  body('shop.gstin')
+    .optional({ nullable: true })
+    .isString()
+    .isLength({ max: 32 })
+    .withMessage('shop.gstin must be a short string'),
+
+  // Invalid SKU templates are blocking because they cannot produce unique codes.
+  body('skuSchemeDefault')
+    .optional({ nullable: true })
+    .isString()
+    .isLength({ max: 120 })
+    .withMessage('The business SKU scheme must be a short string')
+    .bail()
+    .custom((template) => {
+      if (!String(template || '').trim()) return true;
+      const { validateTemplate } = require('../services/sku-template');
+      const result = validateTemplate(template);
+      if (!result.ok) throw new Error(`Business SKU scheme: ${result.errors.join(' ')}`);
+      return true;
+    }),
+  body('skuSchemeOverrides').optional({ nullable: true }).isObject(),
+  body('skuSchemeOverrides.*')
+    .isString()
+    .isLength({ max: 120 })
+    .withMessage('SKU scheme templates must be short strings')
+    .bail()
+    .custom((template, { path }) => {
+      const { validateTemplate } = require('../services/sku-template');
+      const result = validateTemplate(template);
+      if (!result.ok) {
+        const key = String(path || '').replace(/^skuSchemeOverrides\.?/, '') || 'template';
+        throw new Error(`SKU scheme for ${key}: ${result.errors.join(' ')}`);
+      }
+      return true;
+    }),
+];
+
 module.exports = {
   validateInstallation,
   validateCleanup,
+  validateWizard,
+  mapWizardPayload,
   verifyInstallationCredentials,
 };

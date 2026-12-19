@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produsele demo și vânzările aferente au fost eliminate, inclusiv vânzările mixte. Puteți începe cu propriile produse.",
   "Enter a valid non-negative purchase rate.": "Introduceți o rată de cumpărare validă non-negativă.",
   "Purchase not found in this branch.": "Achiziția nu a fost găsită în această sucursală.",
-  "A row key can appear only once in one identifier generation call.": "O cheie de rând poate apărea o singură dată într-un apel de generare a identificatorului."
+  "A row key can appear only once in one identifier generation call.": "O cheie de rând poate apărea o singură dată într-un apel de generare a identificatorului.",
+  "Another installation is already in progress on this server.": "O altă instalare este deja în curs de desfășurare pe acest server.",
+  "Setup credentials are only available on this machine before setup completes": "Acreditările de configurare sunt disponibile numai pe această mașină înainte de finalizarea configurării",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Configurarea sa încheiat, dar finalizarea sa nu a putut fi înregistrată. Trimiteți din nou vrăjitorul.",
+  "Setup is already complete on this server. Sign in instead.": "Configurarea este deja finalizată pe acest server. Conectați-vă în schimb.",
+  "The SKU schemes could not be saved: ": "Schemele SKU nu au putut fi salvate: ",
+  "The catalog could not be seeded: ": "Catalogul nu a putut fi însămânțat: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Magazinul a fost creat, dar filiala sa nu a putut fi citită înapoi; configurarea este incompletă.",
+  "This setup was already completed.": "Această configurare a fost deja finalizată.",
+  "Your shop is ready.": "Magazinul tău este gata.",
+  "Setup could not start safely. Try again; nothing was installed.": "Configurarea nu a putut începe în siguranță. Încearcă din nou; nu s-a instalat nimic.",
+  "Another account already uses that username or email.": "Un alt cont folosește deja acel nume de utilizator sau e-mail."
 }

@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "මිශ්ර අලෙවිය ඇතුළුව ආදර්ශන නිෂ්පාදන සහ ඒ ආශ්රිත අලෙවියන් ඉවත් කර ඇත. ඔබට ඔබේම නිෂ්පාදන වලින් ආරම්භ කළ හැකිය.",
   "Enter a valid non-negative purchase rate.": "වලංගු සෘණ නොවන මිලදී ගැනීමේ අනුපාතයක් ඇතුළත් කරන්න.",
   "Purchase not found in this branch.": "මෙම ශාඛාවේ මිලදී ගැනීම සොයාගත නොමැත.",
-  "A row key can appear only once in one identifier generation call.": "පේළි යතුරක් දිස්විය හැක්කේ එක් හඳුනාගැනීමේ උත්පාදන ඇමතුමක එක් වරක් පමණි."
+  "A row key can appear only once in one identifier generation call.": "පේළි යතුරක් දිස්විය හැක්කේ එක් හඳුනාගැනීමේ උත්පාදන ඇමතුමක එක් වරක් පමණි.",
+  "Another installation is already in progress on this server.": "මෙම සේවාදායකයේ තවත් ස්ථාපනයක් දැනටමත් සිදුවෙමින් පවතී.",
+  "Setup credentials are only available on this machine before setup completes": "පිහිටුවීම සම්පූර්ණ වීමට පෙර මෙම යන්ත්‍රයේ පමණක් පිහිටුවීම් අක්තපත්‍ර ලබා ගත හැක",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "පිහිටුවීම අවසන්, නමුත් එහි සම්පූර්ණ කිරීම වාර්තා කළ නොහැකි විය. විශාරදයා නැවත ඉදිරිපත් කරන්න.",
+  "Setup is already complete on this server. Sign in instead.": "මෙම සේවාදායකයේ පිහිටුවීම දැනටමත් සම්පූර්ණයි. ඒ වෙනුවට පුරන්න.",
+  "The SKU schemes could not be saved: ": "SKU යෝජනා ක්‍රම සුරැකිය නොහැක: ",
+  "The catalog could not be seeded: ": "නාමාවලිය සීඩ් කළ නොහැක: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "සාප්පුව නිර්මාණය කරන ලද නමුත් එහි ශාඛාව නැවත කියවිය නොහැකි විය; පිහිටුවීම අසම්පූර්ණයි.",
+  "This setup was already completed.": "මෙම සැකසුම දැනටමත් සම්පූර්ණ කර ඇත.",
+  "Your shop is ready.": "ඔබේ සාප්පුව සූදානම්.",
+  "Setup could not start safely. Try again; nothing was installed.": "පිහිටුවීම ආරක්ෂිතව ආරම්භ කළ නොහැක. නැවත උත්සාහ කරන්න; කිසිවක් ස්ථාපනය කර නැත.",
+  "Another account already uses that username or email.": "වෙනත් ගිණුමක් දැනටමත් එම පරිශීලක නාමය හෝ ඊමේල් භාවිතා කරයි."
 }

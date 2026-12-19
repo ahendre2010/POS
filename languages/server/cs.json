@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo produkty a související prodeje byly odstraněny, včetně smíšeného prodeje. Můžete začít s vlastními produkty.",
   "Enter a valid non-negative purchase rate.": "Zadejte platnou nezápornou nákupní sazbu.",
   "Purchase not found in this branch.": "Nákup nebyl nalezen v této pobočce.",
-  "A row key can appear only once in one identifier generation call.": "Klíč řádku se může objevit pouze jednou v jednom volání generování identifikátoru."
+  "A row key can appear only once in one identifier generation call.": "Klíč řádku se může objevit pouze jednou v jednom volání generování identifikátoru.",
+  "Another installation is already in progress on this server.": "Na tomto serveru již probíhá jiná instalace.",
+  "Setup credentials are only available on this machine before setup completes": "Přihlašovací údaje pro instalaci jsou na tomto počítači k dispozici pouze před dokončením instalace",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Nastavení bylo dokončeno, ale jeho dokončení nebylo možné zaznamenat. Odešlete průvodce znovu.",
+  "Setup is already complete on this server. Sign in instead.": "Nastavení je na tomto serveru již dokončeno. Místo toho se přihlaste.",
+  "The SKU schemes could not be saved: ": "Schémata SKU nelze uložit: ",
+  "The catalog could not be seeded: ": "Katalog nelze nasadit: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Obchod byl vytvořen, ale jeho pobočku nebylo možné číst zpět; nastavení je neúplné.",
+  "This setup was already completed.": "Toto nastavení již bylo dokončeno.",
+  "Your shop is ready.": "Váš obchod je připraven.",
+  "Setup could not start safely. Try again; nothing was installed.": "Instalační program nelze bezpečně spustit. Zkuste to znovu; nic nebylo nainstalováno.",
+  "Another account already uses that username or email.": "Toto uživatelské jméno nebo e-mail již používá jiný účet."
 }

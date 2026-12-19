@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demonstrācijas produkti un ar to saistītie pārdošanas apjomi ir noņemti, ieskaitot jaukto pārdošanu. Jūs varat sākt ar saviem produktiem.",
   "Enter a valid non-negative purchase rate.": "Ievadiet derīgu ne-negatīvu pirkuma likmi.",
   "Purchase not found in this branch.": "Pirkums šajā filiālē nav atrodams.",
-  "A row key can appear only once in one identifier generation call.": "Rindas taustiņš var parādīties tikai vienu reizi vienā identifikatora ģenerēšanas izsaukumā."
+  "A row key can appear only once in one identifier generation call.": "Rindas taustiņš var parādīties tikai vienu reizi vienā identifikatora ģenerēšanas izsaukumā.",
+  "Another installation is already in progress on this server.": "Šajā serverī jau notiek cita instalēšana.",
+  "Setup credentials are only available on this machine before setup completes": "Iestatīšanas akreditācijas dati šajā ierīcē ir pieejami tikai pirms iestatīšanas pabeigšanas",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Iestatīšana ir pabeigta, bet tās pabeigšanu nevarēja reģistrēt. Iesniedziet vedni vēlreiz.",
+  "Setup is already complete on this server. Sign in instead.": "Iestatīšana šajā serverī jau ir pabeigta. Tā vietā pierakstieties.",
+  "The SKU schemes could not be saved: ": "SKU shēmas nevarēja saglabāt: ",
+  "The catalog could not be seeded: ": "Katalogu nevarēja ievietot: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Veikals tika izveidots, bet tā filiāli nevarēja nolasīt atpakaļ; iestatīšana ir nepilnīga.",
+  "This setup was already completed.": "Šī iestatīšana jau ir pabeigta.",
+  "Your shop is ready.": "Jūsu veikals ir gatavs.",
+  "Setup could not start safely. Try again; nothing was installed.": "Iestatīšanu nevarēja droši sākt. Mēģiniet vēlreiz; nekas netika uzstādīts.",
+  "Another account already uses that username or email.": "Cits konts jau izmanto šo lietotājvārdu vai e-pasta adresi."
 }

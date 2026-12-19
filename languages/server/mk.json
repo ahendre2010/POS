@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо производите и поврзаната продажба се отстранети, вклучувајќи мешана продажба. Можете да започнете со вашите сопствени производи.",
   "Enter a valid non-negative purchase rate.": "Внесете валидна ненегативна стапка на купување.",
   "Purchase not found in this branch.": "Купувањето не е пронајдено во оваа гранка.",
-  "A row key can appear only once in one identifier generation call.": "Копчето за ред може да се појави само еднаш во еден повик за генерирање идентификатор."
+  "A row key can appear only once in one identifier generation call.": "Копчето за ред може да се појави само еднаш во еден повик за генерирање идентификатор.",
+  "Another installation is already in progress on this server.": "Уште една инсталација е веќе во тек на овој сервер.",
+  "Setup credentials are only available on this machine before setup completes": "Ингеренциите за поставување се достапни само на оваа машина пред да заврши поставувањето",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Поставувањето заврши, но неговото завршување не може да се сними. Поднесете го волшебникот повторно.",
+  "Setup is already complete on this server. Sign in instead.": "Поставувањето е веќе завршено на овој сервер. Наместо тоа, најавете се.",
+  "The SKU schemes could not be saved: ": "Шемите SKU не може да се зачуваат: ",
+  "The catalog could not be seeded: ": "Каталогот не можеше да се засади: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Продавницата беше создадена, но нејзината филијала не можеше да се прочита назад; поставувањето е нецелосно.",
+  "This setup was already completed.": "Ова поставување веќе беше завршено.",
+  "Your shop is ready.": "Вашата продавница е подготвена.",
+  "Setup could not start safely. Try again; nothing was installed.": "Поставувањето не можеше безбедно да започне. Обидете се повторно; ништо не беше инсталирано.",
+  "Another account already uses that username or email.": "Друга сметка веќе го користи тоа корисничко име или е-пошта."
 }

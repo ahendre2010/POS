@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "I prodotti dimostrativi e le vendite correlate sono stati rimossi, comprese le vendite miste. Puoi iniziare con i tuoi prodotti.",
   "Enter a valid non-negative purchase rate.": "Inserisci un tasso di acquisto valido e non negativo.",
   "Purchase not found in this branch.": "Acquisto non trovato in questa filiale.",
-  "A row key can appear only once in one identifier generation call.": "Una chiave di riga può essere visualizzata solo una volta in una chiamata di generazione dell'identificatore."
+  "A row key can appear only once in one identifier generation call.": "Una chiave di riga può essere visualizzata solo una volta in una chiamata di generazione dell'identificatore.",
+  "Another installation is already in progress on this server.": "Un'altra installazione è già in corso su questo server.",
+  "Setup credentials are only available on this machine before setup completes": "Le credenziali di configurazione sono disponibili su questa macchina solo prima del completamento della configurazione",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "L'installazione è terminata, ma non è stato possibile registrarne il completamento. Invia nuovamente la procedura guidata.",
+  "Setup is already complete on this server. Sign in instead.": "L'installazione è già completa su questo server. Accedi invece.",
+  "The SKU schemes could not be saved: ": "Impossibile salvare gli schemi SKU: ",
+  "The catalog could not be seeded: ": "Impossibile eseguire il seeding del catalogo: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Il negozio è stato creato ma la sua filiale non è stata riletta; la configurazione è incompleta.",
+  "This setup was already completed.": "Questa configurazione è già stata completata.",
+  "Your shop is ready.": "Il tuo negozio è pronto.",
+  "Setup could not start safely. Try again; nothing was installed.": "Impossibile avviare l'installazione in modo sicuro. Riprova; non è stato installato nulla.",
+  "Another account already uses that username or email.": "Un altro account utilizza già quel nome utente o e-mail."
 }

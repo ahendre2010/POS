@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo proizvodi i srodna prodaja su uklonjeni, uključujući mešovitu prodaju. Možete početi sa sopstvenim proizvodima.",
   "Enter a valid non-negative purchase rate.": "Unesite važeću ne-negativnu stopu kupovine.",
   "Purchase not found in this branch.": "Kupovina nije pronađena u ovoj filijali.",
-  "A row key can appear only once in one identifier generation call.": "Кључ реда се може појавити само једном у једном позиву генерисања идентификатора."
+  "A row key can appear only once in one identifier generation call.": "Кључ реда се може појавити само једном у једном позиву генерисања идентификатора.",
+  "Another installation is already in progress on this server.": "Друга инсталација је већ у току на овом серверу.",
+  "Setup credentials are only available on this machine before setup completes": "Акредитиви за подешавање су доступни само на овој машини пре него што се подешавање заврши",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Подешавање је завршено, али његов завршетак није могао бити снимљен. Поново пошаљите чаробњака.",
+  "Setup is already complete on this server. Sign in instead.": "Подешавање је већ завршено на овом серверу. Пријавите се уместо тога.",
+  "The SKU schemes could not be saved: ": "СКУ шеме нису могле да се сачувају: ",
+  "The catalog could not be seeded: ": "Каталог није могао да се постави: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Продавница је створена, али њена филијала није могла да се прочита; подешавање није завршено.",
+  "This setup was already completed.": "Ово подешавање је већ завршено.",
+  "Your shop is ready.": "Ваша радња је спремна.",
+  "Setup could not start safely. Try again; nothing was installed.": "Подешавање није могло безбедно да почне. Покушајте поново; ништа није инсталирано.",
+  "Another account already uses that username or email.": "Други налог већ користи то корисничко име или имејл."
 }

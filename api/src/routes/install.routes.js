@@ -4,8 +4,28 @@ const installController = require('../controllers/install.controller');
 const {
   validateInstallation,
   validateCleanup,
+  validateWizard,
+  mapWizardPayload,
   verifyInstallationCredentials,
 } = require('../middleware/install.validation');
+
+router.get('/status', (req, res) => installController.status(req, res));
+
+router.get('/catalog', (req, res) => installController.catalog(req, res));
+
+// Loopback-only while setup is incomplete.
+router.get('/bootstrap-credentials', (req, res) =>
+  installController.bootstrapCredentials(req, res)
+);
+
+router.post(
+  '/wizard',
+  verifyInstallationCredentials,
+  mapWizardPayload,
+  validateWizard,
+  validateInstallation,
+  (req, res) => installController.wizard(req, res)
+);
 
 /**
  * POST /api/install/add - Install new Posnic account

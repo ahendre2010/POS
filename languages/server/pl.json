@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produkty demonstracyjne i powiązana sprzedaż zostały usunięte, w tym sprzedaż mieszana. Możesz zacząć od własnych produktów.",
   "Enter a valid non-negative purchase rate.": "Wprowadź prawidłową, nieujemną stawkę zakupu.",
   "Purchase not found in this branch.": "Zakupu nie znaleziono w tym oddziale.",
-  "A row key can appear only once in one identifier generation call.": "Klucz wiersza może pojawić się tylko raz w jednym wywołaniu generowania identyfikatora."
+  "A row key can appear only once in one identifier generation call.": "Klucz wiersza może pojawić się tylko raz w jednym wywołaniu generowania identyfikatora.",
+  "Another installation is already in progress on this server.": "Na tym serwerze trwa już inna instalacja.",
+  "Setup credentials are only available on this machine before setup completes": "Poświadczenia instalacyjne są dostępne tylko na tym komputerze przed zakończeniem instalacji",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Instalacja została zakończona, ale nie udało się zarejestrować jej zakończenia. Prześlij kreatora ponownie.",
+  "Setup is already complete on this server. Sign in instead.": "Instalacja na tym serwerze została już ukończona. Zamiast tego zaloguj się.",
+  "The SKU schemes could not be saved: ": "Nie udało się zapisać schematów SKU: ",
+  "The catalog could not be seeded: ": "Katalog nie mógł zostać zaszczepiony: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Sklep został utworzony, lecz nie udało się odczytać jego oddziału; konfiguracja jest niekompletna.",
+  "This setup was already completed.": "Ta konfiguracja została już ukończona.",
+  "Your shop is ready.": "Twój sklep jest gotowy.",
+  "Setup could not start safely. Try again; nothing was installed.": "Nie można bezpiecznie rozpocząć instalacji. Spróbuj ponownie; nic nie zostało zainstalowane.",
+  "Another account already uses that username or email.": "Inne konto używa już tej nazwy użytkownika lub adresu e-mail."
 }

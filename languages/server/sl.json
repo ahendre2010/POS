@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo izdelki in sorodna prodaja so bili odstranjeni, vključno z mešano prodajo. Začnete lahko z lastnimi izdelki.",
   "Enter a valid non-negative purchase rate.": "Vnesite veljavno nenegativno nakupno stopnjo.",
   "Purchase not found in this branch.": "Nakupa v tej podružnici ni mogoče najti.",
-  "A row key can appear only once in one identifier generation call.": "Ključ vrstice se lahko pojavi samo enkrat v enem klicu generiranja identifikatorja."
+  "A row key can appear only once in one identifier generation call.": "Ključ vrstice se lahko pojavi samo enkrat v enem klicu generiranja identifikatorja.",
+  "Another installation is already in progress on this server.": "Na tem strežniku že poteka druga namestitev.",
+  "Setup credentials are only available on this machine before setup completes": "Poverilnice za nastavitev so na voljo samo na tem računalniku, preden se namestitev konča",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Namestitev je končana, vendar njenega zaključka ni bilo mogoče zabeležiti. Ponovno pošljite čarovnika.",
+  "Setup is already complete on this server. Sign in instead.": "Namestitev je že končana na tem strežniku. Namesto tega se prijavite.",
+  "The SKU schemes could not be saved: ": "Shem SKU ni bilo mogoče shraniti: ",
+  "The catalog could not be seeded: ": "Kataloga ni bilo mogoče sejati: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Trgovina je bila ustvarjena, vendar njene podružnice ni bilo mogoče prebrati nazaj; nastavitev je nepopolna.",
+  "This setup was already completed.": "Ta nastavitev je bila že dokončana.",
+  "Your shop is ready.": "Vaša trgovina je pripravljena.",
+  "Setup could not start safely. Try again; nothing was installed.": "Namestitev se ni mogla varno začeti. Poskusite znova; nič ni bilo nameščeno.",
+  "Another account already uses that username or email.": "Drug račun že uporablja to uporabniško ime ali e-poštni naslov."
 }

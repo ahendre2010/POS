@@ -132,7 +132,40 @@
                                                 </div>
                                             </div>
                                         </form>
-
+                                        <div id="setup_offer" class="alert alert-primary text-center" style="display:none;padding:14px 16px;margin-bottom:16px;">
+                                            <b><lang class="lang_setup_welcome">Welcome - setup is not finished yet.</lang></b>
+                                            <a href="setup.html" id="setup_offer_link" class="btn btn-success btn-block mt-2 font-16">
+                                                <lang class="lang_setup_your_shop">Set up your shop</lang>
+                                            </a>
+                                        </div>
+                                        <script>
+                                            (function () {
+                                                try {
+                                                    var base = window.location.protocol.startsWith('http')
+                                                        ? window.location.origin + '/'
+                                                        : 'http://localhost:5555/';
+                                                    fetch(base + 'api/install/status').then(function (r) { return r.json(); }).then(function (res) {
+                                                        if (res && res.data && res.data.needsSetup === true) {
+                                                            var offer = document.getElementById('setup_offer');
+                                                            if (offer) offer.style.display = '';
+                                                        }
+                                                    }).catch(function () { /* no answer, no offer */ });
+                                                    var params = new URLSearchParams(window.location.search);
+                                                    var prefill = params.get('username');
+                                                    if (prefill) {
+                                                        var fillUser = function () {
+                                                            var box = document.getElementById('username');
+                                                            if (box && !box.value) box.value = prefill;
+                                                        };
+                                                        if (document.readyState === 'loading') {
+                                                            document.addEventListener('DOMContentLoaded', fillUser);
+                                                        } else {
+                                                            fillUser();
+                                                        }
+                                                    }
+                                                } catch (e) { /* the login form itself is unaffected */ }
+                                            })();
+                                        </script>
                                         <form id="login_form" method="post">
                                             <h4 class="text-primary my-4"><lang class="lang_login">Login</lang></h4>
                                             <div class="form-group loader-login">

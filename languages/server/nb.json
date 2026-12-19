@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demoprodukter og relatert salg er fjernet, inkludert blandet salg. Du kan starte med dine egne produkter.",
   "Enter a valid non-negative purchase rate.": "Angi en gyldig ikke-negativ kjøpssats.",
   "Purchase not found in this branch.": "Kjøpet ble ikke funnet i denne grenen.",
-  "A row key can appear only once in one identifier generation call.": "En radtast kan bare vises én gang i en identifikatorgenerering."
+  "A row key can appear only once in one identifier generation call.": "En radtast kan bare vises én gang i en identifikatorgenerering.",
+  "Another installation is already in progress on this server.": "En annen installasjon pågår allerede på denne serveren.",
+  "Setup credentials are only available on this machine before setup completes": "Oppsettlegitimasjon er kun tilgjengelig på denne maskinen før oppsettet er fullført",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Konfigurasjonen fullført, men fullføringen kunne ikke registreres. Send veiviseren på nytt.",
+  "Setup is already complete on this server. Sign in instead.": "Konfigurasjonen er allerede fullført på denne serveren. Logg på i stedet.",
+  "The SKU schemes could not be saved: ": "SKU-skjemaene kunne ikke lagres: ",
+  "The catalog could not be seeded: ": "Katalogen kunne ikke seedes: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Butikken ble opprettet, men filialen kunne ikke leses tilbake; oppsettet er ufullstendig.",
+  "This setup was already completed.": "Dette oppsettet var allerede fullført.",
+  "Your shop is ready.": "Butikken din er klar.",
+  "Setup could not start safely. Try again; nothing was installed.": "Oppsettet kunne ikke starte trygt. Prøv igjen; ingenting ble installert.",
+  "Another account already uses that username or email.": "En annen konto bruker allerede det brukernavnet eller e-postadressen."
 }

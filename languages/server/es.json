@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Se han eliminado los productos de demostración y las ventas relacionadas, incluidas las ventas mixtas. Puedes empezar con tus propios productos.",
   "Enter a valid non-negative purchase rate.": "Introduce una tarifa de compra válida que no sea negativa.",
   "Purchase not found in this branch.": "No se encontró la compra en esta sucursal.",
-  "A row key can appear only once in one identifier generation call.": "Una clave de fila puede aparecer solo una vez en una llamada de generación de identificador."
+  "A row key can appear only once in one identifier generation call.": "Una clave de fila puede aparecer solo una vez en una llamada de generación de identificador.",
+  "Another installation is already in progress on this server.": "Ya hay otra instalación en curso en este servidor.",
+  "Setup credentials are only available on this machine before setup completes": "Las credenciales de configuración solo están disponibles en esta máquina antes de que se complete la configuración",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "La configuración finalizó, pero no se pudo registrar su finalización. Envíe el asistente nuevamente.",
+  "Setup is already complete on this server. Sign in instead.": "La configuración ya está completa en este servidor. Inicia sesión en su lugar.",
+  "The SKU schemes could not be saved: ": "No se pudieron guardar los esquemas de SKU: ",
+  "The catalog could not be seeded: ": "No se pudo sembrar el catálogo: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Se creó la tienda pero no se pudo leer su sucursal; la configuración está incompleta.",
+  "This setup was already completed.": "Esta configuración ya se completó.",
+  "Your shop is ready.": "Tu tienda está lista.",
+  "Setup could not start safely. Try again; nothing was installed.": "La instalación no pudo iniciarse de forma segura. Intentar otra vez; no se instaló nada.",
+  "Another account already uses that username or email.": "Otra cuenta ya usa ese nombre de usuario o correo electrónico."
 }

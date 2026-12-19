@@ -53,6 +53,11 @@ function openRoutes(file) {
  * what strangers may do to a shop's data, so it should take a code review.
  */
 const ALLOWED_ANONYMOUS = {
+  'install.routes.js': [
+    // Setup metadata is deliberately narrow; bootstrap credentials stay
+    // loopback-only while setup is incomplete.
+    '/status', '/catalog', '/bootstrap-credentials',
+  ],
   // Login screens and their static scripts contain no account data. Actions
   // authenticate the dedicated credential in the service before any operation.
   'maintenance.routes.js': ['/panel', '/panel.js', '/actions/:action'],

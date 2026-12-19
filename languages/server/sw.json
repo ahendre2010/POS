@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Bidhaa za onyesho na mauzo yanayohusiana yameondolewa, pamoja na mauzo mchanganyiko Unaweza kuanza na bidhaa zako mwenyewe.",
   "Enter a valid non-negative purchase rate.": "Ingiza kiwango halali cha ununuzi kisicho hasi.",
   "Purchase not found in this branch.": "Ununuzi haupatikana katika tawi hili.",
-  "A row key can appear only once in one identifier generation call.": "Ufunguo wa safu mlalo unaweza kuonekana mara moja tu katika simu moja ya kuzalisha kitambulisho."
+  "A row key can appear only once in one identifier generation call.": "Ufunguo wa safu mlalo unaweza kuonekana mara moja tu katika simu moja ya kuzalisha kitambulisho.",
+  "Another installation is already in progress on this server.": "Usakinishaji mwingine tayari unaendelea kwenye seva hii.",
+  "Setup credentials are only available on this machine before setup completes": "Kitambulisho cha usanidi kinapatikana kwenye mashine hii pekee kabla ya kukamilisha usanidi",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Usanidi umekamilika, lakini ukamilishaji wake haukuweza kurekodiwa. Peana mchawi tena.",
+  "Setup is already complete on this server. Sign in instead.": "Usanidi tayari umekamilika kwenye seva hii. Ingia badala yake.",
+  "The SKU schemes could not be saved: ": "Mipango ya SKU haikuweza kuhifadhiwa: ",
+  "The catalog could not be seeded: ": "Katalogi haikuweza kuorodheshwa: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Duka liliundwa lakini tawi lake halikuweza kusomeka tena; usanidi haujakamilika.",
+  "This setup was already completed.": "Usanidi huu ulikuwa tayari umekamilika.",
+  "Your shop is ready.": "Duka lako liko tayari.",
+  "Setup could not start safely. Try again; nothing was installed.": "Usanidi haukuweza kuanza kwa usalama. Jaribu tena; hakuna kitu kilichowekwa.",
+  "Another account already uses that username or email.": "Akaunti nyingine tayari inatumia jina la mtumiaji au barua pepe hiyo."
 }

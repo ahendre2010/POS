@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demotooted ja nendega seotud müük on eemaldatud, sealhulgas segamüük. Võite alustada oma toodetega.",
   "Enter a valid non-negative purchase rate.": "Sisestage kehtiv mitte-negatiivne ostumäär.",
   "Purchase not found in this branch.": "Ostu selles filiaalis ei leitud.",
-  "A row key can appear only once in one identifier generation call.": "Reaklahv võib ilmuda ainult üks kord ühes identifikaatori genereerimise kõnes."
+  "A row key can appear only once in one identifier generation call.": "Reaklahv võib ilmuda ainult üks kord ühes identifikaatori genereerimise kõnes.",
+  "Another installation is already in progress on this server.": "Selles serveris on juba käimas teine ​​installimine.",
+  "Setup credentials are only available on this machine before setup completes": "Seadistusmandaat on saadaval ainult sellel masinal enne seadistamise lõpetamist",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Seadistamine on lõpetatud, kuid selle lõpetamist ei saanud salvestada. Esitage viisard uuesti.",
+  "Setup is already complete on this server. Sign in instead.": "Seadistamine on selles serveris juba lõpetatud. Selle asemel logige sisse.",
+  "The SKU schemes could not be saved: ": "SKU skeeme ei saanud salvestada: ",
+  "The catalog could not be seeded: ": "Kataloogi ei saanud külvata: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Pood loodi, kuid selle filiaali ei saanud tagasi lugeda; seadistamine on poolik.",
+  "This setup was already completed.": "See seadistus oli juba lõpetatud.",
+  "Your shop is ready.": "Teie pood on valmis.",
+  "Setup could not start safely. Try again; nothing was installed.": "Seadistamine ei saanud turvaliselt alata. Proovi uuesti; midagi ei paigaldatud.",
+  "Another account already uses that username or email.": "Teine konto kasutab juba seda kasutajanime või e-posti aadressi."
 }

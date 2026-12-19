@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ڈیمو مصنوعات اور متعلقہ فروخت کو ہٹا دیا گیا ہے، جس میں مخلوط فروخت بھی شامل ہے۔ آپ اپنی مصنوعات سے شروع کرسکتے ہیں۔",
   "Enter a valid non-negative purchase rate.": "ایک درست غیر منفی خریداری کی شرح درج کریں۔",
   "Purchase not found in this branch.": "خریداری اس برانچ میں نہیں ملتی ہے۔",
-  "A row key can appear only once in one identifier generation call.": "ایک قطار کی کلید ایک شناخت کنندہ نسل کال میں صرف ایک بار ظاہر ہو سکتی ہے۔"
+  "A row key can appear only once in one identifier generation call.": "ایک قطار کی کلید ایک شناخت کنندہ نسل کال میں صرف ایک بار ظاہر ہو سکتی ہے۔",
+  "Another installation is already in progress on this server.": "اس سرور پر ایک اور انسٹالیشن پہلے سے جاری ہے۔",
+  "Setup credentials are only available on this machine before setup completes": "سیٹ اپ کی اسناد صرف اس مشین پر سیٹ اپ مکمل ہونے سے پہلے دستیاب ہیں۔",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "سیٹ اپ مکمل ہو گیا، لیکن اس کی تکمیل کو ریکارڈ نہیں کیا جا سکا۔ وزرڈ کو دوبارہ جمع کروائیں۔",
+  "Setup is already complete on this server. Sign in instead.": "اس سرور پر سیٹ اپ پہلے ہی مکمل ہو چکا ہے۔ اس کے بجائے سائن ان کریں۔",
+  "The SKU schemes could not be saved: ": "SKU اسکیمیں محفوظ نہیں کی جاسکیں: ",
+  "The catalog could not be seeded: ": "کیٹلاگ کو سیڈ نہیں کیا جا سکا: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "دکان تو بن گئی لیکن اس کی شاخ واپس نہ پڑھی جا سکی۔ سیٹ اپ نامکمل ہے۔",
+  "This setup was already completed.": "یہ سیٹ اپ پہلے ہی مکمل ہو چکا تھا۔",
+  "Your shop is ready.": "آپ کی دکان تیار ہے۔",
+  "Setup could not start safely. Try again; nothing was installed.": "سیٹ اپ محفوظ طریقے سے شروع نہیں ہو سکا۔ دوبارہ کوشش کریں؛ کچھ بھی نصب نہیں کیا گیا تھا.",
+  "Another account already uses that username or email.": "دوسرا اکاؤنٹ پہلے سے ہی وہ صارف نام یا ای میل استعمال کر رہا ہے۔"
 }

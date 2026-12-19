@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "演示产品和相关销售已删除，包括混合销售。你可以从自己的产品开始。",
   "Enter a valid non-negative purchase rate.": "输入有效的非负购买率。",
   "Purchase not found in this branch.": "在此分支机构找不到购买的商品。",
-  "A row key can appear only once in one identifier generation call.": "行键在一次标识符生成调用中只能出现一次。"
+  "A row key can appear only once in one identifier generation call.": "行键在一次标识符生成调用中只能出现一次。",
+  "Another installation is already in progress on this server.": "此服务器上已正在进行另一个安装。",
+  "Setup credentials are only available on this machine before setup completes": "安装凭据仅在安装完成之前在此计算机上可用",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "安装完成，但无法记录其完成情况。再次提交向导。",
+  "Setup is already complete on this server. Sign in instead.": "该服务器上的设置已完成。请登录。",
+  "The SKU schemes could not be saved: ": "无法保存 SKU 方案： ",
+  "The catalog could not be seeded: ": "目录无法播种： ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "商店已创建，但其分支无法读回；设置不完整。",
+  "This setup was already completed.": "这个设置已经完成了。",
+  "Your shop is ready.": "你的商店已经准备好了。",
+  "Setup could not start safely. Try again; nothing was installed.": "安装程序无法安全启动。再试一次；没有安装任何东西。",
+  "Another account already uses that username or email.": "另一个帐户已使用该用户名或电子邮件。"
 }

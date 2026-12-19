@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "ਡੈਮੋ ਉਤਪਾਦਾਂ ਅਤੇ ਸੰਬੰਧਿਤ ਵਿਕਰੀ ਨੂੰ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਜਿਸ ਵਿੱਚ ਮਿਸ਼ਰਤ ਵਿਕਰੀ ਸ਼ਾਮਲ ਹੈ. ਤੁਸੀਂ ਆਪਣੇ ਖੁਦ ਦੇ ਉਤਪਾਦਾਂ ਨਾਲ ਸ਼ੁਰੂਆਤ ਕਰ ਸਕਦੇ ਹੋ.",
   "Enter a valid non-negative purchase rate.": "ਇੱਕ ਵੈਧ ਗੈਰ-ਨਕਾਰਾਤਮਕ ਖਰੀਦ ਦਰ ਦਰਜ ਕਰੋ।",
   "Purchase not found in this branch.": "ਖਰੀਦ ਇਸ ਸ਼ਾਖਾ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀ।",
-  "A row key can appear only once in one identifier generation call.": "ਇੱਕ ਕਤਾਰ ਕੁੰਜੀ ਇੱਕ ਪਛਾਣਕਰਤਾ ਪੀੜ੍ਹੀ ਕਾਲ ਵਿੱਚ ਸਿਰਫ ਇੱਕ ਵਾਰ ਦਿਖਾਈ ਦੇ ਸਕਦੀ ਹੈ।"
+  "A row key can appear only once in one identifier generation call.": "ਇੱਕ ਕਤਾਰ ਕੁੰਜੀ ਇੱਕ ਪਛਾਣਕਰਤਾ ਪੀੜ੍ਹੀ ਕਾਲ ਵਿੱਚ ਸਿਰਫ ਇੱਕ ਵਾਰ ਦਿਖਾਈ ਦੇ ਸਕਦੀ ਹੈ।",
+  "Another installation is already in progress on this server.": "ਇਸ ਸਰਵਰ 'ਤੇ ਇੱਕ ਹੋਰ ਇੰਸਟਾਲੇਸ਼ਨ ਪਹਿਲਾਂ ਹੀ ਜਾਰੀ ਹੈ।",
+  "Setup credentials are only available on this machine before setup completes": "ਸੈੱਟਅੱਪ ਕ੍ਰੇਡੈਂਸ਼ੀਅਲ ਸਿਰਫ਼ ਸੈੱਟਅੱਪ ਪੂਰਾ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਮਸ਼ੀਨ 'ਤੇ ਉਪਲਬਧ ਹਨ",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "ਸੈਟਅਪ ਪੂਰਾ ਹੋ ਗਿਆ, ਪਰ ਇਸਦੀ ਸੰਪੂਰਨਤਾ ਨੂੰ ਰਿਕਾਰਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਵਿਜ਼ਾਰਡ ਨੂੰ ਦੁਬਾਰਾ ਦਰਜ ਕਰੋ।",
+  "Setup is already complete on this server. Sign in instead.": "ਇਸ ਸਰਵਰ 'ਤੇ ਸੈੱਟਅੱਪ ਪਹਿਲਾਂ ਹੀ ਪੂਰਾ ਹੋ ਚੁੱਕਾ ਹੈ। ਇਸਦੀ ਬਜਾਏ ਸਾਈਨ ਇਨ ਕਰੋ।",
+  "The SKU schemes could not be saved: ": "SKU ਸਕੀਮਾਂ ਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: ",
+  "The catalog could not be seeded: ": "ਕੈਟਾਲਾਗ ਨੂੰ ਸੀਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "ਦੁਕਾਨ ਤਾਂ ਬਣ ਗਈ ਪਰ ਇਸ ਦੀ ਬਰਾਂਚ ਵਾਪਸ ਨਹੀਂ ਪੜ੍ਹੀ ਜਾ ਸਕੀ; ਸੈੱਟਅੱਪ ਅਧੂਰਾ ਹੈ।",
+  "This setup was already completed.": "ਇਹ ਸੈੱਟਅੱਪ ਪਹਿਲਾਂ ਹੀ ਪੂਰਾ ਹੋ ਚੁੱਕਾ ਸੀ।",
+  "Your shop is ready.": "ਤੁਹਾਡੀ ਦੁਕਾਨ ਤਿਆਰ ਹੈ।",
+  "Setup could not start safely. Try again; nothing was installed.": "ਸੈੱਟਅੱਪ ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਕੁਝ ਵੀ ਸਥਾਪਿਤ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਸੀ।",
+  "Another account already uses that username or email.": "ਕੋਈ ਹੋਰ ਖਾਤਾ ਪਹਿਲਾਂ ਹੀ ਉਸ ਉਪਭੋਗਤਾ ਨਾਮ ਜਾਂ ਈਮੇਲ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।"
 }

@@ -991,5 +991,16 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо-продукти та пов'язані з цим продажі були видалені, включаючи змішані продажі. Почати можна з власних продуктів.",
   "Enter a valid non-negative purchase rate.": "Введіть дійсну невід'ємну ставку покупки.",
   "Purchase not found in this branch.": "Придбання не знайдено в цій філії.",
-  "A row key can appear only once in one identifier generation call.": "Ключ рядка може з'явитися лише один раз в одному виклику генерації ідентифікатора."
+  "A row key can appear only once in one identifier generation call.": "Ключ рядка може з'явитися лише один раз в одному виклику генерації ідентифікатора.",
+  "Another installation is already in progress on this server.": "Інше встановлення вже триває на цьому сервері.",
+  "Setup credentials are only available on this machine before setup completes": "Облікові дані для налаштування доступні лише на цій машині до завершення налаштування",
+  "Setup finished, but its completion could not be recorded. Submit the wizard again.": "Налаштування завершено, але його завершення не вдалося записати. Надішліть майстер знову.",
+  "Setup is already complete on this server. Sign in instead.": "Налаштування на цьому сервері вже завершено. Натомість увійдіть.",
+  "The SKU schemes could not be saved: ": "Не вдалося зберегти схеми SKU: ",
+  "The catalog could not be seeded: ": "Не вдалося заповнити каталог: ",
+  "The shop was created but its branch could not be read back; setup is incomplete.": "Магазин було створено, але його філію неможливо прочитати; налаштування не завершено.",
+  "This setup was already completed.": "Це налаштування вже завершено.",
+  "Your shop is ready.": "Ваш магазин готовий.",
+  "Setup could not start safely. Try again; nothing was installed.": "Не вдалося безпечно запустити налаштування. Спробуйте знову; нічого не встановлено.",
+  "Another account already uses that username or email.": "Інший обліковий запис уже використовує це ім’я користувача або електронну адресу."
 }

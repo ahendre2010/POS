@@ -28,12 +28,47 @@ class InstallService {
     this.repository = new InstallRepository();
   }
 
-  /**
-   * Process installation and create new Posnic account
-   * @param {Object} data - Installation data from request
-   * @returns {Promise<Object>}
-   */
-  async processInstallation(data) {
+  // Serialize installs with a lease; permanent protection remains the branch guard.
+  async processInstallation(data, ownedLock = null) {
+    if (ownedLock && ownedLock.acquired) {
+      return this.processInstallationUnlocked(data);
+    }
+    const canLock = typeof this.repository.acquireInstallLock === 'function';
+    let lockHeld = false;
+    let lockOwner = null;
+    if (canLock) {
+      let lock;
+      try {
+        lock = await this.repository.acquireInstallLock();
+      } catch (error) {
+        return {
+          status: false,
+          code: 'install-lock-unavailable',
+          message: 'Setup could not start safely. Try again; nothing was installed.',
+          data: null,
+        };
+      }
+      if (!lock.acquired) {
+        return {
+          status: false,
+          code: 'install-in-progress',
+          message: 'Another installation is already in progress on this server.',
+          data: null,
+        };
+      }
+      lockHeld = true;
+      lockOwner = lock.owner || null;
+    }
+    try {
+      return await this.processInstallationUnlocked(data);
+    } finally {
+      if (lockHeld) {
+        await this.repository.releaseInstallLock(lockOwner).catch(() => {});
+      }
+    }
+  }
+
+  async processInstallationUnlocked(data) {
     try {
       /*
        * REFUSE TO INSTALL OVER A SHOP THAT ALREADY EXISTS.
@@ -791,9 +826,9 @@ class InstallService {
       phone: '',
       address: '',
       sortname: sortname,
-      country: data.register_country.trim(),
+      country: (data.register_country || '').trim(),
       country_id: data.register_countryid,
-      state: data.register_state.trim(),
+      state: (data.register_state || '').trim(),
       city: '',
       gst: 'disable',
       gst_number: '',
@@ -824,9 +859,9 @@ class InstallService {
       phone: '',
       address: '',
       sortname: sortname,
-      country: data.register_country.trim(),
+      country: (data.register_country || '').trim(),
       country_id: data.register_countryid,
-      state: data.register_state.trim(),
+      state: (data.register_state || '').trim(),
       city: '',
       gst: 'disable',
       gst_number: '',

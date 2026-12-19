@@ -146,6 +146,40 @@ test('seeding never overwrites an edited business default', async () => {
   assert.equal(await db.collection('sku_schemes').countDocuments({ item_type: null, subcategory_id: null }), 1);
 });
 
+test('wizard configuration is idempotent and folds a removed override sequence into the default lane', async () => {
+  await db.collection('sku_schemes').deleteMany({});
+  await db.collection('sku_scheme_counters').deleteMany({});
+  const config = {
+    defaultTemplate: '{type}-{seq:3}',
+    overrides: { 'readymade-store': '{type}-{seq:2}' },
+  };
+  await skuSchemes.configureBusinessSchemes(db, context, config, 'setup');
+  assert.equal(await db.collection('sku_schemes').countDocuments({ license, branch_id: branch, del_status: 0 }), 2);
+  const first = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: {},
+  });
+  assert.equal(first.sku, 'SHT-01');
+
+  await skuSchemes.configureBusinessSchemes(
+    db,
+    context,
+    { defaultTemplate: config.defaultTemplate, overrides: {} },
+    'setup'
+  );
+  const rows = await db.collection('sku_schemes').find({ license, branch_id: branch }).toArray();
+  assert.equal(rows.length, 2, 'reconfiguration converges onto the same deterministic rows');
+  const override = rows.find((row) => row.subcategory_id === 'readymade-store');
+  assert.equal(override.del_status, 1);
+  assert.equal(override.active, false);
+
+  const second = await skuSchemes.generateSku(db, context, {
+    itemType: String(typeId),
+    attributes: {},
+  });
+  assert.equal(second.sku, 'SHT-002', 'the inherited lane does not reissue the override number');
+});
+
 /* ---------------------------------------------------------- generation */
 
 test('generation renders the type scheme and advances the sequence', async () => {
