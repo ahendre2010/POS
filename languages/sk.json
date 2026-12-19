@@ -1782,6 +1782,7 @@
   "lang_good_evening": "Dobrý večer",
   "lang_good_morning": "Dobré ráno",
   "lang_good_night": "Dobrú noc",
+  "lang_goods_saved_some_prices_not_updated": "Príjem tovaru bol uložený, ale ceny niektorých položiek neboli aktualizované.",
   "lang_goods_you_buy_and_sell": "Tovar, ktorý kupujete a predávate",
   "lang_got_it": "Dostal som to",
   "lang_grand_total": "Celkový súčet",

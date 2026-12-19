@@ -1190,6 +1190,7 @@
   "lang_good_evening": "Boa noite",
   "lang_good_morning": "Bom dia",
   "lang_good_night": "Boa noite",
+  "lang_goods_saved_some_prices_not_updated": "Entrada de mercadorias salva, mas alguns preços de itens não foram atualizados.",
   "lang_grand_total": "Total geral",
   "lang_grandamount": "Total geral :",
   "lang_grant_at_least_one_permission_a_token_that": "Conceda pelo menos uma permissão - um token que não pode fazer nada é um erro, não uma credencial.",

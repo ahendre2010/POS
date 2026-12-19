@@ -1190,6 +1190,7 @@
   "lang_good_evening": "Selamat sore",
   "lang_good_morning": "Selamat pagi",
   "lang_good_night": "Selamat malam",
+  "lang_goods_saved_some_prices_not_updated": "Resi barang disimpan, namun beberapa harga barang tidak diperbarui.",
   "lang_grand_total": "Total keseluruhan",
   "lang_grandamount": "Total keseluruhan :",
   "lang_grant_at_least_one_permission_a_token_that": "Berikan minimal satu izin - token yang tidak bisa apa-apa adalah kesalahan, bukan kredensial.",

@@ -1964,6 +1964,7 @@
   "lang_good_evening": "Good Evening",
   "lang_good_morning": "Good Morning",
   "lang_good_night": "Good Night",
+  "lang_goods_saved_some_prices_not_updated": "Goods receipt saved, but some item prices were not updated.",
   "lang_goods_you_buy_and_sell": "Goods you buy and sell",
   "lang_google_email_setup_guide": "Google email setup guide",
   "lang_got_it": "Got it",

@@ -190,9 +190,10 @@ class ReceivingsController extends BaseController {
         /* PO receive bridge: a receiving born from a purchase order updates
            the PO's mirror AFTER the receipt is real. Fire-safe - the receipt
            never fails because the mirror hiccuped. */
-        if (data.source_po_id) {
+        const createPoSource = result.po_source_id || data.source_po_id;
+        if (createPoSource) {
           const { syncPoFromReceivings } = require('../services/po-receive-bridge');
-          await syncPoFromReceivings(data.source_po_id, {
+          await syncPoFromReceivings(createPoSource, {
             branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
             licenseId: req.tenantContext?.licenseId || BaseModel.license,
           }).catch(() => {});
@@ -307,15 +308,22 @@ class ReceivingsController extends BaseController {
       console.log('🔧 UPDATE - Result message:', result.message);
 
       if (result.status === true) {
-        // Same bridge as create: edited quantities re-sync the PO mirror.
-        if (data.source_po_id) {
+        // Same bridge as create: edited quantities re-sync the PO mirror,
+        // including edits that omit the stored source link.
+        const updatePoSource = result.po_source_id || data.source_po_id;
+        if (updatePoSource) {
           const { syncPoFromReceivings } = require('../services/po-receive-bridge');
-          await syncPoFromReceivings(data.source_po_id, {
+          await syncPoFromReceivings(updatePoSource, {
             branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
             licenseId: req.tenantContext?.licenseId || BaseModel.license,
           }).catch(() => {});
         }
-        return this.success(res, result.data, result.message || 'Receiving updated successfully');
+        return res.status(200).json({
+          type: 'success',
+          message: result.message || 'Receiving updated successfully',
+          data: result.data,
+          ...(result.price_results !== undefined ? { price_results: result.price_results } : {}),
+        });
       }
 
       return this.error(res, result.message || 'Failed to update receiving', 400, result.data);
@@ -372,6 +380,14 @@ class ReceivingsController extends BaseController {
       const result = await Receiving.receivingInsertUpdate(data, id);
 
       if (result.status === true) {
+        const receivePoSource = result.po_source_id || data.source_po_id;
+        if (receivePoSource) {
+          const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+          await syncPoFromReceivings(receivePoSource, {
+            branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
+            licenseId: req.tenantContext?.licenseId || BaseModel.license,
+          }).catch(() => {});
+        }
         return this.success(
           res,
           result.data,
@@ -2154,6 +2170,14 @@ class ReceivingsController extends BaseController {
               id
             );
       if (!result.status) return this.error(res, result.message, 400);
+      const statusPoSource = result.po_source_id || existing.source_po_id;
+      if (statusPoSource) {
+        const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+        await syncPoFromReceivings(statusPoSource, {
+          branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
+          licenseId: req.tenantContext?.licenseId || BaseModel.license,
+        }).catch(() => {});
+      }
       const doc = await collection.findOne(filter);
       return this.success(res, doc, 'Status updated successfully');
     } catch (error) {

@@ -1190,6 +1190,7 @@
   "lang_good_evening": "Bonsoir",
   "lang_good_morning": "Bonjour",
   "lang_good_night": "Bonne nuit",
+  "lang_goods_saved_some_prices_not_updated": "L'entrée de marchandises a été enregistrée, mais les prix de certains articles n'ont pas été mis à jour.",
   "lang_grand_total": "Total général",
   "lang_grandamount": "Total général :",
   "lang_grant_at_least_one_permission_a_token_that": "Accordez au moins une permission - un jeton qui ne peut rien faire est une erreur, pas un identifiant.",

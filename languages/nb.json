@@ -1782,6 +1782,7 @@
   "lang_good_evening": "God kveld",
   "lang_good_morning": "God morgen",
   "lang_good_night": "God natt",
+  "lang_goods_saved_some_prices_not_updated": "Varemottak lagret, men enkelte varepriser ble ikke oppdatert.",
   "lang_goods_you_buy_and_sell": "Varer du kjøper og selger",
   "lang_got_it": "Fikk det",
   "lang_grand_total": "Totalsum",

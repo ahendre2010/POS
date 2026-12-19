@@ -8,6 +8,19 @@ const { recordAudit } = require('../utils/audit-trail');
 const { publicPageUrl } = require('../utils/public-url');
 const onlineOrdering = require('../utils/online-ordering');
 
+function receivingDefaultMargin(value) {
+  if ((typeof value !== 'number' && typeof value !== 'string') || String(value).trim() === '') {
+    if (value === '' || value === null || (typeof value === 'string' && value.trim() === ''))
+      return '';
+    throw new Error('Receiving default margin must be blank or a number from 0 to 999');
+  }
+  const margin = Number(value);
+  if (!Number.isFinite(margin) || margin < 0 || margin > 999) {
+    throw new Error('Receiving default margin must be blank or a number from 0 to 999');
+  }
+  return margin;
+}
+
 class SettingModel extends BaseModel {
   constructor() {
     super('branches');
@@ -1592,18 +1605,8 @@ class SettingModel extends BaseModel {
           : {}),
         indian_gst: data.indian_gst,
         receiving_prefix: data.receiving_prefix,
-        /* Receiving price suggestions (retail-onboarding design §4): the
-           margin the receiving panel starts with. Presence-gated; blank is a
-           real answer and means "no suggestion until the operator picks", so
-           an explicitly saved blank must survive upgrades and partial saves
-           exactly as blank. */
         ...(data.receiving_default_margin !== undefined
-          ? {
-              receiving_default_margin:
-                data.receiving_default_margin === '' || data.receiving_default_margin === null
-                  ? ''
-                  : Math.max(0, Math.min(999, Number(data.receiving_default_margin) || 0)),
-            }
+          ? { receiving_default_margin: receivingDefaultMargin(data.receiving_default_margin) }
           : {}),
         ...(data.receiving_margin_mode !== undefined
           ? { receiving_margin_mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin' }

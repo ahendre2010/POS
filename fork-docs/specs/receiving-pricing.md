@@ -24,25 +24,25 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 
 ### Status summary
 
-| ID       | Requirement                                                                                   | Status        | Verification                                                                                    |
-| -------- | --------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------- |
-| `RP-001` | Explicit operator consent (`dirty` rows only) — untouched panel writes nothing                | `verified`    | `tests/receiving-pricing.test.js`                                                               |
-| `RP-002` | Single shared margin/markup arithmetic between server and browser                             | `verified`    | `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`                |
-| `RP-003` | Blank MRP means "not decided" and never overwrites existing MRP with zero                     | `verified`    | `tests/receiving-pricing.test.js`, `api/tests/receiving-pricing.integration.cjs`                |
-| `RP-004` | Before-write MRP cap validation (`selling_price <= mrp_price`) and detached PO-line guard     | `verified`    | `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`     |
-| `RP-005` | After-write per-row price apply with honest `price_results` reporting and `Receiving` history | `verified`    | `api/tests/receiving-pricing.integration.cjs`                                                   |
-| `RP-006` | Permission gate (receiving write + item write for prices) and branch isolation                | `implemented` | `api/tests/receiving-pricing.integration.cjs` (legacy empty `branch_access` gap open; see §5.5) |
-| `RP-007` | Receiving quantity realism and purchase-order over-receive guards                             | `verified`    | `api/tests/qa-round5-guards.integration.cjs`                                                    |
-| `RP-008` | Inventory Settings margin/mode defaults feeding the price suggestion                            | `verified`    | `tests/receiving-pricing.test.js`                                                                   |
+| ID       | Requirement                                                                                   | Status     | Verification                                                                                         |
+| -------- | --------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| `RP-001` | Explicit operator consent (`dirty` rows only) — untouched panel writes nothing                | `verified` | `tests/receiving-pricing.test.js`                                                                    |
+| `RP-002` | Single shared margin/markup arithmetic between server and browser                             | `verified` | `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`                     |
+| `RP-003` | Blank MRP means "not decided" and never overwrites existing MRP with zero                     | `verified` | `tests/receiving-pricing.test.js`, `api/tests/receiving-pricing.integration.cjs`                     |
+| `RP-004` | Before-write MRP cap validation (`selling_price <= mrp_price`) and detached PO-line guard     | `verified` | `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`          |
+| `RP-005` | After-write per-row price apply with honest `price_results` reporting and `Receiving` history | `verified` | `api/tests/receiving-pricing.integration.cjs`                                                        |
+| `RP-006` | Permission gate (receiving write + item write for prices) and branch isolation                | `verified` | `api/tests/receiving-pricing.integration.cjs`, DOM ACL coverage in `tests/receiving-pricing.test.js` |
+| `RP-007` | Receiving quantity realism and purchase-order over-receive guards                             | `verified` | `api/tests/qa-round5-guards.integration.cjs`                                                         |
+| `RP-008` | Inventory Settings margin/mode defaults feeding the price suggestion                          | `verified` | `tests/receiving-pricing.test.js`                                                                    |
 
 ---
 
 ### `RP-001`: Explicit operator consent (`dirty` rows only) — untouched panel writes nothing
 
 - **Status:** `verified`
-- **Requirement:** Opening or ignoring the pricing panel writes no prices; only rows explicitly edited or accepted by the operator enter `price_updates`.
+- **Requirement:** Opening or ignoring the pricing panel writes no prices; only rows explicitly edited or accepted by the operator enter `price_updates`, and only the exact fields the operator edited are written.
 - **Acceptance criteria:**
-  - A row becomes `dirty` only on manual edit, clicking its suggestion link, or clicking the panel-level apply-suggestions action.
+  - A row becomes `dirty` only on manual edit, clicking its suggestion link, or clicking the panel-level apply-suggestions action; selling-price and MRP consent are tracked independently.
   - Dirty rows survive line rebuilds keyed by item id so quantity edits do not discard decisions.
 - **Verification:** `tests/receiving-pricing.test.js`; browser verification on the port build (§5.7) captured an untouched PO receiving payload with `price_updates: []`.
 
@@ -51,7 +51,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Status:** `verified`
 - **Requirement:** Client and server execute the exact same `api/src/helpers/margin-pricing.js` file verbatim so suggestions never drift.
 - **Acceptance criteria:**
-  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; results round to 2 decimals.
+  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid; results round to 2 decimals.
   - Zero or negative cost returns `null` (no suggestion, never zero).
 - **Verification:** `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`
 
@@ -83,20 +83,21 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 
 ### `RP-006`: Permission gate (receiving write + item write for prices) and branch isolation
 
-- **Status:** `implemented`
+- **Status:** `verified`
 - **Requirement:** Bare receiving requires receiving write; a non-empty `price_updates` array additionally requires item write (HTTP 403 otherwise) and must only update items accessible to the active branch.
 - **Acceptance criteria:**
   - Non-empty `price_updates` without item write returns 403 (`Updating item prices requires item write permission`).
-  - Foreign-branch items cannot be updated even when `branch_access` is empty/missing. _(Not yet met: legacy items with empty `branch_access` bypass the current check; see §5.5.)_
-- **Verification:** `api/tests/receiving-pricing.integration.cjs` (branch-isolation hardening for legacy items open)
+  - Foreign-branch items cannot be updated even when `branch_access` is empty/missing; non-empty `branch_access` is canonical and legacy `branch_id` is only a fallback when canonical access is absent or empty.
+  - Operators without item-write permission do not see the browser pricing editor.
+- **Verification:** `api/tests/receiving-pricing.integration.cjs`, DOM ACL coverage in `tests/receiving-pricing.test.js`
 
 ### `RP-007`: Receiving quantity realism and purchase-order over-receive guards
 
 - **Status:** `verified`
-- **Requirement:** Receiving creation rejects malformed/negative quantities and refuses positive PO receiving quantities exceeding the PO's remaining outstanding quantity.
+- **Requirement:** Receiving creation, quantity-correcting edits, and partial-receive events reject malformed/negative quantities and refuse positive PO receiving quantities exceeding the PO's remaining outstanding quantity.
 - **Acceptance criteria:**
   - Blank, nonfinite, or negative quantity fails before write (`Enter a valid non-negative quantity.`).
-  - Over-receiving a PO line fails before write naming the attempted quantity, item name, and allowed outstanding quantity.
+  - Over-receiving a PO line on create, edit, or partial receive fails before write naming the attempted quantity, item name, and allowed outstanding quantity. Voided receivings do not consume outstanding quantity, voiding a PO-linked receipt immediately recomputes the PO mirror, and the mirror counts physically received quantities rather than merely the face quantity of an open document. A PO-linked goods receipt is a physical receipt event and must remain `Received`; reopening it is rejected because voiding is the correction path. A nonempty malformed `source_po_id` rejects before write; valid links are trimmed/case-canonicalized before persistence and comparison. An existing receipt's purchase-order link is immutable: correct a wrong linkage by voiding and receiving again rather than moving the document between orders. A close-short receipt keeps cancelled remainder quantities as physical facts: metadata edits must not resurrect them, reopening is rejected in favor of void-and-correct, and exact line composition (item order, item identity and quantity, including zero-quantity rows) is immutable. A nonterminal PO whose active received quantity returns to zero returns from `partial` to `ordered`; terminal `closed`/`cancelled` states never reopen.
 - **Verification:** `api/tests/qa-round5-guards.integration.cjs`
 
 ### `RP-008`: Inventory Settings margin/mode defaults feeding the price suggestion
@@ -104,9 +105,9 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Status:** `verified`
 - **Requirement:** The suggestion defaults (margin value and margin/markup mode) live in Inventory Settings (not a Features card) so each branch configures its own pricing posture.
 - **Acceptance criteria:**
-  - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) persist on `branches` with presence-gated writes, so an explicit blank survives partial saves.
-  - The pricing panel reads these defaults; blank means no automatic suggestion value.
-- **Verification:** `tests/receiving-pricing.test.js`
+  - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) live in Inventory Settings and persist on `branches` with presence-gated writes, so an explicit blank survives partial saves; invalid margins reject the save rather than clamping.
+  - The pricing panel lazily reads the current branch document when the local settings cache has not been populated, then caches the values for offline use; an operator-touched margin/mode is never overwritten by that late load. Blank means no automatic suggestion value.
+- **Verification:** `tests/receiving-pricing.test.js`, `tests/universal-search.test.js`
 
 ## 3. Non-goals
 
@@ -116,8 +117,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 
 ## 4. Open questions
 
-1. **Legacy branch-scoping hole (`RP-006`):** Add a branch predicate to `applyReceivingPrice` and tighten `receiving-pricing.validate()` for items with empty `branch_access`.
-2. **Large-receipt lookup batching:** The browser currently issues per-line item lookups plus variant-family lookups; should this batch into a single bulk lookup endpoint?
+1. **Large-receipt lookup batching:** The browser currently issues per-line item lookups plus variant-family lookups; should this batch into a single bulk lookup endpoint?
 
 ---
 
@@ -127,7 +127,7 @@ _Everything below describes the currently implemented behavior on this branch._
 
 ### 5.1 UX flow
 
-Implemented in `frontend/static/script/js/modules/js/receiving_add.js` (also refined in round 6 `51f7cbfd` for receive layout). Opening the pricing panel loads live item data (expanding variant families where applicable), reads `receiving_default_margin` and `receiving_margin_mode`, and tracks `dirty` rows explicitly. On save, only `dirty` rows enter `price_updates` on the ordinary receiving payload.
+Implemented in `frontend/static/script/js/modules/js/receiving_add.js`. The same panel is mounted into ordinary receiving and the purchase-order receive overlay. Opening it loads live item data (expanding variant families in ordinary receiving, deduplicated by item), reads Inventory Settings defaults, and tracks selling/MRP consent independently. PO receives include only positive-quantity lines, omit deferred zero-quantity lines, and restart with fresh pricing decisions for each overlay opening; opening a receiving edit likewise starts without decisions drafted against another document. On save, only explicitly dirty fields enter `price_updates`.
 
 ### 5.2 Request and response contract
 
@@ -139,39 +139,45 @@ Optional `price_updates` array (max 500 rows) on receiving create/update:
 ]
 ```
 
-Fields are `selling_price` and optional `mrp_price` (rounded to 2 decimals; unrelated keys stripped by `cleanRows`). Response adds `price_results: [{ item_id, item_name, applied, held, message }]`.
+Each row must decide `selling_price`, `mrp_price`, or both (rounded to 2 decimals; unrelated keys stripped by `cleanRows`). Blank/null fields are undecided omissions, never zero. Duplicate, malformed, deleted-item, foreign-branch, receipt-unrelated and over-limit rows reject the save; variant-family siblings of received items remain eligible. Create responses carry `data.price_results`; update responses preserve the legacy numeric `data` modified count and add top-level `price_results`. Rows report at least `{ item_id, item_name, status, changed, applied, held, message }`.
 
 ### 5.3 Validation, guards, and apply phases
 
-- `receiving.model.js` enforces quantity validation (`Enter a valid non-negative quantity.`), PO over-receive guard (`Cannot receive <qty> of <name> - only <allowed> is outstanding on this purchase order...`), and detached PO-line guard (`Price updates can only be saved for purchase-order lines being received now.`).
-- `receiving-pricing.validate()` checks array shape, ObjectIds, live license items, branch availability (when `branch_access` non-empty), finite nonnegative numbers, and merged `selling_price <= mrp_price`.
-- `receiving-pricing.apply()` runs post-write through `item.repository.applyReceivingPrice`, re-checking MRP cap and price-hold guards, writing decided fields, logging `Receiving` price history, and nudging sync.
+- `receiving.model.js` enforces quantity validation (`Enter a valid non-negative quantity.`), malformed/immutable PO-link validation, create/edit/partial-receive PO over-receive guards (`Cannot receive <qty> of <name> - only <allowed> is outstanding on this purchase order...`), the PO-linked `Received` invariant, and the detached PO-line guard (`Price updates can only be saved for purchase-order lines being received now.`). `po-receive-bridge` recomputes fulfilment from active receipts using explicit partial `qty_received` when present, face quantity only for fully received documents, and zero for open documents.
+- Route validation rejects malformed rows before the controller; `receiving-pricing.validate()` then checks row shape, decided fields, ObjectIds, duplicates, live undeleted license items, fail-closed branch scope, numeric types, finite nonnegative numbers, receipt/variant-family membership, and merged `selling_price <= mrp_price`.
+- `receiving-pricing.apply()` runs post-write through `item.repository.applyReceivingPrice`, re-checking tenant/branch scope, MRP cap and price-hold guards, writing decided fields, logging `Receiving` price history, nudging sync, and surfacing partial failures to the operator.
 
 ### 5.4 Permissions, settings, and sync classification
 
-- Bare receiving: receiving write. Non-empty `price_updates`: also requires item write (403 otherwise).
+- Bare receiving: receiving write. Non-empty `price_updates`: also requires item write (403 otherwise); the browser editor carries the item/write ACL marker.
 - Settings on `branches` (`global` lane): `receiving_default_margin`, `receiving_margin_mode`.
-- No new collection: `items`, `price_history`, and `receivings` use their existing `branch` lanes.
+- No new collection: `items`, `price_history`, and `receivings` use their existing `branch` lanes. No sync classification change is required.
 
 ### 5.5 Known limitations
 
-- Non-transactional across `receivings` and `items`.
-- Legacy items with missing/empty `branch_access` bypass branch checking in `validate()` and `applyReceivingPrice` (`RP-006`).
-- PO-line guard binds to positive-quantity submitted receiving lines rather than re-verifying against the original PO snapshot independently.
+- Non-transactional across `receivings` and `items`: a crash between the two phases can save stock without some/all reviewed price writes; per-row `price_results` report ordinary post-write refusals, but there is no crash recovery journal.
+- Receiving creation still has no end-to-end idempotency key. In-flight double submission is guarded in the browser and price re-application itself is a no-op when unchanged, but an uncertain network retry can duplicate the receiving/stock write. This is a pre-existing receiving-write limitation outside the pricing slice.
+- Price concurrency is last-writer-wins apart from the selling-price hold predicate; field-level consent reduces accidental overwrites but does not implement optimistic concurrency.
+- PO over-receive validation reads current active receipts before the write but is not a cross-collection concurrency lock; simultaneous independent receipts can still race. Edits infer the stored `source_po_id` when the payload omits it, including the post-write PO mirror re-sync.
+- PO mirror writes are deliberately fire-safe so a mirror failure never rejects the physical receipt. A failed mirror write has no retry journal and remains stale until a later linked receive/edit/void/status write recomputes it.
+- Existing linked open/partial records are not backfilled or rewritten by this slice. They keep their physical facts; the partial-receive and status paths now enforce branch isolation and outstanding quantity before mutation and recompute the mirror after mutation. Because the stacked purchase-order linkage is not yet a released migration boundary, no blanket mirror backfill is included here.
 - `below_cost` exists in `margin-pricing.js`, but receiving validation blocks only `exceeds_mrp`.
+- Browser item detail/family lookup is per line rather than batched.
 
 ### 5.6 Tests
 
-- `api/tests/receiving-pricing.integration.cjs` — validation-before-write, MRP cap, permissions, apply-after-write, result reporting.
-- `api/tests/qa-round5-guards.integration.cjs` — negative/realistic quantities, over-receive, detached price-update guards.
-- `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, dirty rows, blank MRP omission, settings.
+- `api/tests/receiving-pricing.integration.cjs` — validation-before-write, MRP cap, permissions, receipt/variant membership, branch/deletion filtering, apply-after-write, result reporting.
+- `api/tests/qa-round5-guards.integration.cjs` — negative/realistic quantities, malformed/canonical/immutable PO-link guards, create/edit/unordered-line over-receive guards, close-short exact-composition/status immutability and duplicate-line physical distribution preservation, PO-linked reopening refusal, malformed/negative partial-receive quantity rejection, partial-receive branch isolation, legacy partial-receive resync/ceiling enforcement, void-then-correct PO fulfilment, detached price-update guards, edit-time PO-link inference, and omitted-link Kenya cost/inclusive-tax fidelity.
+- `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, field-level dirty rows, blank MRP omission, variant deduplication, edit-context reset, lazy branch-default loading, settings/search placement and ACL markup.
+- `tests/purchase-order-receive.test.js` — PO overlay mounting, deferred lines, exact payload consent, stale-state reset and before-POST validation.
+- `tests/universal-search.test.js` — exact-control discovery and restricted-user hiding for the new settings.
 - `tests/intake-ux-integration.test.js` — round-6 receive layout checks.
+- `api/tests/unit/controllers/receivings.controller.test.js` — stored-link edit resync plus mark-received/status mirror resync.
 
 ### 5.7 Browser verification on the issue branch
 
-Verified in headless Chrome against the isolated port build (`http://127.0.0.1:3114`, database `PosnicPro_port_receiving`) using purchase order `PO-000044` with two lines whose order costs (`80`, `150`) differed from their catalog costs (`60`, `120`):
+Verified in Chromium against an isolated memory-backed MongoDB instance (`posnic_pr32_final`) and disposable application port `39217`. The broad browser regression passed 17/17 core checks and 10/10 hardening checks, covering untouched/consented pricing writes, blank-field omission, client and crafted-server validation failures, variant-family expansion, price-hold partial failure, settings validation/search, ordinary and purchase-order receiving, stale-state reset, offline settings fallback, interruption before write with retry, permissions, void-and-correct recovery, and exact replay. A targeted omitted-source PO-edit regression passed 4/4.
 
-- the purchase-order receive surface appeared with both pricing rows and editable cost, selling-price and MRP inputs (`100/120` and `200/240`);
-- a first partial receiving with no price edits sent exactly `price_updates: []`; both catalog prices stayed `100/120` and `200/240` while stock increased;
-- a second receiving edited only the first row's selling price to `110` and sent exactly one update, `{ item_id: "6b21e226bb9fdbef250ce993", selling_price: 110 }`;
-- after the successful receiving the dirty item was `110` with unchanged MRP `120`, the untouched item remained `200/240`, final stock was `2` and `3`, and a `Receiving` price-history row was written.
+After the first backend hardening phase, the API was restarted and a targeted browser regression passed 11/11: positive ordinary pricing smoke, visible PO creation/receipt, edit-time over-receive rejection before write, legitimate omitted-source edit resyncing the PO, PO-linked reopening rejection before stock reversal, malformed-link rejection, immutable-link rejection, void/corrective re-receive recovery, legacy mark-received/PATCH mirror resync, legacy partial-receive outstanding enforcement/resync, and active-branch isolation. After the final canonicalization, close-short and partial-quantity hardening, the API was restarted again and a targeted current-tree browser regression passed 12/12: positive ordinary pricing smoke, padded-uppercase canonical link persistence/equivalence and PO mirror counting, malformed-link create/update rejection, close-short metadata preservation plus quantity/zero-line/duplicate-split/reopen rejection, atomic malformed/negative partial-receive rejection, and valid positive partial receive. A final duplicate-row close-short browser delta passed 2/2, including positional preservation of uneven `qty_received` distribution `[0,2]` during a metadata edit plus positive pricing smoke. A final omitted-link Kenya financial browser delta passed 4/4, covering purchase-unit cost and inclusive-tax fidelity for omitted-source edits carrying either `purchase_unit_cost` or only `item_price`, plus positive pricing smoke. Legacy migration fixtures were seeded directly in Mongo; server-driven negative paths were called through authenticated browser context when no visible surface exists. A legacy mismatched partial document whose face quantity differs from explicit `qty_received` is covered by browser-context endpoint evidence plus integration/unit tests.
+
+The exact-replay probe confirmed the documented residual receiving-write limitation: two verbatim identical POSTs can both succeed and duplicate stock because receiving creation has no end-to-end idempotency key. Deterministic post-write/response-loss uncertainty, simultaneous over-receive races, PO-linked close-short metadata/mirror interaction, concurrent partial receives, multiple accessible branches, multiple distinct purchase orders in the visible UI, branch isolation of the legacy mark-received/PATCH endpoints specifically, and sync propagation to another installation were not browser-tested.

@@ -5,6 +5,12 @@
   "A branch cannot copy its catalogue from itself": [
     "src/services/catalogue-copy.js"
   ],
+  "A close-short purchase must stay Received; void it instead of reopening it.": [
+    "src/models/receiving.model.js"
+  ],
+  "A close-short purchase quantity cannot be edited; void the purchase to correct it.": [
+    "src/models/receiving.model.js"
+  ],
   "A dish name is needed first": [
     "src/services/ai-dish-facts.js"
   ],
@@ -26,8 +32,14 @@
   "A pricing row names an item that is not in this shop.": [
     "src/services/receiving-pricing.js"
   ],
+  "A pricing row names the same item more than once.": [
+    "src/services/receiving-pricing.js"
+  ],
   "A print job needs a branch": [
     "src/repositories/print-job.repository.js"
+  ],
+  "A purchase-order goods receipt must stay Received; void it instead of reopening it.": [
+    "src/models/receiving.model.js"
   ],
   "A row key can appear only once in one identifier generation call.": [
     "src/services/internal-identifiers.js"
@@ -345,6 +357,7 @@
     "src/models/branch.model.js",
     "src/models/sale.model.js",
     "src/models/setting.model.js",
+    "src/repositories/item.repository.js",
     "src/repositories/sale.repository.js"
   ],
   "Branch not found for the given branch/store ID.": [
@@ -358,7 +371,8 @@
   ],
   "Branch not found.": [
     "src/models/receiving.model.js",
-    "src/services/install.service.js"
+    "src/services/install.service.js",
+    "src/services/receiving-pricing.js"
   ],
   "Branch settings unavailable. Refresh before returning stock.": [
     "src/repositories/sale.repository.js"
@@ -814,6 +828,9 @@
   "Each identifier request needs a row key and kind barcode or sku.": [
     "src/services/internal-identifiers.js"
   ],
+  "Each pricing row must decide a selling price or MRP": [
+    "src/services/receiving-pricing.js"
+  ],
   "Email is not configured on this server - the PDF was generated but not sent": [
     "app.js"
   ],
@@ -858,6 +875,9 @@
   ],
   "Enter a valid phone number including country code.": [
     "src/services/whatsapp.service.js"
+  ],
+  "Enter a valid purchase-order link.": [
+    "src/models/receiving.model.js"
   ],
   "Enter an item name and choose a different translation language.": [
     "src/services/ai-item-translation.js"
@@ -1310,7 +1330,8 @@
     "src/controllers/users.controller.js"
   ],
   "License context is required": [
-    "src/repositories/item.repository.js"
+    "src/repositories/item.repository.js",
+    "src/services/receiving-pricing.js"
   ],
   "License information is required.": [
     "src/models/customer-category.model.js"
@@ -1876,6 +1897,9 @@
   ],
   "Price updated": [
     "src/repositories/item.repository.js"
+  ],
+  "Price updates can only be saved for items on this receiving.": [
+    "src/services/receiving-pricing.js"
   ],
   "Price updates can only be saved for purchase-order lines being received now.": [
     "src/models/receiving.model.js"
@@ -2514,6 +2538,9 @@
   ],
   "The outlet total differs from the displayed bill. Review prices and charges before saving.": [
     "src/services/sale.service.js"
+  ],
+  "The purchase-order link on a goods receipt cannot be changed.": [
+    "src/models/receiving.model.js"
   ],
   "The quantity ": [
     "src/services/purchase-intake.js"

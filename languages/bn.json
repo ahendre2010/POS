@@ -1793,6 +1793,7 @@
   "lang_good_evening": "শুভ সন্ধ্যা",
   "lang_good_morning": "শুভ সকাল",
   "lang_good_night": "শুভ রাত",
+  "lang_goods_saved_some_prices_not_updated": "পণ্যের রসিদ সংরক্ষণ করা হয়েছে, কিন্তু কিছু আইটেমের দাম আপডেট করা হয়নি।",
   "lang_goods_you_buy_and_sell": "আপনি যে পণ্যগুলি কিনেন এবং বিক্রি করেন",
   "lang_got_it": "পেরেছি",
   "lang_grand_total": "গ্র্যান্ড টোটাল",

@@ -1190,6 +1190,7 @@
   "lang_good_evening": "Guten Abend",
   "lang_good_morning": "Guten Morgen",
   "lang_good_night": "Gute Nacht",
+  "lang_goods_saved_some_prices_not_updated": "Wareneingang gespeichert, einige Artikelpreise wurden jedoch nicht aktualisiert.",
   "lang_grand_total": "Gesamtsumme",
   "lang_grandamount": "Gesamtsumme :",
   "lang_grant_at_least_one_permission_a_token_that": "Gewähren Sie mindestens ein Recht - ein Token, das nichts darf, ist ein Fehler und keine Zugangsberechtigung.",

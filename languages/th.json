@@ -1190,6 +1190,7 @@
   "lang_good_evening": "สวัสดีตอนเย็น",
   "lang_good_morning": "สวัสดีตอนเช้า",
   "lang_good_night": "ราตรีสวัสดิ์",
+  "lang_goods_saved_some_prices_not_updated": "บันทึกการรับสินค้าแล้ว แต่ราคาสินค้าบางรายการไม่ได้รับการอัพเดต",
   "lang_grand_total": "ยอดรวมทั้งสิ้น",
   "lang_grandamount": "ยอดรวมทั้งสิ้น :",
   "lang_grant_at_least_one_permission_a_token_that": "ให้สิทธิ์อย่างน้อยหนึ่งอย่าง - โทเค็นที่ทำอะไรไม่ได้เลยคือความผิดพลาด ไม่ใช่ข้อมูลรับรอง",

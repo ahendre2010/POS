@@ -1185,6 +1185,7 @@
   "lang_good_evening": "مساء الخير",
   "lang_good_morning": "صباح الخير",
   "lang_good_night": "ليلة سعيدة",
+  "lang_goods_saved_some_prices_not_updated": "تم حفظ استلام البضائع، ولكن لم يتم تحديث بعض أسعار العناصر.",
   "lang_grand_total": "الإجمالي الكلي",
   "lang_grandamount": "الإجمالي الكلي :",
   "lang_grant_at_least_one_permission_a_token_that": "امنح صلاحية واحدة على الأقل - الرمز الذي لا يستطيع فعل شيء خطأ وليس بيانات اعتماد.",

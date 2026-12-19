@@ -19,6 +19,7 @@ const currencyLabel = require('../utils/currency-label');
 const orderingAssistant = require('../services/ordering-assistant.service');
 const itemBarcodes = require('../utils/item-barcodes');
 const marginPricing = require('../helpers/margin-pricing');
+const { itemBranchScope } = require('../helpers/item-branch-scope');
 
 /*
  * The diet mark, or nothing.
@@ -1732,10 +1733,15 @@ class ItemRepository extends BaseModel {
     if (!groupId || !ObjectId.isValid(String(groupId))) {
       return { status: false, data: null, message: 'Not a valid family id' };
     }
-    const filter = { variant_group_id: new ObjectId(String(groupId)) };
-    if (context.licenseId && ObjectId.isValid(String(context.licenseId))) {
-      filter.license = new ObjectId(String(context.licenseId));
+    const filter = { variant_group_id: new ObjectId(String(groupId)), ...NOT_DELETED };
+    const branchScope = itemBranchScope(context.branchId || BaseModel.currentBranch);
+    if (!branchScope) return { status: false, data: null, message: 'Branch not found' };
+    Object.assign(filter, branchScope);
+    const licenseId = context.licenseId || BaseModel.license;
+    if (!licenseId || !ObjectId.isValid(String(licenseId))) {
+      return { status: false, data: null, message: 'License context is required' };
     }
+    filter.license = new ObjectId(String(licenseId));
     const collection = await this.getCollection(this.collectionName);
     const rows = await collection
       .find(filter, {
@@ -1880,43 +1886,39 @@ class ItemRepository extends BaseModel {
     return provenance;
   }
 
-  /*
-   * Apply one reviewed price decision from the receiving screen's pricing
-   * panel (retail-onboarding design §4).
-   *
-   * This is deliberately NOT a parallel price-write API: it is the same write
-   * the single-item edit path performs, narrowed to the two fields the panel
-   * decides - selling price and MRP. Same guards, same audit:
-   *
-   *   - the MRP cap is enforced here exactly as in upsertItem, so the
-   *     receiving flow cannot bypass it - a price above the MRP is refused,
-   *     never clamped, never warned-and-written;
-   *   - a selling-price hold is respected exactly like the edit form: the
-   *     write is refused while the hold is active;
-   *   - every field that actually moves lands in price_history through the
-   *     same logItemChanges choke point, with process 'Receiving' so the
-   *     History tab reads where the decision was made.
-   *
-   * Returns { status, changed, held?, rule?, message } - never throws for a
-   * business refusal, so the receiving save can name the line at fault.
-   */
+  /* Receiving price writes use the item write path so the MRP cap, price
+     holds, history and sync behavior stay identical to catalogue edits. */
   async applyReceivingPrice(itemId, fields = {}, context = {}) {
     try {
       if (!itemId || !ObjectId.isValid(String(itemId))) {
         return { status: false, message: 'Not a valid item id' };
       }
       const collection = await this.getCollection(this.collectionName);
-      const filter = { _id: new ObjectId(String(itemId)), ...NOT_DELETED };
+      const branchScope = itemBranchScope(context.branchId || BaseModel.currentBranch);
+      if (!branchScope) return { status: false, message: 'Item not found in this branch' };
+      const filter = { _id: new ObjectId(String(itemId)), ...NOT_DELETED, ...branchScope };
       const licenseId = context.licenseId || BaseModel.license;
-      if (licenseId && ObjectId.isValid(String(licenseId))) {
-        filter.license = new ObjectId(String(licenseId));
+      if (!licenseId || !ObjectId.isValid(String(licenseId))) {
+        return { status: false, message: 'License context is required' };
       }
+      filter.license = new ObjectId(String(licenseId));
       const item = await collection.findOne(filter);
       if (!item) return { status: false, message: 'Item not found in this branch' };
 
       const update = {};
       for (const field of ['selling_price', 'mrp_price']) {
-        if (fields[field] === undefined || fields[field] === null || fields[field] === '') continue;
+        if (
+          fields[field] === undefined ||
+          fields[field] === null ||
+          (typeof fields[field] === 'string' && fields[field].trim() === '')
+        )
+          continue;
+        if (typeof fields[field] !== 'number' && typeof fields[field] !== 'string') {
+          return {
+            status: false,
+            message: `Enter a valid non-negative ${field === 'mrp_price' ? 'MRP' : 'selling price'} for ${item.name || 'the item'}.`,
+          };
+        }
         const v = Number(fields[field]);
         if (!Number.isFinite(v) || v < 0) {
           return {
@@ -1948,23 +1950,31 @@ class ItemRepository extends BaseModel {
         return { status: false, held: true, message: sellingPriceHold.message };
       }
 
+      for (const field of Object.keys(update)) {
+        if (Number(item[field]) === update[field]) delete update[field];
+      }
+      if (!Object.keys(update).length) {
+        return { status: true, changed: false, message: 'Nothing to write' };
+      }
+
       const now = new Date();
-      const write = await collection.updateOne(
-        {
-          _id: item._id,
-          ...(update.selling_price !== undefined
-            ? sellingPriceHold.writable(update.selling_price, now)
-            : {}),
+      const writeFilter = {
+        _id: item._id,
+        ...NOT_DELETED,
+        ...branchScope,
+      };
+      if (update.selling_price !== undefined) {
+        writeFilter.$and = [sellingPriceHold.writable(update.selling_price, now)];
+      }
+      writeFilter.license = new ObjectId(String(licenseId));
+      const write = await collection.updateOne(writeFilter, {
+        $set: {
+          ...update,
+          updated_date: now,
+          updated_by: context.userName || '',
+          updated_by_id: context.userId || null,
         },
-        {
-          $set: {
-            ...update,
-            updated_date: now,
-            updated_by: context.userName || '',
-            updated_by_id: context.userId || null,
-          },
-        }
-      );
+      });
       if (!write.matchedCount) {
         return { status: false, held: true, message: sellingPriceHold.message };
       }
@@ -2493,16 +2503,7 @@ class ItemRepository extends BaseModel {
       }
 
       if (!id) {
-        /*
-         * MRP cap, enforced at the write - never only in the browser. A price
-         * above the printed maximum retail price is illegal to sell at in the
-         * markets MRP exists in, and every client-side check is one sloppy
-         * import or API caller away from being skipped. Only judged when the
-         * MRP is actually set: an item with no MRP is unconfigured, not
-         * violating. (below_cost stays a bulk-tool warning - cost is unknown
-         * at creation often enough that blocking here would reject ordinary
-         * quick entry.)
-         */
+        // The cap is enforced at the write; an unset MRP is unconfigured.
         const createViolation = this._priceRuleViolation(updateData);
         if (createViolation && createViolation.rule === 'exceeds_mrp') {
           return {
@@ -2611,15 +2612,7 @@ class ItemRepository extends BaseModel {
       if (sellingPriceHold.active(existingItem, updateData.selling_price))
         return { status: false, message: sellingPriceHold.message };
 
-      /*
-       * MRP cap on edit, same rule as creation. Only enforced when this save
-       * actually MOVES a price: the legacy item form posts every price field
-       * on every edit, so an item already violating for historical reasons
-       * must still be editable in every other respect - but a save that
-       * newly pushes the selling price above the MRP (or lowers the MRP
-       * under the selling price) is refused here, at the write, where no
-       * client or receiving flow can bypass it.
-       */
+      // Historical violations stay editable unless this save moves a price.
       if (existingItem) {
         const priceMoved =
           Number(updateData.selling_price) !== Number(existingItem.selling_price) ||

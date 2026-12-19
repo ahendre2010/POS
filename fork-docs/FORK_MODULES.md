@@ -145,14 +145,16 @@ Grades are architecture grades, not a judgment of product value. A module can be
 
 ## 5. Receiving pricing, margin helper and MRP cap
 
-- **Architecture grade: C** - the arithmetic helper itself is a clean shared seam, but receiving pricing validation/application crosses controller, service, the large legacy receiving model and the large item repository, and branch scoping still has the legacy-item hole documented in the spec.
+- **Architecture grade: C** - the arithmetic helper itself is a clean shared seam, but receiving pricing validation/application still crosses controller, route middleware, service, the large legacy receiving model and the large item repository.
 - **Purpose:** let the operator review selling price/MRP while receiving stock, suggest prices from a configured margin, enforce selling price <= MRP at the server write, and record price history as a receiving decision. The central invariant is silence-is-not-consent: untouched rows write nothing.
 - **Files owned:**
   - specification: [specs/receiving-pricing.md](specs/receiving-pricing.md) (`RP-###`)
   - `api/src/services/receiving-pricing.js`
   - `api/src/helpers/margin-pricing.js` (shared with purchase intake; the browser bundle ships this file verbatim)
   - fork parts of `api/src/controllers/receivings.controller.js`, `api/src/models/receiving.model.js`, `api/src/repositories/item.repository.js`, `api/src/models/setting.model.js`, and `api/src/services/po-receive-bridge.js`
-  - pricing UI in `frontend/static/script/js/modules/js/receiving_add.js`, `frontend/modules/receivings_write.html`, and `frontend/static/style/css/modules/receiving.css`
+  - pricing UI in `frontend/static/script/js/modules/js/receiving_add.js`, `frontend/modules/receivings_write.html`, the PO mount slot in `frontend/modules/purchaseOrders.html`, and `frontend/static/style/css/modules/receiving.css`
+  - request boundary in `api/src/middleware/receiving-pricing.validation.js` and `api/src/routes/receivings.routes.js`
+  - branch scope in `api/src/helpers/item-branch-scope.js`
   - settings controls in `frontend/modules/settings_write.html` and `frontend/static/script/js/modules/js/settings.js`
 - **Data written and sync classification:**
   - `items` (`existing branch lane`): reviewed `selling_price` and `mrp_price` only.
@@ -161,12 +163,14 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - `branches` (`existing global lane`): `receiving_default_margin`, `receiving_margin_mode`.
   - No new collection is introduced, so no new sync lane is needed; the existing lanes above were verified rather than duplicated.
 - **Settings introduced:** Inventory Settings -> Receiving price suggestions: default margin and margin/markup mode. Blank means no suggestion. Presence-gated writes preserve explicit blanks.
-- **Permissions and routes:** normal receiving create/update requires receiving write; a non-empty `price_updates` array additionally requires item write (HTTP 403 otherwise). No new route is introduced.
+- **Permissions and routes:** normal receiving create/update requires receiving write; a non-empty `price_updates` array additionally requires item write (HTTP 403 otherwise), and the browser editor carries the item/write ACL marker. No new route is introduced; existing receiving routes validate the pricing payload before the controller.
 - **External dependencies:** no new runtime dependency. The same CommonJS helper is served into the frontend bundle through `frontend/pages_css_js_map.json` so server and browser arithmetic cannot drift.
-- **Upstream files touched:** receiving controller/model/page/script/css, item repository, settings model/page/script, PO receive bridge, server translation catalog and frontend/server language packs.
-- **Test coverage pointers:** `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`, `tests/receiving-pricing.test.js`, `tests/intake-ux-integration.test.js`.
+- **Upstream files touched:** receiving routes/controller/model/page/script/css, item repository, settings model/page/script, purchase-order page, PO receive bridge, API documentation generators/output, server translation catalog and frontend/server language packs.
+- **Test coverage pointers:** `api/tests/receiving-pricing.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`, `tests/receiving-pricing.test.js`, `tests/purchase-order-receive.test.js`, `tests/universal-search.test.js`, `tests/intake-ux-integration.test.js`.
 - **Known limitations / maintenance notes:**
   - Validation happens before the receiving write and application after it; a late price failure can leave stock written and pricing partially applied even though validation rejects known violations first. `price_results` must remain honest about those rows.
-  - Legacy items with missing/empty `branch_access` bypass the service's branch availability check; the item repository write itself is license-scoped but not branch-scoped (`RP-006` remains `implemented`, not `verified`).
   - The browser can issue one item lookup per receiving line plus a family lookup for variants; large receipts need batching.
   - Blank MRP is deliberately never written, so the panel cannot clear an existing MRP.
+  - Receiving creation has no end-to-end idempotency key; browser in-flight submission is guarded, and unchanged price reapplication is a no-op, but uncertain network retries can duplicate the receiving/stock write.
+  - PO over-receive validation is prewrite but not a cross-collection concurrency lock; simultaneous independent receipts can race. Mirror writes are fire-safe and have no retry journal, so a rare mirror failure stays stale until the next linked write recomputes it.
+  - Price concurrency remains last-writer-wins apart from the selling-price hold predicate.

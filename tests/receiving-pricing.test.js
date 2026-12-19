@@ -109,14 +109,21 @@ function boot(options = {}) {
       company_price: 24, variant_group_id: '', variant_value: '' },
     [ITEM_B]: { item_id: ITEM_B, item_name: 'Shirt M', selling_price: 500, mrp_price: 599,
       company_price: 300, variant_group_id: GROUP, variant_value: 'M' },
+    [ITEM_C]: { item_id: ITEM_C, item_name: 'Shirt L', selling_price: 520, mrp_price: 599,
+      company_price: 310, variant_group_id: GROUP, variant_value: 'L' },
   };
   const family = [
     { id: ITEM_B, name: 'Shirt M', variant_value: 'M', selling_price: 500, mrp_price: 599, company_price: 300 },
     { id: ITEM_C, name: 'Shirt L', variant_value: 'L', selling_price: 520, mrp_price: 599, company_price: 310 },
   ];
 
+  const cachedSettings = options.cachedSettings !== undefined ? options.cachedSettings : (options.settings || {});
+  const storage = {
+    general_settings: JSON.stringify(cachedSettings),
+    branch_id_set: options.branchId || 'eeeeeeeeeeeeeeeeeeeeeeee',
+  };
   const PosnicPro = {
-    local: { get: (k) => (k === 'general_settings' ? JSON.stringify(options.settings || {}) : null) },
+    local: { get: (k) => (storage[k] === undefined ? null : storage[k]), set: (k, v) => { storage[k] = v; } },
     alert: (type, message) => alerts.push(type + ': ' + message),
     i18n: { t: (key, english) => english },
     receiving_lineitems: {},
@@ -131,7 +138,7 @@ function boot(options = {}) {
       if (url.includes('family')) {
         return ok({ type: 'success', data: family });
       }
-      return ok({ type: 'success', data: {} });
+      return ok({ type: 'success', data: options.settings || {} });
     },
   };
   dom.window.PosnicPro = PosnicPro;
@@ -161,6 +168,9 @@ test('the pricing panel exists in the shipped receiving page', () => {
     assert.ok(dom.window.document.getElementById('receiving_pricing_rows'), 'rows body');
     assert.ok(dom.window.document.getElementById('receiving_price_margin_pct'), 'margin input');
     assert.ok(dom.window.document.getElementById('receiving_price_margin_mode'), 'mode select');
+    const card = dom.window.document.getElementById('receiving_pricing_card');
+    assert.equal(card.dataset.module, 'item');
+    assert.equal(card.dataset.access, 'write', 'receiving-only staff never see an item-price editor');
     /* It starts closed - silence is the default, never consent. */
     assert.equal(dom.window.document.getElementById('receiving_pricing_panel').open, false);
   } finally { dom.window.close(); }
@@ -184,6 +194,55 @@ test('a plain item shows as one row; a variant item expands to one row per famil
     /* Rows start at the item's CURRENT selling price - the honest baseline. */
     assert.equal(rows.find((r) => r.itemId === ITEM_B).selling, 500);
     assert.equal(rows.find((r) => r.itemId === ITEM_B).mrp, 599);
+  } finally { dom.window.close(); }
+});
+
+test('two received members of one variant family produce one pricing row each', () => {
+  const { dom, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_B]: { item_id: ITEM_B, item_name: 'Shirt M', item_price: 300, item_quantity: 4 },
+      [ITEM_C]: { item_id: ITEM_C, item_name: 'Shirt L', item_price: 310, item_quantity: 2 },
+    });
+    const rows = PosnicPro.receivings.pricing.rows;
+    assert.equal(rows.length, 2, `family expansion must not duplicate rows, got ${rows.map((r) => r.itemId).join(',')}`);
+    assert.equal(rows.find((r) => r.itemId === ITEM_B).qty, 4);
+    assert.equal(rows.find((r) => r.itemId === ITEM_B).cost, 300);
+    assert.equal(rows.find((r) => r.itemId === ITEM_C).qty, 2);
+    assert.equal(rows.find((r) => r.itemId === ITEM_C).cost, 310);
+  } finally { dom.window.close(); }
+});
+
+test('quantity and cost edits use the current table snapshot rather than stale line blobs', () => {
+  const { dom, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_B]: { item_id: ITEM_B, item_name: 'Shirt M', item_price: 300, item_quantity: 1 },
+      [ITEM_C]: { item_id: ITEM_C, item_name: 'Shirt L', item_price: 310, item_quantity: 1 },
+    });
+    PosnicPro.receivings.addLineReceivingTable = [
+      { item_id: ITEM_B, item_name: 'Shirt M', item_price: '305', item_quantity: '2' },
+      { item_id: ITEM_C, item_name: 'Shirt L', item_price: '315', item_quantity: '3' },
+    ];
+    PosnicPro.receivings.pricing.refresh();
+    const rows = PosnicPro.receivings.pricing.rows;
+    assert.equal(rows.find((r) => r.itemId === ITEM_B).qty, 2);
+    assert.equal(rows.find((r) => r.itemId === ITEM_B).cost, 305);
+    assert.equal(rows.find((r) => r.itemId === ITEM_C).qty, 3);
+    assert.equal(rows.find((r) => r.itemId === ITEM_C).cost, 315);
+  } finally { dom.window.close(); }
+});
+
+test('a visible quantity edit retriggers the pricing panel refresh', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    $('#receiving_print tbody').append(
+      '<tr id="receiving_row_' + ITEM_A + '"><td><input id="addReceivingLineItemQty_' + ITEM_A + '" value="3"></td></tr>'
+    );
+    let calls = 0;
+    PosnicPro.receivings.pricing.onLinesChanged = function () { calls += 1; };
+    PosnicPro.receivings.receivingTextboxQtyChange(3, ITEM_A);
+    assert.equal(calls, 1);
   } finally { dom.window.close(); }
 });
 
@@ -215,6 +274,47 @@ test('the branch default margin prefills the picker when one is configured', () 
     assert.equal($('#receiving_price_margin_pct').val(), '40');
     assert.equal($('#receiving_price_margin_mode').val(), 'markup');
     assert.strictEqual(PosnicPro.receivings.pricing.suggestion(100), 140);
+  } finally { dom.window.close(); }
+});
+
+test('branch pricing defaults are fetched even before the settings page is opened', async () => {
+  const serverSettings = { receiving_default_margin: 35, receiving_margin_mode: 'markup' };
+  const { dom, $, PosnicPro, gets } = boot({
+    cachedSettings: {},
+    settings: serverSettings,
+  });
+  try {
+    /* The cache starts empty in production until Core Settings is opened; the
+       panel must ask the branch document itself rather than silently use blank. */
+    PosnicPro.receivings.pricing.activate('receiving', null, true);
+    await Promise.resolve();
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    assert.equal($('#receiving_price_margin_pct').val(), '35');
+    assert.equal($('#receiving_price_margin_mode').val(), 'markup');
+    assert.strictEqual(PosnicPro.receivings.pricing.suggestion(100), 135);
+    const branchReads = gets.filter((params) => params.url === 'branches/getOneStore');
+    assert.equal(branchReads.length, 1);
+    serverSettings.receiving_default_margin = 15;
+    serverSettings.receiving_margin_mode = 'margin';
+    PosnicPro.receivings.pricing.activate('receiving', null, true);
+    assert.equal(gets.filter((params) => params.url === 'branches/getOneStore').length, 2,
+      'each activation revalidates the branch posture so a settings save cannot go stale');
+    assert.equal($('#receiving_price_margin_pct').val(), '15',
+      'an untouched stale margin is replaced by the revalidated branch default');
+    assert.equal($('#receiving_price_margin_mode').val(), 'margin');
+
+    $('#receiving_price_margin_pct').val('22').trigger('input');
+    serverSettings.receiving_default_margin = 18;
+    PosnicPro.receivings.pricing.activate('receiving', null, true);
+    assert.equal($('#receiving_price_margin_pct').val(), '22',
+      'an operator-touched margin is preserved across revalidation');
+
+    PosnicPro.local.set('branch_id_set', 'ffffffffffffffffffffffff');
+    PosnicPro.local.set('general_settings', '{}');
+    assert.equal(PosnicPro.receivings.pricing.defaults().margin, '',
+      'one branch\'s fetched default is not reused after a branch switch');
   } finally { dom.window.close(); }
 });
 
@@ -256,8 +356,59 @@ test('editing a row marks it and only it for the save', () => {
     assert.equal(out.updates.length, 1, 'only the edited row writes');
     assert.equal(out.updates[0].item_id, ITEM_C);
     assert.equal(out.updates[0].selling_price, 550);
-    /* The MRP input carried the item's current MRP, so it rides along. */
-    assert.equal(out.updates[0].mrp_price, 599);
+    assert.equal(out.updates[0].mrp_price, undefined, 'an untouched field is not rewritten');
+  } finally { dom.window.close(); }
+});
+
+test('editing only the MRP writes only the MRP', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    $(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val('32').trigger('input');
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ifError(out.error);
+    assert.equal(out.updates.length, 1);
+    assert.equal(out.updates[0].mrp_price, 32);
+    assert.equal(out.updates[0].selling_price, undefined, 'the selling price is not rewritten');
+  } finally { dom.window.close(); }
+});
+
+test('opening a different receiving for edit starts without prior price decisions', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('29').trigger('input');
+    assert.equal(PosnicPro.receivings.pricing.collect().updates.length, 1);
+
+    PosnicPro.receivings.configureEntry('edit');
+    assert.equal(dom.window.document.getElementById('receiving_pricing_panel').open, false);
+    assert.equal(PosnicPro.receivings.pricing.rows.length, 0);
+    assert.equal(PosnicPro.receivings.pricing.collect().updates.length, 0,
+      'a dirty decision from another receiving cannot ride into an edit');
+  } finally { dom.window.close(); }
+});
+
+test('reset after save clears pricing state before a purchase-order context switch', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('29').trigger('input');
+    assert.equal(PosnicPro.receivings.pricing.collect().updates.length, 1);
+
+    PosnicPro.receivings.pricing.reset();
+    PosnicPro.receivings.pricing.activate('purchaseOrder', 'po_receive_pricing_slot', true);
+    PosnicPro.receivings.pricing.activate('receiving');
+
+    assert.equal(dom.window.document.getElementById('receiving_pricing_panel').open, false);
+    assert.equal(PosnicPro.receivings.pricing.rows.length, 0);
+    assert.equal(PosnicPro.receivings.pricing.collect().updates.length, 0,
+      'a saved receipt decision cannot reappear after leaving the PO overlay');
   } finally { dom.window.close(); }
 });
 
@@ -314,6 +465,19 @@ test('selling above the MRP blocks the save client-side with a named error', () 
   } finally { dom.window.close(); }
 });
 
+test('lowering only the MRP below the current selling price is blocked', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    $(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val('25').trigger('input');
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ok(out.error, 'the merged catalog result is judged, not only the edited field');
+    assert.match(out.error, /above the MRP/);
+  } finally { dom.window.close(); }
+});
+
 test('a blank MRP input never zeroes an existing MRP', () => {
   const { dom, $, PosnicPro } = boot();
   try {
@@ -328,6 +492,35 @@ test('a blank MRP input never zeroes an existing MRP', () => {
     assert.equal(out.updates[0].mrp_price, undefined,
       'blank means "not decided here" - the stored MRP survives');
   } finally { dom.window.close(); }
+});
+
+test('the pricing defaults live in inventory settings and carry search aliases', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'frontend/modules/settings_write.html'), 'utf8');
+  const inventory = src.indexOf('id="inv-sub-general"');
+  const control = src.indexOf('id="receiving_default_margin"');
+  const nextTab = src.indexOf('id="inv-sub-stock"');
+  assert.ok(inventory >= 0 && control > inventory && control < nextTab,
+    'the control is inside the inventory general settings pane');
+  assert.match(src.slice(control, control + 500), /data-search-aliases="Receiving default margin\|margin percentage\|price suggestion\|markup receiving"/);
+  assert.ok(src.indexOf('id="receiving_margin_mode"') > control && src.indexOf('id="receiving_margin_mode"') < nextTab);
+});
+
+test('generated OpenAPI documents receiving price rows as a nested array schema', () => {
+  const spec = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/openapi.json'), 'utf8'));
+  for (const [pathName, method] of [['/receivings', 'post'], ['/receivings/{id}', 'put']]) {
+    const schema = spec.paths[pathName][method].requestBody.content['application/json'].schema;
+    const rows = schema.properties.price_updates;
+    assert.equal(rows.type, 'array');
+    assert.equal(rows.maxItems, 500);
+    assert.equal(rows.items.type, 'object');
+    assert.equal(rows.items.properties.item_id.format, 'objectid');
+    assert.deepEqual(rows.items.required, ['item_id']);
+    assert.equal(rows.items.properties.selling_price.minimum, 0);
+    assert.equal(rows.items.properties.mrp_price.minimum, 0);
+  }
+  const wizardCategories = spec.paths['/install/wizard'].post.requestBody.content['application/json'].schema.properties.businessCategories;
+  assert.equal(wizardCategories.items.type, 'string', 'scalar wildcard validators describe array items, not an "undefined" property');
+  assert.equal(wizardCategories.items.properties, undefined);
 });
 
 test('the receiving controller gates price_updates behind item write permission', () => {

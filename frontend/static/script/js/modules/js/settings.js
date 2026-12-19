@@ -658,11 +658,13 @@ PosnicPro.settings = {
                     PosnicPro.local.set('branchaddress', response.data['store_address']);
                     PosnicPro.local.set('branchgstin', response.data['branch_gstin_number'] || '');
                     
-                    // Store general settings including hardware_weight_machine_enable
+                    // This profile save does not return inventory pricing settings; preserve them.
+                    var priorGeneral = {};
+                    try { priorGeneral = JSON.parse(PosnicPro.local.get('general_settings') || '{}'); } catch (e) { /* empty cache */ }
                     var generalSettings = {
                         sale_redirect_seconds: PosnicPro.saleRedirectSeconds(),
-                        receiving_default_margin: response.data['receiving_default_margin'] ?? '',
-                        receiving_margin_mode: response.data['receiving_margin_mode'] === 'markup' ? 'markup' : 'margin',
+                        receiving_default_margin: priorGeneral.receiving_default_margin ?? '',
+                        receiving_margin_mode: priorGeneral.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
                         stock_management: response.data['stock_management'] !== false,
                         table_options: response.data['table_options'] === true,
                         hardware_weight_machine_enable: response.data['hardware_weight_machine_enable'] || false,
@@ -2494,6 +2496,8 @@ if ($("#sale_quick_edit").is(":checked")) {
                     stock_management: $('#stock_management').is(':checked'),
                     table_options: $('#table_options').is(':checked'),
                     sale_redirect_seconds: Number($('#sale_redirect_seconds').val()),
+                    receiving_default_margin: $('#receiving_default_margin').val(),
+                    receiving_margin_mode: $('#receiving_margin_mode').val() === 'markup' ? 'markup' : 'margin',
                     hardware_weight_machine_enable: $('#hardware_weight_machine_enable').is(':checked'),
                     till_lock_enable: $('#till_lock_enable').is(':checked'),
                     till_lock_idle_minutes: parseInt($('#till_lock_idle_minutes').val(), 10) || 0,
