@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "デモ商品とそれに関連する売上 (混合販売を含む) は削除されました。独自の製品から始めることができます。",
   "Enter a valid non-negative purchase rate.": "マイナスではない有効な購入率を入力してください。",
   "Purchase not found in this branch.": "この支店では購入品が見つかりません。",
-  "A row key can appear only once in one identifier generation call.": "行キーは、1 つの識別子生成呼び出しで 1 回だけ出現できます。",
-  "Each identifier request needs a row key and kind barcode or sku.": "各識別子リクエストには、行キーと種類のバーコードまたは SKU が必要です。",
-  "That item was not found in this branch.": "そのアイテムはこのブランチでは見つかりませんでした。"
+  "A row key can appear only once in one identifier generation call.": "行キーは、1 つの識別子生成呼び出しで 1 回だけ出現できます。"
 }

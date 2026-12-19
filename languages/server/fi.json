@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demotuotteet ja niihin liittyvä myynti on poistettu, mukaan lukien sekalainen myynti. Voit aloittaa omilla tuotteillasi.",
   "Enter a valid non-negative purchase rate.": "Anna kelvollinen ei-negatiivinen ostohinta.",
   "Purchase not found in this branch.": "Ostoa ei löydy tästä haarasta.",
-  "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Jokainen tunnistepyyntö vaatii riviavaimen ja tyyppisen viivakoodin tai SKU:n.",
-  "That item was not found in this branch.": "Tätä tuotetta ei löytynyt tästä haarasta."
+  "A row key can appear only once in one identifier generation call.": "Rivinäppäin voi esiintyä vain kerran yhdessä tunnisteen luontikutsussa."
 }

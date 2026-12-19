@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demonstrācijas produkti un ar to saistītie pārdošanas apjomi ir noņemti, ieskaitot jaukto pārdošanu. Jūs varat sākt ar saviem produktiem.",
   "Enter a valid non-negative purchase rate.": "Ievadiet derīgu ne-negatīvu pirkuma likmi.",
   "Purchase not found in this branch.": "Pirkums šajā filiālē nav atrodams.",
-  "A row key can appear only once in one identifier generation call.": "Rindas taustiņš var parādīties tikai vienu reizi vienā identifikatora ģenerēšanas izsaukumā.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Katram identifikatora pieprasījumam ir nepieciešama rindas atslēga un veida svītrkods vai SKU.",
-  "That item was not found in this branch.": "Šī prece netika atrasta šajā filiālē."
+  "A row key can appear only once in one identifier generation call.": "Rindas taustiņš var parādīties tikai vienu reizi vienā identifikatora ģenerēšanas izsaukumā."
 }

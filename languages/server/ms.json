@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produk demo dan penjualan berkaitan telah dikeluarkan, termasuk penjualan campuran. Anda boleh bermula dengan produk anda sendiri.",
   "Enter a valid non-negative purchase rate.": "Masukkan kadar pembelian bukan negatif yang sah.",
   "Purchase not found in this branch.": "Pembelian tidak dijumpai di cawangan ini.",
-  "A row key can appear only once in one identifier generation call.": "Kunci baris boleh muncul sekali sahaja dalam satu panggilan penjanaan pengecam.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Setiap permintaan pengecam memerlukan kunci baris dan jenis kod bar atau sku.",
-  "That item was not found in this branch.": "Item itu tidak ditemui di cawangan ini."
+  "A row key can appear only once in one identifier generation call.": "Kunci baris boleh muncul sekali sahaja dalam satu panggilan penjanaan pengecam."
 }

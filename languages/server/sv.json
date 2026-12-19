@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo-produkter och relaterad försäljning har tagits bort, inklusive blandad försäljning. Du kan börja med dina egna produkter.",
   "Enter a valid non-negative purchase rate.": "Ange en giltig icke-negativ köpkurs.",
   "Purchase not found in this branch.": "Köpet hittades inte i den här filialen.",
-  "A row key can appear only once in one identifier generation call.": "En radknapp kan endast visas en gång i ett anrop för generering av identifierare.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Varje identifieringsbegäran behöver en radnyckel och typ streckkod eller sku.",
-  "That item was not found in this branch.": "Den artikeln hittades inte i den här grenen."
+  "A row key can appear only once in one identifier generation call.": "En radknapp kan endast visas en gång i ett anrop för generering av identifierare."
 }

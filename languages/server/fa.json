@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "محصولات آزمایشی و فروش مرتبط از جمله فروش مختلط حذف شده است. شما می توانید با محصولات خود شروع کنید.",
   "Enter a valid non-negative purchase rate.": "نرخ خرید غیر منفی معتبر را وارد کنید.",
   "Purchase not found in this branch.": "خرید در این شعبه یافت نشد.",
-  "A row key can appear only once in one identifier generation call.": "یک کلید ردیف فقط یک بار در یک تماس تولید شناسه ظاهر می شود.",
-  "Each identifier request needs a row key and kind barcode or sku.": "هر درخواست شناسه به یک کلید ردیف و بارکد نوع یا sku نیاز دارد.",
-  "That item was not found in this branch.": "آن مورد در این شعبه یافت نشد."
+  "A row key can appear only once in one identifier generation call.": "یک کلید ردیف فقط یک بار در یک تماس تولید شناسه ظاهر می شود."
 }

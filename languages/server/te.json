@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "మిశ్రమ అమ్మకాలతో సహా డెమో ఉత్పత్తులు మరియు సంబంధిత అమ్మకాలు తొలగించబడ్డాయి. మీరు మీ స్వంత ఉత్పత్తులతో ప్రారంభించవచ్చు.",
   "Enter a valid non-negative purchase rate.": "చెల్లుబాటు అయ్యే కాని ప్రతికూల కొనుగోలు రేటును నమోదు చేయండి.",
   "Purchase not found in this branch.": "ఈ శాఖలో కొనుగోలు కనుగొనబడలేదు.",
-  "A row key can appear only once in one identifier generation call.": "ఒక ఐడెంటిఫైయర్ జనరేషన్ కాల్‌లో అడ్డు వరుస కీ ఒక్కసారి మాత్రమే కనిపిస్తుంది.",
-  "Each identifier request needs a row key and kind barcode or sku.": "ప్రతి ఐడెంటిఫైయర్ అభ్యర్థనకు అడ్డు వరుస కీ మరియు రకమైన బార్‌కోడ్ లేదా sku అవసరం.",
-  "That item was not found in this branch.": "ఈ శాఖలో ఆ అంశం కనుగొనబడలేదు."
+  "A row key can appear only once in one identifier generation call.": "ఒక ఐడెంటిఫైయర్ జనరేషన్ కాల్‌లో అడ్డు వరుస కీ ఒక్కసారి మాత్రమే కనిపిస్తుంది."
 }

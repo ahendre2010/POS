@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "A demo termékeket és a kapcsolódó értékesítéseket eltávolították, beleértve a vegyes értékesítést is. Kezdheti saját termékeivel.",
   "Enter a valid non-negative purchase rate.": "Adjon meg egy érvényes, nem negatív vásárlási arányt.",
   "Purchase not found in this branch.": "A vásárlás nem található ebben a bankfiókban.",
-  "A row key can appear only once in one identifier generation call.": "Egy sorkulcs csak egyszer jelenhet meg egy azonosítógenerálási hívásban.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Minden azonosító kérésnek szüksége van egy sorkulcsra és egy vonalkódra vagy kódra.",
-  "That item was not found in this branch.": "Ez az elem nem található ebben az ágban."
+  "A row key can appear only once in one identifier generation call.": "Egy sorkulcs csak egyszer jelenhet meg egy azonosítógenerálási hívásban."
 }

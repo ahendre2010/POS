@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Демо производите и поврзаната продажба се отстранети, вклучувајќи мешана продажба. Можете да започнете со вашите сопствени производи.",
   "Enter a valid non-negative purchase rate.": "Внесете валидна ненегативна стапка на купување.",
   "Purchase not found in this branch.": "Купувањето не е пронајдено во оваа гранка.",
-  "A row key can appear only once in one identifier generation call.": "Копчето за ред може да се појави само еднаш во еден повик за генерирање идентификатор.",
-  "Each identifier request needs a row key and kind barcode or sku.": "На секое барање за идентификатор му треба клуч за ред и вид баркод или sku.",
-  "That item was not found in this branch.": "Таа ставка не беше пронајдена во оваа гранка."
+  "A row key can appear only once in one identifier generation call.": "Копчето за ред може да се појави само еднаш во еден повик за генерирање идентификатор."
 }

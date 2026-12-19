@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "تمت إزالة المنتجات التجريبية والمبيعات ذات الصلة، بما في ذلك المبيعات المختلطة. يمكنك البدء بمنتجاتك الخاصة.",
   "Enter a valid non-negative purchase rate.": "أدخل سعر شراء صالح غير سلبي.",
   "Purchase not found in this branch.": "لم يتم العثور على الشراء في هذا الفرع.",
-  "A row key can appear only once in one identifier generation call.": "يمكن أن يظهر مفتاح الصف مرة واحدة فقط في مكالمة إنشاء معرف واحدة.",
-  "Each identifier request needs a row key and kind barcode or sku.": "يحتاج كل طلب معرف إلى مفتاح صف ونوع باركود أو SKU.",
-  "That item was not found in this branch.": "لم يتم العثور على هذا العنصر في هذا الفرع."
+  "A row key can appear only once in one identifier generation call.": "يمكن أن يظهر مفتاح الصف مرة واحدة فقط في مكالمة إنشاء معرف واحدة."
 }

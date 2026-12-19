@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo produkty a súvisiace predaje boli odstránené vrátane zmiešaného predaja. Môžete začať s vlastnými výrobkami.",
   "Enter a valid non-negative purchase rate.": "Zadajte platnú negatívnu nákupnú sadzbu.",
   "Purchase not found in this branch.": "Nákup sa nenašiel v tejto pobočke.",
-  "A row key can appear only once in one identifier generation call.": "Kľúč riadka sa môže objaviť iba raz v jednom volaní na generovanie identifikátorov.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Každá požiadavka na identifikátor potrebuje kľúč riadka a druh čiarového kódu alebo SKU.",
-  "That item was not found in this branch.": "Táto položka sa v tejto pobočke nenašla."
+  "A row key can appear only once in one identifier generation call.": "Kľúč riadka sa môže objaviť iba raz v jednom volaní na generovanie identifikátorov."
 }

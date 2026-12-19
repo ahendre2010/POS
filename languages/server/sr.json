@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo proizvodi i srodna prodaja su uklonjeni, uključujući mešovitu prodaju. Možete početi sa sopstvenim proizvodima.",
   "Enter a valid non-negative purchase rate.": "Unesite važeću ne-negativnu stopu kupovine.",
   "Purchase not found in this branch.": "Kupovina nije pronađena u ovoj filijali.",
-  "A row key can appear only once in one identifier generation call.": "Кључ реда се може појавити само једном у једном позиву генерисања идентификатора.",
-  "Each identifier request needs a row key and kind barcode or sku.": "За сваки захтев за идентификатор потребан је кључ реда и врста бар кода или ску.",
-  "That item was not found in this branch.": "Та ставка није пронађена у овој грани."
+  "A row key can appear only once in one identifier generation call.": "Кључ реда се може појавити само једном у једном позиву генерисања идентификатора."
 }

@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "I prodotti dimostrativi e le vendite correlate sono stati rimossi, comprese le vendite miste. Puoi iniziare con i tuoi prodotti.",
   "Enter a valid non-negative purchase rate.": "Inserisci un tasso di acquisto valido e non negativo.",
   "Purchase not found in this branch.": "Acquisto non trovato in questa filiale.",
-  "A row key can appear only once in one identifier generation call.": "Una chiave di riga può essere visualizzata solo una volta in una chiamata di generazione dell'identificatore.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Ogni richiesta di identificatore necessita di una chiave di riga e di un codice a barre o sku di tipo.",
-  "That item was not found in this branch.": "L'articolo non è stato trovato in questo ramo."
+  "A row key can appear only once in one identifier generation call.": "Una chiave di riga può essere visualizzata solo una volta in una chiamata di generazione dell'identificatore."
 }

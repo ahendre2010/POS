@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "മിക്സഡ് സെയില്സ് ഉള്പ്പെടെ ഡെമോ ഉല്പ്പന്നങ്ങളും അനുബന്ധ വില്പ്പനയും നീക്കം ചെയ്തു. നിങ്ങളുടെ സ്വന്തം ഉൽപ്പന്നങ്ങൾ ഉപയോഗിച്ച് നിങ്ങൾക്ക് ആരംഭിക്കാം.",
   "Enter a valid non-negative purchase rate.": "സാധുവായ നോൺ-നെഗറ്റീവ് വാങ്ങൽ നിരക്ക് നൽകുക.",
   "Purchase not found in this branch.": "ഈ ബ്രാഞ്ചിൽ വാങ്ങൽ കണ്ടെത്തിയിട്ടില്ല.",
-  "A row key can appear only once in one identifier generation call.": "ഒരു ഐഡൻ്റിഫയർ ജനറേഷൻ കോളിൽ ഒരിക്കൽ മാത്രമേ ഒരു വരി കീ ദൃശ്യമാകൂ.",
-  "Each identifier request needs a row key and kind barcode or sku.": "ഓരോ ഐഡൻ്റിഫയർ അഭ്യർത്ഥനയ്ക്കും ഒരു വരി കീയും തരത്തിലുള്ള ബാർകോഡും അല്ലെങ്കിൽ sku ആവശ്യമാണ്.",
-  "That item was not found in this branch.": "ആ സാധനം ഈ ശാഖയിൽ കണ്ടില്ല."
+  "A row key can appear only once in one identifier generation call.": "ഒരു ഐഡൻ്റിഫയർ ജനറേഷൻ കോളിൽ ഒരിക്കൽ മാത്രമേ ഒരു വരി കീ ദൃശ്യമാകൂ."
 }

@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "מוצרי הדגמה ומכירות נלוות הוסרו, כולל מכירות מעורבות. אתה יכול להתחיל עם מוצרים משלך.",
   "Enter a valid non-negative purchase rate.": "הזן תעריף רכישה חוקי שאינו שלילי.",
   "Purchase not found in this branch.": "רכישה לא נמצאה בסניף זה.",
-  "A row key can appear only once in one identifier generation call.": "מקש שורה יכול להופיע רק פעם אחת בקריאה אחת ליצירת מזהים.",
-  "Each identifier request needs a row key and kind barcode or sku.": "כל בקשת מזהה צריכה מפתח שורה וברקוד חביב או מק\"ט.",
-  "That item was not found in this branch.": "פריט זה לא נמצא בסניף זה."
+  "A row key can appear only once in one identifier generation call.": "מקש שורה יכול להופיע רק פעם אחת בקריאה אחת ליצירת מזהים."
 }

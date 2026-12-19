@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "মিশ্র বিক্রয় সহ ডেমো পণ্য এবং সম্পর্কিত বিক্রয় সরানো হয়েছে। আপনি নিজের পণ্য দিয়ে শুরু করতে পারেন।",
   "Enter a valid non-negative purchase rate.": "একটি বৈধ অ-নেতিবাচক ক্রয় হার লিখুন।",
   "Purchase not found in this branch.": "এই শাখায় ক্রয় পাওয়া যায় নি।",
-  "A row key can appear only once in one identifier generation call.": "একটি শনাক্তকারী প্রজন্ম কলে একটি সারি কী শুধুমাত্র একবার উপস্থিত হতে পারে।",
-  "Each identifier request needs a row key and kind barcode or sku.": "প্রতিটি শনাক্তকারী অনুরোধের জন্য একটি সারি কী এবং ধরনের বারকোড বা sku প্রয়োজন৷",
-  "That item was not found in this branch.": "সেই জিনিসটি এই শাখায় পাওয়া যায়নি।"
+  "A row key can appear only once in one identifier generation call.": "একটি শনাক্তকারী প্রজন্ম কলে একটি সারি কী শুধুমাত্র একবার উপস্থিত হতে পারে।"
 }

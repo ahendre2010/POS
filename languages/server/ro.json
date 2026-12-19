@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Produsele demo și vânzările aferente au fost eliminate, inclusiv vânzările mixte. Puteți începe cu propriile produse.",
   "Enter a valid non-negative purchase rate.": "Introduceți o rată de cumpărare validă non-negativă.",
   "Purchase not found in this branch.": "Achiziția nu a fost găsită în această sucursală.",
-  "A row key can appear only once in one identifier generation call.": "O cheie de rând poate apărea o singură dată într-un apel de generare a identificatorului.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Fiecare solicitare de identificare are nevoie de o cheie de rând și un cod de bare sau un cod de tip tip.",
-  "That item was not found in this branch.": "Acest articol nu a fost găsit în această ramură."
+  "A row key can appear only once in one identifier generation call.": "O cheie de rând poate apărea o singură dată într-un apel de generare a identificatorului."
 }

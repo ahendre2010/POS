@@ -991,7 +991,5 @@
   "Demo products and related sales have been removed, including mixed sales. You can start with your own products.": "Demo ürünleri ve ilgili satışlar, karışık satışlar da dahil olmak üzere kaldırıldı. Kendi ürünlerinizle başlayabilirsiniz.",
   "Enter a valid non-negative purchase rate.": "Negatif olmayan geçerli bir satın alma oranı girin.",
   "Purchase not found in this branch.": "Satın alma bu şubede bulunamadı.",
-  "A row key can appear only once in one identifier generation call.": "Bir satır anahtarı, bir tanımlayıcı oluşturma çağrısında yalnızca bir kez görünebilir.",
-  "Each identifier request needs a row key and kind barcode or sku.": "Her tanımlayıcı isteğinin bir satır anahtarına ve tür barkoduna veya SKU'ya ihtiyacı vardır.",
-  "That item was not found in this branch.": "Bu ürün bu dalda bulunamadı."
+  "A row key can appear only once in one identifier generation call.": "Bir satır anahtarı, bir tanımlayıcı oluşturma çağrısında yalnızca bir kez görünebilir."
 }
