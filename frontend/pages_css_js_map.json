@@ -128,6 +128,7 @@
             "static/script/js/modules/js/items_v2.js",
             "static/script/js/modules/js/lowstock.js",
             "static/script/js/modules/js/inventory_counts.js",
+            "../api/src/helpers/margin-pricing.js",
             "static/script/js/modules/js/receiving_add.js",
             "static/script/js/modules/js/purchase_intake.js",
             "static/script/js/modules/js/receiving_view.js",

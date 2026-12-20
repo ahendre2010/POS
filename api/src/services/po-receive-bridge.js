@@ -18,6 +18,32 @@ const { ObjectId } = require('mongodb');
 
 const store = new BaseModel('purchase_orders');
 
+/* The mirror follows physical receipt: explicit partial quantities when
+   present, face quantity for a fully received document, otherwise zero. */
+function receivedLineQuantity(receiving, line) {
+  if (line.qty_received !== undefined && line.qty_received !== null) {
+    return Math.max(Number(line.qty_received) || 0, 0);
+  }
+  const state = receiving.receiving_status || receiving.status;
+  if (state === 'Received' || state === 'received') {
+    return Math.max(
+      Number(line.item_quantity != null ? line.item_quantity : line.quantity) || 0,
+      0
+    );
+  }
+  return 0;
+}
+
+/* Voided receipts reversed their stock and do not count toward fulfilment. */
+function activeReceivingsFor(po) {
+  return {
+    source_po_id: po._id,
+    branch_id: po.branch_id,
+    receiving_status: { $ne: 'Cancelled' },
+    status: { $ne: 'cancelled' },
+  };
+}
+
 async function syncPoFromReceivings(poId, context = {}) {
   try {
     if (!poId || !ObjectId.isValid(String(poId))) return { status: false, message: 'no po' };
@@ -37,23 +63,15 @@ async function syncPoFromReceivings(poId, context = {}) {
     if (!po) return { status: false, message: 'purchase order not found' };
 
     const receivings = await receivingsCollection
-      .find({ source_po_id: po._id, branch_id: po.branch_id }, { projection: { items: 1 } })
+      .find(activeReceivingsFor(po), { projection: { items: 1, receiving_status: 1, status: 1 } })
       .toArray();
 
     // Received per item, from scratch - the idempotent recompute.
     const receivedByItem = new Map();
     for (const receiving of receivings) {
       for (const line of receiving.items || []) {
-        /*
-         * Receiving lines store item_id and item_quantity - reading `item`
-         * and `quantity` here meant every key was "undefined" and every
-         * count zero, so no PO ever moved off "ordered" however completely
-         * it was received. Found by the owner on the first live try; the
-         * fire-safe catch had been swallowing the no-op since the bridge
-         * shipped. The old names stay as fallbacks for any historic doc.
-         */
         const key = String(line.item_id != null ? line.item_id : line.item);
-        const qty = Number(line.item_quantity != null ? line.item_quantity : line.quantity) || 0;
+        const qty = receivedLineQuantity(receiving, line);
         receivedByItem.set(key, (receivedByItem.get(key) || 0) + qty);
       }
     }
@@ -74,7 +92,9 @@ async function syncPoFromReceivings(poId, context = {}) {
        may re-sync (replays), but its status never reopens. */
     let status = po.status;
     if (!['cancelled', 'closed'].includes(po.status)) {
-      status = outstanding === 0 ? 'closed' : anyReceived ? 'partial' : po.status;
+      if (outstanding === 0) status = 'closed';
+      else if (anyReceived) status = 'partial';
+      else if (po.status === 'partial') status = 'ordered';
     }
 
     await poCollection.updateOne(
@@ -97,4 +117,52 @@ async function syncPoFromReceivings(poId, context = {}) {
   }
 }
 
-module.exports = { syncPoFromReceivings };
+/*
+ * What is still owed on a purchase order, per item, computed from the same
+ * receiving recompute the mirror uses. The write-side guard: a goods
+ * receipt keyed to a PO must never take more than the order is waiting
+ * for - when it did, the PO capped at the plan while the stock log added
+ * the full count, and the two records of the same delivery disagreed.
+ */
+async function outstandingByItem(poId, context = {}) {
+  try {
+    if (!poId || !ObjectId.isValid(String(poId))) return { error: 'no po' };
+    const branchId = context.branchId;
+    if (!branchId || !ObjectId.isValid(String(branchId))) return { error: 'no branch' };
+
+    const poCollection = await store.getCollection('purchase_orders');
+    const receivingsCollection = await store.getCollection('receivings');
+
+    const wall = { _id: new ObjectId(String(poId)), branch_id: new ObjectId(String(branchId)) };
+    if (context.licenseId && ObjectId.isValid(String(context.licenseId))) {
+      wall.license = new ObjectId(String(context.licenseId));
+    }
+    const po = await poCollection.findOne(wall);
+    if (!po) return { error: 'purchase order not found' };
+
+    const receivings = await receivingsCollection
+      .find(activeReceivingsFor(po), { projection: { items: 1, receiving_status: 1, status: 1 } })
+      .toArray();
+
+    const receivedByItem = new Map();
+    for (const receiving of receivings) {
+      for (const line of receiving.items || []) {
+        const key = String(line.item_id != null ? line.item_id : line.item);
+        const qty = receivedLineQuantity(receiving, line);
+        receivedByItem.set(key, (receivedByItem.get(key) || 0) + qty);
+      }
+    }
+
+    const byItem = new Map();
+    for (const line of po.items || []) {
+      const key = String(line.item_id);
+      const already = receivedByItem.get(key) || 0;
+      byItem.set(key, Math.max((Number(line.qty_ordered) || 0) - already, 0));
+    }
+    return { byItem, po };
+  } catch (error) {
+    return { error: error.message };
+  }
+}
+
+module.exports = { syncPoFromReceivings, outstandingByItem, receivedLineQuantity };

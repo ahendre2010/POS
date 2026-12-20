@@ -43,3 +43,28 @@
 
 .image_style{ width:100px; height:100px;-webkit-border-radius: 10px;-moz-border-radius: 10px;border-radius: 10px; border:0px solid;}
 .image_style img { width:100px; height:100px; border:0px solid;}
+/* Pricing panel (retail-onboarding design §4) */
+#receiving_pricing_panel > summary.receiving-pricing-summary {
+    cursor: pointer;
+    padding: 12px 15px;
+    font-weight: 600;
+    list-style: none;
+}
+#receiving_pricing_panel > summary.receiving-pricing-summary::-webkit-details-marker {
+    display: none;
+}
+#receiving_pricing_panel > summary.receiving-pricing-summary::before {
+    content: '\25B8';
+    margin-right: 8px;
+}
+#receiving_pricing_panel[open] > summary.receiving-pricing-summary::before {
+    content: '\25BE';
+}
+#receiving_pricing_table input.form-control-sm {
+    max-width: 110px;
+    margin-left: auto;
+    text-align: right;
+}
+tr.receiving-pricing-dirty td {
+    background: var(--success-light, #f0f9f1);
+}

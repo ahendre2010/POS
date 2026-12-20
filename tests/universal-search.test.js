@@ -93,6 +93,8 @@ test('header search resolves action wording, settings and role changes through t
   for (const [phrase, label] of [
     ['default SKU scheme', 'Business default'],
     ['internal barcode generation', 'Enable internal item identifiers'],
+    ['receiving default margin', 'Default margin %'],
+    ['receiving pricing mode', 'Pricing mode'],
   ]) {
     assert.ok(matches(phrase).some((r) => r.textContent.includes(label)), phrase);
     w.PosnicPro.palette.close();
@@ -107,6 +109,9 @@ test('header search resolves action wording, settings and role changes through t
   w.PosnicPro.userACL.branch.write = false;
   w.PosnicPro.palette.close();
   assert.ok(!matches('number format').some(row => row.textContent.includes('Number format')));
+  w.PosnicPro.palette.close();
+  assert.ok(!matches('receiving default margin').some(row => row.textContent.includes('Default margin %')),
+    'restricted users do not receive the exact pricing-setting control');
   w.PosnicPro.palette.close();
   const restricted = matches('check cloud access').map(row => row.textContent);
   assert.ok(!restricted.some(label => /Cloud Sync/i.test(label)), restricted.join(', '));

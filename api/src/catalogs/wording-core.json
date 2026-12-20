@@ -5672,6 +5672,24 @@
     "lang_your_session_has_ended_please_sign_in_ag": "Your session has ended. Please sign in again.",
     "lang_your_standard_language_stays_unchanged_unt": "Your standard language stays unchanged until you save wording changes.",
     "lang_your_time_or_expertise": "Your time or expertise",
-    "lang_yourselecteddetails_title": "Selected details will be deleted"
+    "lang_yourselecteddetails_title": "Selected details will be deleted",
+    "lang_blank_operator_picks": "Blank - operator picks",
+    "lang_default_margin_percent": "Default margin %",
+    "lang_enter_a_valid_margin_first": "Enter a valid margin percentage first.",
+    "lang_final_selling_price": "Selling price",
+    "lang_margin_mode": "Pricing mode",
+    "lang_margin_on_selling": "Margin (of selling)",
+    "lang_markup_on_cost": "Markup (on cost)",
+    "lang_mrp_optional": "MRP (optional)",
+    "lang_no_cost_no_suggestion": "No line has a cost to base a suggestion on.",
+    "lang_price_what_arrived": "Price what arrived",
+    "lang_pricing_panel_hint": "Optional. Suggest retail prices from the cost and a margin, review each line, and the prices you confirm write when this purchase saves.",
+    "lang_receiving_pricing_defaults": "Receiving price suggestions",
+    "lang_receiving_pricing_defaults_help": "The margin the receiving screen's pricing panel starts with. Blank means no suggestion is shown until the operator picks a margin themselves - prices are never suggested automatically.",
+    "lang_suggest_prices": "Suggest prices",
+    "lang_suggested_retail": "Suggested",
+    "lang_suggestion_is_prefill": "Suggestions prefill the selling price - nothing writes until you save, and untouched lines keep their prices.",
+    "lang_use_this_suggestion": "Use this suggestion",
+    "lang_will_be_saved": "Will be saved"
   }
 }

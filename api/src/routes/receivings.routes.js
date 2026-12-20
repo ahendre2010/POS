@@ -4,6 +4,8 @@ const express = require('express');
 const router = express.Router();
 const receivingsController = require('../controllers/receivings.controller');
 const { protect } = require('../middleware/auth');
+const { handleValidationErrors } = require('../middleware/validation');
+const { validateReceivingPricing } = require('../middleware/receiving-pricing.validation');
 
 const bindController = (handler) => {
   if (typeof handler !== 'function') {
@@ -53,7 +55,12 @@ router.use((req, res, next) => {
 });
 
 // POST /api/receivings - Create a new receiving
-router.post('/', bindController(receivingsController.create));
+router.post(
+  '/',
+  validateReceivingPricing,
+  handleValidationErrors,
+  bindController(receivingsController.create)
+);
 
 // GET /api/receivings - List receivings with filters
 router.get('/', bindController(receivingsController.getAll));
@@ -185,7 +192,12 @@ router.delete('/delete', bindController(receivingsController.delete));
 router.get('/:id', bindController(receivingsController.getById));
 
 // PUT /api/receivings/:id - Update receiving (Edit Purchase)
-router.put('/:id', bindController(receivingsController.update));
+router.put(
+  '/:id',
+  validateReceivingPricing,
+  handleValidationErrors,
+  bindController(receivingsController.update)
+);
 
 // PATCH /api/receivings/:id/status - Update receiving status only
 router.patch('/:id/status', bindController(receivingsController.updateStatus));

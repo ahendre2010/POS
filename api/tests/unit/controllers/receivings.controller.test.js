@@ -59,6 +59,11 @@ jest.mock('../../../src/models/branch.model', () => ({
   findById: jest.fn(),
 }));
 
+jest.mock('../../../src/services/po-receive-bridge', () => ({
+  syncPoFromReceivings: jest.fn().mockResolvedValue({ status: true }),
+  outstandingByItem: jest.fn(),
+}));
+
 jest.mock('../../../src/models/base.model', () => {
   const s = {};
   return class MockBaseModel {
@@ -121,9 +126,11 @@ jest.mock('../../../src/utils/pdfGenerator', () => ({
 // ─── Imports (after mocks) ────────────────────────────────────────────────────
 
 const Receiving = require('../../../src/models/receiving.model');
+const BaseModel = require('../../../src/models/base.model');
 const Branch = require('../../../src/models/branch.model');
 const mongoose = require('mongoose');
 const { generateReceivingPDF } = require('../../../src/utils/pdfGenerator');
+const { syncPoFromReceivings } = require('../../../src/services/po-receive-bridge');
 const fsMock = require('fs');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -198,6 +205,7 @@ const buildCollectionMock = () => {
   };
   const col = {
     countDocuments: jest.fn().mockResolvedValue(0),
+    findOne: jest.fn(),
     find: jest.fn().mockReturnValue(findCursor),
     aggregate: jest.fn().mockReturnValue({ toArray: aggToArray }),
     updateOne: jest.fn().mockResolvedValue({ matchedCount: 1 }),
@@ -357,6 +365,21 @@ describe('update', () => {
     expect(Receiving.receivingInsertUpdate).toHaveBeenCalledWith(validBody, VALID_ID);
   });
 
+  test('resyncs the stored purchase-order link when an edit omits source_po_id', async () => {
+    const poId = '64f8f2f4c2b9c0a1e4b55555';
+    Receiving.receivingInsertUpdate.mockResolvedValue({
+      status: true,
+      data: 1,
+      po_source_id: poId,
+      message: 'Receiving updated successfully',
+    });
+    const req = mockReq({ params: { id: VALID_ID }, body: validBody, user: adminUser() });
+    const res = mockRes();
+    await ctrl.update(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(syncPoFromReceivings).toHaveBeenCalledWith(poId, expect.any(Object));
+  });
+
   test('returns 403 when user lacks write access', async () => {
     const req = mockReq({ params: { id: VALID_ID }, body: validBody, user: restrictedUser() });
     const res = mockRes();
@@ -426,6 +449,47 @@ describe('receivedReceiving', () => {
       expect.objectContaining({ status: 'Received' }),
       VALID_ID
     );
+  });
+
+  test('resyncs the purchase-order mirror after a linked receipt is marked received', async () => {
+    const poId = '64f8f2f4c2b9c0a1e4b55558';
+    Receiving.getReceivingOrder.mockResolvedValue({
+      status: true,
+      data: { _id: VALID_ID, supplier_name: 'XYZ', source_po_id: poId },
+    });
+    Receiving.receivingInsertUpdate.mockResolvedValue({
+      status: true,
+      data: { status: 'Received' },
+      po_source_id: poId,
+    });
+    const req = mockReq({ body: { id: VALID_ID }, user: adminUser() });
+    const res = mockRes();
+    await ctrl.receivedReceiving(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(syncPoFromReceivings).toHaveBeenCalledWith(poId, expect.any(Object));
+  });
+
+  test('updateStatus resyncs the purchase-order mirror after a linked status transition', async () => {
+    const poId = '64f8f2f4c2b9c0a1e4b55559';
+    const col = buildCollectionMock();
+    const existing = { _id: VALID_ID, source_po_id: poId, receiving_status: 'Open', items: [] };
+    const updated = { ...existing, receiving_status: 'Received' };
+    col.findOne.mockResolvedValueOnce(existing).mockResolvedValueOnce(updated);
+    BaseModel.prototype.getCollection = jest.fn().mockResolvedValue(col);
+    Receiving.receivingInsertUpdate.mockResolvedValue({
+      status: true,
+      data: 1,
+      po_source_id: poId,
+    });
+    const req = mockReq({
+      params: { id: VALID_ID },
+      body: { status: 'received' },
+      user: adminUser(),
+    });
+    const res = mockRes();
+    await ctrl.updateStatus(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(syncPoFromReceivings).toHaveBeenCalledWith(poId, expect.any(Object));
   });
 
   test('returns 403 when user lacks write access', async () => {

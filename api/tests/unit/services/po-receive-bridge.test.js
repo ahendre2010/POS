@@ -55,6 +55,7 @@ describe('syncPoFromReceivings', () => {
       find: () => ({
         toArray: async () => [
           {
+            receiving_status: 'Received',
             items: [
               /* the shapes receivingInsertUpdate actually writes */
               { item_id: String(itemA), item_quantity: 4 },
@@ -96,12 +97,106 @@ describe('syncPoFromReceivings', () => {
     };
     BaseModel.__collections.receivings = {
       find: () => ({
-        toArray: async () => [{ items: [{ item_id: String(itemA), item_quantity: 3 }] }],
+        toArray: async () => [
+          { receiving_status: 'Received', items: [{ item_id: String(itemA), item_quantity: 3 }] },
+        ],
       }),
     };
     const r = await syncPoFromReceivings(String(poId), { branchId: String(branchId) });
     expect(r.status).toBe(true);
     expect(updated.$set.status).toBe('partial');
     expect(updated.$set.items[0].qty_received).toBe(3);
+  });
+
+  test('open and partial linked receipts count only physically received quantities', async () => {
+    const branchId = new ObjectId();
+    const poId = new ObjectId();
+    const itemA = new ObjectId();
+    const po = {
+      _id: poId,
+      branch_id: branchId,
+      status: 'partial',
+      items: [{ item_id: itemA, qty_ordered: 10 }],
+    };
+    let updated = null;
+    BaseModel.__collections.purchase_orders = {
+      findOne: async () => po,
+      updateOne: async (f, u) => {
+        updated = u;
+        return { modifiedCount: 1 };
+      },
+    };
+    BaseModel.__collections.receivings = {
+      find: () => ({
+        toArray: async () => [
+          { receiving_status: 'Open', items: [{ item_id: String(itemA), item_quantity: 4 }] },
+          {
+            receiving_status: 'Partial',
+            items: [{ item_id: String(itemA), item_quantity: 4, qty_received: 2 }],
+          },
+          { receiving_status: 'Received', items: [{ item_id: String(itemA), item_quantity: 3 }] },
+        ],
+      }),
+    };
+
+    const r = await syncPoFromReceivings(String(poId), { branchId: String(branchId) });
+    expect(r.status).toBe(true);
+    expect(updated.$set.items[0].qty_received).toBe(5);
+    expect(updated.$set.status).toBe('partial');
+  });
+
+  test('voiding the only active receipt returns a nonterminal partial order to ordered', async () => {
+    const branchId = new ObjectId();
+    const poId = new ObjectId();
+    const itemA = new ObjectId();
+    const po = {
+      _id: poId,
+      branch_id: branchId,
+      status: 'partial',
+      items: [{ item_id: itemA, qty_ordered: 10 }],
+    };
+    let updated = null;
+    BaseModel.__collections.purchase_orders = {
+      findOne: async () => po,
+      updateOne: async (f, u) => {
+        updated = u;
+        return { modifiedCount: 1 };
+      },
+    };
+    BaseModel.__collections.receivings = {
+      find: () => ({ toArray: async () => [] }),
+    };
+
+    const r = await syncPoFromReceivings(String(poId), { branchId: String(branchId) });
+    expect(r.status).toBe(true);
+    expect(updated.$set.status).toBe('ordered');
+    expect(updated.$set.items[0].qty_received).toBe(0);
+  });
+
+  test('zero active receipts never reopen a terminal order', async () => {
+    const branchId = new ObjectId();
+    const poId = new ObjectId();
+    const itemA = new ObjectId();
+    const po = {
+      _id: poId,
+      branch_id: branchId,
+      status: 'closed',
+      items: [{ item_id: itemA, qty_ordered: 10 }],
+    };
+    let updated = null;
+    BaseModel.__collections.purchase_orders = {
+      findOne: async () => po,
+      updateOne: async (f, u) => {
+        updated = u;
+        return { modifiedCount: 1 };
+      },
+    };
+    BaseModel.__collections.receivings = {
+      find: () => ({ toArray: async () => [] }),
+    };
+
+    const r = await syncPoFromReceivings(String(poId), { branchId: String(branchId) });
+    expect(r.status).toBe(true);
+    expect(updated.$set.status).toBe('closed');
   });
 });

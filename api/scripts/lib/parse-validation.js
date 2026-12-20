@@ -82,6 +82,13 @@ function parseChain(chain, consts = {}) {
     if (Number.isFinite(min)) schema.minimum = min;
     if (Number.isFinite(max)) schema.maximum = max;
   }
+  const arrayRange = chain.match(/\.isArray\(\s*\{([^}]*)\}/);
+  if (arrayRange) {
+    const min = num((arrayRange[1].match(/min\s*:\s*([\w.]+)/) || [])[1]);
+    const max = num((arrayRange[1].match(/max\s*:\s*([\w.]+)/) || [])[1]);
+    if (Number.isFinite(min)) schema.minItems = min;
+    if (Number.isFinite(max)) schema.maxItems = max;
+  }
   const inList = chain.match(/\.isIn\(\s*\[([^\]]*)\]/);
   if (inList) {
     const vals = [...inList[1].matchAll(/["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);
@@ -118,6 +125,9 @@ function parseChain(chain, consts = {}) {
 function loadConstants(validationFile) {
   const text = fs.readFileSync(validationFile, 'utf8');
   const values = {};
+  for (const local of text.matchAll(/(?:const|let|var)\s+([A-Z][A-Z0-9_]*)\s*=\s*(-?\d+(?:\.\d+)?)\s*;/g)) {
+    values[local[1]] = Number(local[2]);
+  }
   for (const imp of text.matchAll(/require\(\s*["'`]([^"'`]*constants[^"'`]*)["'`]\s*\)/g)) {
     const target = path.resolve(path.dirname(validationFile), imp[1]);
     for (const candidate of [target, target + '.js', path.join(target, 'index.js')]) {

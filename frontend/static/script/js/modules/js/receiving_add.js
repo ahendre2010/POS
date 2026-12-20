@@ -15,6 +15,403 @@ PosnicPro.receivings = {
         arguments: ''
     },
     form_data: new FormData(),
+    /* Opt-in price review: a closed or untouched panel writes nothing. The
+       arithmetic ships from the server's shared helper, not a browser copy. */
+    pricing: {
+        rows: [], // rows carry field-level dirty flags so unchanged fields are never rewritten
+        source: 'receiving',
+        _contexts: {},
+        _generation: 0,
+        _loaded: false,
+        _home: null,
+        _captureHome: function () {
+            var card = document.getElementById('receiving_pricing_card');
+            if (card && !this._home) {
+                this._home = { parent: card.parentNode, next: card.nextSibling };
+            }
+        },
+        mount: function (slotId) {
+            this._captureHome();
+            var card = document.getElementById('receiving_pricing_card');
+            var slot = document.getElementById(slotId);
+            if (card && slot && card.parentNode !== slot) slot.appendChild(card);
+        },
+        mountHome: function () {
+            this._captureHome();
+            var card = document.getElementById('receiving_pricing_card');
+            if (card && this._home && card.parentNode !== this._home.parent) {
+                var next = this._home.next && this._home.next.parentNode === this._home.parent ? this._home.next : null;
+                this._home.parent.insertBefore(card, next);
+            }
+        },
+        activate: function (source, slotId, fresh) {
+            if (fresh) this._contexts[source] = { rows: [], open: false };
+            if (this.source !== source) {
+                this._contexts[this.source] = { rows: this.rows || [], open: this.isOpen() };
+                var saved = this._contexts[source] || { rows: [], open: false };
+                this.source = source;
+                this.rows = saved.rows || [];
+                this._generation++;
+                var panel = document.getElementById('receiving_pricing_panel');
+                if (panel) panel.open = saved.open === true;
+            } else if (fresh) {
+                this.rows = [];
+                this._generation++;
+                var current = document.getElementById('receiving_pricing_panel');
+                if (current) current.open = false;
+            }
+            if (slotId) this.mount(slotId);
+            else this.mountHome();
+            this.loadDefaults();
+            this.render();
+            if (this.isOpen()) this.refresh();
+        },
+        activeLines: function () {
+            if (this.source === 'purchaseOrder') {
+                var st = PosnicPro.purchaseorders && PosnicPro.purchaseorders._receive;
+                return ((st && st.lines) || []).map(function (line) {
+                    return {
+                        item_id: line.item_id,
+                        item_quantity: line.qty,
+                        item_price: line.cost,
+                    };
+                });
+            }
+            /* Quantity/cost edits update the table snapshot, not the original
+               lineitem blob. Prefer the snapshot so pricing uses the receipt
+               the operator is actually submitting. */
+            var table = PosnicPro.receivings && PosnicPro.receivings.addLineReceivingTable;
+            var lineitems = PosnicPro.receiving_lineitems || {};
+            var fallback = Object.keys(lineitems).map(function (key) { return lineitems[key]; });
+            if (Array.isArray(table) && (table.length || !fallback.length)) return table;
+            return fallback;
+        },
+        _serverDefaults: null,
+        _defaultsBranch: '',
+        _defaultsPromise: null,
+        /* Settings pages write the local blob, but a till that never opens
+           them still needs the branch posture. Revalidate it on activation,
+           keep it in the blob for offline use, and fall back to blank when
+           neither is known. */
+        loadDefaults: function () {
+            var self = this;
+            var branch = String(PosnicPro.local.get('branch_id_set') || '');
+            if (!branch) return Promise.resolve(this.defaults());
+            if (this._defaultsPromise) return this._defaultsPromise;
+            var generation = this._generation;
+            var resolvePromise;
+            var promise = new Promise(function (resolve) { resolvePromise = resolve; });
+            this._defaultsPromise = promise;
+            var finish = function (loaded) {
+                self._defaultsPromise = null;
+                if (generation === self._generation) {
+                    var marginInput = $('#receiving_price_margin_pct');
+                    var modeInput = $('#receiving_price_margin_mode');
+                    if (!marginInput.data('touched')) marginInput.val(loaded.margin);
+                    if (!modeInput.data('touched')) modeInput.val(loaded.mode);
+                    self.render();
+                }
+                resolvePromise(loaded);
+            };
+            PosnicPro.get({ url: 'branches/getOneStore', data: 'id=' + encodeURIComponent(branch) }, function (response) {
+                var data = (response && response.data) || {};
+                var loaded = {
+                    margin: data.receiving_default_margin === undefined || data.receiving_default_margin === null ? '' : String(data.receiving_default_margin),
+                    mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
+                };
+                self._serverDefaults = loaded;
+                self._defaultsBranch = branch;
+                try {
+                    var gs = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
+                    gs.receiving_default_margin = loaded.margin;
+                    gs.receiving_margin_mode = loaded.mode;
+                    if (typeof PosnicPro.local.set === 'function') PosnicPro.local.set('general_settings', JSON.stringify(gs));
+                } catch (e) { /* memory defaults still apply for this session */ }
+                finish(loaded);
+            }, function () {
+                finish(self.defaults());
+            });
+            return this._defaultsPromise;
+        },
+        // Blank branch default means no suggestion until the operator picks one.
+        defaults: function () {
+            var branch = String(PosnicPro.local.get('branch_id_set') || '');
+            if (this._serverDefaults && this._defaultsBranch === branch) return this._serverDefaults;
+            var margin = '';
+            var mode = 'margin';
+            try {
+                var gs = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
+                if (gs.receiving_default_margin !== undefined && gs.receiving_default_margin !== null && gs.receiving_default_margin !== '') {
+                    margin = String(gs.receiving_default_margin);
+                }
+                if (gs.receiving_margin_mode === 'markup') mode = 'markup';
+            } catch (e) { /* blank defaults are valid */ }
+            return { margin: margin, mode: mode };
+        },
+        isOpen: function () {
+            var el = document.getElementById('receiving_pricing_panel');
+            return !!(el && el.open);
+        },
+        reset: function () {
+            /* Invalidate any lookup still in flight; a late response must not
+               repopulate prices for a receipt that has already saved. */
+            this._generation++;
+            this.rows = [];
+            this._contexts[this.source] = { rows: [], open: false };
+            this._loaded = false;
+            var panel = document.getElementById('receiving_pricing_panel');
+            if (panel) panel.open = false;
+            $('#receiving_pricing_rows').empty();
+            $('#receiving_pricing_error').addClass('d-none').text('');
+        },
+        /* Dirty rows survive quantity/line rebuilds. */
+        onLinesChanged: function () {
+            if (this.isOpen()) this.refresh();
+        },
+        _mergeRows: function (rows) {
+            var byId = {};
+            var out = [];
+            (rows || []).forEach(function (row) {
+                var key = String(row.itemId);
+                if (!byId[key]) {
+                    byId[key] = row;
+                    out.push(row);
+                    return;
+                }
+                var existing = byId[key];
+                existing.qty = (Number(existing.qty) || 0) + (Number(row.qty) || 0);
+                if ((Number(row.qty) || 0) > 0) existing.cost = row.cost;
+            });
+            return out;
+        },
+        refresh: function () {
+            var self = this;
+            var panel = document.getElementById('receiving_pricing_panel');
+            if (!panel) return;
+            var d = this.defaults();
+            if (!$('#receiving_price_margin_pct').data('touched') && !$('input#receiving_price_margin_pct').val()) {
+                $('#receiving_price_margin_pct').val(d.margin);
+            }
+            if (!$('#receiving_price_margin_mode').data('touched')) {
+                $('#receiving_price_margin_mode').val(d.mode);
+            }
+            var generation = ++this._generation;
+            var lines = this.activeLines().filter(function (line) { return line && line.item_id; });
+            if (this.source === 'purchaseOrder') {
+                lines = lines.filter(function (line) { return (parseFloat(line.item_quantity) || 0) > 0; });
+            }
+            if (!lines.length) {
+                this.rows = [];
+                this.render();
+                return;
+            }
+            var prior = {};
+            (this.rows || []).forEach(function (r) { prior[r.itemId] = r; });
+            var rows = [];
+            var pending = lines.length;
+            lines.forEach(function (line) {
+                PosnicPro.get({ url: 'items/getReceivingItemsAjaxList', data: { type: 'id', query: line.item_id } }, function (response) {
+                    if (generation !== self._generation) return;
+                    var item = (response.suggestions || []).find(function (row) { return row.item_id === line.item_id; });
+                    var finish = function () {
+                        pending -= 1;
+                        if (pending === 0 && generation === self._generation) {
+                            self.rows = self._mergeRows(rows);
+                            self.render();
+                        }
+                    };
+                    if (!item) { finish(); return; }
+                    var cost = parseFloat(line.item_price) || parseFloat(item.company_price) || 0;
+                    var qty = parseFloat(line.item_quantity) || 0;
+                    if (item.variant_group_id && self.source !== 'purchaseOrder') {
+                        PosnicPro.get({ url: 'items/family', data: { group_id: item.variant_group_id } }, function (fam) {
+                            if (generation !== self._generation) return;
+                            var members = (fam && fam.data) || [];
+                            if (!members.length) members = [item];
+                            members.forEach(function (member) {
+                                var mid = member.id || member.item_id;
+                                var isReceived = String(mid) === String(line.item_id);
+                                rows.push(self._row(
+                                    mid,
+                                    member.name || item.item_name,
+                                    isReceived ? qty : 0,
+                                    isReceived ? cost : (parseFloat(member.company_price) || 0),
+                                    member,
+                                    prior[mid]
+                                ));
+                            });
+                            finish();
+                        }, function () {
+                            rows.push(self._row(line.item_id, item.item_name, qty, cost, item, prior[line.item_id]));
+                            finish();
+                        });
+                    } else {
+                        rows.push(self._row(line.item_id, item.item_name, qty, cost, item, prior[line.item_id]));
+                        finish();
+                    }
+                }, function () {
+                    pending -= 1;
+                    if (pending === 0 && generation === self._generation) {
+                        self.rows = self._mergeRows(rows);
+                        self.render();
+                    }
+                });
+            });
+        },
+        _row: function (itemId, name, qty, cost, detail, prior) {
+            /* Undecided rows show the current catalog prices as their baseline. */
+            var selling = detail.selling_price !== undefined ? parseFloat(detail.selling_price) || 0 : 0;
+            var mrp = detail.mrp_price !== undefined ? parseFloat(detail.mrp_price) || 0 : 0;
+            if (prior && prior.dirty) {
+                return {
+                    key: 'rp_' + itemId,
+                    itemId: String(itemId),
+                    name: name,
+                    qty: qty,
+                    cost: cost,
+                    selling: prior.sellingDirty ? prior.selling : selling,
+                    mrp: prior.mrpDirty ? prior.mrp : (mrp || ''),
+                    sellingDirty: prior.sellingDirty === true,
+                    mrpDirty: prior.mrpDirty === true,
+                    dirty: true,
+                };
+            }
+            return {
+                key: 'rp_' + itemId,
+                itemId: String(itemId),
+                name: name,
+                qty: qty,
+                cost: cost,
+                selling: selling,
+                mrp: mrp || '',
+                sellingDirty: false,
+                mrpDirty: false,
+                dirty: false,
+            };
+        },
+        suggestion: function (cost) {
+            var m = parseFloat($('#receiving_price_margin_pct').val());
+            var mode = $('#receiving_price_margin_mode').val() === 'markup' ? 'markup' : 'margin';
+            if (!window.PosnicMarginPricing || !Number.isFinite(m) || $('#receiving_price_margin_pct').val() === '') return null;
+            if (PosnicMarginPricing.validateMargin(m, mode)) return null;
+            return PosnicMarginPricing.suggest(mode, m, cost);
+        },
+        render: function () {
+            var self = this;
+            var $tbody = $('#receiving_pricing_rows');
+            $tbody.empty();
+            if (!this.rows.length) {
+                $tbody.append('<tr><td colspan="7" class="text-center text-muted"><lang class="lang_no_items_added_yet">No items added yet</lang></td></tr>');
+                return;
+            }
+            this.rows.forEach(function (row) {
+                var suggested = self.suggestion(row.cost);
+                row.suggested = suggested;
+                var suggestedText = suggested === null
+                    ? '<span class="text-muted">—</span>'
+                    : '<a href="javascript:void(0)" class="receiving-pricing-use" data-item="' + row.itemId + '" data-toggle="tooltip" title="Use this suggestion" data-t-title="lang_use_this_suggestion">' + suggested.toFixed(2) + '</a>';
+                var qtyText = row.qty > 0 ? String(row.qty) : '<span class="text-muted">—</span>';
+                var html = '<tr id="' + row.key + '"' + (row.dirty ? ' class="receiving-pricing-dirty"' : '') + '>' +
+                    '<td class="font_size14">' + $('<div>').text(row.name).html() + '</td>' +
+                    '<td class="text-center">' + qtyText + '</td>' +
+                    '<td class="text-right">' + (Number(row.cost) || 0).toFixed(2) + '</td>' +
+                    '<td class="text-right receiving-pricing-suggested">' + suggestedText + '</td>' +
+                    '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-mrp" data-item="' + row.itemId + '" value="' + (row.mrp === '' || !Number.isFinite(Number(row.mrp)) ? '' : Number(row.mrp)) + '" placeholder="—"></td>' +
+                    '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-selling" data-item="' + row.itemId + '" value="' + (Number.isFinite(Number(row.selling)) ? Number(row.selling) : '') + '"></td>' +
+                    '<td class="text-center">' + (row.dirty ? '<i class="feather icon-check text-success" data-toggle="tooltip" title="Will be saved" data-t-title="lang_will_be_saved"></i>' : '') + '</td>' +
+                    '</tr>';
+                $tbody.append(html);
+            });
+        },
+        markDirty: function (itemId, field) {
+            var row = (this.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
+            if (!row) return;
+            if (field === 'selling') {
+                var selling = parseFloat($('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val());
+                row.selling = Number.isFinite(selling) ? selling : NaN;
+                row.sellingDirty = true;
+            }
+            if (field === 'mrp') {
+                var mrpVal = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]').val();
+                row.mrp = mrpVal === '' ? '' : parseFloat(mrpVal);
+                row.mrpDirty = true;
+            }
+            row.dirty = row.sellingDirty === true || row.mrpDirty === true;
+            $('#' + row.key).addClass('receiving-pricing-dirty');
+        },
+        /* Applying suggestions is an explicit decision for every row touched. */
+        applySuggestions: function () {
+            var err = window.PosnicMarginPricing
+                ? PosnicMarginPricing.validateMargin(parseFloat($('#receiving_price_margin_pct').val()), $('#receiving_price_margin_mode').val())
+                : 'pricing helper missing';
+            if (err || $('#receiving_price_margin_pct').val() === '') {
+                PosnicPro.alert('warning', PosnicPro.i18n.t('lang_enter_a_valid_margin_first', 'Enter a valid margin percentage first.'));
+                $('#receiving_price_margin_pct').focus();
+                return;
+            }
+            var applied = 0;
+            (this.rows || []).forEach(function (row) {
+                var suggested = row.suggested;
+                if (suggested === null || suggested === undefined) return;
+                $('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val(suggested.toFixed(2));
+                row.selling = suggested;
+                row.sellingDirty = true;
+                row.dirty = true;
+                applied += 1;
+            });
+            this.render();
+            if (!applied) {
+                PosnicPro.alert('warning', PosnicPro.i18n.t('lang_no_cost_no_suggestion', 'No line has a cost to base a suggestion on.'));
+            }
+        },
+        /* Only fields the operator changed are written. A blank MRP is never
+           written: empty means undecided, not zero. The server revalidates
+           the merged result against the live catalog before any write. */
+        collect: function () {
+            if (!this.isOpen()) return { updates: [] };
+            var updates = [];
+            var error = null;
+            (this.rows || []).forEach(function (row) {
+                if (!row.dirty) return;
+                var selling = parseFloat($('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val());
+                if (Number.isFinite(selling)) row.selling = selling;
+                else if (row.sellingDirty) row.selling = NaN;
+                var mrpVal = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]').val();
+                if (mrpVal !== '') row.mrp = parseFloat(mrpVal);
+                else row.mrp = '';
+
+                if (row.sellingDirty && (!Number.isFinite(Number(row.selling)) || Number(row.selling) < 0)) {
+                    error = row.name + ': enter a valid selling price.';
+                    return;
+                }
+                if (row.mrpDirty && row.mrp !== '' && (!Number.isFinite(Number(row.mrp)) || Number(row.mrp) < 0)) {
+                    error = row.name + ': enter a valid MRP.';
+                    return;
+                }
+                var mrp = row.mrp === '' || row.mrp === undefined ? null : Number(row.mrp);
+                if (mrp !== null && mrp > 0 && Number.isFinite(Number(row.selling)) && Number(row.selling) > mrp) {
+                    error = row.name + ': selling price ' + Number(row.selling) + ' is above the MRP ' + mrp + '. Lower the price or raise the MRP first.';
+                    return;
+                }
+                var update = { item_id: row.itemId };
+                if (row.sellingDirty) update.selling_price = Number(row.selling);
+                if (row.mrpDirty && mrp !== null) update.mrp_price = mrp;
+                if (update.selling_price !== undefined || update.mrp_price !== undefined) updates.push(update);
+            });
+            if (error) return { error: error };
+            return { updates: updates };
+        },
+    },
+    reportPricingResults: function (response) {
+        var rows = (response && response.data && response.data.price_results) || (response && response.price_results) || [];
+        var failed = rows.filter(function (r) { return r && (r.status === false || r.held === true); });
+        if (!failed.length) return;
+        var details = failed.slice(0, 3).map(function (r) {
+            return (r.item_name || r.item_id) + ': ' + (r.message || 'not updated');
+        }).join('; ');
+        if (failed.length > 3) details += '; +' + (failed.length - 3) + ' more';
+        PosnicPro.alert('warning', PosnicPro.i18n.t('lang_goods_saved_some_prices_not_updated', 'Goods receipt saved, but some item prices were not updated.') + ' ' + details);
+    },
     showPaymentMode: function (payment_mode) {
         $("#receiving_add_payment_mode").empty();
         let paymentMethod = "";
@@ -34,6 +431,7 @@ PosnicPro.receivings = {
     },
     entryMode: 'receive',
     configureEntry: function (mode) {
+        PosnicPro.receivings.pricing.activate('receiving', null, mode === 'edit');
         this.entryMode = mode;
         var isNew = mode === 'receive' || mode === 'order';
         var receiving = mode === 'receive';
@@ -326,6 +724,7 @@ PosnicPro.receivings = {
         };
         $('#item_id, #receiving_add_item_name, #barcode_id, #receiving_add_selling_price, #receiving_add_available_stock, #row_id, #receiving_add_line_total').val('');
         PosnicPro.receivings.addReceivingTableRowCalc();
+        PosnicPro.receivings.pricing.onLinesChanged();
         let hash = window.location.hash.slice(1);
         let receivingAddId = PosnicPro.local.get('receivingAddId');
         if (hash === '/receivings/new') {
@@ -610,6 +1009,7 @@ PosnicPro.receivings = {
         $('#addReceivingLineItemTotal_' + id).text(updateLineItemTotal);
         $('#addReceivingGstTax_' + id).text(taxGst.toFixed(2));
         PosnicPro.receivings.addReceivingTableRowCalc();
+        PosnicPro.receivings.pricing.onLinesChanged();
     },
     /* One tap: packs typed -> base units counted. Reuses the normal
        qty-change path so every price/tax cell recomputes as usual. */
@@ -640,6 +1040,7 @@ PosnicPro.receivings = {
             $('#receive_out').val('');
             delete PosnicPro.receiving_lineitems[id];
             PosnicPro.receivings.addReceivingTableRowCalc();
+            PosnicPro.receivings.pricing.onLinesChanged();
             var length = PosnicPro.receivings.addLineReceivingTable.length;
             if (length === 0) {
                 PosnicPro.receivings.clearReceivingForm();
@@ -731,6 +1132,7 @@ PosnicPro.receivings = {
         PosnicPro.receivings.receivingAddAction = false;
         PosnicPro.receivings.receivingId = '';
         PosnicPro.receivings.receivingAddId = '';
+        PosnicPro.receivings.pricing.reset();
         $('#display-preview').html('');
     },
     editItemCompanyPriceReceiving: function (index) {
@@ -940,6 +1342,12 @@ PosnicPro.receivings = {
             return false;
         } else {
             $('#show_last_created_receiving').hide();
+            // Client-side cap check only; the server validates before writing.
+            var pricingOut = PosnicPro.receivings.pricing.collect();
+            if (pricingOut.error) {
+                PosnicPro.alert('error', pricingOut.error);
+                return false;
+            }
             PosnicPro.receivings._saving = true;
             $('#receiving_submit').prop('disabled', true);
             var loader = $(".loader-receiving");
@@ -982,7 +1390,8 @@ PosnicPro.receivings = {
                     expected_date: $('#receiving_expected_date').val(),
                     supplier_invoice_number: $('#receiving_supplier_invoice_number').val(),
                     invoice_total_declared: $('#receiving_invoice_total_declared').val(),
-                    additional_charges: PosnicPro.receivings.collectCharges()
+                    additional_charges: PosnicPro.receivings.collectCharges(),
+                    price_updates: pricingOut.updates
                 })
             };
             function unlock() { PosnicPro.receivings._saving = false; $('#receiving_submit').prop('disabled', false); loader.find('.loadingSpinner:first').remove(); }
@@ -999,6 +1408,8 @@ PosnicPro.receivings = {
                     var path = '#/receivings/' + response.data.receiving_id;
                     $('#last_created_receiving').attr('href', path);
                     PosnicPro.alert(response.type, response.message);
+                    PosnicPro.receivings.reportPricingResults(response);
+                    /*call for updating lowstock report in dashboard navbar dropdown area*/
                     PosnicPro.stocklogs.viewLowStockDashboard();
                     $('#receiving_print tbody').children("tr").remove();
                     $("#receiving_print").find("tr:not(:first)").remove();
@@ -1170,6 +1581,12 @@ PosnicPro.receivings = {
             $('#receiving_add_item_name').focus();
             return false;
         } else {
+            // Client-side cap check only; the server validates before writing.
+            var pricingOut = PosnicPro.receivings.pricing.collect();
+            if (pricingOut.error && PosnicPro.receivings.receivingReturnAction !== 'return') {
+                PosnicPro.alert('error', pricingOut.error);
+                return false;
+            }
             var loader = $(".loader-receiving");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
             PosnicPro.receivings.addLineReceivingTable = $('#receiving_print tbody tr').map(function () {
@@ -1255,7 +1672,8 @@ PosnicPro.receivings = {
                     expected_date: $('#receiving_expected_date').val(),
                     supplier_invoice_number: $('#receiving_supplier_invoice_number').val(),
                     invoice_total_declared: $('#receiving_invoice_total_declared').val(),
-                    additional_charges: PosnicPro.receivings.collectCharges()
+                    additional_charges: PosnicPro.receivings.collectCharges(),
+                    price_updates: PosnicPro.receivings.receivingReturnAction === 'return' ? [] : pricingOut.updates
             };
             if (PosnicPro.receivings.receivingReturnAction === 'return') {
                 var $checkboxes = $('#receiving_print tr td input[type="checkbox"]');
@@ -1271,6 +1689,7 @@ PosnicPro.receivings = {
             PosnicPro.put(params, function (response) {
                 if (response.type === 'success') {
                     PosnicPro.alert(response.type, response.message);
+                    PosnicPro.receivings.reportPricingResults(response);
                     if (PosnicPro.receivings.receivingReturnAction === 'return') {
                         $('#receving_returned_table tbody').html('');
                         $('#receiving_print tbody').html('');
@@ -2685,11 +3104,14 @@ PosnicPro.purchaseorders = {
         sel.prop('disabled', receivingOnly);
         if (receivingOnly) sel.val('On account');
         PosnicPro.purchaseorders.renderReceiveRows();
+        PosnicPro.receivings.pricing.activate('purchaseOrder', 'po_receive_pricing_slot', true);
         $('#po_list_section,#po_form_section,#po_view_section').hide();
         $('#po_receive_section').show();
     },
     cancelReceive: function () {
         var st = PosnicPro.purchaseorders._receive;
+        PosnicPro.receivings.pricing.reset();
+        PosnicPro.receivings.pricing.activate('receiving');
         PosnicPro.purchaseorders._receive = null;
         $('#po_receive_section').hide();
         if (st && st.po) { PosnicPro.purchaseorders.openView(String(st.po._id)); }
@@ -2776,6 +3198,11 @@ PosnicPro.purchaseorders = {
                 ' is outstanding on this order. Correct the quantity first.');
             return;
         }
+        var pricingOut = PosnicPro.receivings.pricing.collect();
+        if (pricingOut.error) {
+            PosnicPro.alert('error', pricingOut.error);
+            return;
+        }
         st.lines.forEach(function (line) {
             if ((Number(line.qty) || 0) <= 0) { return; }
             var c = PosnicPro.purchaseorders._receiveLineCalc(line, excl);
@@ -2818,12 +3245,16 @@ PosnicPro.purchaseorders = {
                 exclusive_tax: excl ? 'on' : 'off',
                 delivery_note_ref: $('#po_delivery_note_ref').val(),
                 supplier_invoice_number: $('#po_supplier_invoice_number').val(),
-                source_po_id: String(po._id)
+                source_po_id: String(po._id),
+                price_updates: pricingOut.updates
             })
         }, function (response) {
             $('#po_receive_save').removeAttr('disabled');
             PosnicPro.alert(response.type, response.message);
             if (response.type !== 'success') { return; }
+            PosnicPro.receivings.reportPricingResults(response);
+            PosnicPro.receivings.pricing.reset();
+            PosnicPro.receivings.pricing.activate('receiving');
             PosnicPro.purchaseorders._receive = null;
             $('#po_receive_section').hide();
             /* Refresh the list row beside the detail pane too, or it keeps
@@ -2858,6 +3289,7 @@ $(document).on('input', '.po-receive-qty, .po-receive-cost', function () {
     var grand = 0;
     st.lines.forEach(function (l) { grand += PosnicPro.purchaseorders._receiveLineCalc(l, excl).total; });
     $('#po_receive_total').text(grand.toFixed(2));
+    PosnicPro.receivings.pricing.onLinesChanged();
 });
 $(document).on('click', '.po-list-row', function () {
     PosnicPro.purchaseorders.openView($(this).data('id'));
@@ -3175,3 +3607,40 @@ $(document).on('click', '.po-attach-remove', function () {
         if(event.target.id==='po_bill_panel' && event.target.open) loadBills();
     }, true);
 })();
+
+/* Pricing panel events. */
+$(document).on('input', '#receiving_price_margin_pct', function () {
+    $(this).data('touched', true);
+    PosnicPro.receivings.pricing.render();
+});
+$(document).on('change', '#receiving_price_margin_mode', function () {
+    $(this).data('touched', true);
+    PosnicPro.receivings.pricing.render();
+});
+document.addEventListener('toggle', function (event) {
+    if (event.target.id === 'receiving_pricing_panel' && event.target.open) {
+        PosnicPro.receivings.pricing.refresh();
+    }
+}, true);
+$(document).on('input', '.receiving-pricing-selling, .receiving-pricing-mrp', function () {
+    PosnicPro.receivings.pricing.markDirty($(this).data('item'), $(this).hasClass('receiving-pricing-selling') ? 'selling' : 'mrp');
+    /* The cap the server will block on, shown while typing rather than after
+       a failed save. Advisory here - the server is the enforcement. */
+    var itemId = $(this).data('item');
+    var selling = parseFloat($('.receiving-pricing-selling[data-item="' + itemId + '"]').val());
+    var mrp = parseFloat($('.receiving-pricing-mrp[data-item="' + itemId + '"]').val());
+    var row = (PosnicPro.receivings.pricing.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
+    if (row && Number.isFinite(mrp) && mrp > 0 && Number.isFinite(selling) && selling > mrp) {
+        $('#receiving_pricing_error').removeClass('d-none').text(row.name + ': selling price is above the MRP - the save will be refused.');
+    } else {
+        $('#receiving_pricing_error').addClass('d-none').text('');
+    }
+});
+$(document).on('click', '.receiving-pricing-use', function () {
+    var itemId = $(this).data('item');
+    var row = (PosnicPro.receivings.pricing.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
+    if (!row || row.suggested === null || row.suggested === undefined) return;
+    $('.receiving-pricing-selling[data-item="' + itemId + '"]').val(Number(row.suggested).toFixed(2));
+    PosnicPro.receivings.pricing.markDirty(itemId, 'selling');
+    PosnicPro.receivings.pricing.render();
+});

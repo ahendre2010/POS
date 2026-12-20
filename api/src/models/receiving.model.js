@@ -1853,6 +1853,17 @@ receivingSchema.statics.voidReceiving = async function (id, reason, context = {}
         },
       }
     );
+    if (receiving.source_po_id) {
+      try {
+        const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+        await syncPoFromReceivings(receiving.source_po_id, {
+          branchId: receiving.branch_id,
+          licenseId: license,
+        });
+      } catch (error) {
+        console.error('Error re-syncing purchase order after void:', error);
+      }
+    }
     return { status: true, message: 'Purchase voided - stock reversed, record kept' };
   } catch (error) {
     console.error('Error in voidReceiving:', error);
@@ -1883,8 +1894,9 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
     const receiving = await collection.findOne({
       _id: new ObjectId(String(id)),
       license: new ObjectId(String(license)),
+      branch_id: new ObjectId(String(BaseModel.currentBranch)),
     });
-    if (!receiving) return { status: false, message: 'Purchase not found' };
+    if (!receiving) return { status: false, message: 'Purchase not found in this branch.' };
     if (receiving.receiving_status === 'Cancelled') {
       return { status: false, message: 'This purchase was voided - nothing can be received' };
     }
@@ -1910,9 +1922,22 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
       }
     } else {
       for (const req of payload.lines || []) {
-        if (!req || !req.item_id) continue;
-        const qty = parseFloat(req.qty);
-        if (!qty || qty <= 0) continue;
+        const rawQty = req && req.qty;
+        const qty = Number(rawQty);
+        if (
+          !req ||
+          !req.item_id ||
+          typeof rawQty === 'boolean' ||
+          rawQty === null ||
+          rawQty === undefined ||
+          typeof rawQty === 'object' ||
+          String(rawQty).trim() === '' ||
+          !Number.isFinite(qty) ||
+          qty < 0
+        ) {
+          return { status: false, message: 'Enter a valid non-negative quantity.' };
+        }
+        if (qty === 0) continue;
         pool[String(req.item_id)] = (pool[String(req.item_id)] || 0) + qty;
       }
     }
@@ -1934,6 +1959,38 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
       pool[key] = (pool[key] || 0) - take;
       line.qty_received = Math.round((already + take) * 1000) / 1000;
       if (take > 0) stockDelta[key] = (stockDelta[key] || 0) + take;
+    }
+
+    /* A legacy or repaired PO-linked open/partial document is still bounded
+       by the order when goods actually arrive. */
+    if (receiving.source_po_id && ObjectId.isValid(String(receiving.source_po_id))) {
+      const bridge = require('../services/po-receive-bridge');
+      const owed = await bridge.outstandingByItem(receiving.source_po_id, {
+        branchId: receiving.branch_id,
+        licenseId: license,
+      });
+      if (owed.error) {
+        return { status: false, message: 'Purchase order not found for this receiving.' };
+      }
+      for (const [key, delta] of Object.entries(stockDelta)) {
+        const outstanding = owed.byItem.has(key) ? owed.byItem.get(key) || 0 : 0;
+        if (delta > outstanding + 1e-9) {
+          const name =
+            (receiving.items || []).find((line) => String(line.item_id) === key)?.item_name ||
+            'this item';
+          return {
+            status: false,
+            message:
+              'Cannot receive ' +
+              delta +
+              ' of ' +
+              name +
+              ' - only ' +
+              outstanding +
+              ' is outstanding on this purchase order. Correct the quantity or cancel the remainder.',
+          };
+        }
+      }
     }
 
     /* Move the stock that arrived. The log is gated by stock_management,
@@ -2008,6 +2065,17 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
       newStatus = 'Received';
     }
     await collection.updateOne({ _id: receiving._id }, { $set: set });
+    if (receiving.source_po_id) {
+      try {
+        const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+        await syncPoFromReceivings(receiving.source_po_id, {
+          branchId: receiving.branch_id,
+          licenseId: license,
+        });
+      } catch (error) {
+        console.error('Error re-syncing purchase order after partial receive:', error);
+      }
+    }
     const movedTotal = Object.values(stockDelta).reduce((a, b) => a + b, 0);
     return {
       status: true,
@@ -2049,6 +2117,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     const timezone = BaseModel.currentTimeZone || 'Asia/Kolkata';
 
     let kenyaPurchase = false;
+    let receivingBranchDoc = null;
     if (
       data.supplier_invoice_number !== undefined &&
       (typeof data.supplier_invoice_number !== 'string' ||
@@ -2062,6 +2131,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     }
 
     // Enforce before validation can create taxes or touch any stock records.
+    let originalReceiving = null;
     if (id) {
       const original = await collection.findOne({
         _id: new ObjectId(id),
@@ -2070,6 +2140,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       });
       if (!original)
         return { status: false, data: null, message: 'Purchase not found in this branch.' };
+      originalReceiving = original;
       const policyBranch = await (
         await baseModel.getCollection('branches')
       ).findOne({
@@ -2102,9 +2173,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
           license: new ObjectId(license),
         });
 
-        kenyaPurchase = Boolean(
-          data.source_po_id && branchDoc && require('../utils/branch-country')(branchDoc) === 'KE'
-        );
+        receivingBranchDoc = branchDoc;
         if (branchDoc && typeof branchDoc.receiving_prefix === 'string') {
           const trimmed = branchDoc.receiving_prefix.trim();
           if (trimmed.length === 3) {
@@ -2129,6 +2198,55 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     const noOfItems = data.items ? data.items.length : 0;
     const items = data.items || [];
 
+    /* Quantities are measurement input, not clamps. A negative count must
+       stop the whole receipt before any stock, tax or price write happens;
+       parseFloat's forgiving zero fallback is precisely how impossible
+       input used to become a successful save. */
+    for (const item of items) {
+      const rawQty = item && item.item_quantity;
+      const qty = Number(rawQty);
+      if (
+        typeof rawQty === 'boolean' ||
+        rawQty === null ||
+        rawQty === undefined ||
+        String(rawQty).trim() === '' ||
+        !Number.isFinite(qty) ||
+        qty < 0
+      ) {
+        return { status: false, data: null, message: 'Enter a valid non-negative quantity.' };
+      }
+    }
+
+    if (id && originalReceiving && originalReceiving.closed_short === true) {
+      if (String(data.status || '').trim() !== 'Received') {
+        return {
+          status: false,
+          data: null,
+          message: 'A close-short purchase must stay Received; void it instead of reopening it.',
+        };
+      }
+      const beforeLines = originalReceiving.items || [];
+      const sameComposition =
+        beforeLines.length === items.length &&
+        beforeLines.every((line, index) => {
+          const next = items[index] || {};
+          return (
+            String(line.item_id || '') === String(next.item_id || '') &&
+            Math.abs(
+              (parseFloat(line.item_quantity) || 0) - (parseFloat(next.item_quantity) || 0)
+            ) <= 1e-9
+          );
+        });
+      if (!sameComposition) {
+        return {
+          status: false,
+          data: null,
+          message:
+            'A close-short purchase quantity cannot be edited; void the purchase to correct it.',
+        };
+      }
+    }
+
     const receivingItems = [];
     const discountData = [];
     const taxData = [];
@@ -2138,6 +2256,138 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     // Get items collection
     const itemsCollection = await baseModel.getCollection('items');
     const taxCollection = await baseModel.getCollection('grouptax');
+
+    const suppliedPoSourceInput = String(data.source_po_id || '').trim();
+    if (suppliedPoSourceInput && !ObjectId.isValid(suppliedPoSourceInput)) {
+      return { status: false, data: null, message: 'Enter a valid purchase-order link.' };
+    }
+    const suppliedPoSource = suppliedPoSourceInput
+      ? new ObjectId(suppliedPoSourceInput).toHexString()
+      : '';
+    const storedPoSourceValue = originalReceiving && originalReceiving.source_po_id;
+    const storedPoSource =
+      storedPoSourceValue && ObjectId.isValid(String(storedPoSourceValue))
+        ? new ObjectId(String(storedPoSourceValue)).toHexString()
+        : storedPoSourceValue;
+    if (id && suppliedPoSource && String(storedPoSource || '') !== suppliedPoSource) {
+      return {
+        status: false,
+        data: null,
+        message: 'The purchase-order link on a goods receipt cannot be changed.',
+      };
+    }
+
+    /* A deferred zero-quantity PO line is not part of this receipt and cannot
+       carry this receipt's price decision. */
+    const pricingPoSource = storedPoSource || suppliedPoSource || null;
+    kenyaPurchase = Boolean(
+      pricingPoSource &&
+      receivingBranchDoc &&
+      require('../utils/branch-country')(receivingBranchDoc) === 'KE'
+    );
+    if (pricingPoSource && Array.isArray(data.price_updates)) {
+      const receivedIds = new Set(
+        items.filter((item) => Number(item.item_quantity) > 0).map((item) => String(item.item_id))
+      );
+      const detached = data.price_updates.find(
+        (row) => row && row.item_id && !receivedIds.has(String(row.item_id))
+      );
+      if (detached) {
+        return {
+          status: false,
+          data: null,
+          message: 'Price updates can only be saved for purchase-order lines being received now.',
+        };
+      }
+    }
+
+    // Invalid price rows reject the receiving before either write happens.
+    const receivingPricing = require('../services/receiving-pricing');
+    const pricingCheck = await receivingPricing.validate(data.price_updates, {
+      itemsCollection,
+      license,
+      branchId: currentBranch,
+      receiptItemIds: items.map((item) => item && item.item_id),
+    });
+    if (pricingCheck.error) {
+      return { status: false, data: null, message: pricingCheck.message };
+    }
+
+    /* A linked receipt is a physical goods event: reopening it would reverse
+       stock while leaving a document the PO bridge must not count. Voiding is
+       the correction path for that. */
+    if (pricingPoSource && String(data.status || '').trim() !== 'Received') {
+      return {
+        status: false,
+        data: null,
+        message:
+          'A purchase-order goods receipt must stay Received; void it instead of reopening it.',
+      };
+    }
+
+    /* outstandingByItem already subtracts this receipt's prior contribution,
+       so only the attempted increase is compared with what remains. */
+    if (pricingPoSource && ObjectId.isValid(String(pricingPoSource))) {
+      const bridge = require('../services/po-receive-bridge');
+      const owed = await bridge.outstandingByItem(pricingPoSource, {
+        branchId: currentBranch,
+        licenseId: license,
+      });
+      if (owed.error) {
+        return {
+          status: false,
+          data: null,
+          message: 'Purchase order not found for this receiving.',
+        };
+      }
+      const priorByItem = new Map();
+      if (id && originalReceiving) {
+        for (const line of originalReceiving.items || []) {
+          if (!line.item_id) continue;
+          const key = String(line.item_id);
+          priorByItem.set(
+            key,
+            (priorByItem.get(key) || 0) + bridge.receivedLineQuantity(originalReceiving, line)
+          );
+        }
+      }
+      const attemptedByItem = new Map();
+      const namesByItem = new Map();
+      for (const item of items) {
+        const qty = parseFloat(item.item_quantity) || 0;
+        if (qty <= 0 || !item.item_id) continue;
+        const key = String(item.item_id);
+        attemptedByItem.set(key, (attemptedByItem.get(key) || 0) + qty);
+        if (!namesByItem.has(key)) namesByItem.set(key, item.item_name || 'this item');
+      }
+      const closeShortEdit =
+        id &&
+        originalReceiving &&
+        originalReceiving.closed_short === true &&
+        String(data.status || '').trim() === 'Received';
+      for (const [key, qty] of attemptedByItem) {
+        const onOrder = owed.byItem.has(key);
+        const outstanding = onOrder ? owed.byItem.get(key) || 0 : 0;
+        const prior = onOrder ? priorByItem.get(key) || 0 : 0;
+        const attemptedPhysical = closeShortEdit ? Math.min(prior, qty) : qty;
+        const increase = attemptedPhysical - prior;
+        if (increase > outstanding + 1e-9) {
+          const name = namesByItem.get(key) || 'this item';
+          return {
+            status: false,
+            data: null,
+            message:
+              'Cannot receive ' +
+              qty +
+              ' of ' +
+              name +
+              ' - only ' +
+              outstanding +
+              ' is outstanding on this purchase order. Correct the quantity or cancel the remainder.',
+          };
+        }
+      }
+    }
 
     // Process each item
     for (const item of items) {
@@ -2181,7 +2431,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       const itemQuantity = parseFloat(item.item_quantity) || 0;
 
       const rawRate =
-        data.source_po_id && item.purchase_unit_cost != null
+        pricingPoSource && item.purchase_unit_cost != null
           ? item.purchase_unit_cost
           : item.item_price === undefined
             ? itemDoc.company_price || 0
@@ -2456,8 +2706,8 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
        receivings never gain the field, and an edit that omits it never
        clears an existing link. The PO write-back happens in the controller
        AFTER this commit, recomputed from all linked receivings. */
-    if (data.source_po_id && ObjectId.isValid(String(data.source_po_id))) {
-      updateData.source_po_id = new ObjectId(String(data.source_po_id));
+    if (suppliedPoSource) {
+      updateData.source_po_id = new ObjectId(suppliedPoSource);
       for (const field of ['delivery_note_ref', 'supplier_invoice_number']) {
         if (data[field] !== undefined) updateData[field] = String(data[field]).trim().slice(0, 100);
       }
@@ -2665,13 +2915,26 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         }
       }
 
+      // Reviewed price decisions write through the item update path, after
+      // the receipt itself is saved. Validation already ran before any
+      // write; a row refused here (a price hold landing in between) is
+      // reported by name, never silently dropped.
+      const priceResults = await receivingPricing.apply(pricingCheck.rows, {
+        licenseId: license,
+        branchId: currentBranch,
+        userName: loggedUserName,
+        userId: loggedUser,
+      });
+
       return {
         status: true,
         data: {
           print: false, // Should come from settings
           receiving_id: insertResult.insertedId.toString(),
           receiving_status: updateData.receiving_status,
+          price_results: priceResults,
         },
+        po_source_id: pricingPoSource || null,
         message: 'Receiving added successfully',
       };
     } else {
@@ -2760,11 +3023,27 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       const countedAfter = {};
       const lineNames = {};
       if (nextStatus === 'Received') {
+        const orderedAfter = {};
         for (const line of items) {
           if (!line.item_id) continue;
           const key = String(line.item_id);
-          countedAfter[key] = (countedAfter[key] || 0) + (parseFloat(line.item_quantity) || 0);
+          orderedAfter[key] = (orderedAfter[key] || 0) + (parseFloat(line.item_quantity) || 0);
           if (line.item_name) lineNames[key] = line.item_name;
+        }
+        if (existingReceiving.closed_short === true) {
+          /* Close-short leaves the ordered face quantity in place after the
+             remainder is cancelled; each frozen line keeps its own physical
+             receipt fact rather than reallocating an item-level aggregate. */
+          (items || []).forEach((line, index) => {
+            if (!line.item_id) return;
+            const key = String(line.item_id);
+            const beforeLine = (existingReceiving.items || [])[index] || {};
+            const ordered = parseFloat(line.item_quantity) || 0;
+            countedAfter[key] =
+              (countedAfter[key] || 0) + Math.min(ordered, receivedOf(beforeLine, prevStatus));
+          });
+        } else {
+          Object.assign(countedAfter, orderedAfter);
         }
       } else if (nextStatus === 'Partial') {
         /* Editing a partially received document: what already arrived is a
@@ -2783,20 +3062,32 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       /* Stamp the received quantities onto the stored lines and settle the
          document's status from them. */
       {
-        const pool = { ...countedAfter };
-        let anyReceived = false;
-        let allFull = true;
-        for (const line of updateData.items || []) {
-          const key = String(line.item_id || '');
-          const ordered = parseFloat(line.item_quantity) || 0;
-          const take = Math.min(ordered, pool[key] || 0);
-          pool[key] = (pool[key] || 0) - take;
-          line.qty_received = Math.round(take * 1000) / 1000;
-          if (take > 0) anyReceived = true;
-          if (take < ordered) allFull = false;
-        }
-        if (nextStatus === 'Partial') {
-          updateData.receiving_status = allFull ? 'Received' : anyReceived ? 'Partial' : 'Open';
+        if (nextStatus === 'Received' && existingReceiving.closed_short === true) {
+          /* Close-short composition is frozen by position, so each line keeps
+             its own physical receipt fact rather than reallocating aggregate
+             quantity first-fit across duplicate rows. */
+          (updateData.items || []).forEach((line, index) => {
+            const beforeLine = (existingReceiving.items || [])[index] || {};
+            const ordered = parseFloat(line.item_quantity) || 0;
+            const physical = receivedOf(beforeLine, prevStatus);
+            line.qty_received = Math.round(Math.min(ordered, physical) * 1000) / 1000;
+          });
+        } else {
+          const pool = { ...countedAfter };
+          let anyReceived = false;
+          let allFull = true;
+          for (const line of updateData.items || []) {
+            const key = String(line.item_id || '');
+            const ordered = parseFloat(line.item_quantity) || 0;
+            const take = Math.min(ordered, pool[key] || 0);
+            pool[key] = (pool[key] || 0) - take;
+            line.qty_received = Math.round(take * 1000) / 1000;
+            if (take > 0) anyReceived = true;
+            if (take < ordered) allFull = false;
+          }
+          if (nextStatus === 'Partial') {
+            updateData.receiving_status = allFull ? 'Received' : anyReceived ? 'Partial' : 'Open';
+          }
         }
       }
       const touchedIds = new Set([...Object.keys(countedBefore), ...Object.keys(countedAfter)]);
@@ -2853,9 +3144,20 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         { $set: updateData }
       );
 
+      // Same pricing write as the insert branch - reviewed rows only, through
+      // the item update path, reported by name when one is refused.
+      const priceResults = await receivingPricing.apply(pricingCheck.rows, {
+        licenseId: license,
+        branchId: currentBranch,
+        userName: loggedUserName,
+        userId: loggedUser,
+      });
+
       return {
         status: true,
         data: updateResult.modifiedCount,
+        price_results: priceResults,
+        po_source_id: pricingPoSource || null,
         message: 'Receiving updated successfully',
       };
     }

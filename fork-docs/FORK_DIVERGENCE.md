@@ -80,13 +80,35 @@ Reviewed supplier-line intake on the purchase-order page: typed/pasted/scanned r
 - `frontend/modules/purchaseOrders.html` — Add the supplier-line intake panel (typed and paste modes, multi-colour drawer, generation consent checkboxes, review/commit, committed-batch read-only banner) and the compact PO receive overlay.
 - `frontend/modules/items.html` — Add the shelf-label source-context and exclusion-notice markup the ordered-basis label injection uses.
 - `frontend/modules/quick_items.html` and `frontend/static/script/js/modules/js/quick_items.js` — Bulk/quick item entry shares the intake type engine, the reviewed batch endpoint and the generation consent stack.
-- `frontend/static/script/js/modules/js/receiving_add.js` — Purchase-page quick-create autocomplete, shelf-label handoff, PO receive overlay behavior and one-order-one-door gating.
+- `frontend/static/script/js/modules/js/receiving_add.js` — Purchase-page quick-create autocomplete, shelf-label handoff, PO receive overlay behavior and one-order-one-door gating. The receiving-pricing panel object and `price_updates` wiring are listed under the receiving-pricing slice below.
 - `frontend/static/script/js/core/shelf-labels.js` — Injected entries with quantity bases (`ordered`/`received`/`stock`/`custom`), missing-barcode exclusion and in-place consented barcode generation escape.
 - `frontend/static/script/js/core/command-palette.js` — Register the purchase-order intake wording and the bulk-add destination in universal search.
 - `frontend/static/script/js/jquery.min.js` — Replace the obsolete vendored 3.3.1 copy with the maintained 3.7.1 dependency copy (pinned by `tests/jquery-runtime.test.js`); the shelf-label selection behavior the intake label handoff uses depends on it.
 - `frontend/pages_css_js_map.json` — Ship `identifier-settings.js`, `intake_type_engine.js` and `purchase_intake.js` in the built bundle.
 - `languages/_english.json` and the shipped language packs — Add the intake, bulk-entry, generation-consent and shelf-label injection wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
+
+## Receiving pricing and MRP enforcement
+
+Reviewed price decisions while receiving stock: explicit dirty-row consent, shared margin arithmetic, before-write validation, after-write item price application and receiving quantity/PO guards. Specification: [specs/receiving-pricing.md](specs/receiving-pricing.md) (`RP-###`).
+
+- `api/src/controllers/receivings.controller.js` — Require item write permission whenever a receiving payload contains non-empty `price_updates`, preserve the legacy update response shape while adding top-level `price_results`, re-sync the stored PO mirror even when an edit payload omits `source_po_id`, and re-sync the mirror after legacy mark-received/status transitions.
+- `api/src/routes/receivings.routes.js` — Wire the receiving-pricing express-validator boundary before create/update controllers.
+- `api/src/models/receiving.model.js` — Validate pricing decisions, negative/non-finite quantities, detached purchase-order price rows, malformed, noncanonical or changed purchase-order links, close-short reopen or exact-composition edits that would corrupt cancelled remainder stock, malformed or negative partial-receive quantities, create/edit over-receipt and PO-linked reopening before the receiving write; apply reviewed rows through the item price path after the write, return honest `price_results`, infer and return the stored PO link when an edit omits it while preserving PO cost and Kenya inclusive-tax semantics, enforce active-branch isolation, the outstanding ceiling and mirror resync for legacy linked partial-receive events, and re-sync the source purchase order after voiding a PO-linked receipt.
+- `api/src/models/setting.model.js` — Presence-gate `receiving_default_margin` and `receiving_margin_mode` on the branch settings write so explicit blanks survive partial saves.
+- `api/src/repositories/item.repository.js` — Centralize the MRP cap in the item write funnel, expose current MRP/variant pricing fields to receiving searches, scope variant-family lookup to undeleted branch-accessible members, and add `applyReceivingPrice` with price-hold enforcement, `Receiving` history and sync nudge.
+- `api/src/services/po-receive-bridge.js` — Add the outstanding-by-item calculation used by the before-write over-receiving guard, exclude voided receivings from fulfilment math, count physically received quantities rather than open face quantities, and return a nonterminal zero-received PO from `partial` to `ordered` so the void-and-correct workflow can re-receive; the bridge remains the purchase-intake/receiving seam rather than intake internals.
+- `frontend/modules/receivings_write.html` — Add the collapsed opt-in pricing panel and compact margin controls to the receiving form, with item/write ACL ownership.
+- `frontend/modules/purchaseOrders.html` — Add the mount slot that embeds the same pricing panel in the purchase-order receive overlay.
+- `frontend/modules/settings_write.html` — Put receiving price-suggestion defaults in Inventory Settings with exact-control universal-search aliases.
+- `frontend/static/script/js/modules/js/receiving_add.js` — Add the explicit reviewed pricing panel, variant-family expansion, branch-default loading, current-table quantity/cost refresh, dirty-row persistence across rebuilds and `price_updates` save payload.
+- `frontend/static/script/js/modules/js/settings.js` — Load, localize and save receiving price-suggestion defaults on Inventory Settings.
+- `frontend/static/style/css/modules/receiving.css` — Style the collapsed pricing panel, numeric inputs and rows the operator changed.
+- `frontend/pages_css_js_map.json` — Ship the shared `api/src/helpers/margin-pricing.js` verbatim in the receiving browser bundle (already registered by the purchase-intake slice and verified here).
+- `api/scripts/lib/parse-validation.js` and `api/scripts/generate-api-docs.js` — Recover express-validator array bounds and wildcard array/object members as nested request schemas instead of literal `items.*` properties, preserving object wildcard values as `additionalProperties` and reporting validation versus request-body coverage accurately.
+- `docs/API.md` and `docs/openapi.json` — Document the `price_updates` request schema on receiving create/update.
+- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys.
+- `languages/server/_english.json` — Regenerate the server message catalog with `node tests/tools/i18n-server-text.js --write` after the new validation/write messages.
 
 ## Commit-hygiene rules going forward
 
