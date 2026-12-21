@@ -316,8 +316,8 @@ PosnicPro.receivings = {
                     '<td class="text-center">' + qtyText + '</td>' +
                     '<td class="text-right">' + (Number(row.cost) || 0).toFixed(2) + '</td>' +
                     '<td class="text-right receiving-pricing-suggested">' + suggestedText + '</td>' +
-                    '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-mrp" data-item="' + row.itemId + '" value="' + (row.mrp === '' || !Number.isFinite(Number(row.mrp)) ? '' : Number(row.mrp)) + '" placeholder="—"></td>' +
                     '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-selling" data-item="' + row.itemId + '" value="' + (Number.isFinite(Number(row.selling)) ? Number(row.selling) : '') + '"></td>' +
+                    '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-mrp" data-item="' + row.itemId + '" value="' + (row.mrp === '' || !Number.isFinite(Number(row.mrp)) ? '' : Number(row.mrp)) + '" placeholder="—"></td>' +
                     '<td class="text-center">' + (row.dirty ? '<i class="feather icon-check text-success" data-toggle="tooltip" title="Will be saved" data-t-title="lang_will_be_saved"></i>' : '') + '</td>' +
                     '</tr>';
                 $tbody.append(html);
@@ -2199,7 +2199,20 @@ $(document).ready(function () {
         }
     });
     jQuery.validator.addMethod("commonDate", function (value, element) {
-        return this.optional(element) || moment(value, 'YYYY/MM/DD LT').isValid();
+        var valid = this.optional(element) || moment(value, 'YYYY/MM/DD LT').isValid();
+        if (!valid) {
+            var picker = $(element).data('datepicker');
+            /* hide() blurs the input; validation re-entry must not recurse. */
+            if (picker && typeof picker.hide === 'function' && !picker._hidingForValidation) {
+                picker._hidingForValidation = true;
+                try {
+                    picker.hide();
+                } finally {
+                    picker._hidingForValidation = false;
+                }
+            }
+        }
+        return valid;
     }, "Use the date format");
 });
 $("#receiving_add").submit(function (event) {

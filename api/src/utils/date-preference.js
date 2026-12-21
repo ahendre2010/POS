@@ -1,4 +1,6 @@
 'use strict';
+const moment = require('moment-timezone');
+
 /*
  * The shop's chosen date order, and its clock.
  *
@@ -72,10 +74,48 @@ function dateDisplay(branch, opts) {
   };
 }
 
+const SHOP_INPUT_FORMATS = [
+  'YYYY/MM/DD hh:mm A',
+  'YYYY/MM/DD h:mm A',
+  'YYYY/MM/DD hh:mm a',
+  'YYYY/MM/DD h:mm a',
+  'YYYY/MM/DD HH:mm',
+  'YYYY/MM/DD H:mm',
+  'YYYY-MM-DD HH:mm',
+  'YYYY-MM-DD H:mm',
+  'YYYY/MM/DD',
+  'YYYY-MM-DD',
+];
+
+/*
+ * Parse the datetime the POS form shows - shop-local wall time, not server
+ * wall time. Explicit ISO offsets still mean exactly what they say.
+ */
+function parseShopDateTime(value, branch) {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : new Date(value.getTime());
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return new Date(value);
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+
+  const preferredZone = branchTimezone(branch);
+  const zone = moment.tz.zone(preferredZone) ? preferredZone : DEFAULT_TIMEZONE;
+  const shopLocal = moment.tz(raw, SHOP_INPUT_FORMATS, true, zone);
+  if (shopLocal.isValid()) return shopLocal.toDate();
+
+  if (/([zZ]|[+-]\d{2}:?\d{2})$/.test(raw)) {
+    const explicit = moment.parseZone(raw, moment.ISO_8601, true);
+    if (explicit.isValid()) return explicit.toDate();
+  }
+  return null;
+}
+
 module.exports = {
   mongoDateFormat,
   branchTimezone,
   dateDisplay,
+  parseShopDateTime,
   MONGO_FORMATS,
   DEFAULT_TIMEZONE,
   DEFAULT_ORDER,

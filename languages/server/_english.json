@@ -898,6 +898,9 @@
   "Enter a valid purchase-order link.": [
     "src/models/receiving.model.js"
   ],
+  "Enter a valid receiving date.": [
+    "src/models/receiving.model.js"
+  ],
   "Enter an item name and choose a different translation language.": [
     "src/services/ai-item-translation.js"
   ],

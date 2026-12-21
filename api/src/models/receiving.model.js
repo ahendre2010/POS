@@ -10,6 +10,7 @@ const BaseModel = require('./base.model');
 const { BranchModel: Branch } = require('./branch.model');
 const { toJSON, paginate } = require('./plugins');
 const { formatDate } = require('../utils/helpers');
+const { parseShopDateTime } = require('../utils/date-preference');
 
 const roundToTwo = (value = 0) => {
   const number = Number(value) || 0;
@@ -2193,7 +2194,10 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
 
     // Parse date - for new records use provided date or current time
     // For updates, we'll preserve the original date
-    const receivingDate = data.date ? new Date(data.date) : new Date();
+    const receivingDate = data.date ? parseShopDateTime(data.date, receivingBranchDoc) : new Date();
+    if (data.date && !receivingDate) {
+      return { status: false, data: null, message: 'Enter a valid receiving date.' };
+    }
     const currentDate = new Date(); // Current timestamp for updated_date
     const noOfItems = data.items ? data.items.length : 0;
     const items = data.items || [];

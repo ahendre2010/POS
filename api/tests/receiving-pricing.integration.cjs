@@ -509,6 +509,50 @@ test('an edited receiving keeps the legacy modified-count response shape', async
   assert.equal(stored.selling_price, 112);
 });
 
+test('the browser receiving datetime is stored in shop time, not server time', async () => {
+  const id = await seedItem({ itemid: 'E2E-DATE', name: 'Dated fixture', track_inventory: false });
+  const Receiving = require('../src/models/receiving.model');
+  const result = await Receiving.receivingInsertUpdate(
+    {
+      date: '2026/12/21 09:30 PM',
+      supplier_id: String(new ObjectId()),
+      supplier_name: 'Fixture Supplier',
+      payment_mode: 'Cash',
+      status: 'Open',
+      items: [
+        { item_id: String(id), item_name: 'Dated fixture', item_quantity: '1', item_price: '60', item_unit: 'Pc', item_tax: 0 },
+      ],
+    },
+    ''
+  );
+  assert.equal(result.status, true, JSON.stringify(result));
+  const stored = await db.collection('receivings').findOne({ _id: new ObjectId(result.data.receiving_id) });
+  assert.equal(stored.date.toISOString(), '2026-12-21T16:00:00.000Z',
+    '9:30pm in Asia/Kolkata is 16:00 UTC - not 3am the next day in the shop');
+});
+
+test('a malformed receiving date refuses the write', async () => {
+  const id = await seedItem({ itemid: 'E2E-BAD-DATE', name: 'Bad date fixture', track_inventory: false });
+  const Receiving = require('../src/models/receiving.model');
+  const countBefore = await db.collection('receivings').countDocuments();
+  const result = await Receiving.receivingInsertUpdate(
+    {
+      date: 'next Tuesday evening',
+      supplier_id: String(new ObjectId()),
+      supplier_name: 'Fixture Supplier',
+      payment_mode: 'Cash',
+      status: 'Open',
+      items: [
+        { item_id: String(id), item_name: 'Bad date fixture', item_quantity: '1', item_price: '60', item_unit: 'Pc', item_tax: 0 },
+      ],
+    },
+    ''
+  );
+  assert.equal(result.status, false);
+  assert.match(result.message, /valid receiving date/);
+  assert.equal(await db.collection('receivings').countDocuments(), countBefore);
+});
+
 test('a clean save applies only the reviewed rows through the item path', async () => {
   const id = await seedItem({ itemid: 'E2E-2', name: 'Reviewed fixture', track_inventory: false });
   const other = await seedItem({ itemid: 'E2E-3', name: 'Untouched fixture', track_inventory: false });

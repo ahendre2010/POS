@@ -173,6 +173,13 @@ test('the pricing panel exists in the shipped receiving page', () => {
     assert.equal(card.dataset.access, 'write', 'receiving-only staff never see an item-price editor');
     /* It starts closed - silence is the default, never consent. */
     assert.equal(dom.window.document.getElementById('receiving_pricing_panel').open, false);
+    const suggest = dom.window.document.getElementById('receiving_pricing_suggest');
+    assert.equal(suggest.dataset.tTitle, 'lang_suggestion_is_prefill', 'the explanatory copy rides as a tooltip');
+    assert.equal(suggest.parentElement.querySelector('small.form-text'), null,
+      'no explanatory paragraph hangs below the button');
+    const headings = [...dom.window.document.querySelectorAll('#receiving_pricing_table th')].map((th) => th.textContent.trim());
+    assert.ok(headings.indexOf('Selling price') < headings.indexOf('MRP (optional)'),
+      'the suggestion flows into selling before the optional MRP constraint');
   } finally { dom.window.close(); }
 });
 
@@ -432,6 +439,33 @@ test('suggest prices prefills final selling prices with the exact server arithme
     assert.strictEqual(out.updates.find((u) => u.item_id === ITEM_B).selling_price, 500);
     /* 310 / 0.6 = 516.67 rounded exactly like the server. */
     assert.strictEqual(out.updates.find((u) => u.item_id === ITEM_C).selling_price, 516.67);
+  } finally { dom.window.close(); }
+});
+
+test('suggestions round only the selling price and never touch an existing MRP', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    $('#receiving_price_margin_pct').val('12.5').trigger('input');
+    const rowHtml = dom.window.document.getElementById('rp_' + ITEM_A).innerHTML;
+    assert.ok(rowHtml.indexOf('receiving-pricing-selling') < rowHtml.indexOf('receiving-pricing-mrp'),
+      'the rendered input order matches the selling-first column order');
+    PosnicPro.receivings.pricing.applySuggestions();
+
+    /* 24 / (1 - 0.125) = 27.428571..., rounded for the selling price. */
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '27.43');
+    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '30',
+      'the catalog MRP stays exactly where the operator found it');
+    const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    assert.equal(row.sellingDirty, true);
+    assert.equal(row.mrpDirty, false, 'the suggestion is not an MRP decision');
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ifError(out.error);
+    assert.equal(out.updates.length, 1);
+    assert.equal(out.updates[0].selling_price, 27.43);
+    assert.equal(out.updates[0].mrp_price, undefined, 'no MRP write rides along');
   } finally { dom.window.close(); }
 });
 

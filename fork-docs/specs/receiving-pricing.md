@@ -51,16 +51,17 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Status:** `verified`
 - **Requirement:** Client and server execute the exact same `api/src/helpers/margin-pricing.js` file verbatim so suggestions never drift.
 - **Acceptance criteria:**
-  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid; results round to 2 decimals.
+  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid; the rounded result is the suggested **selling price**.
   - Zero or negative cost returns `null` (no suggestion, never zero).
 - **Verification:** `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`
 
 ### `RP-003`: Blank MRP means "not decided" and never overwrites existing MRP with zero
 
 - **Status:** `verified`
-- **Requirement:** Omitting or leaving MRP blank in a pricing row preserves the item's existing MRP rather than writing `0`.
+- **Requirement:** Omitting or leaving MRP blank in a pricing row preserves the item's existing MRP rather than writing `0`; applying suggestions must never mark or modify MRP.
 - **Acceptance criteria:**
   - Blank MRP is omitted from `price_updates` and untouched by `applyReceivingPrice`.
+  - Applying a suggestion writes only the rounded selling price; an existing MRP value and its dirty/consent state remain unchanged.
 - **Verification:** `tests/receiving-pricing.test.js`, `api/tests/receiving-pricing.integration.cjs`
 
 ### `RP-004`: Before-write MRP cap validation (`selling_price <= mrp_price`) and detached PO-line guard
