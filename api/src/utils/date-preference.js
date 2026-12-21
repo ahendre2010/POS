@@ -62,8 +62,12 @@ function mongoDateFormat(branch, { withTime = true } = {}) {
  * worth having about when a shop's day ends.
  */
 function branchTimezone(branch) {
-  const zone = (branch && branch.time_zone) || process.env.DEFAULT_TIMEZONE || DEFAULT_TIMEZONE;
-  return String(zone).trim() || DEFAULT_TIMEZONE;
+  const candidates = [branch && branch.time_zone, process.env.DEFAULT_TIMEZONE, DEFAULT_TIMEZONE];
+  for (const value of candidates) {
+    const candidate = String(value || '').trim();
+    if (moment.tz.zone(candidate)) return candidate;
+  }
+  return DEFAULT_TIMEZONE;
 }
 
 /* Both, for the common case of building one aggregation stage. */

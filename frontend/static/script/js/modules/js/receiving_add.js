@@ -10,6 +10,13 @@ PosnicPro.receivings = {
     receivingsEditParams: [],
     imageParams: [],
     deleteConfirmation: false,
+    /* The legacy status callback still asks for this table API; the unified
+       purchase list is the table it now means. */
+    receivingsTable: function () {
+        if (PosnicPro.purchaseorders && typeof PosnicPro.purchaseorders.loadList === 'function') {
+            PosnicPro.purchaseorders.loadList(1);
+        }
+    },
     callbackRegistry: {
         name: '',
         arguments: ''

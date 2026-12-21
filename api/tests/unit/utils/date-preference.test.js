@@ -57,11 +57,13 @@ describe("the clock a branch's day runs on", () => {
     expect(branchTimezone(null)).toBe(DEFAULT_TIMEZONE);
     expect(branchTimezone({ time_zone: '' })).toBe(DEFAULT_TIMEZONE);
     expect(branchTimezone({ time_zone: '   ' })).toBe(DEFAULT_TIMEZONE);
+    expect(branchTimezone({ time_zone: 'not-a-zone' })).toBe(DEFAULT_TIMEZONE);
   });
 
   it('lets a deployment override the default', () => {
     process.env.DEFAULT_TIMEZONE = 'Europe/London';
     expect(branchTimezone({})).toBe('Europe/London');
+    expect(branchTimezone({ time_zone: 'not-a-zone' })).toBe('Europe/London');
     delete process.env.DEFAULT_TIMEZONE;
   });
 });

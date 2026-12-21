@@ -371,9 +371,11 @@ class ReceivingsController extends BaseController {
         return this.error(res, existingReceiving.message || 'Receiving not found', 404);
       }
 
-      // Update the status to "Received"
+      // Update the status to "Received". getReceivingOrder formats date for
+      // display; omitting it preserves the stored instant in the update.
       const data = {
         ...existingReceiving.data,
+        date: undefined,
         status: 'Received',
       };
 

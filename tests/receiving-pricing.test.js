@@ -183,6 +183,16 @@ test('the pricing panel exists in the shipped receiving page', () => {
   } finally { dom.window.close(); }
 });
 
+test('the legacy mark-received refresh reaches the unified purchase list', () => {
+  const { dom, PosnicPro } = boot();
+  try {
+    let page = null;
+    PosnicPro.purchaseorders.loadList = function (requested) { page = requested; };
+    PosnicPro.receivings.receivingsTable('receivings');
+    assert.equal(page, 1, 'the old callback API refreshes the visible purchase list instead of throwing');
+  } finally { dom.window.close(); }
+});
+
 test('a plain item shows as one row; a variant item expands to one row per family member', () => {
   const { dom, PosnicPro } = boot();
   try {

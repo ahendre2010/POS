@@ -529,6 +529,9 @@ test('the browser receiving datetime is stored in shop time, not server time', a
   const stored = await db.collection('receivings').findOne({ _id: new ObjectId(result.data.receiving_id) });
   assert.equal(stored.date.toISOString(), '2026-12-21T16:00:00.000Z',
     '9:30pm in Asia/Kolkata is 16:00 UTC - not 3am the next day in the shop');
+  const readBack = await Receiving.getReceivingOrder(result.data.receiving_id);
+  assert.equal(readBack.data.date, '12/21/2026 09:30 pm',
+    'the detail API hands the browser the same shop-local wall time it saved');
 });
 
 test('a malformed receiving date refuses the write', async () => {
@@ -551,6 +554,56 @@ test('a malformed receiving date refuses the write', async () => {
   assert.equal(result.status, false);
   assert.match(result.message, /valid receiving date/);
   assert.equal(await db.collection('receivings').countDocuments(), countBefore);
+});
+
+test('marking a receiving received preserves its stored date through the display-shaped payload', async () => {
+  const id = await seedItem({ itemid: 'E2E-MARK-DATE', name: 'Mark received fixture', track_inventory: false });
+  const Receiving = require('../src/models/receiving.model');
+  const created = await Receiving.receivingInsertUpdate(
+    {
+      date: '2026/12/21 09:30 PM',
+      supplier_id: String(new ObjectId()),
+      supplier_name: 'Fixture Supplier',
+      payment_mode: 'Cash',
+      status: 'Open',
+      items: [
+        { item_id: String(id), item_name: 'Mark received fixture', item_quantity: '1', item_price: '60', item_unit: 'Pc', item_tax: 0 },
+      ],
+    },
+    ''
+  );
+  assert.equal(created.status, true, JSON.stringify(created));
+  const before = await db.collection('receivings').findOne({ _id: new ObjectId(created.data.receiving_id) });
+  assert.equal(before.receiving_status, 'Open');
+
+  const controller = require('../src/controllers/receivings.controller');
+  const res = {
+    statusCode: null,
+    payload: null,
+    status(code) { this.statusCode = code; return this; },
+    json(payload) { this.payload = payload; return this; },
+  };
+  await controller.receivedReceiving(
+    {
+      body: { id: created.data.receiving_id },
+      user: {
+        usertype: 'super_admin',
+        license: new ObjectId(context.licenseId),
+        _id: new ObjectId(context.userId),
+        name: context.userName,
+      },
+      session: { selectedBranchId: new ObjectId(context.branchId) },
+      tenantContext: { branchId: context.branchId, licenseId: context.licenseId },
+    },
+    res
+  );
+
+  assert.equal(res.statusCode, 200, JSON.stringify(res.payload));
+  assert.equal(res.payload.type, 'success');
+  const stored = await db.collection('receivings').findOne({ _id: new ObjectId(created.data.receiving_id) });
+  assert.equal(stored.receiving_status, 'Received');
+  assert.equal(stored.date.toISOString(), before.date.toISOString(),
+    'the status transition must not round-trip the display-formatted date');
 });
 
 test('a clean save applies only the reviewed rows through the item path', async () => {

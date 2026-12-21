@@ -10,7 +10,7 @@ const BaseModel = require('./base.model');
 const { BranchModel: Branch } = require('./branch.model');
 const { toJSON, paginate } = require('./plugins');
 const { formatDate } = require('../utils/helpers');
-const { parseShopDateTime } = require('../utils/date-preference');
+const { branchTimezone, parseShopDateTime } = require('../utils/date-preference');
 
 const roundToTwo = (value = 0) => {
   const number = Number(value) || 0;
@@ -1569,6 +1569,8 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
       };
     }
 
+    let receivingTimeZone = branchTimezone();
+
     // Enrich with branch GSTIN and printing address so frontend prints
     // can display GSTIN consistently (mirroring sales behaviour).
     try {
@@ -1583,6 +1585,7 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
         const branchDoc = await branchesCollection.findOne(branchFilter);
 
         if (branchDoc) {
+          receivingTimeZone = branchTimezone(branchDoc);
           const rawBranchGstin =
             typeof branchDoc.branch_gstin_number === 'string'
               ? branchDoc.branch_gstin_number.trim()
@@ -1614,7 +1617,6 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
 
     // Helper function to format a date from Extended JSON format
     const formatDateFromEJSON = (field) => {
-      const timezone = BaseModel.currentTimeZone || 'Asia/Kolkata';
       let dateObj;
       if (typeof field.$date === 'object' && field.$date !== null && field.$date.$numberLong) {
         dateObj = new Date(parseInt(field.$date.$numberLong));
@@ -1626,18 +1628,7 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
         dateObj = new Date();
       }
 
-      // Format as: MM/DD/YYYY hh:mm am/pm
-      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const day = String(dateObj.getDate()).padStart(2, '0');
-      const year = dateObj.getFullYear();
-      let hours = dateObj.getHours();
-      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-      const ampm = hours >= 12 ? 'pm' : 'am';
-      hours = hours % 12;
-      hours = hours ? hours : 12;
-      const hoursStr = String(hours).padStart(2, '0');
-
-      return `${month}/${day}/${year} ${hoursStr}:${minutes} ${ampm}`;
+      return formatDate(dateObj, { timeZone: receivingTimeZone });
     };
 
     // Helper to convert Extended JSON numbers to plain numbers
