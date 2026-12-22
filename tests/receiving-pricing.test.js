@@ -672,6 +672,23 @@ test('editing a valid second row does not hide another row\'s live MRP warning',
   } finally { dom.window.close(); }
 });
 
+test('an untouched catalog violation does not warn when it is not part of the save', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+      [ITEM_B]: { item_id: ITEM_B, item_name: 'Shirt M', item_price: 300, item_quantity: 1 },
+    });
+    const untouched = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    untouched.catalogSelling = 35;
+    untouched.catalogMrp = 30;
+
+    $(`.receiving-pricing-selling[data-item="${ITEM_B}"]`).val('500').trigger('input');
+    assert.equal($('#receiving_pricing_error').hasClass('d-none'), true,
+      'an untouched row is not a pending write, so its catalog state is not a save-blocking advisory');
+  } finally { dom.window.close(); }
+});
+
 test('lowering only the MRP below the current selling price is blocked', () => {
   const { dom, $, PosnicPro } = boot();
   try {

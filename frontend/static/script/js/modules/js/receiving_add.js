@@ -3692,7 +3692,7 @@ $(document).on('input', '.receiving-pricing-selling, .receiving-pricing-mrp', fu
        a failed save. Advisory here - the server is the enforcement. */
     var violation = null;
     (PosnicPro.receivings.pricing.rows || []).forEach(function (candidate) {
-        if (violation) return;
+        if (violation || (!candidate.sellingDirty && !candidate.mrpDirty)) return;
         var candidateSellingVal = $('.receiving-pricing-selling[data-item="' + candidate.itemId + '"]').val();
         var candidateMrpVal = $('.receiving-pricing-mrp[data-item="' + candidate.itemId + '"]').val();
         var selling = candidateSellingVal === '' ? Number(candidate.catalogSelling) : parseFloat(candidateSellingVal);
