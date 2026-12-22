@@ -61,7 +61,7 @@
     content: '\25BE';
 }
 #receiving_pricing_table input.form-control-sm {
-    max-width: 110px;
+    max-width: 130px;
     margin-left: auto;
     text-align: right;
 }

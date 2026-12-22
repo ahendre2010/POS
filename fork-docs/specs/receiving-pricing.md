@@ -51,17 +51,17 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Status:** `verified`
 - **Requirement:** Client and server execute the exact same `api/src/helpers/margin-pricing.js` file verbatim so suggestions never drift.
 - **Acceptance criteria:**
-  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid; the rounded result is the suggested **selling price**.
+  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid. Receiving suggestions then round the suggested **selling price** upward to the branch currency's retail cash step: ₹5 for INR, otherwise the currency minor unit but never below the POS catalog's cent precision (for example cents or whole yen). The rounding is a suggestion default only; staff can still type any valid unrounded selling price manually.
   - Zero or negative cost returns `null` (no suggestion, never zero).
 - **Verification:** `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`
 
-### `RP-003`: Blank MRP means "not decided" and never overwrites existing MRP with zero
+### `RP-003`: Blank price decisions mean "not decided" and never overwrite existing prices with zero
 
 - **Status:** `verified`
-- **Requirement:** Omitting or leaving MRP blank in a pricing row preserves the item's existing MRP rather than writing `0`; applying suggestions must never mark or modify MRP.
+- **Requirement:** Omitting or leaving selling price or MRP blank in a pricing row preserves the item's existing catalog value rather than writing `0`; applying suggestions must never mark or modify MRP.
 - **Acceptance criteria:**
-  - Blank MRP is omitted from `price_updates` and untouched by `applyReceivingPrice`.
-  - Applying a suggestion writes only the rounded selling price; an existing MRP value and its dirty/consent state remain unchanged.
+  - Blank selling price and blank MRP are omitted from `price_updates` and untouched by `applyReceivingPrice`.
+  - Applying a suggestion writes only the rounded selling price; an existing MRP value and its dirty/consent state remain unchanged. Current selling/MRP values are reference placeholders in blank decision fields, not pending writes.
 - **Verification:** `tests/receiving-pricing.test.js`, `api/tests/receiving-pricing.integration.cjs`
 
 ### `RP-004`: Before-write MRP cap validation (`selling_price <= mrp_price`) and detached PO-line guard
@@ -107,14 +107,14 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Requirement:** The suggestion defaults (margin value and margin/markup mode) live in Inventory Settings (not a Features card) so each branch configures its own pricing posture.
 - **Acceptance criteria:**
   - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) live in Inventory Settings and persist on `branches` with presence-gated writes, so an explicit blank survives partial saves; invalid margins reject the save rather than clamping.
-  - The pricing panel lazily reads the current branch document when the local settings cache has not been populated, then caches the values for offline use; an operator-touched margin/mode is never overwritten by that late load. Blank means no automatic suggestion value.
+  - The pricing panel lazily reads the current branch document when the local settings cache has not been populated, then caches margin/mode and branch currency for offline use; an operator-touched margin/mode is never overwritten by that late load. Blank means no automatic suggestion value. Every `general_settings` rebuild preserves that cached currency.
 - **Verification:** `tests/receiving-pricing.test.js`, `tests/universal-search.test.js`
 
 ## 3. Non-goals
 
 - Stock receiving and price updates are **not** wrapped in a single multi-collection database transaction; validation runs before write and apply runs after write with explicit `price_results`.
 - Receiving pricing does **not** clear an existing MRP when MRP is left blank.
-- The margin helper does **not** implement tax-inclusive price cascades, psychological rounding, or supplier-specific pricing rules.
+- The margin helper does **not** implement tax-inclusive price cascades, supplier-specific pricing rules, or country-specific cash-rounding law beyond the explicit currency-step rule above.
 
 ## 4. Open questions
 
@@ -128,7 +128,7 @@ _Everything below describes the currently implemented behavior on this branch._
 
 ### 5.1 UX flow
 
-Implemented in `frontend/static/script/js/modules/js/receiving_add.js`. The same panel is mounted into ordinary receiving and the purchase-order receive overlay. Opening it loads live item data (expanding variant families in ordinary receiving, deduplicated by item), reads Inventory Settings defaults, and tracks selling/MRP consent independently. PO receives include only positive-quantity lines, omit deferred zero-quantity lines, and restart with fresh pricing decisions for each overlay opening; opening a receiving edit likewise starts without decisions drafted against another document. On save, only explicitly dirty fields enter `price_updates`.
+Implemented in `frontend/static/script/js/modules/js/receiving_add.js`. The same panel is mounted into ordinary receiving and the purchase-order receive overlay. Opening it loads live item data (expanding variant families in ordinary receiving, deduplicated by item), reads Inventory Settings defaults and branch currency, and tracks selling/MRP consent independently. Untouched decision fields stay blank and show current catalog prices only as `Current: …` placeholders, so a visible existing MRP cannot be mistaken for an automatic write. PO receives include only positive-quantity lines, omit deferred zero-quantity lines, and restart with fresh pricing decisions for each overlay opening; opening a receiving edit likewise starts without decisions drafted against another document. On save, only explicitly dirty fields enter `price_updates`.
 
 ### 5.2 Request and response contract
 
@@ -169,7 +169,7 @@ Each row must decide `selling_price`, `mrp_price`, or both (rounded to 2 decimal
 
 - `api/tests/receiving-pricing.integration.cjs` — validation-before-write, MRP cap, permissions, receipt/variant membership, branch/deletion filtering, apply-after-write, result reporting.
 - `api/tests/qa-round5-guards.integration.cjs` — negative/realistic quantities, malformed/canonical/immutable PO-link guards, create/edit/unordered-line over-receive guards, close-short exact-composition/status immutability and duplicate-line physical distribution preservation, PO-linked reopening refusal, malformed/negative partial-receive quantity rejection, partial-receive branch isolation, legacy partial-receive resync/ceiling enforcement, void-then-correct PO fulfilment, detached price-update guards, edit-time PO-link inference, and omitted-link Kenya cost/inclusive-tax fidelity.
-- `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, field-level dirty rows, blank MRP omission, variant deduplication, edit-context reset, lazy branch-default loading, settings/search placement and ACL markup.
+- `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, field-level dirty rows, blank MRP omission, variant deduplication, edit-context reset, lazy branch-default/currency loading, currency-aware rounded selling suggestions, reference placeholders, blank-keeps-current semantics, settings/search placement and ACL markup.
 - `tests/purchase-order-receive.test.js` — PO overlay mounting, deferred lines, exact payload consent, stale-state reset and before-POST validation.
 - `tests/universal-search.test.js` — exact-control discovery and restricted-user hiding for the new settings.
 - `tests/intake-ux-integration.test.js` — round-6 receive layout checks.

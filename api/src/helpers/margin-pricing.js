@@ -6,13 +6,96 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.PosnicMarginPricing = factory();
 })(typeof window !== 'undefined' ? window : this, function () {
-  function suggest(mode, marginPct, cost) {
+  function rawPrice(mode, marginPct, cost) {
     const m = Number(marginPct);
     const c = Number(cost) || 0;
     if (c <= 0 || !Number.isFinite(m) || m < 0) return null;
     if (mode !== 'markup' && m >= 100) return null;
-    const val = mode === 'markup' ? c * (1 + m / 100) : c / (1 - m / 100);
-    return Math.round(val * 100) / 100;
+    return mode === 'markup' ? c * (1 + m / 100) : c / (1 - m / 100);
+  }
+
+  function suggest(mode, marginPct, cost) {
+    const val = rawPrice(mode, marginPct, cost);
+    return val === null ? null : Math.round(val * 100) / 100;
+  }
+
+  function currencyCode(value) {
+    if (Array.isArray(value)) return currencyCode(value[0]);
+    const text =
+      value && typeof value === 'object'
+        ? [
+            value.currencyCode,
+            value.currency_code,
+            value.currency_text,
+            value.currency_type,
+            value.currency,
+          ]
+            .filter(Boolean)
+            .join(' ')
+        : String(value || '');
+    const direct = text.match(/\b[A-Z]{3}\b/);
+    if (direct) return direct[0];
+    if (text.includes('₹')) return 'INR';
+    return '';
+  }
+
+  function currencyDigits(code) {
+    if (!code) return 2;
+    try {
+      return new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions()
+        .maximumFractionDigits;
+    } catch (e) {
+      return 2;
+    }
+  }
+
+  /* INR retail prices use ₹5 steps; other currencies use their minor unit,
+     but never below the POS catalog's cent precision. Currency alone cannot
+     represent country-specific cash-rounding law, so this deliberately
+     avoids pretending EUR/USD have one physical rule. */
+  function cashIncrement(value) {
+    const code = currencyCode(value);
+    if (code === 'INR') return 5;
+    return Math.max(10 ** -currencyDigits(code), 0.01);
+  }
+
+  function cashDigits(value) {
+    return incrementDigits(cashIncrement(value));
+  }
+
+  function incrementDigits(step) {
+    const text = String(step);
+    if (!text.includes('e') && !text.includes('E')) {
+      const dot = text.indexOf('.');
+      return dot === -1 ? 0 : text.length - dot - 1;
+    }
+    const [base, exponentText] = text.toLowerCase().split('e');
+    const exponent = Number(exponentText) || 0;
+    const decimals = base.includes('.') ? base.length - base.indexOf('.') - 1 : 0;
+    return Math.max(0, decimals - exponent);
+  }
+
+  function roundUpToIncrement(amount, increment) {
+    const value = Number(amount);
+    const step = Number(increment);
+    if (!Number.isFinite(value) || !Number.isFinite(step) || step <= 0) return null;
+    const factor = 10 ** incrementDigits(step);
+    const stepUnits = Math.round(step * factor);
+    if (!stepUnits) return null;
+    const scaled = value * factor;
+    const tolerance = 1e-9 * Math.max(1, Math.abs(scaled));
+    const units = Math.ceil((scaled - tolerance) / stepUnits);
+    return (units * stepUnits) / factor;
+  }
+
+  function roundUpForCash(amount, currency) {
+    return roundUpToIncrement(amount, cashIncrement(currency));
+  }
+
+  function suggestRetail(mode, marginPct, cost, currency) {
+    const exact = rawPrice(mode, marginPct, cost);
+    if (exact === null) return null;
+    return roundUpForCash(exact, currency);
   }
 
   function validateMargin(marginPct, mode) {
@@ -36,5 +119,15 @@
     return null;
   }
 
-  return { suggest, validateMargin, priceRuleViolation };
+  return {
+    suggest,
+    suggestRetail,
+    validateMargin,
+    priceRuleViolation,
+    cashIncrement,
+    roundUpForCash,
+    roundUpToIncrement,
+    currencyCode,
+    cashDigits,
+  };
 });

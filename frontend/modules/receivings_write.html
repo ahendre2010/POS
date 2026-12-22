@@ -142,8 +142,8 @@
                         <div class="card m-b-30 receving-return-hide" id="receiving_pricing_card" data-module="item" data-access="write">
                             <details id="receiving_pricing_panel">
                                 <summary class="receiving-pricing-summary">
-                                    <lang class="lang_price_what_arrived">Price what arrived</lang>
-                                    <small class="text-muted d-block" id="receiving_pricing_hint"><lang class="lang_pricing_panel_hint">Optional. Suggest retail prices from the cost and a margin, review each line, and the prices you confirm write when this purchase saves.</lang></small>
+                                    <lang class="lang_price_what_arrived">Review selling prices</lang>
+                                    <small class="text-muted d-block" id="receiving_pricing_hint"><lang class="lang_pricing_panel_hint">Optional. Blank boxes keep current prices; only filled boxes are saved. Suggestions round up the selling price.</lang></small>
                                 </summary>
                                 <div class="receiving-pricing-body" style="padding: 10px 15px 15px;">
                                     <div class="row align-items-end">
@@ -160,7 +160,7 @@
                                         </div>
                                         <div class="form-group col-12 col-md-6 col-lg-7 mb-1">
                                             <button type="button" class="btn btn-outline-primary btn-sm" id="receiving_pricing_suggest" onclick="PosnicPro.receivings.pricing.applySuggestions();"
-                                                    data-toggle="tooltip" title="Suggestions prefill the selling price - nothing writes until you save, and untouched lines keep their prices." data-t-title="lang_suggestion_is_prefill">
+                                                    data-toggle="tooltip" title="Suggestions fill only selling price, rounded up for the shop currency. Blank boxes keep current prices; nothing writes until you save." data-t-title="lang_suggestion_is_prefill">
                                                 <lang class="lang_suggest_prices">Suggest prices</lang>
                                             </button>
                                         </div>
@@ -173,8 +173,8 @@
                                                     <th class="text-center"><lang class="lang_qty_title">Qty</lang></th>
                                                     <th class="text-right"><lang class="lang_cost_title">Cost</lang></th>
                                                     <th class="text-right"><lang class="lang_suggested_retail">Suggested</lang></th>
-                                                    <th class="text-right"><lang class="lang_final_selling_price">Selling price</lang></th>
-                                                    <th class="text-right"><lang class="lang_mrp_optional">MRP (optional)</lang></th>
+                                                    <th class="text-right"><lang class="lang_final_selling_price">New selling price</lang></th>
+                                                    <th class="text-right"><lang class="lang_mrp_optional">New MRP (optional)</lang></th>
                                                     <th></th>
                                                 </tr>
                                             </thead>

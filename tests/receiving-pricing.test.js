@@ -9,10 +9,10 @@ const { JSDOM } = require('jsdom');
  *
  * Three things are pinned here:
  *
- *   1. PARITY. The margin arithmetic the receiving panel shows is the same
- *      file the server's item repository computes with - not a copy, the
- *      same bytes. This matrix would catch anybody editing one side's
- *      rounding, mode branching or zero-cost handling away from the other.
+ *   1. PARITY. The exact margin arithmetic is the same file the server's item
+ *      repository computes with - not a copy, the same bytes. Receiving adds
+ *      an explicit currency-aware retail rounding layer on top; server bulk
+ *      margin operations intentionally keep exact cent arithmetic.
  *
  *   2. THE PANEL, in the shipped markup. Variant-expanded rows, suggestions
  *      as prefill, and above all silence-is-not-consent: a row the operator
@@ -178,7 +178,7 @@ test('the pricing panel exists in the shipped receiving page', () => {
     assert.equal(suggest.parentElement.querySelector('small.form-text'), null,
       'no explanatory paragraph hangs below the button');
     const headings = [...dom.window.document.querySelectorAll('#receiving_pricing_table th')].map((th) => th.textContent.trim());
-    assert.ok(headings.indexOf('Selling price') < headings.indexOf('MRP (optional)'),
+    assert.ok(headings.indexOf('New selling price') < headings.indexOf('New MRP (optional)'),
       'the suggestion flows into selling before the optional MRP constraint');
   } finally { dom.window.close(); }
 });
@@ -295,7 +295,13 @@ test('the branch default margin prefills the picker when one is configured', () 
 });
 
 test('branch pricing defaults are fetched even before the settings page is opened', async () => {
-  const serverSettings = { receiving_default_margin: 35, receiving_margin_mode: 'markup' };
+  const serverSettings = {
+    receiving_default_margin: 35,
+    receiving_margin_mode: 'markup',
+    currency_text: 'India Rupee / INR or ₹',
+    currency_type: '₹',
+    currency_value: [{ currency_text: 'INR', currency_sign: '₹' }],
+  };
   const { dom, $, PosnicPro, gets } = boot({
     cachedSettings: {},
     settings: serverSettings,
@@ -321,6 +327,10 @@ test('branch pricing defaults are fetched even before the settings page is opene
     assert.equal($('#receiving_price_margin_pct').val(), '15',
       'an untouched stale margin is replaced by the revalidated branch default');
     assert.equal($('#receiving_price_margin_mode').val(), 'margin');
+    assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 25,
+      'the branch currency document drives the ₹5 retail step even before Core Settings is opened');
+    assert.equal(JSON.parse(PosnicPro.local.get('general_settings')).receiving_currency.currency_text, 'INR',
+      'the currency is cached for offline suggestions');
 
     $('#receiving_price_margin_pct').val('22').trigger('input');
     serverSettings.receiving_default_margin = 18;
@@ -466,8 +476,10 @@ test('suggestions round only the selling price and never touch an existing MRP',
 
     /* 24 / (1 - 0.125) = 27.428571..., rounded for the selling price. */
     assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '27.43');
-    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '30',
-      'the catalog MRP stays exactly where the operator found it');
+    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '',
+      'the MRP decision box stays blank when the operator did not decide it');
+    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).attr('placeholder'), 'Current: 30.00',
+      'the existing catalog MRP is visible as reference text, not as a pending write');
     const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.sellingDirty, true);
     assert.equal(row.mrpDirty, false, 'the suggestion is not an MRP decision');
@@ -476,6 +488,123 @@ test('suggestions round only the selling price and never touch an existing MRP',
     assert.equal(out.updates.length, 1);
     assert.equal(out.updates[0].selling_price, 27.43);
     assert.equal(out.updates[0].mrp_price, undefined, 'no MRP write rides along');
+  } finally { dom.window.close(); }
+});
+
+test('retail suggestions round up to the currency cash step', () => {
+  assert.equal(client.suggestRetail('margin', 10, 20, 'INR'), 25, '22.22 becomes the next ₹5 step');
+  assert.equal(client.suggestRetail('margin', 10, 22.5, 'INR'), 25, 'an exact ₹5 step is not bumped again');
+  assert.equal(client.suggestRetail('margin', 10, 20, 'USD'), 22.23, 'USD uses cents');
+  assert.equal(client.suggestRetail('margin', 10, 20, 'JPY'), 23, 'zero-decimal currencies use whole units');
+  assert.equal(client.suggestRetail('margin', 10, 20, 'KWD'), 22.23, 'sub-cent minor units stay within POS cent precision');
+  assert.equal(client.currencyCode({ currency_text: 'India Rupee / INR or ₹', currency_type: '₹' }), 'INR');
+  assert.equal(client.currencyCode('₹'), 'INR');
+});
+
+test('INR suggestions round only selling upward while MRP stays a reference', () => {
+  const { dom, $, PosnicPro } = boot({
+    cachedSettings: {
+      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
+    },
+  });
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '',
+      'the current selling price is reference text, not a pending write');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).attr('placeholder'), 'Current: 28.00');
+    $('#receiving_price_margin_pct').val('10').trigger('input');
+    PosnicPro.receivings.pricing.applySuggestions();
+
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '30',
+      '26.67 rounds up to the next ₹5 step');
+  } finally { dom.window.close(); }
+});
+
+test('the pre-settings currency fallback still recognizes the branch ISO currency', () => {
+  const { dom, $, PosnicPro } = boot({ cachedSettings: {} });
+  try {
+    PosnicPro.local.set('currency_setting', 'India Rupee / INR or ₹');
+    PosnicPro.local.set('currencySign', '₹');
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 20, item_quantity: 10 },
+    });
+    $('#receiving_price_margin_pct').val('10').trigger('input');
+    assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 25);
+  } finally { dom.window.close(); }
+});
+
+test('the INR ₹5 step is visible and written only as selling price', () => {
+  const { dom, $, PosnicPro } = boot({
+    cachedSettings: {
+      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
+    },
+  });
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 20, item_quantity: 10 },
+    });
+    $('#receiving_price_margin_pct').val('10').trigger('input');
+    PosnicPro.receivings.pricing.applySuggestions();
+
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '25',
+      '20 cost at 10% margin suggests 25 rather than exact 22.22');
+    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '');
+    const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    assert.equal(row.mrpDirty, false);
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ifError(out.error);
+    assert.deepEqual(out.updates, [{ item_id: ITEM_A, selling_price: 25 }]);
+
+    $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('23.45').trigger('input');
+    const manual = PosnicPro.receivings.pricing.collect();
+    assert.ifError(manual.error);
+    assert.deepEqual(manual.updates, [{ item_id: ITEM_A, selling_price: 23.45 }],
+      'the shop can still choose an unrounded selling price manually');
+  } finally { dom.window.close(); }
+});
+
+test('the per-row suggestion link uses the same rounded selling decision', () => {
+  const { dom, $, PosnicPro } = boot({
+    cachedSettings: {
+      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
+    },
+  });
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 20, item_quantity: 10 },
+    });
+    $('#receiving_price_margin_pct').val('10').trigger('input');
+    assert.equal($(`.receiving-pricing-use[data-item="${ITEM_A}"]`).text(), '25');
+    $(`.receiving-pricing-use[data-item="${ITEM_A}"]`).trigger('click');
+
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '25');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).attr('step'), '0.01',
+      'manual selling prices are not forced onto the suggestion increment');
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ifError(out.error);
+    assert.deepEqual(out.updates, [{ item_id: ITEM_A, selling_price: 25 }]);
+  } finally { dom.window.close(); }
+});
+
+test('clearing a manual price returns the row to keep-current rather than pending write', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    const input = $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`);
+    input.val('29').trigger('input');
+    let row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    assert.equal(row.dirty, true);
+    input.val('').trigger('input');
+    row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    assert.equal(row.sellingDirty, false);
+    assert.equal(row.dirty, false, 'a blank decision is not advertised as Will be saved');
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ifError(out.error);
+    assert.deepEqual(out.updates, []);
   } finally { dom.window.close(); }
 });
 
@@ -547,6 +676,12 @@ test('the pricing defaults live in inventory settings and carry search aliases',
     'the control is inside the inventory general settings pane');
   assert.match(src.slice(control, control + 500), /data-search-aliases="Receiving default margin\|margin percentage\|price suggestion\|markup receiving"/);
   assert.ok(src.indexOf('id="receiving_margin_mode"') > control && src.indexOf('id="receiving_margin_mode"') < nextTab);
+});
+
+test('every general-settings rebuild preserves the cached pricing currency', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/modules/js/settings.js'), 'utf8');
+  assert.equal((src.match(/receiving_currency:/g) || []).length, 3,
+    'all three rebuild sites carry the offline currency instead of dropping it on save');
 });
 
 test('generated OpenAPI documents receiving price rows as a nested array schema', () => {
