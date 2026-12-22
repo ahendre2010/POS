@@ -598,10 +598,14 @@ test('clearing a manual price returns the row to keep-current rather than pendin
     input.val('29').trigger('input');
     let row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.dirty, true);
+    assert.equal($(`#${row.key} .receiving-pricing-will-save`).text(), 'Will be saved',
+      'typing a decision immediately shows the visible save indicator');
     input.val('').trigger('input');
     row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.sellingDirty, false);
     assert.equal(row.dirty, false, 'a blank decision is not advertised as Will be saved');
+    assert.equal($(`#${row.key} .receiving-pricing-will-save`).length, 0,
+      'clearing the decision removes the visible save indicator without a rerender');
     const out = PosnicPro.receivings.pricing.collect();
     assert.ifError(out.error);
     assert.deepEqual(out.updates, []);

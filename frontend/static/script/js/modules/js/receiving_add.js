@@ -349,10 +349,14 @@ PosnicPro.receivings = {
                     return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 };
                 var currentLabel = PosnicPro.i18n.t('lang_current', 'Current');
+                var noneLabel = PosnicPro.i18n.t('lang_none', 'None');
+                if (sellingBaseline === '—') sellingBaseline = noneLabel;
+                if (mrpBaseline === '—') mrpBaseline = noneLabel;
                 var sellingPlaceholder = escAttr(currentLabel + ': ' + sellingBaseline);
                 var mrpPlaceholder = escAttr(currentLabel + ': ' + mrpBaseline);
                 var sellingValue = row.sellingDirty && Number.isFinite(Number(row.selling)) ? Number(row.selling) : '';
                 var mrpValue = row.mrpDirty && row.mrp !== '' && Number.isFinite(Number(row.mrp)) ? Number(row.mrp) : '';
+                var willSave = row.dirty ? '<small class="badge badge-success receiving-pricing-will-save">' + PosnicPro.i18n.t('lang_will_be_saved', 'Will be saved') + '</small>' : '';
                 var html = '<tr id="' + row.key + '"' + (row.dirty ? ' class="receiving-pricing-dirty"' : '') + '>' +
                     '<td class="font_size14">' + $('<div>').text(row.name).html() + '</td>' +
                     '<td class="text-center">' + qtyText + '</td>' +
@@ -360,7 +364,7 @@ PosnicPro.receivings = {
                     '<td class="text-right receiving-pricing-suggested">' + suggestedText + '</td>' +
                     '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-selling" data-item="' + row.itemId + '" value="' + sellingValue + '" placeholder="' + sellingPlaceholder + '"></td>' +
                     '<td class="text-right"><input type="number" min="0" step="0.01" class="form-control form-control-sm receiving-pricing-mrp" data-item="' + row.itemId + '" value="' + mrpValue + '" placeholder="' + mrpPlaceholder + '"></td>' +
-                    '<td class="text-center">' + (row.dirty ? '<i class="feather icon-check text-success" data-toggle="tooltip" title="Will be saved" data-t-title="lang_will_be_saved"></i>' : '') + '</td>' +
+                    '<td class="text-center receiving-pricing-state">' + willSave + '</td>' +
                     '</tr>';
                 $tbody.append(html);
             });
@@ -380,6 +384,9 @@ PosnicPro.receivings = {
             }
             row.dirty = row.sellingDirty === true || row.mrpDirty === true;
             $('#' + row.key).toggleClass('receiving-pricing-dirty', row.dirty);
+            $('#' + row.key + ' .receiving-pricing-state').html(row.dirty
+                ? '<small class="badge badge-success receiving-pricing-will-save">' + PosnicPro.i18n.t('lang_will_be_saved', 'Will be saved') + '</small>'
+                : '');
         },
         /* Applying suggestions is an explicit decision for every row touched. */
         applySuggestions: function () {
