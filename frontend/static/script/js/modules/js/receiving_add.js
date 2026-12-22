@@ -3690,14 +3690,17 @@ $(document).on('input', '.receiving-pricing-selling, .receiving-pricing-mrp', fu
     PosnicPro.receivings.pricing.markDirty($(this).data('item'), $(this).hasClass('receiving-pricing-selling') ? 'selling' : 'mrp');
     /* The cap the server will block on, shown while typing rather than after
        a failed save. Advisory here - the server is the enforcement. */
-    var itemId = $(this).data('item');
-    var row = (PosnicPro.receivings.pricing.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
-    var sellingVal = $('.receiving-pricing-selling[data-item="' + itemId + '"]').val();
-    var mrpVal = $('.receiving-pricing-mrp[data-item="' + itemId + '"]').val();
-    var selling = sellingVal === '' && row ? Number(row.catalogSelling) : parseFloat(sellingVal);
-    var mrp = mrpVal === '' && row ? Number(row.catalogMrp) : parseFloat(mrpVal);
-    if (row && Number.isFinite(mrp) && mrp > 0 && Number.isFinite(selling) && selling > mrp) {
-        $('#receiving_pricing_error').removeClass('d-none').text(row.name + ': selling price is above the MRP - the save will be refused.');
+    var violation = null;
+    (PosnicPro.receivings.pricing.rows || []).forEach(function (candidate) {
+        if (violation) return;
+        var candidateSellingVal = $('.receiving-pricing-selling[data-item="' + candidate.itemId + '"]').val();
+        var candidateMrpVal = $('.receiving-pricing-mrp[data-item="' + candidate.itemId + '"]').val();
+        var selling = candidateSellingVal === '' ? Number(candidate.catalogSelling) : parseFloat(candidateSellingVal);
+        var mrp = candidateMrpVal === '' ? Number(candidate.catalogMrp) : parseFloat(candidateMrpVal);
+        if (Number.isFinite(mrp) && mrp > 0 && Number.isFinite(selling) && selling > mrp) violation = candidate;
+    });
+    if (violation) {
+        $('#receiving_pricing_error').removeClass('d-none').text(violation.name + ': selling price is above the MRP - the save will be refused.');
     } else {
         $('#receiving_pricing_error').addClass('d-none').text('');
     }

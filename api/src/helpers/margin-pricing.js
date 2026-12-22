@@ -33,6 +33,9 @@
             .filter(Boolean)
             .join(' ')
         : String(value || '');
+    // Posnic currency labels put the ISO code after the slash; names can contain acronyms such as CFA/CFP.
+    const labeled = text.match(/\/\s*([A-Z]{3})\b/);
+    if (labeled) return labeled[1];
     const direct = text.match(/\b[A-Z]{3}\b/);
     if (direct) return direct[0];
     if (text.includes('₹')) return 'INR';

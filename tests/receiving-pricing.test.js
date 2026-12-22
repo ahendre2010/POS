@@ -499,6 +499,18 @@ test('retail suggestions round up to the currency cash step', () => {
   assert.equal(client.suggestRetail('margin', 10, 20, 'KWD'), 22.23, 'sub-cent minor units stay within POS cent precision');
   assert.equal(client.currencyCode({ currency_text: 'India Rupee / INR or ₹', currency_type: '₹' }), 'INR');
   assert.equal(client.currencyCode('₹'), 'INR');
+  assert.equal(client.currencyCode('West African CFA Franc / XOF or CFA'), 'XOF',
+    'the ISO code after the slash wins over the CFA acronym in the currency name');
+  assert.equal(client.currencyCode('CFP Franc / XPF or ₣'), 'XPF');
+  assert.equal(client.suggestRetail('margin', 10, 20, 'West African CFA Franc / XOF or CFA'), 23,
+    'zero-decimal XOF rounds to a whole unit rather than cents');
+});
+
+test('every shipped Posnic currency label resolves to its configured ISO code', () => {
+  const currencies = require('../api/src/json/currency.json').currency;
+  for (const entry of currencies) {
+    assert.equal(client.currencyCode(entry.value), String(entry.text).trim(), entry.value);
+  }
 });
 
 test('INR suggestions round only selling upward while MRP stays a reference', () => {
@@ -639,6 +651,24 @@ test('selling above the MRP blocks the save client-side with a named error', () 
     assert.ok(out.error, 'the cap is a blocking error, not a warning');
     assert.match(out.error, /above the MRP/);
     assert.match(out.error, /Tata Salt/);
+  } finally { dom.window.close(); }
+});
+
+test('editing a valid second row does not hide another row\'s live MRP warning', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+      [ITEM_B]: { item_id: ITEM_B, item_name: 'Shirt M', item_price: 300, item_quantity: 1 },
+    });
+    $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('35').trigger('input');
+    assert.equal($('#receiving_pricing_error').hasClass('d-none'), false);
+    assert.match($('#receiving_pricing_error').text(), /Tata Salt/);
+
+    $(`.receiving-pricing-selling[data-item="${ITEM_B}"]`).val('500').trigger('input');
+    assert.equal($('#receiving_pricing_error').hasClass('d-none'), false,
+      'the unrelated valid row must not clear the remaining violation');
+    assert.match($('#receiving_pricing_error').text(), /Tata Salt/);
   } finally { dom.window.close(); }
 });
 
