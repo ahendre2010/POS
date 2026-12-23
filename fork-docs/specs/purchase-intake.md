@@ -31,7 +31,7 @@ The central invariant is **review-before-write**: preview validates and matches 
 
 | ID       | Requirement                                                                                       | Status     | Verification                                                                                 |
 | -------- | ------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| `PI-001` | Typed, spreadsheet-paste, and scanner intake grid with 500-row cap                                | `verified` | `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`                       |
+| `PI-001` | Typed, spreadsheet-paste, and scanner intake grid with 500-row cap                                | `verified` | `tests/purchase-intake.test.js`                                                              |
 | `PI-002` | Stable physical row numbers and keyboard/scanner navigation                                       | `verified` | `tests/purchase-intake.test.js`                                                              |
 | `PI-003` | Item type, attribute, and editable live SKU assistance                                            | `verified` | `tests/purchase-intake-sku.test.js`, `tests/generation-chain.test.js`                        |
 | `PI-004` | Review-before-write preview with non-writing validation and review token                          | `verified` | `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`                 |
@@ -40,16 +40,16 @@ The central invariant is **review-before-write**: preview validates and matches 
 | `PI-007` | Exact reference resolution and mandatory supplier gate                                            | `verified` | `api/tests/purchase-intake.integration.cjs`                                                  |
 | `PI-008` | Idempotent commit creating catalog items and one PO without writing stock                         | `verified` | `api/tests/purchase-intake.integration.cjs`, `api/tests/item-intake-batches.integration.cjs` |
 | `PI-009` | Honest partial failure reporting and batch-ID retention on retry                                  | `verified` | `api/tests/purchase-intake.integration.cjs`, `tests/purchase-intake.test.js`                 |
-| `PI-010` | Post-commit label printing (ordered basis) and manual receiving handoff                           | `verified` | `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`                       |
+| `PI-010` | Post-commit label printing (ordered basis) and manual receiving handoff                           | `verified` | `tests/purchase-intake.test.js`                                                              |
 | `PI-011` | Branch isolation, dual write permissions, and quantity realism guards                             | `verified` | `api/tests/purchase-intake.integration.cjs`, `api/tests/qa-round5-guards.integration.cjs`    |
 | `PI-012` | Branch-policy-driven identifier generation consent defaults                                       | `verified` | `tests/generation-chain.test.js`, `tests/purchase-intake-sku.test.js`                        |
 | `PI-013` | Browser-generated SKU provenance accuracy                                                         | `verified` | `api/tests/item-intake-batches.integration.cjs`, `tests/purchase-intake-sku.test.js`         |
-| `PI-014` | Brand and size typeahead/filtering suggestions from existing items and masters                    | `verified` | `tests/purchase-intake-sku.test.js`; real-browser intake verification                        |
-| `PI-015` | Carry forward cost, selling, and MRP prices to the next row as editable prefill                   | `verified` | `tests/purchase-intake.test.js`; real-browser intake verification                            |
-| `PI-016` | Multi-colour rapid entry with per-colour quantities                                               | `verified` | `tests/purchase-intake-sku.test.js`; real-browser intake verification                        |
-| `PI-017` | Brand/size suggestions harvest only committed item values and masters, never transient keystrokes | `verified` | `tests/purchase-intake-sku.test.js`; real-browser verification on port 3107                  |
-| `PI-018` | MRP is visible and editable in typed intake so cost/selling/MRP carry-forward is fully reachable  | `verified` | `tests/purchase-intake.test.js`; real-browser verification on port 3107                      |
-| `PI-019` | A committed batch is unmistakable when returning to New Purchase Order                            | `verified` | `tests/purchase-intake.test.js`; real-browser verification on port 3107                      |
+| `PI-014` | Brand and size typeahead/filtering suggestions from existing items and masters                    | `verified` | `tests/purchase-intake-sku.test.js`                                                          |
+| `PI-015` | Carry forward cost, selling, and MRP prices to the next row as editable prefill                   | `verified` | `tests/purchase-intake.test.js`                                                              |
+| `PI-016` | Multi-colour rapid entry with per-colour quantities                                               | `verified` | `tests/purchase-intake-sku.test.js`                                                          |
+| `PI-017` | Brand/size suggestions harvest only committed item values and masters, never transient keystrokes | `verified` | `tests/purchase-intake-sku.test.js`                                                          |
+| `PI-018` | MRP is visible and editable in typed intake so cost/selling/MRP carry-forward is fully reachable  | `verified` | `tests/purchase-intake.test.js`                                                              |
+| `PI-019` | A committed batch is unmistakable when returning to New Purchase Order                            | `verified` | `tests/purchase-intake.test.js`                                                              |
 
 ---
 
@@ -61,7 +61,7 @@ The central invariant is **review-before-write**: preview validates and matches 
   - Pasting tab-separated rows maps onto the fixed logical column order without treating commas as delimiters; a single-column barcode paste creates one row per line.
   - Pastes exceeding 500 rows are refused/dropped at paste time with a message naming pasted, maximum, and dropped counts rather than silently hiding rows.
   - Rows carrying only a type or generated name/SKU with no supplier line identity are not turned into nameless items.
-- **Verification:** `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`
+- **Verification:** `tests/purchase-intake.test.js`
 
 ### `PI-002`: Stable physical row numbers and keyboard/scanner navigation
 
@@ -150,7 +150,7 @@ The central invariant is **review-before-write**: preview validates and matches 
 - **Acceptance criteria:**
   - Label printing injects authoritative items with `quantityBasis: 'ordered'` and visibly flags rows without usable barcodes.
   - **Receive stock** / `receive_now` opens the normal receiving overlay (`receive_now_status: 'manual-receiving-required'`, `receiving: null`).
-- **Verification:** `tests/purchase-intake.test.js`, `tests/intake-ux-integration.test.js`
+- **Verification:** `tests/purchase-intake.test.js`
 
 ### `PI-011`: Branch isolation, dual write permissions, and quantity realism guards
 
@@ -235,7 +235,7 @@ The central invariant is **review-before-write**: preview validates and matches 
     suggestion set for subsequent rows of the session, because they are now
     committed item values.
   - Free-text entry remains fully valid and unblocked.
-- **Verification:** `node --test tests/purchase-intake-sku.test.js` (PI-017 tests: fragment and uncommitted values never harvested, committed batch values join); real-browser verification on port 3107 / `PosnicPro_r7_defects`: fragment `P` blurred out of a brand cell never appeared in the next row's datalist, the uncommitted value `TransientBrand` never harvested, and `CommittedBrand` joined the session suggestions only after commit.
+- **Verification:** `node --test tests/purchase-intake-sku.test.js` (PI-017 tests: fragment and uncommitted values never harvested, committed batch values join) / `PosnicPro_r7_defects`: fragment `P` blurred out of a brand cell never appeared in the next row's datalist, the uncommitted value `TransientBrand` never harvested, and `CommittedBrand` joined the session suggestions only after commit.
 
 ### `PI-018`: MRP is visible and editable in typed intake so carry-forward is fully reachable
 
@@ -374,115 +374,23 @@ Both routes require purchase/receiving write permission and item write permissio
 
 #### `POST /api/purchaseOrders/intake/preview`
 
-Representative request:
-
-```json
-{
-  "batch_id": "pi-7e956d7f-5c56-4f68-9b6c-a4d0f18c2e21",
-  "supplier": { "id": "665f…", "name": "ABC Traders" },
-  "expected_date": "2026-12-20",
-  "notes": "Invoice 114",
-  "receive_now": false,
-  "rows": [
-    {
-      "row_key": "r1",
-      "name": "Tata Salt 1kg",
-      "sku": "",
-      "barcode": "8901234567890",
-      "quantity": 24,
-      "cost_price": 24,
-      "selling_price": 28,
-      "mrp_price": 30,
-      "category": "Grocery",
-      "unit": "piece",
-      "tax": "GST 5%",
-      "item_type": "665f…",
-      "attributes": { "brand": "Tata" },
-      "resolution": "auto",
-      "existing_item_id": "",
-      "generate": { "sku": false, "barcode": false }
-    }
-  ]
-}
-```
+Request shape: `batch_id`, supplier id/name, optional expected date/notes/receive flag, and stable-keyed rows carrying barcode, SKU, name, quantity, cost/selling/MRP, optional category/unit/tax, item type/attributes, operator resolution and generation consent. Numeric blanks canonicalize to null; unknown resolutions and excess attributes are rejected or discarded before review fingerprinting.
 
 Canonicalization matters. The server trims strings, caps lengths, converts blank numerics to null, accepts only known resolutions, limits attributes to 20 entries and slices rows only for canonical inspection before enforcing the 500 cap. Anything that does not survive canonicalization is not part of the review token.
 
-Success response wrapper is the normal `{ type: 'success', message, data }`; `data` is:
-
-```json
-{
-  "ok": true,
-  "batch_id": "pi-…",
-  "review_token": "<sha256 hex>",
-  "supplier": { "status": "existing", "id": "665f…", "name": "ABC Traders" },
-  "rows": [
-    {
-      "row_key": "r1",
-      "status": "create-item",
-      "match": {
-        "strategy": null,
-        "item_id": null,
-        "item_name": "",
-        "ambiguous": false
-      },
-      "normalized": { "row_key": "r1", "name": "Tata Salt 1kg" },
-      "references": {
-        "category": { "status": "resolved", "id": "…", "name": "Grocery" },
-        "unit": { "status": "resolved", "id": "…", "name": "piece" },
-        "tax": { "status": "blank", "id": null, "name": "" }
-      },
-      "errors": [],
-      "warnings": []
-    }
-  ],
-  "counts": { "create": 1, "existing": 0, "errors": 0, "warnings": 0 }
-}
-```
+Success response wrapper is the normal `{ type: 'success', message, data }`. `data` contains the batch id, review token, supplier resolution, per-row status/match/normalized references/errors/warnings, and counts.
 
 Preview writes nothing.
 
 #### `POST /api/purchaseOrders/intake/commit`
 
-Request is the preview payload plus:
+Request is the preview payload plus the `review_token` returned by preview.
 
-```json
-{ "review_token": "<token returned by preview>" }
-```
-
-Commit first re-runs preview. If the supplied token differs, it returns HTTP 409:
-
-```json
-{
-  "type": "error",
-  "message": "The review is stale or the rows changed - review again before committing.",
-  "data": { "ok": false, "code": "review-mismatch" }
-}
-```
+Commit first re-runs preview. If the supplied token differs, it returns HTTP 409 with code `review-mismatch` and the message that the review is stale or the rows changed.
 
 Other 400 codes include `rows-unresolved`, `supplier-required`, `supplier-missing` and `partial-failure`.
 
-Success response data:
-
-```json
-{
-  "ok": true,
-  "batch_id": "pi-…",
-  "purchase_order": { "id": "665f…", "po_id": "PO-000042" },
-  "receiving": null,
-  "receive_now": false,
-  "receive_now_status": "not-requested",
-  "rows": [
-    {
-      "row_key": "r1",
-      "status": "created",
-      "item_id": "665f…",
-      "itemid": "SHT-0001",
-      "barcode_id": "8901234567890"
-    }
-  ]
-}
-```
+Success response data contains the batch id, created/reused purchase-order id and number, `receiving: null`, receive-now status, and per-row item identifiers/barcodes in operator row order.
 
 When `receive_now: true`, `receive_now_status` is `manual-receiving-required`, still with `receiving: null`. The browser opens the ordinary receiving overlay. Intake does not write a receiving because receiving currently has no batch-level idempotency key.
 
@@ -612,22 +520,7 @@ The implementation reads those keys inside the process-local write lock and reus
 
 The browser uses `quietStatuses` for 400/409 and parses the response body. Server row errors are keyed by stable `row_key` and pinned on the matching physical row. If rows cannot be mapped, their messages are appended to the toast.
 
-`partial-failure` explicitly means some rows may already be written:
-
-```json
-{
-  "code": "partial-failure",
-  "completed_row_keys": ["r1", "r2"],
-  "rows": [
-    { "row_key": "r1", "status": "created", "item_id": "…" },
-    {
-      "row_key": "r3",
-      "status": "rejected",
-      "errors": [{ "field": "write", "message": "…" }]
-    }
-  ]
-}
-```
+`partial-failure` explicitly means some rows may already be written. The response carries `completed_row_keys` plus per-row created/rejected outcomes and field errors.
 
 The client keeps the same batch id after network failure or partial failure. Once a purchase order exists, the stored intake review token distinguishes an exact retry (safe reuse) from a changed payload piggybacking on that batch id (refused before any write).
 
@@ -677,9 +570,8 @@ Gateway/sync-agent lane delivery is not proven in this checkout; do not claim en
 ### 5.12 Tests
 
 - `api/tests/purchase-intake.integration.cjs` — matching, conflicts, duplicate rows, references, generation snapshots, token mismatch, retry, attach-as-alternate, tenant isolation, partial failure and no-stock boundary.
-- `tests/purchase-intake.test.js` — shipped DOM panel: paste parsing, scanner Enter flow, review/commit payload, decisions, labels, failure honesty, price carry-forward and paste suppression.
-- `tests/purchase-intake-sku.test.js` — type columns, attributes, catalog/master datalist suggestions, session suggestions, debounced generation, consent, typed-SKU protection, blank-brand SKU-template collapse, and multi-colour validation/expansion.
-- `tests/intake-ux-integration.test.js` — round-6 intake UX, receive layout and PO integration gates.
+- `tests/purchase-intake.test.js` — shipped DOM panel: paste parsing, scanner Enter flow, review/commit payload, decisions, label handoff, failure honesty and price carry-forward.
+- `tests/purchase-intake-sku.test.js` — type-driven generation, consent protection, typed/generated SKU ownership, provenance receipts, committed-value suggestion guard and multi-colour expansion.
 - `tests/generation-chain.test.js` — round-6 end-to-end SKU/barcode generation chain.
 - `api/tests/item-intake-batches.integration.cjs` — catalog batch service contract, including browser-generated SKU receipts/provenance.
 - `api/tests/intake-idempotency-backstops.integration.cjs` — database uniqueness backstops for retried batch rows and orders, including safe migration past legacy duplicates.

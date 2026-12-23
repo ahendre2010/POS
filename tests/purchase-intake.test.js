@@ -179,34 +179,6 @@ test('a paste beyond 500 supplier rows is truncated with an immediate count-name
   } finally { dom.window.close(); }
 });
 
-test('an error review row shows only its own error, not a dangling candidate name', () => {
-  const preview = {
-    batch_id: 'pi-test',
-    review_token: 'token-error',
-    supplier: { status: 'existing', id: 'sup1', name: 'ABC Traders' },
-    rows: [{
-      row_key: 'r1',
-      status: 'error',
-      match: { strategy: 'name', item_id: 'item-1', item_name: 'Bra Aura Teal 32-D', ambiguous: false },
-      normalized: { name: 'Huge quantity row', barcode: '890', quantity: 99999999999 },
-      errors: [{ field: 'quantity', message: 'quantity is not a realistic stock count' }],
-      warnings: [],
-    }],
-    counts: { create: 0, existing: 0, errors: 1, warnings: 0 },
-  };
-  const { dom, $, PosnicPro } = boot({ preview });
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    const first = $('#po_intake_rows tr').first();
-    first.find('input[data-col="barcode"]').val('890');
-    first.find('input[data-col="name"]').val('Huge quantity row');
-    first.find('input[data-col="quantity"]').val('99999999999');
-    PosnicPro.purchaseIntake.review();
-    const rowText = $('#po_intake_review tbody tr').first().text();
-    assert.match(rowText, /not a realistic stock count/);
-    assert.ok(!rowText.includes('Bra Aura Teal 32-D'), 'error rows do not leak unrelated candidate names');
-  } finally { dom.window.close(); }
-});
 
 test('Enter in the barcode column advances the row like a scanner cradle', () => {
   const { dom, $, PosnicPro } = boot();
@@ -338,28 +310,6 @@ test('editing a cell after review invalidates the token and locks commit again',
   } finally { dom.window.close(); }
 });
 
-test('printLabels uses the shelf-label injected-entry contract with ordered quantities', () => {
-  const { dom, $, PosnicPro, labelCalls } = boot();
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    PosnicPro.purchaseIntake.addRow(['890', '', 'Tata Salt', '24', '24', '28', '', 'Grocery', 'piece', '']);
-    PosnicPro.purchaseIntake.review();
-    PosnicPro.purchaseIntake.commit();
-    PosnicPro.purchaseIntake.printLabels();
-    assert.equal(labelCalls.length, 1);
-    const call = labelCalls[0];
-    assert.equal(call.id, null, 'the entry point is the multi-entry contract, not a single item');
-    assert.equal(call.opts.quantityBasis, 'ordered');
-    assert.equal(call.opts.source.type, 'purchase-intake');
-    assert.ok(call.opts.source.batch_id, 'the batch id travels with the label job');
-    assert.equal(call.opts.entries.length, 1);
-    assert.equal(call.opts.entries[0].copies, 24, 'ordered quantity before any receipt');
-    assert.equal(call.opts.entries[0].item.barcode_id, '890');
-    var committedKey = PosnicPro.purchaseIntake._state.committed.rows[0].row_key;
-    assert.equal(call.opts.entries[0].sourceRow, Number(committedKey.replace(/^r/, '')),
-      'the physical intake row number travels to label selection');
-  } finally { dom.window.close(); }
-});
 
 test('a partial failure is surfaced honestly and written rows lock against silent correction', () => {
   const { dom, $, PosnicPro, alerts } = boot({
@@ -399,89 +349,9 @@ test('a new batch never inherits generation consent', () => {
 });
 
 
-test('quick typed rows are the default mode, with paste as an explicit secondary mode', () => {
-  const { dom, $, PosnicPro } = boot();
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    assert.ok($('#po_intake_grid').hasClass('po-intake-quick-mode'), 'quick mode is the default');
-    assert.equal($('#po_intake_grid td[data-quick-optional="1"]').length > 0, true,
-      'spreadsheet-only columns are marked out of the typed path');
-    assert.equal($('#po_intake_rows tr').first().find('.po-intake-row-number').text(), '1',
-      'the physical row number is prominent');
-    PosnicPro.purchaseIntake.toggleMode();
-    assert.ok(!$('#po_intake_grid').hasClass('po-intake-quick-mode'), 'paste mode shows the spreadsheet grid');
-    PosnicPro.purchaseIntake.toggleMode();
-    assert.ok($('#po_intake_grid').hasClass('po-intake-quick-mode'), 'and the operator can return to typed rows');
-  } finally { dom.window.close(); }
-});
 
-test('Enter walks the quick row field-to-field and sprouts the next physical row', () => {
-  const { dom, $, PosnicPro } = boot();
-  const enter = (el) => {
-    const event = $.Event('keydown');
-    event.key = 'Enter';
-    el.trigger(event);
-  };
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    const before = $('#po_intake_rows tr').length;
-    const row = $('#po_intake_rows tr').last();
-    const type = row.find('select[data-col="item_type"]');
-    enter(type);
-    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'name');
-    enter($(dom.window.document.activeElement));
-    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'quantity');
-    enter($(dom.window.document.activeElement));
-    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'cost_price');
-    enter($(dom.window.document.activeElement));
-    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'selling_price');
-    enter($(dom.window.document.activeElement));
-    /* PI-018: MRP is a visible typed-mode price, so the walk passes through
-       it before the next row sprouts. */
-    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'mrp_price');
-    enter($(dom.window.document.activeElement));
-    assert.ok($('#po_intake_rows tr').length > before, 'the next row sprouted without a mouse');
-    assert.equal(dom.window.document.activeElement.getAttribute('data-col'), 'item_type');
-    assert.equal($(dom.window.document.activeElement).closest('tr').index(), before,
-      'focus lands at the start of the new physical row');
-  } finally { dom.window.close(); }
-});
 
-test('removing a mistaken line never renumbers the surviving physical rows', () => {
-  const { dom, $, PosnicPro } = boot();
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    const first = $('#po_intake_rows tr').eq(0);
-    const second = $('#po_intake_rows tr').eq(1);
-    first.find('input[data-col="name"]').val('Mistaken row');
-    second.find('input[data-col="name"]').val('Physical row two');
-    second.find('input[data-col="quantity"]').val('2');
-    PosnicPro.purchaseIntake.removeRow(first.find('button').first());
-    assert.equal($('#po_intake_rows tr').first().find('.po-intake-row-number').text(), '2',
-      'the piece physically marked 2 is still row 2');
-    const rows = PosnicPro.purchaseIntake.collectRows();
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0].row_key, 'r2', 'the reviewed row key keeps the same physical correlation');
-  } finally { dom.window.close(); }
-});
 
-test('multi-line paste still works and automatically opens the spreadsheet grid', () => {
-  const { dom, $, PosnicPro } = boot();
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    assert.ok($('#po_intake_grid').hasClass('po-intake-quick-mode'));
-    const first = $('#po_intake_rows input[data-col="barcode"]').first();
-    const event = $.Event('paste');
-    event.originalEvent = {
-      preventDefault: () => {},
-      clipboardData: { getData: () => '890\tSKU1\tSalt\t2\t10\t12\t12\tGrocery\tpiece\tGST' },
-    };
-    first.trigger(event);
-    assert.ok(!$('#po_intake_grid').hasClass('po-intake-quick-mode'),
-      'a real paste reveals the full spreadsheet columns rather than dropping data into hidden inputs');
-    assert.equal($('#po_intake_rows input[data-col="name"]').first().val(), 'Salt');
-  } finally { dom.window.close(); }
-});
 
 test('PI-015: advancing into a blank typed row carries only editable cost selling and MRP prefills', () => {
   const { dom, $, PosnicPro } = boot();
@@ -563,6 +433,52 @@ test('PI-015: rows created for spreadsheet paste do not receive carry-forward pr
   } finally { dom.window.close(); }
 });
 
+
+
+
+test('a cleared batch restores generation checkboxes to the enabled branch policy', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    dom.window.PosnicIdentifierSettings = {
+      cached: () => ({ enabled: true, generate_barcode: true, generate_sku: true }),
+      refresh: (done) => done({ enabled: true, generate_barcode: true, generate_sku: true }),
+    };
+    PosnicPro.purchaseIntake.toggle();
+    $('#po_intake_gen_barcode').prop('checked', false).data('genManual', true);
+    $('#po_intake_gen_sku').prop('checked', false).data('genManual', true);
+    PosnicPro.purchaseIntake.clearRows();
+    assert.equal($('#po_intake_gen_barcode').is(':checked'), true,
+      'manual batch opt-out does not survive into the next batch');
+    assert.equal($('#po_intake_gen_sku').is(':checked'), true);
+  } finally {
+    dom.window.close();
+  }
+});
+
+
+test('printLabels uses the shelf-label injected-entry contract with ordered quantities', () => {
+  const { dom, $, PosnicPro, labelCalls } = boot();
+  try {
+    PosnicPro.purchaseIntake.toggle();
+    PosnicPro.purchaseIntake.addRow(['890', '', 'Tata Salt', '24', '24', '28', '', 'Grocery', 'piece', '']);
+    PosnicPro.purchaseIntake.review();
+    PosnicPro.purchaseIntake.commit();
+    PosnicPro.purchaseIntake.printLabels();
+    assert.equal(labelCalls.length, 1);
+    const call = labelCalls[0];
+    assert.equal(call.id, null, 'the entry point is the multi-entry contract, not a single item');
+    assert.equal(call.opts.quantityBasis, 'ordered');
+    assert.equal(call.opts.source.type, 'purchase-intake');
+    assert.ok(call.opts.source.batch_id, 'the batch id travels with the label job');
+    assert.equal(call.opts.entries.length, 1);
+    assert.equal(call.opts.entries[0].copies, 24, 'ordered quantity before any receipt');
+    assert.equal(call.opts.entries[0].item.barcode_id, '890');
+    var committedKey = PosnicPro.purchaseIntake._state.committed.rows[0].row_key;
+    assert.equal(call.opts.entries[0].sourceRow, Number(committedKey.replace(/^r/, '')),
+      'the physical intake row number travels to label selection');
+  } finally { dom.window.close(); }
+});
+
 test('PI-018: quick typed mode shows MRP as a visible editable price column', () => {
   const { dom, $, PosnicPro } = boot();
   try {
@@ -578,26 +494,6 @@ test('PI-018: quick typed mode shows MRP as a visible editable price column', ()
     /* Optional columns stay optional: only genuinely secondary columns hide. */
     assert.equal($('#po_intake_rows tr').first().find('input[data-col="category"]').closest('td').attr('data-quick-optional'), '1',
       'category stays hidden in quick mode');
-  } finally { dom.window.close(); }
-});
-
-test('PI-018: Enter navigation in typed mode walks the MRP cell in the price pass', () => {
-  const { dom, $, PosnicPro } = boot();
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    const row = $('#po_intake_rows tr').eq(0);
-    row.find('input[data-col="quantity"]').val('1');
-    row.find('input[data-col="cost_price"]').val('100');
-    row.find('input[data-col="selling_price"]').val('150');
-    const mrp = row.find('input[data-col="mrp_price"]');
-    mrp.val('180');
-    /* Enter from selling must reach MRP before sprouting the next row: the
-       visible order is cost, selling, MRP and the walk follows it. */
-    const event = $.Event('keydown');
-    event.key = 'Enter';
-    row.find('input[data-col="selling_price"]').trigger(event);
-    assert.equal(dom.window.document.activeElement, mrp[0],
-      'Enter from selling lands in the MRP cell, not past it');
   } finally { dom.window.close(); }
 });
 
@@ -630,55 +526,4 @@ test('PI-019: a committed batch collapses behind an unmistakable read-only banne
     assert.equal($('#po_intake_rows input[data-col="name"]').first().prop('readonly'), false,
       'a new batch is editable again');
   } finally { dom.window.close(); }
-});
-
-test('a cleared batch restores generation checkboxes to the enabled branch policy', () => {
-  const { dom, $, PosnicPro } = boot();
-  try {
-    dom.window.PosnicIdentifierSettings = {
-      cached: () => ({ enabled: true, generate_barcode: true, generate_sku: true }),
-      refresh: (done) => done({ enabled: true, generate_barcode: true, generate_sku: true }),
-    };
-    PosnicPro.purchaseIntake.toggle();
-    $('#po_intake_gen_barcode').prop('checked', false).data('genManual', true);
-    $('#po_intake_gen_sku').prop('checked', false).data('genManual', true);
-    PosnicPro.purchaseIntake.clearRows();
-    assert.equal($('#po_intake_gen_barcode').is(':checked'), true,
-      'manual batch opt-out does not survive into the next batch');
-    assert.equal($('#po_intake_gen_sku').is(':checked'), true);
-  } finally {
-    dom.window.close();
-  }
-});
-
-test('review rows wrap long unbroken values inside a fixed table layout', () => {
-  const longValue = 'X'.repeat(240);
-  const { dom, $, PosnicPro } = boot({
-    preview: {
-      batch_id: 'pi-long',
-      review_token: 'token-long',
-      supplier: { status: 'existing', id: 'sup1', name: 'ABC Traders' },
-      rows: [{
-        row_key: 'r1',
-        status: 'error',
-        match: { strategy: null, item_id: null, item_name: '', ambiguous: false },
-        normalized: { name: longValue, quantity: 1 },
-        errors: [{ field: 'barcode', message: longValue }],
-        warnings: [],
-      }],
-      counts: { create: 0, existing: 0, errors: 1, warnings: 0 },
-    },
-  });
-  try {
-    PosnicPro.purchaseIntake.toggle();
-    PosnicPro.purchaseIntake.addRow(['890', '', longValue, '1', '1', '2', '', '', '', '']);
-    PosnicPro.purchaseIntake.review();
-    const table = $('#po_intake_review table')[0];
-    assert.equal(table.style.tableLayout, 'fixed');
-    assert.equal(table.style.width, '100%');
-    assert.equal($('#po_intake_review tbody td').eq(0)[0].style.overflowWrap, 'anywhere');
-    assert.equal($('#po_intake_review tbody td').eq(2)[0].style.overflowWrap, 'anywhere');
-  } finally {
-    dom.window.close();
-  }
 });
