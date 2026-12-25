@@ -1631,6 +1631,24 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
       return formatDate(dateObj, { timeZone: receivingTimeZone });
     };
 
+    const formatDateOnlyFromEJSON = (field) => {
+      let dateObj;
+      if (typeof field.$date === 'object' && field.$date !== null && field.$date.$numberLong) {
+        dateObj = new Date(parseInt(field.$date.$numberLong));
+      } else if (typeof field.$date === 'string') {
+        dateObj = new Date(field.$date);
+      } else if (typeof field.$date === 'number') {
+        dateObj = new Date(field.$date);
+      } else {
+        return '';
+      }
+      if (Number.isNaN(dateObj.getTime())) return '';
+      /* expected_date comes from a date-only input stored at UTC midnight.
+         Interpreting it in a west-of-UTC branch zone moves the promise to the
+         previous day, so the calendar date round-trips in UTC. */
+      return dateObj.toISOString().slice(0, 10);
+    };
+
     // Helper to convert Extended JSON numbers to plain numbers
     const convertNumber = (field) => {
       if (field && typeof field === 'object') {
@@ -1691,6 +1709,15 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
         // Convert top-level Extended JSON ObjectId to string
         if (field && typeof field === 'object' && field.$oid) {
           document[fieldIndex] = field.$oid;
+        }
+        // Date-only delivery promises are calendar dates, not instants.
+        else if (
+          fieldIndex === 'expected_date' &&
+          field &&
+          typeof field === 'object' &&
+          field.$date
+        ) {
+          document[fieldIndex] = formatDateOnlyFromEJSON(field);
         }
         // Convert top-level Extended JSON Date to formatted string
         else if (field && typeof field === 'object' && field.$date) {

@@ -956,6 +956,29 @@ describe('Receiving.getReceivingOrder', () => {
     expect(result.message).toBe('Invalid receiving ID');
   });
 
+  test('returns expected_date as the promised calendar date even west of UTC', async () => {
+    const id = new ObjectId();
+    const branchId = new ObjectId(fakeBranchId);
+    const doc = {
+      _id: id,
+      license: new ObjectId(fakeLicenseId),
+      branch_id: branchId,
+      expected_date: new Date('2026-01-10T00:00:00.000Z'),
+    };
+    const receivingColl = makeColl({ findOne: jest.fn().mockResolvedValue(doc) });
+    const branchColl = makeColl({
+      findOne: jest.fn().mockResolvedValue({ _id: branchId, time_zone: 'America/Los_Angeles' }),
+    });
+    jest.spyOn(MockBaseModel.prototype, 'getCollection').mockImplementation(async (name) => {
+      if (name === 'branches') return branchColl;
+      return receivingColl;
+    });
+
+    const result = await Receiving.getReceivingOrder(id.toHexString());
+    expect(result.status).toBe(true);
+    expect(result.data.expected_date).toBe('2026-01-10');
+  });
+
   test('returns "Receiving not found" when collection.findOne returns null', async () => {
     setupGetColl(makeColl({ findOne: jest.fn().mockResolvedValue(null) }));
     const result = await Receiving.getReceivingOrder(new ObjectId().toHexString());

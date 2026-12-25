@@ -2605,7 +2605,12 @@ PosnicPro.purchaseorders = {
     buildPurchaseSheet: function (d) {
         var esc = function (t) { return $('<span>').text(t == null ? '' : t).html(); };
         var money = function (v) { return PosnicPro.local.get('currencySign') + '&nbsp;' + (Number(v) || 0).toFixed(2); };
-        var dt = function (v) { return v ? new Date(v).toLocaleDateString('en-IN') : '-'; };
+        var dt = function (v) {
+            if (!v) return '-';
+            var dateOnly = typeof v === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(v) : null;
+            if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3])).toLocaleDateString('en-IN');
+            return new Date(v).toLocaleDateString('en-IN');
+        };
         var real = function (v) { return v && v !== 'null' && v !== 'undefined' ? v : ''; };
         var open = d.receiving_status === 'Open';
         var cancelled = d.receiving_status === 'Cancelled';

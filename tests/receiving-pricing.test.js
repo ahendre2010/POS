@@ -842,3 +842,23 @@ test('cancelling the receiving form disarms unsaved pricing decisions', () => {
       'the cancelled decision must not re-arm when the same item is added again');
   } finally { dom.window.close(); }
 });
+
+
+test('purchase sheets keep date-only expected delivery on the promised calendar day west of UTC', () => {
+  const { dom, PosnicPro } = boot();
+  const oldTz = process.env.TZ;
+  try {
+    process.env.TZ = 'America/Los_Angeles';
+    const html = PosnicPro.purchaseorders.buildPurchaseSheet({
+      receiving_status: 'Open',
+      expected_date: '2026-01-10',
+      supplier_name: 'Supplier',
+      items: [],
+    });
+    assert.match(html, /Expected: 10\/1\/2026/);
+  } finally {
+    if (oldTz === undefined) delete process.env.TZ;
+    else process.env.TZ = oldTz;
+    dom.window.close();
+  }
+});
