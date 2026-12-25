@@ -70,8 +70,9 @@
     }
     const step = Number(value);
     if (!Number.isFinite(step) || step < 0.01 || step > 999999.99) return null;
-    const cents = Math.round(step * 100);
-    if (Math.abs(step * 100 - cents) > 1e-9) return null;
+    const scaled = step * 100;
+    const cents = Math.round(scaled);
+    if (Math.abs(scaled - cents) > 1e-7) return null;
     return cents / 100;
   }
 
