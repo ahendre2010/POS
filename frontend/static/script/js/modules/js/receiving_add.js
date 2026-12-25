@@ -3278,7 +3278,7 @@ PosnicPro.purchaseorders = {
             var message = PosnicPro.i18n.t(
                 'lang_po_receive_valid_number',
                 '{item}: enter a valid non-negative {field}.'
-            ).replace('{item}', numericProblem.line.item_name)
+            ).replace('{item}', PosnicPro.receivings.escapeAlertText(numericProblem.line.item_name))
                 .replace('{field}', numericProblem.field.label);
             PosnicPro.alert('error', message);
             var badInput = $('.po-receive-' + numericProblem.field.cls + '[data-idx="' + numericProblem.idx + '"]');
@@ -3291,7 +3291,7 @@ PosnicPro.purchaseorders = {
         });
         if (offender) {
             PosnicPro.alert('error',
-                'Cannot receive ' + offender.qty + ' of ' + offender.item_name + ' - only ' + offender.outstanding +
+                'Cannot receive ' + offender.qty + ' of ' + PosnicPro.receivings.escapeAlertText(offender.item_name) + ' - only ' + offender.outstanding +
                 ' is outstanding on this order. Correct the quantity first.');
             return;
         }

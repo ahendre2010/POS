@@ -119,6 +119,23 @@ test('negative quantities and costs are not clamped or posted', () => {
   } finally { dom.window.close(); }
 });
 
+
+test('purchase-order receive validation escapes item markup in alerts', () => {
+  const { dom, $, PosnicPro, alerts, posts } = boot();
+  try {
+    openOverlay(PosnicPro);
+    PosnicPro.purchaseorders._receive.lines[0].item_name = '<img src=x onerror=alert(1)>';
+    $('.po-receive-qty[data-idx="0"]').val('-1').trigger('input');
+
+    PosnicPro.purchaseorders.saveReceive();
+    assert.equal(posts.length, 0);
+    const error = alerts.find((a) => a.type === 'error');
+    assert.ok(error);
+    assert.match(error.message, /&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.doesNotMatch(error.message, /<img src=x/);
+  } finally { dom.window.close(); }
+});
+
 test('a zero-quantity deferred line is not received with the delivery', () => {
   const { dom, $, PosnicPro, posts } = boot();
   try {
