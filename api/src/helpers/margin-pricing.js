@@ -100,17 +100,64 @@
     return Math.max(0, decimals - exponent);
   }
 
+  function decimalRatio(value) {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return null;
+    const text = String(numeric).toLowerCase();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/.test(text)) return null;
+    const [unsignedBase, exponentText] = text.replace(/^[+-]/, '').split('e');
+    const negative = text.startsWith('-');
+    const exponent = exponentText === undefined ? 0 : Number(exponentText);
+    const [whole, fraction = ''] = unsignedBase.split('.');
+    const digits = (whole + fraction).replace(/^0+(?=\d)/, '') || '0';
+    const scale = fraction.length - exponent;
+    let numerator = BigInt(digits);
+    let denominator = 1n;
+    if (scale >= 0) denominator = 10n ** BigInt(scale);
+    else numerator *= 10n ** BigInt(-scale);
+    return { num: negative && numerator ? -numerator : numerator, den: denominator };
+  }
+
+  function exactPriceRatio(mode, marginPct, cost) {
+    const c = decimalRatio(cost);
+    const m = decimalRatio(marginPct);
+    if (!c || !m) return null;
+    const hundred = 100n;
+    if (mode === 'markup') {
+      return {
+        num: c.num * (m.den * hundred + m.num),
+        den: c.den * m.den * hundred,
+      };
+    }
+    const marginDenominator = m.den * hundred - m.num;
+    if (marginDenominator <= 0n) return null;
+    return {
+      num: c.num * m.den * hundred,
+      den: c.den * marginDenominator,
+    };
+  }
+
+  function ceilDivPositiveDen(num, den) {
+    const quotient = num / den;
+    return num % den > 0n ? quotient + 1n : quotient;
+  }
+
+  function roundRatioUpToIncrement(ratio, increment) {
+    const step = decimalRatio(increment);
+    if (!ratio || !step || step.num <= 0n) return null;
+    const scaledNum = ratio.num * step.den;
+    const scaledDen = ratio.den * step.num;
+    const units = ceilDivPositiveDen(scaledNum, scaledDen);
+    return Number(units * step.num) / Number(step.den);
+  }
+
+  /* Retail rounding compares the decimal inputs as exact rationals; binary
+     floating-point noise must not push an exact cash-step price upward. */
   function roundUpToIncrement(amount, increment) {
     const value = Number(amount);
     const step = Number(increment);
     if (!Number.isFinite(value) || !Number.isFinite(step) || step <= 0) return null;
-    const factor = 10 ** incrementDigits(step);
-    const stepUnits = Math.round(step * factor);
-    if (!stepUnits) return null;
-    const scaled = value * factor;
-    const tolerance = Number.EPSILON * 8 * Math.max(1, Math.abs(scaled));
-    const units = Math.ceil((scaled - tolerance) / stepUnits);
-    return (units * stepUnits) / factor;
+    return roundRatioUpToIncrement(decimalRatio(amount), increment);
   }
 
   function roundUpForCash(amount, currency, customStep) {
@@ -120,7 +167,10 @@
   function suggestRetail(mode, marginPct, cost, currency, customStep) {
     const exact = rawPrice(mode, marginPct, cost);
     if (exact === null) return null;
-    return roundUpForCash(exact, currency, customStep);
+    return roundRatioUpToIncrement(
+      exactPriceRatio(mode, marginPct, cost),
+      cashIncrement(currency, customStep)
+    );
   }
 
   function validateMargin(marginPct, mode) {

@@ -539,6 +539,8 @@ test('retail suggestions round up to the currency cash step', () => {
     'an exact step remains unchanged');
   assert.equal(client.suggestRetail('margin', 33.33, 16.6675, 'INR'), 25,
     'representation noise below an exact step does not bump the suggestion');
+  assert.equal(client.suggestRetail('margin', 96.7, 3.3, 'INR'), 100,
+    'high-margin exact steps are not bumped by binary arithmetic noise');
 });
 
 test('every shipped Posnic currency label resolves to its configured ISO code', () => {
