@@ -22,6 +22,10 @@ function billAction(action) {
     }
   };
 }
+// Intake preview/commit must be registered before /:id or "intake" is read
+// as an order id.
+router.post('/intake/preview', controller.intakePreview);
+router.post('/intake/commit', controller.intakeCommit);
 router.get('/:id/bills', billAction('list'));
 router.get('/:id/bills/:billId/attachment', billAction('attachment'));
 router.post('/:id/bills', billAction('record'));

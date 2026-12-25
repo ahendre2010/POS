@@ -256,6 +256,7 @@ function subcategoryCatalogLabel(id) {
 }
 
 const canRead = (user) => allowed(user, 'item', 'read');
+const canGenerate = (user) => allowed(user, 'item', 'write');
 /* Branch configuration writes use the existing branch-write matrix key. */
 const canWrite = (user) => allowed(user, 'branch', 'write');
 
@@ -784,6 +785,52 @@ async function configureBusinessSchemes(db, context, input, actor) {
   });
 }
 
+async function generate(req) {
+  if (!req.user || !canGenerate(req.user)) {
+    fail('Item write permission is required to generate SKUs.', 403);
+  }
+  const c = await require('../utils/branch-access').context(req);
+  const setting = require('./internal-identifiers').normalizeSetting(
+    c.branch && c.branch.inventory_internal_identifiers
+  );
+  if (!setting.enabled || !setting.generate_sku) {
+    fail('Internal SKU generation is not enabled for this branch.', 403);
+  }
+  const input = req.body && typeof req.body === 'object' ? req.body : {};
+  const attributes =
+    input.attributes && typeof input.attributes === 'object' && !Array.isArray(input.attributes)
+      ? Object.fromEntries(
+          Object.entries(input.attributes)
+            .slice(0, 20)
+            .map(([key, value]) => [
+              String(key || '')
+                .toLowerCase()
+                .slice(0, 40),
+              String(value == null ? '' : value).slice(0, 60),
+            ])
+            .filter(([key]) => key)
+        )
+      : {};
+  if (String(input.sku || '').trim()) {
+    fail('A typed SKU is never overwritten - generation fills blank fields only.', 400);
+  }
+  const generated = await generateSku(
+    req.db,
+    { branchId: c.branchId, licenseId: c.license, userName: (req.user && req.user.username) || '' },
+    { itemType: input.item_type, attributes }
+  );
+  return {
+    ...generated,
+    receipt: require('../utils/sku-generation-token').signSkuGeneration({
+      licenseId: c.license,
+      branchId: c.branchId,
+      sku: generated.sku,
+      schemeId: generated.scheme_id,
+      sequence: generated.sequence,
+    }),
+  };
+}
+
 module.exports = {
   COLLECTION,
   COUNTERS_COLLECTION,
@@ -799,6 +846,7 @@ module.exports = {
   resolveScheme,
   effectiveTemplates,
   generateSku,
+  generate,
   list,
   create,
   update,

@@ -16,9 +16,9 @@ const objectId = (value) =>
       ? new ObjectId(String(value))
       : value;
 
-function candidate() {
+function candidate(kind = 'barcode') {
   const suffix = String(randomInt(0, 10000000)).padStart(7, '0');
-  return `2${suffix}`;
+  return `${kind === 'sku' ? '9' : '2'}${suffix}`;
 }
 
 function normalizeSetting(value) {
@@ -56,6 +56,7 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
   if (exclude) {
     for (const value of exclude) {
       used.add(`barcode:${String(value)}`);
+      used.add(`sku:${String(value)}`);
     }
   }
   const rowKeyCounts = new Map();
@@ -68,10 +69,10 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
     const rowKey = String(request?.rowKey || request?.row_key || '').trim();
     const kind = String(request?.kind || '').trim();
     const key = rowKey || `row_${index + 1}`;
-    if (!rowKey || kind !== 'barcode') {
+    if (!rowKey || !['barcode', 'sku'].includes(kind)) {
       errors[key] = {
         code: 'invalid-request',
-        message: 'Each identifier request needs a row key and kind barcode.',
+        message: 'Each identifier request needs a row key and kind barcode or sku.',
       };
       continue;
     }
@@ -86,13 +87,16 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
     let found = null;
     let lastConflict = null;
     for (let attempt = 0; attempt < MAX_COLLISIONS && !found; attempt += 1) {
-      const value = candidate();
+      const value = candidate(kind);
       if (used.has(`barcode:${value}`)) continue;
 
-      const clash = await itemBarcodes.findConflict(collection, [value], {
-        branchId: objectId(branchId),
-        licenseId: objectId(licenseId),
-      });
+      const clash =
+        kind === 'sku'
+          ? await skuConflict(collection, value, { branchId, licenseId })
+          : await itemBarcodes.findConflict(collection, [value], {
+              branchId: objectId(branchId),
+              licenseId: objectId(licenseId),
+            });
       if (!clash) found = value;
       else lastConflict = clash;
     }
@@ -100,7 +104,7 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
     if (!found) {
       errors[rowKey] = {
         code: 'collision-exhausted',
-        message: `Could not find an unused internal barcode after ${MAX_COLLISIONS} attempts.`,
+        message: `Could not find an unused internal ${kind} after ${MAX_COLLISIONS} attempts.`,
         conflict: lastConflict ? String(lastConflict.item?._id || lastConflict._id || '') : '',
       };
       continue;
@@ -108,9 +112,9 @@ async function generateValues({ collection, branchId, licenseId, requests, exclu
 
     used.add(`barcode:${found}`);
     values[rowKey] = {
-      kind: 'barcode',
+      kind,
       value: found,
-      symbology: 'CODE128',
+      symbology: kind === 'barcode' ? 'CODE128' : null,
       generated: true,
       scope: 'branch',
     };

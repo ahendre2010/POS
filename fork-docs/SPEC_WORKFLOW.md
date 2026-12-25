@@ -20,6 +20,7 @@ Each feature spec owns a short uppercase prefix followed by a three-digit zero-p
 | `BC-###`  | [specs/business-catalog.md](specs/business-catalog.md) | Business catalog taxonomy, seeding, and item types |
 | `SKU-###` | [specs/sku-schemes.md](specs/sku-schemes.md)           | SKU schemes and internal identifiers               |
 | `SW-###`  | [specs/startup-wizard.md](specs/startup-wizard.md)     | First-run install wizard and install lock          |
+| `PI-###`  | [specs/purchase-intake.md](specs/purchase-intake.md)   | Purchase intake and supplier-line review           |
 
 Further prefixes (`PI`, `BA`, `RP`, `HSN`) are minted in this table as their port pull requests land their specs.
 

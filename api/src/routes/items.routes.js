@@ -225,6 +225,10 @@ router.get('/getDataChanges', bindController(itemsController.getDataChanges));
 // PHP: itemsImport() - Bulk import
 router.post('/itemsImport', bindController(itemsController.itemsImport));
 
+// Reviewed inventory-onboarding item batch. Declared long before '/:id' so
+// the parameterised item route can never read "intake-batches" as an item id.
+router.post('/intake-batches', bindController(itemsController.intakeBatch));
+
 // POST /api/items/aiDescription - draft a description for an item being
 // filled in. Writes nothing; the text lands in the form for a person to
 // edit and save. Gated on item.write because it spends the shop's own

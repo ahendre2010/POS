@@ -56,6 +56,10 @@ class PurchaseOrderRepository extends BaseModel {
       const cost = Number(row.unit_cost);
       if (!Number.isFinite(qty) || qty <= 0) continue;
       const unitCost = Number.isFinite(cost) && cost >= 0 ? cost : 0;
+      const intakeRowKey = String(row.intake_row_key || '')
+        .trim()
+        .slice(0, 80);
+      const hasIntakeRowKey = Object.prototype.hasOwnProperty.call(row, 'intake_row_key');
       lines.push({
         item_id: new ObjectId(String(row.item_id)),
         item_name: String(row.item_name || '').trim(),
@@ -64,6 +68,11 @@ class PurchaseOrderRepository extends BaseModel {
         qty_received: 0,
         unit_cost: unitCost,
         line_total: Math.round(qty * unitCost * 100) / 100,
+        /* The intake row key lets labels printed after receiving name the
+           piece the operator counted. The presence marker is internal: an
+           explicit empty key differs from an old client that never knew it. */
+        ...(intakeRowKey ? { intake_row_key: intakeRowKey } : {}),
+        ...(hasIntakeRowKey ? { intake_row_key_present: true } : {}),
       });
     }
     if (!lines.length) return { error: 'No valid lines - each needs an item and a quantity' };
@@ -111,6 +120,15 @@ class PurchaseOrderRepository extends BaseModel {
       const now = new Date();
       const collection = await this.getCollection(this.collectionName);
 
+      /* The batch id is the idempotency key letting a retried intake commit
+         reuse this order instead of planning it twice. */
+      const intakeBatchId = String((data && data.intake_batch_id) || '')
+        .trim()
+        .slice(0, 100);
+      const intakeReviewToken = String((data && data.intake_review_token) || '')
+        .trim()
+        .slice(0, 128);
+
       const doc = {
         branch_id: wall.branch_id,
         branch_name: String(context.branchName || '').trim(),
@@ -122,7 +140,11 @@ class PurchaseOrderRepository extends BaseModel {
         notes: String(data.notes || '')
           .trim()
           .slice(0, 500),
-        items: parsed.lines,
+        items: parsed.lines.map((line) => {
+          const clean = { ...line };
+          delete clean.intake_row_key_present;
+          return clean;
+        }),
         additional_costs: additionalCosts,
         total,
         additional_total: additionalTotal,
@@ -132,6 +154,8 @@ class PurchaseOrderRepository extends BaseModel {
         updated_by_id: context.userId || null,
       };
       if (wall.license) doc.license = wall.license;
+      if (intakeBatchId) doc.intake_batch_id = intakeBatchId;
+      if (intakeReviewToken) doc.intake_review_token = intakeReviewToken;
 
       if (id && ObjectId.isValid(String(id))) {
         const existing = await collection.findOne({ _id: new ObjectId(String(id)), ...wall });
@@ -143,16 +167,37 @@ class PurchaseOrderRepository extends BaseModel {
             message: 'Only draft or ordered purchase orders can be edited',
           };
         }
-        /* Editing keeps identity and any received history; the received
-           quantities are re-attached by line item_id so an edit cannot
-           erase what already arrived. */
+        /* Editing re-attaches received quantities by item_id so an edit
+           cannot erase what already arrived. */
         const receivedByItem = new Map(
           (existing.items || []).map((l) => [String(l.item_id), Number(l.qty_received) || 0])
         );
-        doc.items = doc.items.map((l) => ({
-          ...l,
-          qty_received: receivedByItem.get(String(l.item_id)) || 0,
-        }));
+        const intakeKeysByItem = new Map();
+        for (const line of existing.items || []) {
+          if (!line.intake_row_key) continue;
+          const key = String(line.item_id);
+          if (!intakeKeysByItem.has(key)) intakeKeysByItem.set(key, []);
+          intakeKeysByItem.get(key).push(String(line.intake_row_key));
+        }
+        /* Derive the presence fact from the parsed lines before falling
+           back for old clients. */
+        const explicitKeyByIndex = parsed.lines.map((line) => line.intake_row_key_present === true);
+        doc.items = doc.items.map((l, index) => {
+          const keyQueue = intakeKeysByItem.get(String(l.item_id)) || [];
+          const explicitEmpty = explicitKeyByIndex[index] === true && !l.intake_row_key;
+          let intakeRowKey = String(l.intake_row_key || '');
+          if (intakeRowKey) {
+            const at = keyQueue.indexOf(intakeRowKey);
+            if (at !== -1) keyQueue.splice(at, 1);
+          } else if (!explicitEmpty) {
+            intakeRowKey = keyQueue.shift() || '';
+          }
+          return {
+            ...l,
+            ...(intakeRowKey ? { intake_row_key: intakeRowKey } : {}),
+            qty_received: receivedByItem.get(String(l.item_id)) || 0,
+          };
+        });
         await collection.updateOne({ _id: existing._id }, { $set: doc });
         return {
           status: true,
@@ -178,7 +223,14 @@ class PurchaseOrderRepository extends BaseModel {
       };
     } catch (error) {
       console.error('Error in PurchaseOrderRepository.upsertOrder:', error);
-      return { status: false, data: null, message: error.message };
+      return {
+        status: false,
+        data: null,
+        message: error.message,
+        ...(error && (error.code === 11000 || error.code === 11001)
+          ? { code: 'duplicate-key', keyValue: error.keyValue || {} }
+          : {}),
+      };
     }
   }
 
@@ -225,6 +277,24 @@ class PurchaseOrderRepository extends BaseModel {
       };
     } catch (error) {
       console.error('Error in PurchaseOrderRepository.listOrders:', error);
+      return { status: false, data: null, message: error.message };
+    }
+  }
+
+  /* Batch reuse for purchase intake: a retried commit must find the order
+     its first attempt created, scoped to the same tenant wall. */
+  async findByIntakeBatchId(batchId, context = {}) {
+    try {
+      const wall = this._wall(context);
+      if (!wall) return { status: false, data: null, message: 'Branch ID not found' };
+      const key = String(batchId || '').trim();
+      if (!key) return { status: false, data: null, message: 'Batch id required' };
+      const collection = await this.getCollection(this.collectionName);
+      const po = await collection.findOne({ intake_batch_id: key, ...wall });
+      if (!po) return { status: false, data: null, message: 'No purchase order for this batch' };
+      return { status: true, data: po, message: 'success' };
+    } catch (error) {
+      console.error('Error in PurchaseOrderRepository.findByIntakeBatchId:', error);
       return { status: false, data: null, message: error.message };
     }
   }
@@ -314,14 +384,25 @@ class PurchaseOrderRepository extends BaseModel {
         return { status: false, data: null, message: 'Invalid purchase order id' };
       }
       const collection = await this.getCollection(this.collectionName);
-      const result = await collection.deleteOne({
+      const draft = await collection.findOne({
         _id: new ObjectId(String(id)),
         ...wall,
         status: 'draft',
       });
-      if (result.deletedCount !== 1) {
+      if (!draft) {
         return { status: false, data: null, message: 'Only drafts can be deleted' };
       }
+      /* purchase_orders sync branch-scoped, so deletions go through the
+         recycle_bin lane like receivings, never a silent hard delete. */
+      const backup = await BaseModel.deletedDocumentBackup('purchase_orders', draft);
+      if (!backup.status) {
+        return {
+          status: false,
+          data: null,
+          message: backup.message || 'The deletion backup could not be written',
+        };
+      }
+      await collection.deleteOne({ _id: draft._id });
       return { status: true, data: { deleted: 1 }, message: 'Draft deleted' };
     } catch (error) {
       console.error('Error in PurchaseOrderRepository.deleteOrder:', error);

@@ -796,7 +796,10 @@ describe('Item.LegacyItemModel › class identity', () => {
     // Includes branch stock locations and catalogue provenance.
     // + identifier_provenance (SKU-001: whether each identifier was generated
     //   by a scheme or supplied by the operator, retained through sync).
-    expect(Object.keys(LegacyItemModel.fields)).toHaveLength(89);
+    // + intake_batch_id/intake_row_key (PI-001: the purchase-intake batch and
+    //   row a drafted item came from, so the review screen can find and
+    //   de-duplicate its rows).
+    expect(Object.keys(LegacyItemModel.fields)).toHaveLength(91);
     expect(LegacyItemModel.fields).toEqual(
       expect.objectContaining({
         /* Named as well as counted: a count alone passes if one field is
@@ -815,6 +818,8 @@ describe('Item.LegacyItemModel › class identity', () => {
         gtin: expect.any(Object),
         gtin14: expect.any(Object),
         identifier_provenance: expect.objectContaining({ select: true }),
+        intake_batch_id: expect.objectContaining({ select: true }),
+        intake_row_key: expect.objectContaining({ select: true }),
         branch_id: expect.any(Object),
         branch_name: expect.any(Object),
         /* The menu card's picture when nobody uploaded a photograph. Named

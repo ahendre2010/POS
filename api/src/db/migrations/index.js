@@ -41,4 +41,20 @@ module.exports = [
     description: 'Create SKU scheme defaults, unique backstops, and local sequence lanes',
     up: require('./sku-scheme-backstops'),
   },
+  {
+    id: '006-sku-scheme-business-default',
+    description:
+      'Collapse redundant item-type SKU schemes into the business default or subcategory overrides',
+    up: require('./sku-scheme-business-default'),
+  },
+  {
+    id: '007-identifier-generation-repair',
+    description: 'Remove invalid SKU scheme templates without inferring generation consent',
+    up: require('./identifier-generation-repair'),
+  },
+  {
+    id: '008-intake-idempotency-backstops',
+    description: 'Enforce purchase-intake batch and row idempotency keys at the database',
+    up: require('./intake-idempotency-backstops'),
+  },
 ];

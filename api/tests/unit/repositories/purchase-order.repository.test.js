@@ -19,6 +19,7 @@ jest.mock('../../../src/models/base.model', () => {
     mockRequestedCollections.push(name || this.collectionName);
     return global.__poMockCollection;
   });
+  MockBaseModel.deletedDocumentBackup = jest.fn(async () => ({ status: true }));
   return MockBaseModel;
 });
 
@@ -95,12 +96,33 @@ describe('PurchaseOrderRepository', () => {
       _id: PO_ID,
       status: 'ordered',
       po_id: 'PO-000004',
-      items: [{ item_id: ITEM, qty_received: 4 }],
+      items: [{ item_id: ITEM, qty_received: 4, intake_row_key: 'r7' }],
     });
     const r = await repo.upsertOrder(validOrder, PO_ID, ctx);
     expect(r.status).toBe(true);
     const set = col.updateOne.mock.calls[0][1].$set;
     expect(set.items[0].qty_received).toBe(4);
+    expect(set.items[0].intake_row_key).toBe(
+      'r7',
+      'editing the plan must not sever the physical intake-row correlation used for labels'
+    );
+  });
+
+  test('an explicitly keyless re-added line does not inherit the old physical row', async () => {
+    col.findOne.mockResolvedValue({
+      _id: PO_ID,
+      status: 'ordered',
+      po_id: 'PO-000004',
+      items: [{ item_id: ITEM, qty_received: 0, intake_row_key: 'r7' }],
+    });
+    const order = {
+      ...validOrder,
+      items: [{ ...validOrder.items[0], intake_row_key: '' }],
+    };
+    const r = await repo.upsertOrder(order, PO_ID, ctx);
+    expect(r.status).toBe(true);
+    const set = col.updateOne.mock.calls[0][1].$set;
+    expect(set.items[0].intake_row_key).toBeUndefined();
   });
 
   test('a partially received order refuses edits', async () => {
@@ -134,11 +156,31 @@ describe('PurchaseOrderRepository', () => {
     expect(r2.data.status).toBe('cancelled');
   });
 
-  test('delete is draft-only, enforced in the query itself', async () => {
-    col.deleteOne.mockResolvedValue({ deletedCount: 0 });
+  test('delete is draft-only, archived before the hard delete', async () => {
+    col.findOne.mockResolvedValue({ _id: PO_ID, status: 'draft', items: [] });
+    const r = await repo.deleteOrder(PO_ID, ctx);
+    expect(r.status).toBe(true);
+    expect(String(col.findOne.mock.calls[0][0].status)).toBe('draft');
+    const BaseModel = require('../../../src/models/base.model');
+    expect(BaseModel.deletedDocumentBackup).toHaveBeenCalledWith('purchase_orders', {
+      _id: PO_ID,
+      status: 'draft',
+      items: [],
+    });
+    expect(col.deleteOne).toHaveBeenCalled();
+  });
+
+  test('delete stops when the deletion backup cannot be written', async () => {
+    col.findOne.mockResolvedValue({ _id: PO_ID, status: 'draft', items: [] });
+    const BaseModel = require('../../../src/models/base.model');
+    BaseModel.deletedDocumentBackup.mockResolvedValueOnce({
+      status: false,
+      message: 'backup offline',
+    });
     const r = await repo.deleteOrder(PO_ID, ctx);
     expect(r.status).toBe(false);
-    expect(col.deleteOne.mock.calls[0][0].status).toBe('draft');
+    expect(r.message).toBe('backup offline');
+    expect(col.deleteOne).not.toHaveBeenCalled();
   });
 
   test('every read carries the branch wall', async () => {

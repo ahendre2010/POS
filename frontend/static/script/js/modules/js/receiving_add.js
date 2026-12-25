@@ -70,7 +70,6 @@ PosnicPro.receivings = {
         $('.page_loader,#osk-container,.hide-add-page').hide();
         $(".popup_closed").css("display", "none");
         $('.page-title-box,#receivings_new,#receiving-status-open,.chat-search,.receving-return-hide').show();
-        /*New Receiving*/
         db.recevingAutoFocus.get('1').then(function (data) {
             if (data.addReceiving === true) {
                 $('#receiving_add_item_name').focus();
@@ -144,8 +143,8 @@ PosnicPro.receivings = {
         PosnicPro.receivings.view.viewReceiving(id);
     },
     showDataTablePage: function () {
-        /* Purchase History retired (owner order): purchases has ONE surface.
-           Old links, bookmarks and post-action redirects all land there. */
+        /* Old links, bookmarks and post-action redirects all land on the
+           ONE purchases surface (Purchase History retired). */
         hasher.setHash('purchaseorders');
     },
     searchItemReceiving: function (id) {
@@ -159,11 +158,9 @@ PosnicPro.receivings = {
         }
         return matched;
     },
-//ADD LINE ITEM FOR receiving
-    /* Loyverse study L2: fill the order from the chosen supplier - every
-       item they supply, or only the ones at/below the low-stock range the
-       dashboard already uses. Each row rides the normal add-line path, so
-       duplicates increment and all the line math stays untouched. */
+    /* Fill the order from the chosen supplier - every item they supply, or
+       only the ones at/below low stock. Each row rides the normal add-line
+       path, so duplicates increment and the line math stays untouched. */
     autofillFromSupplier: function (lowStockOnly) {
         var supplierId = $('#receiving_add_supplier_id').val();
         if (!supplierId) {
@@ -237,11 +234,10 @@ PosnicPro.receivings = {
             taxGst = subTaxGst * item_quantity;
         }
         /*
-         * Unit conversion assist (V3): a "×N box" button when the item
-         * declares a purchase unit. The cashier types how many PACKS
-         * arrived, taps it once, and the qty becomes base units - the
-         * only thing stock has ever counted. Explicit tap, never implicit:
-         * a supplier who delivers loose pieces types pieces as always.
+         * Unit conversion assist: the cashier types how many PACKS arrived
+         * and one explicit tap multiplies the qty into base units - the only
+         * thing stock has ever counted. Never implicit: a supplier who
+         * delivers loose pieces types pieces as always.
          */
         var convFactor = Number(param.conversion_factor) || 0;
         var convUnit = String(param.purchase_unit || '').trim();
@@ -351,7 +347,6 @@ PosnicPro.receivings = {
             });
         }
     },
-    // +/- quantity calculations
     qtyIncrementDecrease: function (id, action) {
         var oldValue = parseFloat($('#addReceivingLineItemQty_' + id).val());
         let value;
@@ -460,7 +455,7 @@ PosnicPro.receivings = {
         });
 
         $('.hide-add-page').show();
-        /* Restore EVERYTHING the record carries - the old radio block here
+        /* Restore everything the record carries - the old radio block here
            targeted #open/#received, ids that never existed, so editing a
            Received purchase silently saved it back to Open. */
         var ep = PosnicPro.receivingsEditParams;
@@ -546,8 +541,7 @@ PosnicPro.receivings = {
             var tot = ((parseFloat(addReceivingLineTotal) - parseFloat(tax_value)));
             $('#receiving_add_subtotal_amount').number(tot, 2);
             /* Additional charges ride on the grand total - never on item
-               cost, never on the tax heads. The declared-invoice check uses
-               the same base, because the supplier's total includes them. */
+               cost or the tax heads. */
             var chargesTotal = PosnicPro.receivings.chargesTotal();
             if (chargesTotal > 0) {
                 $('#receiving_charges_row').show();
@@ -565,9 +559,8 @@ PosnicPro.receivings = {
         PosnicPro.receivings.invoiceTotalCheck();
     },
     /*
-     * P2: the declared invoice total against what the lines add up to.
-     * A mismatch WARNS - the goods are already in the shop; the badge makes
-     * somebody look, the save never refuses (owner's ruling).
+     * The declared invoice total against what the lines add up to: a
+     * mismatch WARNS but never refuses the save (owner's ruling).
      */
     invoiceTotalCheck: function () {
         var declared = parseFloat($('#receiving_invoice_total_declared').val());
@@ -618,7 +611,7 @@ PosnicPro.receivings = {
         $('#addReceivingGstTax_' + id).text(taxGst.toFixed(2));
         PosnicPro.receivings.addReceivingTableRowCalc();
     },
-    /* One tap: packs typed -> base units counted (V3). Reuses the normal
+    /* One tap: packs typed -> base units counted. Reuses the normal
        qty-change path so every price/tax cell recomputes as usual. */
     applyUnitConversion: function (id, factor) {
         var $qty = $('#addReceivingLineItemQty_' + id);
@@ -641,7 +634,6 @@ PosnicPro.receivings = {
         }
         PosnicPro.receivings.receivingTextboxQtyChange(ItemQty, id);
     },
-    /*--------REMOVE LINE ITEMS FOR RECEIVING---------*/
     removeLineItemReceiving: function (id) {
         if (PosnicPro.receivings.deleteConfirmation) {
             $('#receiving_row_' + id).remove();
@@ -666,7 +658,6 @@ PosnicPro.receivings = {
             $('#receiving_line_item_remove').show();
         }
     },
-    /*delete confirmation*/
     deleteConfirmed: function () {
         $('#delete_lineitem_modal').modal('hide');
         $('#receiving_line_item_remove').hide();
@@ -931,7 +922,6 @@ PosnicPro.receivings = {
         $('#category_check').val("yes");
         $('#supplier_check').val("yes");
     },
-    /*adding new item like purchase new items adding held by this function*/
     addReceivings: function () {
         if (PosnicPro.receivings._saving) return false;
         if (PosnicPro.receivings.receivingAddAction === true) {
@@ -956,7 +946,6 @@ PosnicPro.receivings = {
             $("<div class='loadingSpinner'></div>").appendTo(loader);
             PosnicPro.receivings.addLineReceivingTable = $('#receiving_print tbody tr').map(function () {
                 let itemid = $(this).find(':nth-child(8)').text();
-                //Added Item Unit
                 return {
                     item_id: $('#addReceivingLineItemId_' + itemid).text(),
                     item_name: $('#addReceivingLineItemName_' + itemid).text(),
@@ -1010,7 +999,6 @@ PosnicPro.receivings = {
                     var path = '#/receivings/' + response.data.receiving_id;
                     $('#last_created_receiving').attr('href', path);
                     PosnicPro.alert(response.type, response.message);
-                    /*call for updating lowstock report in dashboard navbar dropdown area*/
                     PosnicPro.stocklogs.viewLowStockDashboard();
                     $('#receiving_print tbody').children("tr").remove();
                     $("#receiving_print").find("tr:not(:first)").remove();
@@ -1037,7 +1025,6 @@ PosnicPro.receivings = {
             return false;
         }
     },
-    /*Edit the receving items fetching data from the database to display edit page*/
     loadEditReceivings: function (id) {
         var loader = $(".loader-edit-receiving");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
@@ -1171,7 +1158,6 @@ PosnicPro.receivings = {
             PosnicPro.alert(response.type, response.message);
         });
     },
-    /*---------update the View receiving Details --------*/
     editReceivings: function () {
         var supplier_name = $("#receiving_add_supplier_name").val();
         if ($('#receiving_print tbody tr').find(':nth-child(8)').text() === '' || supplier_name === '') {
@@ -1199,7 +1185,6 @@ PosnicPro.receivings = {
                     item_tax: parseFloat($('#addReceivingLineItemTax_' + itemid).text())
                 };
             }).get();
-            //return data table
             if (PosnicPro.receivings.receivingReturnAction === 'return') {
                 PosnicPro.receivings.returnLineReceivingTable = $('#receiving_print tbody tr').map(function () {
                     let itemid = $(this).find(':nth-child(8)').text();
@@ -1406,7 +1391,6 @@ PosnicPro.receivings = {
                     PosnicPro.alert('error', "Only these file types are accepted : " + validExtensions.join(', '));
                     return false;
                 }
-                //Checking FileSize greater then 5 mb
                 let fileSize = e.target.fileSize;
                 let imageSizeArr = 0;
                 let imageArr = document.getElementById('receiving_upload_image');
@@ -1424,7 +1408,6 @@ PosnicPro.receivings = {
                     }
                 }
                 if (imageToBig) {
-                    //give an alert that at least one image is to big
                     PosnicPro.alert('error', fileNameArray + "Size should be less than 5MB !");
                     return false;
                 }
@@ -1479,9 +1462,8 @@ $(function () {
     // One-time init like the sale search: never rebuild per keystroke.
     /*
      * OWNER STANDING RULE (2026-08-27): every master picker shows something
-     * the moment it is focused - frequently-used first (the recent_* lists
-     * the sale screen feeds), the latest 10 as the fallback, and typeahead
-     * narrows from there. Never an empty box waiting for typing.
+     * the moment it is focused - frequently-used first, the latest 10 as
+     * the fallback, typeahead narrows from there. Never an empty box.
      */
     PosnicPro.receivings.supplierLookup = function (inputSel) {
         return function (query, done) {
@@ -1503,11 +1485,8 @@ $(function () {
                 });
                 return;
             }
-            /*
-             * Empty query = the on-focus list (owner's picker rule + the
-             * star idea): default first (tagged), then starred favourites,
-             * then recents, then the latest from the server to fill ten.
-             */
+            /* Empty query = the on-focus list: default first (tagged), then
+               recents, then the latest from the server to fill ten. */
             var seen = {};
             var out = [];
             var push = function (row, flags) {
@@ -1530,11 +1509,9 @@ $(function () {
                 url: 'suppliers/getSuppliersAjaxList',
                 data: 'query=&branch=' + PosnicPro.local.get("branch_id_set")
             }, function (response) {
-                /* The on-focus list may resolve AFTER focus has moved on -
-                   page entry focuses the field for a beat before the item
-                   box takes over, and rendering then leaves an orphaned
-                   dropdown floating over the form. Only speak while the
-                   field is still listening. */
+                /* The on-focus list may resolve after focus has moved on,
+                   and rendering then leaves an orphaned dropdown floating
+                   over the form - only speak while the field is listening. */
                 if (!$(inputSel).is(':focus')) { done({ suggestions: [] }); return; }
                 (response.suggestions || []).forEach(function (d) {
                     push({ id: d.id, name: d.name, phone: d.phone, address: d.address, email: d.email,
@@ -1576,12 +1553,10 @@ $(function () {
                     $('#receiving_add_supplier_state').val(suggestion.data.state);
                     $('#receiving_add_supplier_gst_type').val(suggestion.data.gst_type);
                     $('#receiving_add_supplier_gst_number').val(suggestion.data.gst_number);
-                    /* Recency, the same way the sale screen records customers
-                       and items. The shared filter bar offers a supplier picker
-                       (core/list-filter.js, LF.ENTITIES.supplier) that reads
-                       this list - without it that picker opens empty on every
-                       till and looks broken. Written where the choice is made,
-                       so every path that picks a supplier feeds it. */
+                    /* The shared filter bar's supplier picker reads this
+                       recency list - without it that picker opens empty.
+                       Written where the choice is made, so every path that
+                       picks a supplier feeds it. */
                     if (PosnicPro.sales && PosnicPro.sales._recentPush) {
                         PosnicPro.sales._recentPush('recent_suppliers', {
                             id: suggestion.data.id,
@@ -1652,9 +1627,8 @@ $('#receiving_add_item_name').scannerDetection({
 $(function () {
     var receivingLookupSeq = 0;
     $('#receiving_add_item_name').on('focus', function () {
-        // Guide, don't scold: the page auto-focuses this field on open
-        // (racing the default-supplier fill), so an empty supplier just
-        // moves the cursor to the supplier box - the submit path still
+        // The page auto-focuses this field on open, so an empty supplier
+        // just moves the cursor to the supplier box; the submit path still
         // enforces it with words when it actually matters.
         if ($('#receiving_add_supplier_name').val() === '') {
             $('#receiving_add_supplier_name').focus();
@@ -1722,9 +1696,8 @@ $(function () {
                 $('#receiving_add_item_unit').val(suggestion.data.item_unit);
                 $('#receiving_add_line_total').val(suggestion.data.company_price);
                 PosnicPro.receivings.addReceivingLineItems(suggestion.data);
-                // Clear the search and refocus so the next item can be typed
-                // straight away (rapid entry). Previously the picked item name
-                // stayed stuck in the box with no easy way to clear it.
+                // Clear the search and refocus so the next item can be
+                // typed straight away (rapid entry).
                 var $box = $('#receiving_add_item_name');
                 $box.val('');
                 if ($box.data('autocomplete')) { $box.autocomplete('clear'); }
@@ -1832,21 +1805,17 @@ $('#exclusive_tax').click(function () {
         if (PosnicPro.receiving_lineitems.hasOwnProperty(itemId)) {
             var originalTaxPercentage = PosnicPro.receiving_lineitems[itemId].tax_percentage || 0;
             
-            // Get the visible and hidden tax fields
             var visibleTaxElement = $('#addReceivingLineItemTax_' + itemId);
             var hiddenTaxElement = $('#addReceivingItemTax_' + itemId);
             
             if (isChecked) {
-                // When checked, restore the original tax percentage
                 hiddenTaxElement.text(originalTaxPercentage);
                 visibleTaxElement.html(originalTaxPercentage + '<span>%</span>&nbsp;&nbsp;<span class="receving-return-hide"><i class="feather icon-edit-1 text-success" onclick="return PosnicPro.receivings.editItemTaxReceiving(this);"  data-id="' + itemId + '" data-toggle="tooltip" title="Edit item tax" data-t-title="lang_edit_item_tax" style="cursor:pointer;"></i></span>');
             } else {
-                // When unchecked, set tax to 0 for calculation
                 hiddenTaxElement.text(0);
                 visibleTaxElement.html('0<span>%</span>&nbsp;&nbsp;<span class="receving-return-hide"><i class="feather icon-edit-1 text-success" onclick="return PosnicPro.receivings.editItemTaxReceiving(this);"  data-id="' + itemId + '" data-toggle="tooltip" title="Edit item tax" data-t-title="lang_edit_item_tax" style="cursor:pointer;"></i></span>');
             }
             
-            // Recalculate this line item
             PosnicPro.receivings.addLineReceivingChangeQty(itemId);
         }
     }
@@ -1860,9 +1829,9 @@ $('#exclusive_tax').click(function () {
 PosnicPro.purchaseorders = {
     _lines: {},
     _detail: null,
-    /* The page chrome, shared by list entry and deep links: pane, title,
-       and the LEFT MENU highlight - which must also survive a refresh
-       (owner: "when refresh left side correct menu not highlighted"). */
+    /* The page chrome, shared by list entry and deep links - the left menu
+       highlight must also survive a refresh (owner: "when refresh left side
+       correct menu not highlighted"). */
     _chrome: function () {
         PosnicPro.HideSideBarModal();
         $('.page_loader,#osk-container').hide();
@@ -1883,10 +1852,9 @@ PosnicPro.purchaseorders = {
     showAdd: function () { PosnicPro.purchaseorders.showDataTablePage(); PosnicPro.purchaseorders.openForm(''); },
     showEdit: function (id) { PosnicPro.purchaseorders.showDataTablePage(); PosnicPro.purchaseorders.openForm(id); },
     /*
-     * #/purchaseorders/<id> - the document's own address, like a quote's
-     * (owner: "its not changing... as quote url system"). A refresh or a
-     * shared link lands on the OPEN document; the hash echo of a row click
-     * is recognised and ignored.
+     * #/purchaseorders/<id> - the document's own address, like a quote's.
+     * A refresh or shared link lands on the OPEN document; the hash echo
+     * of a row click is recognised and ignored.
      */
     showDetails: function (id) {
         var self = PosnicPro.purchaseorders;
@@ -1897,17 +1865,15 @@ PosnicPro.purchaseorders = {
         self._chrome();
         self.loadList(1);
         /* which kind lives at this id? a receiving answers; a PO does not */
-        PosnicPro.get('receivings/' + id, function (r) {
+        PosnicPro.get({ url: 'receivings/' + id, quietStatuses: [404] }, function (r) {
             if (r && r.type === 'success' && r.data) { self.openDoc('purchase', id); }
             else { self.openDoc('po', id); }
         }, function () { self.openDoc('po', id); });
     },
     /*
-     * ONE list for the whole purchases area (owner: "keep one"). Orders and
-     * received purchases, merged newest-first. Orders open their document;
-     * purchases open the receiving view. Paging is a growing window over
-     * both sources - simple, honest, and gone entirely when the
-     * master-detail surface replaces this page.
+     * ONE list for the whole purchases area (owner: "keep one"): orders and
+     * received purchases merged newest-first. Paging is a growing window
+     * over both sources.
      */
     _page: 1,
     PAGE_SIZE: 25,
@@ -2050,9 +2016,8 @@ PosnicPro.purchaseorders = {
     },
     /*
      * Pager per LIST_PAGE_UX_STANDARD §3: numbered window when the total is
-     * known, arrows always, count that never lies. A chip filters
-     * client-side so its total is unknown - the pager falls back to the
-     * range on screen, exactly like the quotes search path.
+     * known, arrows always. A chip filters client-side so its total is
+     * unknown - the pager falls back to the range on screen.
      */
     renderPager: function (reach, total) {
         var self = PosnicPro.purchaseorders;
@@ -2137,20 +2102,9 @@ PosnicPro.purchaseorders = {
         }
     },
     /*
-     * The document pane, paper-styled (standard §4): pull first, title and
-     * pills, grouped actions right (one primary, Edit, More, close last).
-     * Soft hairlines and muted labels - the theme's font does the talking.
-     */
-    /*
-     * The document is the quote's A4 sheet (owner: "show similar as quote.
-     * like full box and neatly aligned professional like A4 document") -
-     * same q-sheet vocabulary, same CSS, so the two documents age together.
-     * Toolbar above the paper; the void strip asks its reason inline.
-     */
-    /*
-     * The A4 sheet alone - shared with every pane that previews a purchase
-     * (the supplier profile embeds it, so reading a supplier's history
-     * never means leaving the page and hunting for the back button).
+     * The document is the quote's A4 sheet (owner: "show similar as quote") -
+     * same q-sheet vocabulary and CSS, so the two documents age together.
+     * Shared with every pane that previews a purchase.
      */
     buildPurchaseSheet: function (d) {
         var esc = function (t) { return $('<span>').text(t == null ? '' : t).html(); };
@@ -2310,7 +2264,6 @@ PosnicPro.purchaseorders = {
         var receiveStrip = '<div class="p-receive-strip" id="p_receive_strip" style="display:none;"></div>';
         $('#purchases_doc').html(toolbar + voidStrip + receiveStrip + '<div class="doc-scroll">' + sheet + '</div>');
     },
-    /* Void asks its reason inline, in the pane - no native prompt. */
     /* ---- Partial receiving (owner: "received 5 items but remaining will
        receive later") - all, entered per line, or cancel the rest ---- */
     receiveAll: function (id) {
@@ -2406,6 +2359,17 @@ PosnicPro.purchaseorders = {
         PosnicPro.purchaseorders.renderLines();
         $('#po_list_section,#po_view_section,#po_receive_section').hide();
         $('#po_form_section').show();
+        /* Intake writes catalog plus exactly one NEW order in a batch, so
+           the entry point exists only on the create form - while editing,
+           committing would create a second order rather than editing this
+           one. It also writes ITEMS, so an operator without item write
+           never sees it; the server enforces the same rule either way. */
+        var intakeAllowed = !id && PosnicPro.checkAccess('item', 'write');
+        $('#po_intake_panel_wrap').toggle(intakeAllowed);
+        if (!intakeAllowed && $('#po_intake_panel').is(':visible')) { $('#po_intake_panel').hide(); }
+        if (PosnicPro.purchaseIntake && PosnicPro.purchaseIntake.updateFormGate) {
+            PosnicPro.purchaseIntake.updateFormGate();
+        }
         if (id) {
             PosnicPro.get({ url: 'purchaseOrders/' + id, data: '' }, function (response) {
                 var po = response && response.data;
@@ -2418,7 +2382,7 @@ PosnicPro.purchaseorders = {
                 (po.items || []).forEach(function (line) {
                     PosnicPro.purchaseorders._lines[String(line.item_id)] = {
                         name: line.item_name, barcode: line.barcode_id || '',
-                        stock: '', incoming: '',
+                        stock: '', incoming: '', intake_row_key: line.intake_row_key || '',
                         qty: line.qty_ordered, cost: Math.round((Number(line.unit_cost) || 0) * 100) / 100
                     };
                 });
@@ -2436,9 +2400,9 @@ PosnicPro.purchaseorders = {
                 name: row.item_name, barcode: row.barcode_id || '',
                 stock: (row.available_quantity === undefined ? '' : row.available_quantity),
                 incoming: (row.incoming === undefined ? '' : row.incoming),
-                /* Money, so two decimals: a company_price born of price*0.7
-                   arrives as 27.999999999999996 and the cost input printed
-                   every digit (owner: "purchase cost with so many decimal"). */
+                /* Money, so two decimals: a cost born of price*0.7
+                   arrives as 27.999999999999996 (owner: "purchase cost
+                   with so many decimal"). */
                 qty: 1, cost: Math.round((Number(row.company_price) || 0) * 100) / 100
             };
         }
@@ -2501,7 +2465,7 @@ PosnicPro.purchaseorders = {
         var id = $('#po_form_id').val();
         var items = Object.keys(PosnicPro.purchaseorders._lines).map(function (key) {
             var l = PosnicPro.purchaseorders._lines[key];
-            return { item_id: key, item_name: l.name, barcode_id: l.barcode, qty_ordered: Number(l.qty) || 0, unit_cost: Number(l.cost) || 0 };
+            return { item_id: key, item_name: l.name, barcode_id: l.barcode, qty_ordered: Number(l.qty) || 0, unit_cost: Number(l.cost) || 0, intake_row_key: l.intake_row_key || '' };
         });
         var costs = $('#po_cost_rows .po-cost-row').map(function () {
             return { label: $(this).find('.po-cost-label').val(), amount: Number($(this).find('.po-cost-amount').val()) || 0 };
@@ -2606,66 +2570,66 @@ PosnicPro.purchaseorders = {
         });
     },
     /*
-     * Bulk labels from the open order (Loyverse study L3): one label per
-     * ordered unit, name + barcode, rendered with the bundled JsBarcode and
-     * printed from a plain window. Lines without any code are skipped and
-     * counted honestly; the sheet caps at 500 labels so a typo in a
-     * quantity cannot hang the browser.
+     * Labels from the open order, through the ONE label designer. Lines
+     * without a barcode are excluded by the designer with their names
+     * shown, never silently skipped. Quantity basis is explicit per line:
+     * a (part-)received line prints for its received quantity, a line
+     * still on order for its ordered quantity.
      */
     printLabels: function () {
         var po = PosnicPro.purchaseorders._detail;
         if (!po) { return; }
-        var labels = [];
-        var skipped = 0;
-        (po.items || []).forEach(function (line) {
-            var code = String(line.barcode_id || '').trim();
-            if (!code) { skipped += 1; return; }
-            var copies = Math.max(1, Math.round(Number(line.qty_ordered) || 1));
-            for (var c = 0; c < copies && labels.length < 500; c++) {
-                labels.push({ name: line.item_name, code: code });
-            }
-        });
-        if (!labels.length) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_no_lines_with_a_barcode_to_print', 'No lines with a barcode to print'));
+        if (!window.PosnicShelfLabels || typeof window.PosnicShelfLabels.open !== 'function') {
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_intake_labels_unavailable', 'The label designer is not available on this installation yet.'));
             return;
         }
-        // Render each unique code once, reuse the SVG per copy.
-        var svgByCode = {};
-        var $work = $('<div style="position:absolute;left:-9999px;top:0;"></div>').appendTo('body');
-        Object.keys(labels.reduce(function (acc, l) { acc[l.code] = 1; return acc; }, {})).forEach(function (code) {
-            var $svg = $('<svg></svg>').appendTo($work);
-            try {
-                $svg.JsBarcode(code, { format: 'CODE128', height: 40, width: 1.6, fontSize: 12, margin: 4, displayValue: true });
-                svgByCode[code] = $work.children().last().prop('outerHTML');
-            } catch (e) { svgByCode[code] = ''; }
+        var lines = (po.items || []).filter(function (line) { return line.item_id; });
+        if (!lines.length) { return; }
+        var ids = lines.map(function (line) { return String(line.item_id); });
+        window.PosnicShelfLabels.loadLabelPricedItems(ids, function (list) {
+            var byId = {};
+            list.forEach(function (item) { byId[String(item._id)] = item; });
+            var entries = [];
+            var missing = 0;
+            lines.forEach(function (line) {
+                var item = byId[String(line.item_id)];
+                if (!item) { missing += 1; return; }
+                var received = Number(line.qty_received) || 0;
+                var ordered = Number(line.qty_ordered) || 0;
+                var basis = received > 0 ? 'received' : 'ordered';
+                var qty = received > 0 ? received : ordered;
+                var sourceRow = Number(String(line.intake_row_key || '').replace(/^r/, '')) || null;
+                entries.push({
+                    item: item,
+                    copies: Math.max(1, Math.min(999, Math.ceil(qty || 1))),
+                    quantityBasis: basis,
+                    /* Intake-created orders preserve the physical supplier
+                       row order as line order, so the operator can match a
+                       printed strip back to pieces numbered on the receipt. */
+                    sourceRow: sourceRow
+                });
+            });
+            if (!entries.length) {
+                PosnicPro.alert('warning', PosnicPro.i18n.t('lang_intake_labels_load_failed', 'Could not load the authoritative item prices for label printing.'));
+                return;
+            }
+            if (missing > 0) {
+                PosnicPro.alert('info', PosnicPro.i18n.t('lang_po_label_lines_unavailable_count', '{count} line(s) could not be loaded for label printing').replace('{count}', missing));
+            }
+            window.PosnicShelfLabels.open(null, {
+                entries: entries,
+                quantityBasis: 'ordered',
+                source: { type: 'purchase-order', batch_id: po.po_id || String(po._id) }
+            });
+        }, function () {
+            PosnicPro.alert('error', PosnicPro.i18n.t('lang_intake_labels_load_failed', 'Could not load the authoritative item prices for label printing.'));
         });
-        $work.remove();
-        var cells = labels.map(function (l) {
-            return '<div class="lbl"><div class="lbl-name">' + $('<span>').text(l.name).html() + '</div>' + (svgByCode[l.code] || '') + '</div>';
-        }).join('');
-        var w = window.open('', '_blank');
-        if (!w) { PosnicPro.alert('error', PosnicPro.i18n.t('lang_allow_pop_ups_to_print_labels', 'Allow pop-ups to print labels')); return; }
-        w.document.write('<html><head><title>Labels ' + (po.po_id || '') + '</title><style>' +
-            'body{margin:0;font-family:sans-serif;}' +
-            '.sheet{display:flex;flex-wrap:wrap;}' +
-            '.lbl{width:38mm;padding:2mm;border:1px dotted #ccc;text-align:center;page-break-inside:avoid;}' +
-            '.lbl-name{font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}' +
-            'svg{max-width:100%;}' +
-            '@media print{.lbl{border:none;}}' +
-            '</style></head><body><div class="sheet">' + cells + '</div></body></html>');
-        w.document.close();
-        setTimeout(function () { w.print(); }, 400);
-        if (skipped > 0) {
-            PosnicPro.alert('info', skipped + ' line(s) had no barcode and were skipped');
-        }
     },
     /*
-     * Receive: open the ORDINARY receiving screen pre-filled with the
-     * outstanding quantities, IN THIS PAGE ("receive items its going old
-     * design" - the detour to the old receiving screen ends here). The item
-     * rows come from items/bySupplier for tax rate and unit; quantities and
-     * costs come from the PO; source_po_id rides the receiving payload so
-     * the bridge mirrors received quantities back onto the order.
+     * Receive: open the ordinary receiving screen pre-filled with the
+     * outstanding quantities, in this page. source_po_id rides the
+     * receiving payload so the bridge mirrors received quantities back
+     * onto the order.
      */
     _receive: null,
     receive: function (id) {
@@ -2773,6 +2737,45 @@ PosnicPro.purchaseorders = {
         if (!st) { return; }
         var excl = $('#po_receive_excl').is(':checked');
         var items = [], headerTax = 0;
+        /*
+         * Refuse BEFORE the write: the input's max attribute is a hint, not
+         * a wall - paste and keyboards walk straight past it, and an
+         * over-quantity used to leave the order and stock disagreeing. The
+         * server refuses the same write; catching it here names the line.
+         */
+        var numericProblem = null;
+        st.lines.forEach(function (line, idx) {
+            [
+                { key: 'qty', cls: 'qty', label: PosnicPro.i18n.t('lang_po_receive_qty', 'Receive qty') },
+                { key: 'cost', cls: 'cost', label: PosnicPro.i18n.t('lang_unit_cost', 'Unit cost') }
+            ].forEach(function (field) {
+                var n = Number(line[field.key]);
+                if ((!Number.isFinite(n) || n < 0) && !numericProblem) {
+                    numericProblem = { line: line, idx: idx, field: field };
+                }
+            });
+        });
+        if (numericProblem) {
+            var message = PosnicPro.i18n.t(
+                'lang_po_receive_valid_number',
+                '{item}: enter a valid non-negative {field}.'
+            ).replace('{item}', numericProblem.line.item_name)
+                .replace('{field}', numericProblem.field.label);
+            PosnicPro.alert('error', message);
+            var badInput = $('.po-receive-' + numericProblem.field.cls + '[data-idx="' + numericProblem.idx + '"]');
+            badInput.addClass('is-invalid').attr('aria-invalid', 'true').trigger('focus');
+            return;
+        }
+        var offender = null;
+        st.lines.forEach(function (line) {
+            if ((Number(line.qty) || 0) > (Number(line.outstanding) || 0) && !offender) { offender = line; }
+        });
+        if (offender) {
+            PosnicPro.alert('error',
+                'Cannot receive ' + offender.qty + ' of ' + offender.item_name + ' - only ' + offender.outstanding +
+                ' is outstanding on this order. Correct the quantity first.');
+            return;
+        }
         st.lines.forEach(function (line) {
             if ((Number(line.qty) || 0) <= 0) { return; }
             var c = PosnicPro.purchaseorders._receiveLineCalc(line, excl);
@@ -2823,6 +2826,10 @@ PosnicPro.purchaseorders = {
             if (response.type !== 'success') { return; }
             PosnicPro.purchaseorders._receive = null;
             $('#po_receive_section').hide();
+            /* Refresh the list row beside the detail pane too, or it keeps
+               saying 0/5 Ordered next to a detail pane that already reads
+               Received. */
+            PosnicPro.purchaseorders.loadList();
             /* the create endpoint syncs the PO mirror before answering, so
                the reopened order already shows the fresh received counts */
             PosnicPro.purchaseorders.openView(String(po._id));
@@ -2839,8 +2846,9 @@ $(document).on('input', '.po-receive-qty, .po-receive-cost', function () {
     var st = PosnicPro.purchaseorders._receive;
     var line = st && st.lines[Number($(this).data('idx'))];
     if (!line) { return; }
-    if ($(this).hasClass('po-receive-qty')) { line.qty = Math.max(0, Number($(this).val()) || 0); }
-    else { line.cost = Math.max(0, Number($(this).val()) || 0); }
+    $(this).removeClass('is-invalid').removeAttr('aria-invalid');
+    if ($(this).hasClass('po-receive-qty')) { line.qty = Number($(this).val()) || 0; }
+    else { line.cost = Number($(this).val()) || 0; }
     /* re-render totals without rebuilding the row under the typing finger */
     var excl = $('#po_receive_excl').is(':checked');
     var row = $(this).closest('tr');
@@ -2888,8 +2896,8 @@ $(document).on('click', '#suppliers_list_rows tr.suppliers-row', function () {
 $(document).on('focus', '#receiving_add_supplier_name, #po_supplier_name', function () {
     /* devbridge fires no lookup on plain focus, even at minChars 0 - the
        standing picker rule (frequent-on-focus) needs this nudge. A box
-       PREFILLED with the default supplier clears on click and shows the
-       list with the default first; leaving without choosing restores it. */
+       prefilled with the default supplier clears on click and is restored
+       when the operator leaves without choosing. */
     var $el = $(this);
     var ac = $el.data('autocomplete');
     if (!ac) { return; }
@@ -2901,6 +2909,10 @@ $(document).on('focus', '#receiving_add_supplier_name, #po_supplier_name', funct
     $('.autocomplete-suggestions').data('ac-owner', $el);
     if (!$el.val()) { ac.onValueChange(); }
 });
+$(document).on('input', '#po_supplier_name', function () {
+    /* The hidden id is valid only for the exact suggestion that put it there. */
+    $('#po_supplier_id').val('');
+});
 $(document).on('blur', '#receiving_add_supplier_name, #po_supplier_name', function () {
     var $el = $(this);
     var stash = $el.data('restore-default');
@@ -2911,7 +2923,6 @@ $(document).on('blur', '#receiving_add_supplier_name, #po_supplier_name', functi
 });
 
 $(document).ready(function () {
-    // Supplier + item autocompletes for the PO form.
     $('#po_supplier_name').autocomplete({
         minChars: 0,
         formatResult: PosnicPro.receivings.supplierFormatResult,
@@ -2925,10 +2936,40 @@ $(document).ready(function () {
     $('#po_item_search').autocomplete({
         lookup: function (query, done) {
             PosnicPro.get({ url: 'items/getReceivingItemsAjaxList', data: 'query=' + encodeURIComponent(query) + '&type=normal' }, function (response) {
-                done({ suggestions: $.map(response.suggestions || [], function (d) { return { value: d.item_name, data: d }; }) });
+                var suggestions = $.map(response.suggestions || [], function (d) { return { value: d.item_name, data: d }; });
+                /* When the supplier's piece is not on file, the typed
+                   words become a minimal item here instead of sending the
+                   operator away to the Items module. */
+                var typed = $.trim(query || '');
+                var exact = suggestions.some(function (suggestion) {
+                    return $.trim(suggestion.value || '').toLowerCase() === typed.toLowerCase();
+                });
+                var canCreateItem = typeof PosnicPro.checkAccess !== 'function' || PosnicPro.checkAccess('item', 'write');
+                /* Partial typeahead matches are still not the piece on the
+                   receipt; only an exact match stays a plain picker. */
+                if (!exact && typed && canCreateItem) {
+                    suggestions.push({ value: query + ' ', data: { __action: 'create' } });
+                }
+                done({ suggestions: suggestions });
             }, function () { done({ suggestions: [] }); });
         },
         onSelect: function (suggestion) {
+            if (suggestion.data && suggestion.data.__action === 'create') {
+                var typed = (suggestion.value || '').trim();
+                $('#po_item_search').val('');
+                PosnicPro.quickitems.popup(typed, function (newId, f) {
+                    if (!newId) { return; }
+                    PosnicPro.purchaseorders.addLine({
+                        item_id: newId,
+                        item_name: f.name,
+                        company_price: f.company_price || 0,
+                        barcode_id: '',
+                        available_quantity: 0,
+                        incoming: ''
+                    });
+                }, { context: 'purchase' });
+                return;
+            }
             if (suggestion.data && suggestion.data.item_id) { PosnicPro.purchaseorders.addLine(suggestion.data); }
             var $box = $('#po_item_search');
             $box.val('');
@@ -2936,21 +2977,28 @@ $(document).ready(function () {
             setTimeout(function () { $box.focus(); }, 0);
         },
         autoSelectFirst: true,
-        triggerSelectOnValidInput: false
+        triggerSelectOnValidInput: false,
+        formatResult: function (suggestion, currentValue) {
+            if (suggestion.data && suggestion.data.__action === 'create') {
+                var typedName = $('<i>').text((suggestion.value || '').trim()).html();
+                return PosnicPro.sugActionRow('icon-plus-circle', 'create',
+                    PosnicPro.i18n.t('lang_create_item', 'Create item') + ' &quot;' + typedName + '&quot;',
+                    PosnicPro.i18n.t('lang_quick_item_purchase_hint', 'Name, purchase cost and selling price now - details anytime later'));
+            }
+            return $.Autocomplete.formatResult(suggestion, currentValue);
+        }
     });
 });
 
-/* The joined purchases surface shares the same filter machinery; each page
-   mounts on entry, so the key's config always points at the panel on screen. */
 $(document).on('click', '#purchases_filter_btn', function () {
     PosnicPro.purchaseorders.mountPurchaseFilters(true);
     PosnicPro.listFilter.toggle('receivings');
 });
 
 /*
- * The paperwork that belongs to a purchase (owner: "we cant upload any
- * file. supplier po or some other stuff"). The endpoint accepts a receiving
- * OR a purchase order id, so the one purchases door attaches to either.
+ * The paperwork that belongs to a purchase. The endpoint accepts a
+ * receiving OR a purchase order id, so the one purchases door attaches
+ * to either.
  */
 PosnicPro.purchaseorders.renderAttachments = function (list) {
     var esc = function (v) { return $('<i>').text(v == null ? '' : v).html(); };

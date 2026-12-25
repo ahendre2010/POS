@@ -19,11 +19,60 @@
         if (!Number.isInteger(s.start) || s.start < 1 || s.start > capacity) throw Error('Starting position must be between 1 and ' + capacity + '.');
         return { columns: columns, rows: rows, capacity: capacity, start: s.start, width: 210, height: 297 };
     }
+    function validateCopyCount(value) {
+        var copies = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+        if (!Number.isInteger(copies) || copies < 1 || copies > 999) throw Error('Copies must be between 1 and 999.');
+        return copies;
+    }
     function count(entries) {
-        return entries.reduce(function (n, entry) {
-            if (!Number.isInteger(entry.copies) || entry.copies < 1 || entry.copies > 999) throw Error('Copies must be between 1 and 999.');
-            return n + entry.copies;
-        }, 0);
+        return entries.reduce(function (n, entry) { return n + validateCopyCount(entry.copies); }, 0);
+    }
+    var quantityBases = Object.freeze(['ordered', 'received', 'stock', 'custom']);
+    function normalizeQuantityBasis(value) {
+        if (quantityBases.includes(value)) return value;
+        throw Error('Quantity basis must be ordered, received, stock or custom.');
+    }
+    function quantityForBasis(quantities, basis) {
+        basis = normalizeQuantityBasis(basis);
+        var value = quantities && typeof quantities === 'object' ? quantities[basis] : undefined;
+        if (value === undefined || value === null || value === '') throw Error('No ' + basis + ' quantity is available for label printing.');
+        return value;
+    }
+    function copiesForQuantity(quantity) {
+        return validateCopyCount(quantity);
+    }
+    function copiesForBasis(quantities, basis) {
+        return copiesForQuantity(quantityForBasis(quantities, basis));
+    }
+    function entryBarcode(item) { return String(item && item.barcode_id || '').trim(); }
+    function partitionMissingBarcode(entries) {
+        var result = { withBarcode: [], missingBarcode: [] };
+        (entries || []).forEach(function (entry) {
+            var item = entry && entry.item ? entry.item : entry;
+            (entryBarcode(item) ? result.withBarcode : result.missingBarcode).push(entry);
+        });
+        return result;
+    }
+    function normalizeLabelEntries(entries, options) {
+        if (!Array.isArray(entries) || !entries.length) throw Error('Label entries are required.');
+        var defaultBasis;
+        if (typeof options === 'string') defaultBasis = normalizeQuantityBasis(options);
+        else if (options && options.quantityBasis !== undefined) defaultBasis = normalizeQuantityBasis(options.quantityBasis);
+        return entries.map(function (input, index) {
+            if (!input || typeof input !== 'object' || !input.item || typeof input.item !== 'object') throw Error('Each label entry needs an item.');
+            if (!String(input.item.name || '').trim()) throw Error('Each label entry needs a product name.');
+            var basis = normalizeQuantityBasis(input.quantityBasis !== undefined ? input.quantityBasis : defaultBasis);
+            var barcode = entryBarcode(input.item);
+            return {
+                item: input.item,
+                copies: validateCopyCount(input.copies),
+                quantityBasis: basis,
+                sourceRow: Number.isInteger(input.sourceRow) ? input.sourceRow : null,
+                selected: !!barcode,
+                excluded: !barcode,
+                key: 'injected-' + index
+            };
+        });
     }
     function slots(entries, layout, page, from, amount) {
         var total = count(entries), first = from == null ? 1 : from, limit = amount == null ? total : amount;
@@ -142,10 +191,21 @@
         cells.forEach(function (item) { page.appendChild(item ? label(doc, item, s, barcode) : doc.createElement('div')); });
         return page;
     }
-    var state = { entries: [], byId: new Map(), viewIds: [], filters: {}, step: 0, furthestStep: 0, page: 0, productPage: 1, totalPages: 1, total: 0, loading: false, printing: false, bulkLoading: false, token: 0, loadError: null, completeKey: null };
+    var state = { entries: [], byId: new Map(), viewIds: [], filters: {}, step: 0, furthestStep: 0, page: 0, productPage: 1, totalPages: 1, total: 0, loading: false, printing: false, bulkLoading: false, token: 0, policyToken: 0, loadError: null, completeKey: null, injected: false, source: null };
     var searchTimer;
+    function entryKey(entry) { return String(entry.key || entry.item._id); }
     function $() { return root.jQuery.apply(null, arguments); }
     function t(key, fallback) { return root.PosnicPro?.i18n?.t(key, fallback) || fallback; }
+    function quantityBasisLabel(basis) {
+        if (basis === 'ordered') return t('lang_sl_quantity_basis_ordered', 'Ordered quantity');
+        if (basis === 'received') return t('lang_sl_quantity_basis_received', 'Received quantity');
+        if (basis === 'stock') return t('lang_sl_quantity_basis_stock', 'Stock quantity');
+        if (basis === 'custom') return t('lang_sl_quantity_basis_custom', 'Custom quantity');
+        return basis;
+    }
+    function sourceRowLabel(sourceRow) {
+        return t('lang_intake_row_no', 'Row') + ' ' + sourceRow;
+    }
     function filters() {
         var result = Object.assign({}, state.filters), search = String($('#sl-search').val() || '').trim();
         if ($('#sl-category').val()) result.category_id = $('#sl-category').val();
@@ -188,9 +248,10 @@
         $('#sl-apply-copies').prop('disabled', !entries.length);
         $('#sl-next-step').prop('disabled', !entries.length || state.loading || !!state.loadError);
         $('[data-sl-step]').each(function () { var step = Number(this.getAttribute('data-sl-step')); this.disabled = step > 0 && (!entries.length || step > state.furthestStep + 1 || state.loading || !!state.loadError); });
-        var current = state.entries.filter(function (e) { return state.viewIds.includes(String(e.item._id)); });
-        var selected = current.filter(function (e) { return e.selected; }).length;
-        $('#sl-page-all').prop('checked', current.length > 0 && selected === current.length).prop('indeterminate', selected > 0 && selected < current.length).prop('disabled', !current.length);
+        var current = state.entries.filter(function (e) { return state.viewIds.includes(entryKey(e)); });
+        var selectable = current.filter(function (e) { return !e.excluded; });
+        var selected = selectable.filter(function (e) { return e.selected; }).length;
+        $('#sl-page-all').prop('checked', selectable.length > 0 && selected === selectable.length).prop('indeterminate', selected > 0 && selected < selectable.length).prop('disabled', !selectable.length);
         var complete = state.completeKey === JSON.stringify(filters());
         $('#sl-all').prop('checked', state.bulkLoading || (complete && state.total > 0 && current.length > 0 && selected === current.length && matchingEntries().every(function (e) { return e.selected; })))
             .prop('indeterminate', !state.bulkLoading && selected > 0 && !(complete && matchingEntries().every(function (e) { return e.selected; }))).prop('disabled', state.loading && !state.bulkLoading);
@@ -263,8 +324,16 @@
         var host = $('#sl-plan-products').empty();
         entries.forEach(function (e) {
             var input = $('<input type="number" class="sl-input" min="1" max="999">').val(e.copies).attr('aria-label', t('lang_print_copies', 'Copies') + ' ' + e.item.name);
-            input.on('change', function () { e.copies = Number(this.value); $('#sl-from').val(1); state.page = 0; refresh(); });
-            host.append($('<label class="sl-plan-row">').append($('<span>').text(e.item.name), input));
+            input.on('change', function () {
+                e.copies = Number(this.value);
+                /* A hand-edited count is a custom quantity, whatever basis it started from. */
+                e.quantityBasis = 'custom';
+                $('#sl-from').val(1); state.page = 0; refresh();
+            });
+            var name = $('<span>').text(e.item.name);
+            if (state.injected && e.quantityBasis) name.append($('<small class="sl-product-basis">').text(quantityBasisLabel(e.quantityBasis)));
+            if (e.sourceRow) name.append($('<small class="sl-product-basis">').text(sourceRowLabel(e.sourceRow)));
+            host.append($('<label class="sl-plan-row">').append(name, input));
         });
         $('#sl-plan-batch').text(t('lang_sl_this_batch', 'This print batch') + ': ' + result.amount + ' / ' + result.total + ' ' + t('lang_sl_labels_count', 'labels') + ' · ' + from + '–' + (from + result.amount - 1) + ' · ' + result.pages + ' ' + (s.paper === 'a4' ? t('lang_sl_sheets', 'A4 sheets') : t('lang_sl_roll_labels', 'individual roll labels')));
         if (s.paper === 'a4') $('#sl-plan-batch').append($('<small style="display:block">').text(capacityText(g)));
@@ -290,7 +359,7 @@
         $('#sl-status').empty();
         if (state.loadError) return error(state.loadError);
         var entries = chosen();
-        var selectionKey = JSON.stringify(entries.map(function (e) { return [String(e.item._id), e.copies]; }));
+        var selectionKey = JSON.stringify(entries.map(function (e) { return [entryKey(e), e.copies]; }));
         if (state.batchSelection !== selectionKey) {
             state.batchSelection = selectionKey; state.manualBatch = false;
             $('#sl-from').val(1);
@@ -365,31 +434,115 @@
             .text([t('lang_sl_choose_layout', 'Choose layout →'), t('lang_sl_preview_labels', 'Preview labels →'), t('lang_sl_print_settings', 'Print settings →')][step] || '');
         $('#view_print_lable .sl-body').scrollTop(0); refresh();
     }
+    function configureEntryMode() {
+        var injected = !!state.injected;
+        $('#sl-search').closest('.sl-field').prop('hidden', injected);
+        $('#sl-category').closest('.sl-field').prop('hidden', injected);
+        $('#sl-all').closest('label').prop('hidden', injected);
+        $('#view_print_lable .sl-product-pagination').prop('hidden', injected);
+        var context = $('#sl-source-context').empty().prop('hidden', true);
+        if (injected) {
+            var source = state.source && typeof state.source === 'object' ? state.source : {};
+            var type = String(source.type || 'supplied entries').replace(/[-_]+/g, ' ');
+            context.text(t('lang_sl_supplied_selection', 'Supplied selection') + ': ' + type + (source.batch_id ? ' · ' + source.batch_id : '')).prop('hidden', false);
+        }
+    }
+    function renderMissingNotice() {
+        var missing = state.entries.filter(function (e) {
+            if (entryBarcode(e.item)) return false;
+            return state.injected || e.selected;
+        });
+        var missingHost = $('#sl-excluded').empty().prop('hidden', !missing.length);
+        if (!missing.length) return;
+        missingHost.append($('<strong>').text((state.injected
+            ? t('lang_sl_missing_barcode_excluded_count', '{count} product(s) excluded because no barcode is available.')
+            : t('lang_sl_missing_barcode_selected_count', '{count} selected product(s) have no barcode - labels would print without one.')
+        ).replace('{count}', missing.length)));
+        var list = $('<ul>');
+        missing.forEach(function (e) { list.append($('<li>').text(e.item.name)); });
+        missingHost.append(list);
+        if (state.barcodePolicy && state.barcodePolicy.enabled && state.barcodePolicy.generate_barcode) {
+            var generateButton = $('<button type="button" class="btn btn-sm btn-primary sl-generate-barcodes">')
+                .text(t('lang_sl_generate_barcodes', 'Generate barcodes and include them'))
+                .prop('disabled', !!state.generatingBarcodes);
+            generateButton.on('click', function () { generateMissingBarcodes(missing); });
+            missingHost.append(generateButton, $('<span>').text(' ' + t('lang_sl_generate_barcodes_hint', 'Internal barcodes are written onto the products so every future print and scan finds them.')));
+        }
+    }
     function renderRows() {
-        var body = $('#sl-products').empty(), current = state.entries.filter(function (e) { return state.viewIds.includes(String(e.item._id)); });
+        configureEntryMode();
+        var body = $('#sl-products').empty(), current = state.entries.filter(function (e) { return state.viewIds.includes(entryKey(e)); });
         current.forEach(function (e, index) {
-            var row = $('<div class="sl-product-row">'), checked = $('<input type="checkbox">').prop('checked', e.selected).attr('aria-label', t('lang_select', 'Select') + ' ' + e.item.name);
+            var excluded = state.injected && e.excluded;
+            var row = $('<div class="sl-product-row">').toggleClass('sl-product-excluded', excluded), checked = $('<input type="checkbox">').prop('checked', e.selected).prop('disabled', excluded).attr('aria-label', t('lang_select', 'Select') + ' ' + e.item.name);
             checked.attr('id', 'sl-product-select-' + index);
-            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); });
-            var name = $('<label>').attr('for', checked.attr('id')).css({ margin: 0, cursor: 'pointer' }).text(e.item.name).append($('<small>').text(e.item.barcode_id || t('lang_sl_no_barcode', 'No barcode')));
-            row.css('cursor', 'pointer').on('click', function (event) {
-                if ($(event.target).closest('input,label,button,a,select,textarea').length) return;
+            checked.on('change', function () { cancelBulk(); e.selected = this.checked; state.page = 0; state.furthestStep = 0; refresh(); renderMissingNotice(); });
+            var name = $('<label>').attr('for', checked.attr('id')).css({ margin: 0, cursor: excluded ? 'default' : 'pointer' }).text(e.item.name).append($('<small>').text(e.item.barcode_id || t('lang_sl_no_barcode', 'No barcode')));
+            if (state.injected && e.quantityBasis) name.append($('<small class="sl-product-basis">').text(quantityBasisLabel(e.quantityBasis) + (excluded ? ' · ' + t('lang_sl_excluded', 'Excluded') : '')));
+            if (e.sourceRow) name.append($('<small class="sl-product-basis">').text(sourceRowLabel(e.sourceRow)));
+            row.css('cursor', excluded ? 'default' : 'pointer').on('click', function (event) {
+                if (excluded || $(event.target).closest('input,label,button,a,select,textarea').length) return;
                 checked.prop('checked', !checked.prop('checked')).trigger('change');
             });
             var money = Number.isFinite(e.item.label_price) ? (root.PosnicPro.local.get('currencySign') || '') + ' ' + e.item.label_price.toFixed(e.item.label_currency_digits ?? 2) : '—';
-            var copies = $('<input type="number" min="1" max="999" class="sl-input">').val(e.copies).attr('aria-label', t('lang_print_copies', 'Copies') + ' ' + e.item.name);
-            copies.on('change', function () { e.copies = Number(this.value); state.page = 0; state.furthestStep = 0; refresh(); });
+            var copies = $('<input type="number" min="1" max="999" class="sl-input">').val(e.copies).prop('disabled', excluded).attr('aria-label', t('lang_print_copies', 'Copies') + ' ' + e.item.name);
+            copies.on('change', function () {
+                e.copies = Number(this.value);
+                /* A hand-edited count is a custom quantity, whatever basis it started from. */
+                e.quantityBasis = 'custom';
+                state.page = 0; state.furthestStep = 0; refresh();
+            });
             row.append(checked, name, $('<div class="sl-product-price">').text(money), copies); body.append(row);
         });
         if (!current.length) body.append($('<div class="sl-empty">').text(state.loading ? t('lang_sl_loading_products', 'Loading products…') : t('lang_sl_no_matches', 'No matching products.')));
+        renderMissingNotice();
         $('#sl-listed').text(state.productPage + ' / ' + state.totalPages + ' · ' + state.total + ' ' + t('lang_sl_products_count', 'products'));
         $('#sl-product-prev').prop('disabled', state.loading || state.productPage <= 1); $('#sl-product-next').prop('disabled', state.loading || state.productPage >= state.totalPages);
-        $('#sl-product-note').text(t('lang_sl_none_automatic', 'Click a product row or checkbox to select or deselect it.'));
+        $('#sl-product-note').text(state.injected ? t('lang_sl_injected_note', 'This selection was supplied by the calling workflow. Rows without barcodes are excluded and cannot be selected here.') : t('lang_sl_none_automatic', 'Click a product row or checkbox to select or deselect it.'));
         refresh();
     }
     function request(params) {
         return new Promise(function (resolve, reject) {
             root.PosnicPro.get(params, function (r) { if (r && r.type === 'success') resolve(r.data); else reject(Error(r?.message || t('lang_sl_load_failed', 'Could not load product prices.'))); }, function () { reject(Error(t('lang_sl_load_failed', 'Could not load product prices.'))); });
+        });
+    }
+    function generateMissingBarcodes(excluded) {
+        if (state.generatingBarcodes) return;
+        var ids = excluded.map(function (e) { return String(e.item._id || ''); }).filter(Boolean);
+        if (!ids.length) return;
+        state.generatingBarcodes = true;
+        renderRows();
+        root.PosnicPro.post({ url: 'items/generate-barcodes', data: JSON.stringify({ item_ids: ids }) }, function (r) {
+            state.generatingBarcodes = false;
+            if (!r || r.type !== 'success' || !r.data || !Array.isArray(r.data.results)) {
+                root.PosnicPro.alert('error', t('lang_sl_generate_barcodes_failed', 'Could not generate the barcodes. Please try again.'));
+                renderRows();
+                return;
+            }
+            var failures = [];
+            r.data.results.forEach(function (result) {
+                var entry = state.byId.get(String(result.item_id)) || excluded.filter(function (e) { return String(e.item._id) === String(result.item_id); })[0];
+                if (!entry) return;
+                var barcode = String(result.barcode || '').trim();
+                if (!barcode) { failures.push(entry.item.name + (result.message ? ': ' + result.message : '')); return; }
+                /* The written barcode becomes the item's own in this session. */
+                entry.item.barcode_id = barcode;
+                entry.excluded = false;
+                entry.selected = true;
+            });
+            if (failures.length) {
+                root.PosnicPro.alert('warning', t('lang_sl_generate_barcodes_partial', 'Some barcodes could not be generated') + ' - ' + failures.join('; '));
+            } else {
+                root.PosnicPro.alert('success', t('lang_sl_generate_barcodes_done', 'Barcodes generated - the products are included for printing.'));
+            }
+            state.page = 0;
+            renderRows();
+        }, function (xhr) {
+            state.generatingBarcodes = false;
+            var msg = '';
+            try { msg = (JSON.parse(xhr.responseText) || {}).message || ''; } catch (_) { /* no body */ }
+            root.PosnicPro.alert('error', msg || t('lang_sl_generate_barcodes_failed', 'Could not generate the barcodes. Please try again.'));
+            renderRows();
         });
     }
     function remember(items, selected) {
@@ -440,12 +593,24 @@
         cancelBulk(); state.entries.forEach(function (e) { e.selected = false; }); state.page = 0; state.furthestStep = 0; state.loadError = null;
         setStep(0); renderRows();
     }
-    async function open(id) {
+    async function open(id, options) {
+        var injectedEntries = null;
+        if (options && options.entries !== undefined) injectedEntries = normalizeLabelEntries(options.entries, options);
         if (root.PosnicPro.printSettings) {
             try { await root.PosnicPro.printSettings.ready(); } catch (_) { /* Keep the existing local label choices offline. */ }
         }
         state.token++; state.entries = []; state.byId = new Map(); state.viewIds = []; state.step = 0; state.furthestStep = 0; state.page = 0; state.loading = false; state.bulkLoading = false; state.loadError = null; state.completeKey = null;
+        state.injected = !!injectedEntries; state.source = injectedEntries ? Object.assign({}, options.source || {}) : null;
         state.total = 0; state.totalPages = 1; state.productPage = 1;
+        state.barcodePolicy = root.PosnicIdentifierSettings && root.PosnicIdentifierSettings.cached
+            ? root.PosnicIdentifierSettings.cached()
+            : null;
+        if (injectedEntries) {
+            state.entries = injectedEntries;
+            injectedEntries.forEach(function (entry) { state.byId.set(entryKey(entry), entry); });
+            state.viewIds = injectedEntries.map(entryKey);
+            state.total = injectedEntries.length;
+        }
         // The wizard owns its visible search/category filters. Tenant scope remains enforced by the Items API.
         state.filters = {};
         $('#sl-search').val(''); $('#sl-category').val(''); $('#sl-from').val(1); $('#sl-batch').val(1); state.manualBatch = false; state.batchSelection = null; $('#sl-copies').val(1);
@@ -485,12 +650,23 @@
         $('#document_width').val(Number($('#sl-width').val()) / 25.4); $('#document_height').val(Number($('#sl-height').val()) / 25.4);
         $('#view_print_lable').modal('show'); setStep(0); renderRows(); loadPrinters();
         var scopeToken = state.token;
-        root.PosnicPro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (response) {
+        var policyToken = ++state.policyToken;
+        if (root.PosnicIdentifierSettings && root.PosnicIdentifierSettings.refresh) {
+            root.PosnicIdentifierSettings.refresh(function (policy) {
+                /* Product paging owns state.token; policy refresh belongs to
+                   this modal opening and must survive that first page load. */
+                if (policyToken !== state.policyToken) return;
+                state.barcodePolicy = policy;
+                renderRows();
+            });
+        }
+        if (!state.injected) root.PosnicPro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (response) {
             if (!$('#view_print_lable').hasClass('show') || !response) return;
             var category = $('#sl-category').val(); $('#sl-category option:not(:first)').remove();
             (response.suggestions || []).forEach(function (item) { $('#sl-category').append($('<option>').val(item.id).text(item.name || item.value)); });
             $('#sl-category').val(category || '');
         });
+        if (state.injected) return;
         if (!id) { loadPage(1); return; }
         state.loading = true; renderRows();
         request({ url: 'items/' + id, data: { label_pricing: 'true' } }).then(function (item) {
@@ -622,7 +798,7 @@
         $(root.document).on('shown.bs.modal', '#view_print_lable', refresh);
         $(root.document).on('hidden.bs.modal', '#view_print_lable', function () { state.token++; state.loading = false; state.bulkLoading = false; clearTimeout(searchTimer); });
         $(root.document).on('change', '#sl-all', function () { if (this.checked) loadAll(); else clear(); });
-        $(root.document).on('change', '#sl-page-all', function () { cancelBulk(); var selected = this.checked; state.entries.forEach(function (e) { if (state.viewIds.includes(String(e.item._id))) e.selected = selected; }); state.furthestStep = 0; renderRows(); });
+        $(root.document).on('change', '#sl-page-all', function () { cancelBulk(); var selected = this.checked; state.entries.forEach(function (e) { if (state.viewIds.includes(entryKey(e)) && !e.excluded) e.selected = selected; }); state.furthestStep = 0; renderRows(); });
         $(root.document).on('click', '#sl-clear', clear);
         $(root.document).on('click', '#sl-apply-copies', function () { var n = Number($('#sl-copies').val()); if (!Number.isInteger(n) || n < 1 || n > 999) return error(Error(t('lang_sl_valid_copies', 'Copies must be between 1 and 999.'))); chosen().forEach(function (e) { e.copies = n; }); state.furthestStep = 0; renderRows(); });
         $(root.document).on('input', '#sl-search', function () { cancelBulk(); clearTimeout(searchTimer); searchTimer = setTimeout(function () { state.completeKey = null; loadPage(1); }, 250); });
@@ -663,5 +839,52 @@
         $(root).on('resize', function () { if (state.step > 0) refresh(); });
     }
     init();
-    return { geometry: geometry, count: count, slots: slots, css: css, label: label, sheet: sheet, open: open, print: print, refresh: refresh };
+    /*
+     * Authoritative label-priced items for a set of ids. The items list caps
+     * a page at 100 while an intake batch can hold 500 rows, so the id list
+     * is chunked and the responses merged - without this every row past the
+     * hundredth would falsely report missing.
+     */
+    function loadLabelPricedItems(ids, done, fail) {
+        var unique = [];
+        (ids || []).forEach(function (id) {
+            id = String(id || '');
+            if (id && unique.indexOf(id) === -1) unique.push(id);
+        });
+        if (!unique.length) { done([]); return; }
+        var chunks = [];
+        for (var start = 0; start < unique.length; start += 100) chunks.push(unique.slice(start, start + 100));
+        var merged = [];
+        var failed = false;
+        var remaining = chunks.length;
+        chunks.forEach(function (chunk) {
+            root.PosnicPro.get({
+                url: 'items',
+                data: {
+                    page: 1,
+                    limit: Math.min(chunk.length, 100),
+                    label_pricing: 'true',
+                    filters: JSON.stringify({ saleItems: chunk })
+                }
+            }, function (response) {
+                if (failed) return;
+                if (!response || response.type !== 'success' || !response.data) {
+                    failed = true; fail(); return;
+                }
+                merged = merged.concat(response.data.list || []);
+                remaining -= 1;
+                if (remaining === 0) done(merged);
+            }, function () {
+                if (failed) return;
+                failed = true; fail();
+            });
+        });
+    }
+    return {
+        geometry: geometry, count: count, slots: slots, css: css, label: label, sheet: sheet, open: open, print: print, refresh: refresh,
+        quantityBases: quantityBases, validateCopyCount: validateCopyCount, normalizeQuantityBasis: normalizeQuantityBasis,
+        quantityForBasis: quantityForBasis, copiesForQuantity: copiesForQuantity, copiesForBasis: copiesForBasis,
+        partitionMissingBarcode: partitionMissingBarcode, normalizeLabelEntries: normalizeLabelEntries,
+        loadLabelPricedItems: loadLabelPricedItems
+    };
 });

@@ -21,10 +21,29 @@ function setup(failBulk = false, noBarcode = false, delayedBulk = false, pages =
     const items = Array.from({ length: pages ? 60 : 30 }, (_, i) => ({ _id: String(i), name: 'Product ' + i, barcode_id: noBarcode ? '' : '7622202828256', label_price: 1.75, mrp_price: '2.50', label_currency_digits: 2 }));
     let releaseBulk;
     const requests = [];
+    const identifierPolicy = { enabled: true, generate_barcode: true, generate_sku: true };
+    w.PosnicIdentifierSettings = {
+        cached: () => identifierPolicy,
+        refresh: done => done(identifierPolicy)
+    };
     w.PosnicPro = {
         i18n: { t: (_key, fallback) => fallback },
         local: { get: key => ({ branchname: 'Test Shop', currencySign: '£' })[key] },
         listFilter: { legacyFilters: () => ({ category: 'test' }) }, items: {},
+        post: (params, ok) => {
+            requests.push(params);
+            /* The in-place barcode generation the exclusion notice offers:
+               real enough to prove the row becomes an ordinary label. */
+            if (params.url === 'items/generate-barcodes') {
+                const body = JSON.parse(params.data);
+                return queueMicrotask(() => ok({
+                    type: 'success',
+                    data: { results: body.item_ids.map((id, i) => ({ item_id: id, barcode: '20000000000' + i, status: 'generated' })) }
+                }));
+            }
+            return queueMicrotask(() => ok({ type: 'success', data: {} }));
+        },
+        alert: () => {},
         get: (params, ok, fail) => {
             requests.push(params);
             const answer = () => {
@@ -556,5 +575,134 @@ test('discount labels strike valid higher MRP only and print the precise savings
     label=render(item,{...settings,discount:false});assert.equal(label.querySelector('.sl-saving'),null);
     label=render(item,{...settings,mrp:false});assert.equal(label.querySelector('.sl-saving'),null);
     label=render({...item,label_price:250.25,mrp_price:300.5});assert.equal(label.querySelector('.sl-saving').textContent,'Save Rs 50.25');
+    dom.window.close();
+});
+
+test('supplied receiving entries start selected with explicit copies and quantity basis, without catalogue reconstruction', async () => {
+    const { dom, w, $, requests, next, getPrint } = setup();
+    const entries = [
+        { item: { _id: 'received-a', name: 'Received beans', barcode_id: '7622202828256', label_price: 2.5, label_currency_digits: 2 }, copies: 4, sourceRow: 1 },
+        { item: { _id: 'received-b', name: 'Unbarcoded rice', barcode_id: '', label_price: 3.25, label_currency_digits: 2 }, copies: 2 }
+    ];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'received', source: { type: 'purchase-intake', batch_id: 'batch-17' } });
+    await tick();
+    assert.equal(requests.filter(request => request.url === 'items').length, 0);
+    assert.match($('#sl-source-context').text(), /purchase intake · batch-17/);
+    assert.equal($('#sl-search').closest('.sl-field').prop('hidden'), true);
+    assert.equal($('#sl-all').closest('label').prop('hidden'), true);
+    assert.equal($('#view_print_lable .sl-product-pagination').prop('hidden'), true);
+    const rows = $('#sl-products .sl-product-row');
+    assert.equal(rows.length, 2);
+    assert.equal(rows.eq(0).find('input[type=checkbox]').prop('checked'), true);
+    assert.equal(rows.eq(0).find('input[type=number]').val(), '4');
+    assert.match(rows.eq(0).text(), /Received quantity/);
+    assert.match(rows.eq(0).text(), /Row 1/, 'the physical intake row is visible in selection');
+    assert.match($('#sl-selection-count').text(), /^1 products · 4 labels$/);
+    next(); next(); next();
+    assert.match($('#sl-plan-products').text(), /Received quantity/);
+    assert.match($('#sl-plan-products').text(), /Row 1/, 'the same correlation survives into the print plan');
+    assert.equal($('#sl-status').text(), '', $('#sl-status').text());
+    await w.PosnicShelfLabels.print(false);
+    assert.match(getPrint().printable, /Received beans/);
+    assert.doesNotMatch(getPrint().printable, /Unbarcoded rice/);
+    dom.window.close();
+});
+
+test('supplied entries without barcodes are visibly listed and excluded rather than silently skipped', async () => {
+    const { dom, w, $ } = setup();
+    const entries = [{ item: { _id: 'missing-a', name: 'No barcode flour', barcode_id: '', label_price: 1.5, label_currency_digits: 2 }, copies: 6 }];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'ordered', source: { type: 'purchase-intake' } });
+    await tick();
+    const row = $('#sl-products .sl-product-row').first();
+    assert.equal(row.hasClass('sl-product-excluded'), true);
+    assert.equal(row.find('input[type=checkbox]').prop('checked'), false);
+    assert.equal(row.find('input[type=checkbox]').prop('disabled'), true);
+    assert.equal(row.find('input[type=number]').prop('disabled'), true);
+    assert.match(row.text(), /Ordered quantity · Excluded/);
+    assert.equal($('#sl-page-all').prop('disabled'), true);
+    assert.equal($('#sl-excluded').prop('hidden'), false);
+    assert.match($('#sl-excluded').text(), /No barcode flour/);
+    /* The dead end is gone: instead of an order to walk back to the
+       receiving review, the notice itself offers generation in place. */
+    assert.doesNotMatch($('#sl-excluded').text(), /Return to the receiving review/);
+    const generate = $('#sl-excluded .sl-generate-barcodes');
+    assert.equal(generate.length, 1, 'the generate-and-include button is right there');
+    assert.match(generate.text(), /Generate barcodes and include them/);
+    assert.equal($('#sl-next-step').prop('disabled'), true);
+    row[0].click();
+    assert.equal(row.find('input[type=checkbox]').prop('checked'), false);
+    assert.match($('#sl-selection-count').text(), /^0 products · 0 labels$/);
+    dom.window.close();
+});
+
+test('a refreshed policy-off result still hides generation after the first product page load', async () => {
+    const { dom, w, $ } = setup(false, true);
+    let refreshNow;
+    w.PosnicIdentifierSettings.cached = () => ({ enabled: true, generate_barcode: true, generate_sku: true });
+    w.PosnicIdentifierSettings.refresh = done => {
+        refreshNow = () => done({ enabled: false, generate_barcode: false, generate_sku: false });
+    };
+    await w.PosnicShelfLabels.open();
+    for (let i = 0; i < 5; i++) await tick();
+    $('#sl-products .sl-product-row').first()[0].click();
+    assert.equal($('#sl-excluded .sl-generate-barcodes').length, 1,
+        'the cached enabled policy is what the first render honestly knows');
+    refreshNow();
+    await tick();
+    assert.equal($('#sl-excluded .sl-generate-barcodes').length, 0,
+        'the authoritative refreshed policy replaces the stale cached consent');
+    dom.window.close();
+});
+
+test('the in-place generation escape stays hidden when the branch identifier policy is off', async () => {
+    const { dom, w, $ } = setup();
+    w.PosnicIdentifierSettings.cached = () => ({ enabled: false, generate_barcode: false, generate_sku: false });
+    w.PosnicIdentifierSettings.refresh = done => done(w.PosnicIdentifierSettings.cached());
+    const entries = [{ item: { _id: 'missing-a', name: 'No barcode flour', barcode_id: '', label_price: 1.5, label_currency_digits: 2 }, copies: 6 }];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'ordered', source: { type: 'purchase-intake' } });
+    await tick();
+    assert.equal($('#sl-excluded').prop('hidden'), false);
+    assert.equal($('#sl-excluded .sl-generate-barcodes').length, 0);
+    dom.window.close();
+});
+
+test('the exclusion notice generates barcodes in place and the rows join the printable selection', async () => {
+    const { dom, w, $, requests, next, getPrint } = setup();
+    const entries = [
+        { item: { _id: 'missing-a', name: 'No barcode flour', barcode_id: '', label_price: 1.5, label_currency_digits: 2 }, copies: 6 },
+        { item: { _id: 'has-one', name: 'Barcoded sugar', barcode_id: '7622202828256', label_price: 2, label_currency_digits: 2 }, copies: 1 }
+    ];
+    await w.PosnicShelfLabels.open(null, { entries, quantityBasis: 'ordered', source: { type: 'purchase-intake' } });
+    await tick();
+    assert.equal($('#sl-products .sl-product-row.sl-product-excluded').length, 1);
+    $('#sl-excluded .sl-generate-barcodes').trigger('click');
+    for (let i = 0; i < 10; i++) await tick();
+    const call = requests.find(request => request.url === 'items/generate-barcodes');
+    assert.ok(call, 'the generation API was called');
+    assert.deepEqual(JSON.parse(call.data).item_ids, ['missing-a'], 'exactly the excluded items, never the barcoded ones');
+    /* The row is no longer excluded: it is selected, enabled, and carries
+       the barcode the server wrote - the next print finds it. */
+    const row = $('#sl-products .sl-product-row').first();
+    assert.equal(row.hasClass('sl-product-excluded'), false);
+    assert.equal(row.find('input[type=checkbox]').prop('checked'), true);
+    assert.equal(row.find('input[type=checkbox]').prop('disabled'), false);
+    assert.match(row.text(), /200000000000/);
+    assert.equal($('#sl-excluded').prop('hidden'), true, 'the notice is gone once nothing is excluded');
+    assert.match($('#sl-selection-count').text(), /^2 products · 7 labels$/);
+    next(); next(); next();
+    await w.PosnicShelfLabels.print(false);
+    assert.match(getPrint().printable, /No barcode flour/);
+    assert.match(getPrint().printable, /Barcoded sugar/);
+    dom.window.close();
+});
+
+test('invalid supplied copies and quantity bases are rejected before opening the wizard', async () => {
+    const { dom, w } = setup();
+    const item = { _id: 'bad', name: 'Bad copies', barcode_id: '7622202828256', label_price: 1, label_currency_digits: 2 };
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 0 }], quantityBasis: 'custom' }), /Copies/);
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 2.5 }], quantityBasis: 'custom' }), /Copies/);
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 1 }], quantityBasis: 'after-receipt' }), /Quantity basis/);
+    await assert.rejects(w.PosnicShelfLabels.open(null, { entries: [{ item, copies: 1 }] }), /Quantity basis/);
+    assert.equal(w.jQuery('#view_print_lable').hasClass('show'), false);
     dom.window.close();
 });

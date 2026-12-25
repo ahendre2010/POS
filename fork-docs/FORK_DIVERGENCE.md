@@ -7,7 +7,7 @@ This document is the inventory of upstream files modified by the posnic-customiz
 - Upstream base: posnic release `a59ade053` (the commit `feature/posnic-customization` starts from).
 - Inventory command: `git diff --name-status a59ade053..HEAD`, filtered to status `M`.
 - Files newly added by the fork (services, controllers, route modules, tests, this document and the other fork docs) are not listed because they do not create upstream rebase conflicts.
-- Only the business-catalog slice has landed so far; later port PRs append their own entries here in the same commit that touches the upstream file.
+- The business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices have landed; append each entry in the same commit that touches the upstream file.
 - `frontend/public` is ignored upstream and has zero tracked files on this branch, matching upstream exactly; no hashed build artifact is part of the divergence.
 
 A one-line reason is intentionally terse. It answers "why does the fork need to touch this upstream file?", not the whole design; feature documentation and tests carry the detail.
@@ -16,12 +16,76 @@ A one-line reason is intentionally terse. It answers "why does the fork need to 
 
 Data-only retail taxonomy, additive catalog seeding and branch item types owned by Inventory Settings. Specification: [specs/business-catalog.md](specs/business-catalog.md) (`BC-###`).
 
-- `api/src/routes/index.js` — Mount the isolated `setup.routes.js` router at `/setup` for the catalog menu, seeding and item-type endpoints.
-- `api/src/sync/collections.json` — Classify `item_types` as a `branch` lane. No `sku_schemes` lane is claimed by this slice because that engine does not exist here.
+- `api/src/routes/index.js` — Mount the isolated `setup.routes.js` router at `/setup` and the isolated SKU/identifier router at `/items` before the legacy parameterised item routes.
+- `api/src/sync/collections.json` — Classify `item_types` and `sku_schemes` as `branch` lanes (the scheme collection is classified now because item-type deletion deactivates overrides; its owning engine arrives with the sku-schemes port).
 - `frontend/modules/settings_write.html` — Add the Business catalog tab (seed tree, seeding action, branch item-type list with usage counts) to Inventory Settings; never a Features-card control.
-- `frontend/static/script/js/modules/js/item-settings-report.js` — Render the catalog tree, post additive seed selections, drive the usage-guarded item-type delete UI.
+- `frontend/static/script/js/modules/js/item-settings-report.js` — Render the catalog tree, post additive seed selections, invalidate the intake type cache after seeding/deletion, and drive the usage-guarded item-type delete UI.
 - `frontend/pages_css_js_map.json` — Register `catalog-tree.css` in the built asset bundle.
 - `languages/_english.json` and the shipped language packs — Add the catalog seeding, tree-badge and item-type-delete wording keys.
+- `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
+
+## SKU schemes and internal identifiers
+
+Business-default SKU templates, explicit overrides, installation-local sequence lanes, opt-in generation on ordinary item creation, and operator-invoked legacy repair. Specification: [specs/sku-schemes.md](specs/sku-schemes.md) (`SKU-###`).
+
+- `api/src/constants/runtime.constants.js` — Advance the API schema marker to include migrations 005-007.
+- `api/src/db/migrations/index.js` — Register the slice's 005-007 migrations without reusing upstream migration numbers.
+- `api/src/models/item.model.js` — Persist whether item identifiers were operator-supplied or internally generated.
+- `api/src/models/setting.model.js` — Preserve the synchronized internal-identifier consent policy only when a settings write carries it.
+- `api/src/repositories/item.repository.js` — Apply blank-only, nonblocking identifier generation inside the ordinary item-create write funnel while preserving typed values and legacy fallback behavior.
+- `api/src/sync/collections.json` — Explain why `sku_scheme_counters` is intentionally installation-local; `sku_schemes` already uses the branch lane introduced by the catalog slice.
+- `api/src/utils/item-barcodes.js` — Make the license-scoped identifier write lock re-entrant within one composed item-create generation write while independent writes still queue.
+- `api/src/helpers/sales-search-fields.js` — Include the structured item brand in the existing name-search lane so compressed SKUs remain findable by the brand an operator types.
+- `api/tests/fixtures/item-barcode-validation.cjs` — Extend the existing item barcode/repository fixture with end-to-end consent, typed-identifier, blank-collapse and compression coverage.
+- `tests/sales-search-preferences.test.js` — Keep the exact default sales-search field expectation honest when brand joins the existing name lane.
+- `tests/universal-search.test.js` — Cover discovery and fresh-shop hiding of the new settings controls through the existing command-palette test.
+- `docs/ITEM_BARCODES.md` — Document the internal identifier consent contract, provenance, synchronization and collision limits.
+- `docs/API.md` and `docs/openapi.json` — Carry only this slice's isolated SKU/identifier endpoint reference additions; catalog endpoints remain the catalog slice's own documentation debt rather than leakage here.
+- `frontend/modules/settings_write.html` — Add Inventory Settings sections/tabs for item identifiers, repair review and SKU scheme management; never a Features-card control.
+- `frontend/static/script/js/modules/js/item-settings-report.js` — Add settings behavior for consent persistence, live blank/compression examples, business-default and subcategory/item-type override management, and explicit repair.
+- `frontend/static/script/js/core/command-palette.js` — Index eligible settings action buttons and reveal nested Inventory Settings tabs so the new identifier/SKU controls are discoverable at their exact controls.
+- `languages/_english.json`, shipped frontend language packs and server language packs — Add the SKU scheme, consent, repair and validation wording keys.
+- `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
+
+## First-run setup wizard
+
+Self-hosted first run: status discovery, idempotent wizard submission, catalog seeding, business-level SKU scheme setup and loopback-only bootstrap handling. Specification: [specs/startup-wizard.md](specs/startup-wizard.md) (`SW-###`).
+
+- `api/src/controllers/install.controller.js` — Add pre-setup status/catalog/bootstrap endpoints and orchestrate the idempotent first-run wizard install.
+- `api/src/middleware/install.validation.js` — Map wizard-shaped shop/admin input onto the existing install contract and validate wizard-only fields (setup id, categories, SKU templates, print design, GSTIN shape).
+- `api/src/repositories/install.repository.js` — Add user counting, first-branch lookup, the setup_submissions idempotency ledger and the atomic install_state lease.
+- `api/src/routes/install.routes.js` — Expose the bounded pre-setup status/catalog/bootstrap routes and the protected wizard POST.
+- `api/src/services/install.service.js` — Serialize concurrent first-run installs through the install_state lease and tolerate absent optional country/state values instead of throwing while normalizing installation input.
+- `frontend/login.html` — Offer setup.html only when install/status says no user exists, and prefill the wizard-created username.
+- `frontend/modals/feature_intro.html` and `frontend/static/script/js/modules/js/settings.js` — Make sample data in the first-run welcome a strict opt-in: nothing preselected, and close/skip/install paths install nothing unless chosen.
+- `frontend/pages_html_map.json` and `frontend/pages_css_js_map.json` — Register setup.html and its script/style bundle in the frontend build maps.
+- `api/src/sync/collections.json` — Classify `setup_submissions` and `install_state` as installation-local bookkeeping.
+- `tests/public-routes.test.js` — Document and allowlist the three intentionally unauthenticated pre-setup install routes.
+- `languages/_english.json` and the shipped language packs — Add the wizard wording keys.
+- `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
+
+## Purchase intake and supplier-line review
+
+Reviewed supplier-line intake on the purchase-order page: typed/pasted/scanned rows, non-writing preview with a review token, idempotent commit writing catalog items plus exactly one purchase order and no stock. Specification: [specs/purchase-intake.md](specs/purchase-intake.md) (`PI-###`).
+
+- `api/src/controllers/purchase-orders.controller.js` — Add the intake preview/commit endpoints behind the dual receiving-write plus item-write permission gate.
+- `api/src/controllers/items.controller.js` — Add the reviewed item intake batch endpoint delegating to the catalog batch service.
+- `api/src/repositories/purchase-order.repository.js` — Carry `intake_batch_id`/line `intake_row_key` identity for idempotent commit reuse, preserve row keys across received-quantity recomputation, and soft-delete through the recycle_bin lane because purchase orders synchronize.
+- `api/src/repositories/item.repository.js` — Enforce the numeric sanity funnel every item write passes through, persist intake batch/row identity and provenance only when the batch service explicitly supplies them, suppress the item-creation stock log for intake rows (stock belongs to receiving), and honor `suppressCreateIdentifierPolicy` so the batch stays the generation authority for its rows.
+- `api/src/models/item.model.js` — Persist `intake_batch_id`/`intake_row_key` on items.
+- `api/src/routes/purchase-orders.routes.js` — Register the intake routes before the parameterised `/:id` order route.
+- `api/src/routes/items.routes.js` — Register `POST /intake-batches` before the parameterised item route.
+- `api/src/sync/collections.json` — Reclassify `purchase_orders` from upstream `undecided` to the `branch` lane: an intake order is shared business data.
+- `api/src/utils/branch-access.js` — Mark validation refusals operational so the client reads the precise reason instead of an opaque HTTP 500.
+- `frontend/modules/purchaseOrders.html` — Add the supplier-line intake panel (typed and paste modes, multi-colour drawer, generation consent checkboxes, review/commit, committed-batch read-only banner) and the compact PO receive overlay.
+- `frontend/modules/items.html` — Add the shelf-label source-context and exclusion-notice markup the ordered-basis label injection uses.
+- `frontend/modules/quick_items.html` and `frontend/static/script/js/modules/js/quick_items.js` — Bulk/quick item entry shares the intake type engine, the reviewed batch endpoint and the generation consent stack.
+- `frontend/static/script/js/modules/js/receiving_add.js` — Purchase-page quick-create autocomplete, shelf-label handoff, PO receive overlay behavior and one-order-one-door gating.
+- `frontend/static/script/js/core/shelf-labels.js` — Injected entries with quantity bases (`ordered`/`received`/`stock`/`custom`), missing-barcode exclusion and in-place consented barcode generation escape.
+- `frontend/static/script/js/core/command-palette.js` — Register the purchase-order intake wording and the bulk-add destination in universal search.
+- `frontend/static/script/js/jquery.min.js` — Replace the obsolete vendored 3.3.1 copy with the maintained 3.7.1 dependency copy (pinned by `tests/jquery-runtime.test.js`); the shelf-label selection behavior the intake label handoff uses depends on it.
+- `frontend/pages_css_js_map.json` — Ship `identifier-settings.js`, `intake_type_engine.js` and `purchase_intake.js` in the built bundle.
+- `languages/_english.json` and the shipped language packs — Add the intake, bulk-entry, generation-consent and shelf-label injection wording keys.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the new keys (mechanical output of `scripts/build-wording-catalog.js`).
 
 ## Commit-hygiene rules going forward

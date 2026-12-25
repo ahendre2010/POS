@@ -60,6 +60,17 @@ test('nothing still lights the removed menu ids', () => {
     }
 });
 
+test('the deep-link kind probe treats a missing receiving as quiet truth', () => {
+    /* #/purchaseorders/<id> serves both orders and receipts. Probing the
+       receiving endpoint is how the kind is distinguished; for an order the
+       expected 404 is the answer, never an error toast. */
+    const details = receivingJs.slice(
+        receivingJs.indexOf('showDetails: function'),
+        receivingJs.indexOf('/*\n     * ONE list', receivingJs.indexOf('showDetails: function')),
+    );
+    assert.match(details, /quietStatuses: \[404\]/);
+});
+
 test('receive happens IN the purchases page - the old-design detour is gone', () => {
     /* Owner: "while click on receive items its going old design." The
        Receive action now opens a panel in the same page, posts the same

@@ -180,6 +180,55 @@ test('wizard configuration is idempotent and folds a removed override sequence i
   assert.equal(second.sku, 'SHT-002', 'the inherited lane does not reissue the override number');
 });
 
+test('the fixed generate endpoint returns a trusted receipt for the exact minted SKU', async () => {
+  await db.collection('branches').updateOne(
+    { _id: branch },
+    {
+      $set: {
+        inventory_internal_identifiers: { enabled: true, generate_barcode: true, generate_sku: true },
+      },
+    }
+  );
+  const req = {
+    db,
+    tenantContext: { branchId: branch, licenseId: license },
+    user: { usertype: 'owner', access: { item: { write: true } } },
+    body: { item_type: String(typeId), attributes: { colour: 'Navy', size: '40' } },
+  };
+  const generated = await skuSchemes.generate(req);
+  assert.equal(generated.sku, 'SHT-NV-40-001');
+  assert.ok(generated.receipt);
+  const { verifySkuGeneration } = require('../src/utils/sku-generation-token');
+  assert.equal(
+    verifySkuGeneration(generated.receipt, {
+      licenseId: license,
+      branchId: branch,
+      sku: generated.sku,
+    }),
+    true
+  );
+  assert.equal(
+    verifySkuGeneration(generated.receipt, {
+      licenseId: license,
+      branchId: branch,
+      sku: 'EDITED-001',
+    }),
+    false
+  );
+  await assert.rejects(
+    skuSchemes.generate({
+      ...req,
+      user: { usertype: 'staff', access: { item: { write: false } } },
+    }),
+    /Item write permission/
+  );
+  await db.collection('branches').updateOne(
+    { _id: branch },
+    { $set: { inventory_internal_identifiers: { enabled: false, generate_sku: false } } }
+  );
+  await assert.rejects(skuSchemes.generate(req), /not enabled/);
+});
+
 /* ---------------------------------------------------------- generation */
 
 test('generation renders the type scheme and advances the sequence', async () => {

@@ -13,18 +13,23 @@ const repairHandler = (fn) => async (req, res, next) => {
     }
     const c = await context(req);
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    res.json({
-      type: 'success',
-      data: await fn(
-        req.db,
-        {
-          branchId: c.branchId,
-          licenseId: c.license,
-          userName: (req.user && (req.user.username || req.user.email)) || '',
-        },
-        body
-      ),
-    });
+    const data = await fn(
+      req.db,
+      {
+        branchId: c.branchId,
+        licenseId: c.license,
+        userName: (req.user && (req.user.username || req.user.email)) || '',
+      },
+      body
+    );
+    if (data && data.error) {
+      return res.status(data.code === 'generation-disabled' ? 403 : 400).json({
+        type: 'error',
+        message: data.error,
+        data: { code: data.code || 'repair-refused' },
+      });
+    }
+    return res.json({ type: 'success', data });
   } catch (error) {
     next(error);
   }
@@ -47,6 +52,7 @@ router.get('/skuSchemes', protect, preferenceHandler(skuSchemes.list));
 router.post('/skuSchemes', protect, preferenceHandler(skuSchemes.create));
 router.put('/skuSchemes/:id', protect, preferenceHandler(skuSchemes.update));
 router.delete('/skuSchemes/:id', protect, preferenceHandler(skuSchemes.remove));
+router.post('/generate-sku', protect, preferenceHandler(skuSchemes.generate));
 router.get(
   '/internalIdentifierSettings',
   protect,
@@ -59,6 +65,11 @@ const confirmRepair = (db, ctx, body) =>
     decisions: body.decisions,
   });
 
+router.post(
+  '/generate-barcodes',
+  protect,
+  repairHandler((db, ctx, body) => identifierRepair.generateMissingBarcodes(db, ctx, body.item_ids))
+);
 router.get('/repair-legacy-skus', protect, repairHandler(dryRunRepair));
 router.post('/repair-legacy-skus', protect, repairHandler(confirmRepair));
 

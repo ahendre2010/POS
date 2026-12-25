@@ -2,7 +2,7 @@
 
 Standing registry for the posnic-customization fork. Update the module section in the same commit that changes the module; do not let this file become a separate history lesson. Requirement tracking and spec-first workflow rules live in [SPEC_WORKFLOW.md](SPEC_WORKFLOW.md) and [specs/](specs/).
 
-Modules land one per port pull request. This registry currently covers the business-catalog slice; later port PRs (startup wizard, SKU schemes, purchase intake, bulk item add, receiving pricing, HSN/GST) append their own sections in the same format.
+Modules land one per port pull request. This registry currently covers the business-catalog, sku-schemes/internal-identifiers, startup-wizard and purchase-intake slices; append each module's section in the same commit that lands it.
 
 ## How to read the grades
 
@@ -18,7 +18,7 @@ Grades are architecture grades, not a judgment of product value. A module can be
 ## 1. Business catalog, item types and catalog seeding
 
 - **Architecture grade: C** - the service has one clear job and accepts an injectable database in key paths, but it bypasses repository/domain write paths for three collections, keeps static data in a hidden module cache, seeds non-transactionally, and its name-based idempotency does not survive multi-installation convergence.
-- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU override suggestion for later inventory setup.
+- **Purpose:** provide retail verticals, subcategories, variant axes, item types, default HSN/tax hints and at most one vertical-level SKU pattern suggestion for inventory setup.
 - **Files owned:**
   - specification: [specs/business-catalog.md](specs/business-catalog.md) (`BC-###`)
   - `api/src/services/business-catalog.js`
@@ -41,6 +41,103 @@ Grades are architecture grades, not a judgment of product value. A module can be
   - Seeding is additive and case-insensitive by name; renamed operator records are deliberately respected.
   - Seeding is not transactional, though `GET /api/setup/catalog` checks branch-wide type presence and reports `newTypesAvailable`/`newTypeCount` so partial or version-expanded seeds remain selectable for additive completion.
   - Name-based idempotency is local to one database view. Two independently offline installations can seed the same catalog rows and synchronize duplicates; the authority/convergence model must be fixed before treating offline reseeding as complete.
-  - Shared type names across subcategories rely on exact-name reuse; each type code names exactly one type catalog-wide (locked by the integration test), so keep that invariant when editing the taxonomy.
+  - Shared type names/codes across verticals rely on exact-name reuse; audit collisions before editing the taxonomy.
   - The JSON taxonomy is large reference data. Keep it data-only and review upstream translation/search implications whenever it changes.
-  - `GET /api/setup/item-types` presents only the catalog default template virtually. No dead backend seam for a future scheme engine is kept in this slice.
+  - `GET /api/setup/item-types` presents the catalog default SKU pattern virtually for every type; it is read-only reference and writes nothing.
+
+## 2. SKU schemes and internal identifiers
+
+- **Architecture grade: C** - template rendering, installation-local sequence persistence and stable identity are separate focused modules, but the scheme service still orchestrates seeding, tenant reads, generation, permission checks and route handlers; ordinary item creation is integrated at the large legacy item repository seam.
+- **Purpose:** one branch business-default SKU template such as `{type}-{brand}-{colour}-{size}-{seq:3}` with explicit item-type or subcategory overrides, installation-local sequence lanes, collision burn-and-retry, blank-attribute collapse, adaptive generation-time compression toward 16-character scanning guidance, explicit branch consent for internal SKU/barcode generation on item create, and operator-invoked repair of legacy numeric identifiers.
+- **Files owned:**
+  - specification: [specs/sku-schemes.md](specs/sku-schemes.md) (`SKU-###`)
+  - `api/src/services/sku-schemes.js`
+  - `api/src/services/sku-template.js`
+  - `api/src/services/sku-sequence-lanes.js`
+  - `api/src/services/sku-scheme-identity.js`
+  - `api/src/services/internal-identifiers.js`
+  - `api/src/services/internal-identifier-settings.js`
+  - `api/src/services/identifier-repair.js`
+  - `api/src/routes/sku-schemes.routes.js`
+  - `api/src/db/migrations/sku-scheme-backstops.js` (`005`)
+  - `api/src/db/migrations/sku-scheme-business-default.js` (`006`)
+  - `api/src/db/migrations/identifier-generation-repair.js` (`007`)
+  - SKU/identifier UI portions of `frontend/static/script/js/modules/js/item-settings-report.js` and `frontend/modules/settings_write.html`
+- **Data written and sync classification:**
+  - `sku_schemes` (`branch`): one nullable-target business default plus explicit item-type/subcategory override templates. New rows use deterministic logical-target ids so independent offline creations converge as one document.
+  - `sku_scheme_counters` (`local`): per-installation sequence lanes keyed by scheme and branch. Never replay or last-write-merge these counters.
+  - `item_types` (`branch`) are read for type/subcategory resolution; migration 006 removes obsolete embedded scheme hints.
+  - `items` (`existing branch lane`) receive generated SKU/barcode values and `identifier_provenance` through the ordinary item write funnel.
+  - `branches` (`existing lane`) carry the synchronized `inventory_internal_identifiers` consent policy.
+- **Settings introduced:** Inventory Settings -> Item identifiers (`enabled`, `generate_sku`, `generate_barcode`; all default off) and Inventory Settings -> SKU schemes (business-default editing plus explicit override management). Neither is a Features-card control.
+- **Permissions and routes:** `GET /api/items/skuSchemes` requires item read; scheme writes require branch write; `POST /api/items/generate-sku`, `/generate-barcodes`, and `/repair-legacy-skus` require item write. `GET /api/items/internalIdentifierSettings` requires item read and `PUT` requires branch write. The isolated router mounts before the legacy parameterised `/items/:id` route.
+- **External dependencies:** MongoDB and Node crypto only. No external service or package.
+- **Upstream files touched:** routes/migration indexes, item model/repository, setting model, item barcode utility, setup controller seam, sync collection manifest, item settings UI wording catalog and language packs.
+- **Test coverage pointers:** `api/tests/sku-schemes.integration.cjs`, `api/tests/sku-schemes-route.cjs`, `api/tests/sku-scheme-migration.integration.cjs`, `api/tests/sku-scheme-business-default-migration.integration.cjs`, `api/tests/internal-identifier-settings.integration.cjs`, `api/tests/identifier-repair.integration.cjs`, `api/tests/unit/services/sku-template.test.js`, `api/tests/fixtures/item-barcode-validation.cjs`, `tests/catalog-seeding-settings.test.js`, `tests/setup-item-types-attributes.test.js`.
+- **Known limitations / maintenance notes:**
+  - Offline installations can independently hand out colliding identifiers before convergence; local lanes remove systematic counter clobbering, not the distributed race. Collision burn-and-retry plus health-scan visibility remains the design.
+  - Generation failure during ordinary item creation is deliberately nonblocking so consent never prevents stocking a product; operator-invoked repair is the corrective path.
+  - Item type inference for ordinary item names is a convenience, not restructuring: explicit `item_type` wins and unknown names simply render without a type fragment.
+  - Migration 005 creates best-effort unique indexes; inspect index build failures before assuming the database backstop exists.
+  - Unknown template tokens are rejected at save time; custom attributes beyond `brand`, `colour`, and `size` are not supported.
+
+## 3. First-run install wizard and install lock
+
+- **Architecture grade: C** - the wizard service is cohesive and the browser page is a focused five-step form, but orchestration spans install mapping, legacy install service, catalog seeding, print design, GSTIN tolerance and recovery ledger; credential, lock and refresh-resume invariants are subtle and currently fragile.
+- **Purpose:** replace a blank first run with one local setup flow: shop profile, owner account, business categories, business-level SKU scheme configuration, optional print design and optional GSTIN; make double-submit/retry safe.
+- **Files owned:**
+  - specification: [specs/startup-wizard.md](specs/startup-wizard.md) (`SW-###`)
+  - `api/src/services/install-wizard.service.js`
+  - `api/src/repositories/install.repository.js` fork additions
+  - `api/src/middleware/install.validation.js` fork additions
+  - fork parts of `api/src/controllers/install.controller.js`, `api/src/routes/install.routes.js`, `api/src/services/install.service.js`
+  - `frontend/setup.html`, `frontend/static/script/js/setup-wizard.js`, `frontend/login.html` fork link/bootstrap behavior
+  - `scripts` entries in `frontend/pages_html_map.json` and `frontend/pages_css_js_map.json`
+- **Data written and sync classification:**
+  - Existing install collections (`users`, `branches`, taxes/defaults) use their existing lanes.
+  - `categories`, `variants`, `item_types` are seeded through the business-catalog lanes; `sku_schemes` through the scheme engine's lane.
+  - `setup_submissions` (`local`): completed setup idempotency ledger and original result.
+  - `install_state` (`local`): atomic install lease.
+  - Wizard browser setup id is session-local and is not business data.
+- **Settings introduced:** initial branch profile fields, optional GSTIN and print design, plus the branch `inventory_internal_identifiers` consent flipped on with generation because the operator chose scheme-owned identifiers during setup. No runtime feature toggle.
+- **Permissions and routes:** unauthenticated static/status endpoints are deliberately narrow; `POST /api/install/wizard` requires install key/secret. `GET /api/install/bootstrap-credentials` is loopback-only, pre-setup-only and refuses proxied requests.
+- **External dependencies:** existing install service/repository, business catalog, SKU scheme engine, country/state/currency reference endpoints, browser session storage. No new package dependency.
+- **Upstream files touched:** install controller/service/repository/routes/validation, login page, first-run welcome modal and settings script (sample-data strict opt-in), public routes test, frontend build maps, sync collection manifest and translations.
+- **Test coverage pointers:** `api/tests/install-wizard.integration.cjs`, `api/tests/install-wizard-resume.integration.cjs`, `api/tests/install-lock.integration.cjs`, `tests/setup-wizard.test.js`, `tests/public-routes.test.js`.
+- **Known limitations / maintenance notes:**
+  - Backend resume after a partial seed failure is implemented and tested, but a refreshed browser can currently be trapped on the generic "already set up" state; see the spec's findings.
+  - The install lease is atomic but release is not ownership-checked; see the spec's findings.
+  - Account creation and catalog seeding are intentionally sequenced rather than transactionally atomic because they span legacy install behavior. The completion ledger is the truth marker.
+  - Recovery codes are deliberately not replayed in the ledger response.
+
+## 4. Purchase intake and supplier-line review
+
+- **Architecture grade: C** - `api/src/services/purchase-intake.js` enforces the right product invariants but is a ~980-line orchestration module mixing canonicalization, validation, matching, review-token calculation, reference resolution, item creation and order recovery; `frontend/static/script/js/modules/js/purchase_intake.js` mirrors that breadth in the browser.
+- **Purpose:** paste, type or scan supplier rows, preview what is new/existing/conflicting without writing anything, require operator decisions, then commit catalog rows and exactly one purchase order without writing stock.
+- **Files owned:**
+  - specification: [specs/purchase-intake.md](specs/purchase-intake.md) (`PI-###`)
+  - `api/src/services/purchase-intake.js`
+  - `api/src/services/item-intake-batches.js` (the reviewed catalog batch boundary intake commits through; also serves the quick-items bulk grid)
+  - `api/src/services/intake-references.js` (shared exact reference resolution)
+  - `frontend/static/script/js/modules/js/purchase_intake.js`
+  - `frontend/static/script/js/modules/js/intake_type_engine.js` (shared type/attribute/typeahead engine)
+  - `frontend/static/script/js/core/identifier-settings.js` (browser consent cache for the generation checkboxes)
+  - fork parts of `api/src/controllers/purchase-orders.controller.js`, `api/src/repositories/purchase-order.repository.js`, `api/src/routes/purchase-orders.routes.js`, `api/src/controllers/items.controller.js`, `api/src/routes/items.routes.js`, `api/src/repositories/item.repository.js`, `api/src/models/item.model.js`, `frontend/modules/purchaseOrders.html`, `frontend/modules/items.html`, `frontend/modules/quick_items.html`, `frontend/static/script/js/modules/js/quick_items.js`, `frontend/static/script/js/modules/js/receiving_add.js`, `frontend/static/script/js/core/shelf-labels.js` and `frontend/static/script/js/core/command-palette.js`
+- **Data written and sync classification:**
+  - `items` (`existing branch lane`): rows with `create-item` decisions, carrying `intake_batch_id`, `intake_row_key` and `identifier_provenance` through the catalog batch service.
+  - `purchase_orders` (`branch`): reclassified from upstream `undecided` by this slice - the intake order is shared business data other authorized installations must see. Carries `intake_batch_id`, line `intake_row_key`, item/barcode/cost snapshots, totals and lifecycle fields; deletion goes through the `recycle_bin` lane like other synchronized collections.
+  - `price_history` (`existing branch lane`) only if normal item writes log price changes; intake itself never writes physical stock or receiving documents.
+- **Settings introduced:** none directly. It consumes internal identifier policy, SKU schemes and catalog item types.
+- **Permissions and routes:** `POST /api/purchaseOrders/intake/preview` and `/commit` require receiving write (including the granular `pos.purchase_receive`/`purchase_order_write` gates) **and** item write. `POST /api/items/intake-batches` requires item write. Frontend destination `#/purchaseorders/new` is registered in universal search with intake wording; `#/bulkitems` is registered as Bulk add items.
+- **External dependencies:** MongoDB and Node `crypto` server-side; browser/jQuery and the shelf-label module client-side. No external network dependency.
+- **Upstream files touched:** purchase-order controller/repository/routes/page; item controller/routes/model/repository for the batch write funnel, intake identity and the numeric sanity guard; receiving page script for labels, quick-create and the PO receive overlay; items page and shelf-label core for injected ordered-basis label printing; quick items page/script; command palette; build maps; sync collection manifest; translation catalogs; the vendored jQuery runtime (3.3.1 -> the maintained 3.7.1 dependency copy) on which the shelf-label selection behavior depends.
+- **Test coverage pointers:** `api/tests/purchase-intake.integration.cjs`, `api/tests/item-intake-batches.integration.cjs`, `api/tests/item-intake-route.cjs`, `api/tests/qa-round5-guards.integration.cjs` (item-write numeric funnel and intake quantity realism), `tests/purchase-intake.test.js`, `tests/purchase-intake-sku.test.js`, `tests/generation-chain.test.js`, `tests/purchase-item-quick-create.test.js`, `tests/quick-items.test.js`, `tests/shelf-labels.test.js`, `tests/shelf-labels-dom.test.js`, `tests/jquery-runtime.test.js`, `tests/purchase-order-receive.test.js`, `tests/purchase-one-door.test.js`, `api/tests/unit/repositories/purchase-order.repository.test.js`, `api/tests/intake-idempotency-backstops.integration.cjs`, `api/tests/identifier-repair-barcodes.integration.cjs`.
+- **Known limitations / maintenance notes:**
+  - Idempotency is ordered inside one Node process by the barcode write lock and backstopped in MongoDB by unique partial indexes for item `(batch,row)` and order `(batch)` identity. Multi-process writes cannot duplicate those keys, but the whole batch is still not one distributed transaction. Migration 008 non-destructively flags pre-existing duplicate legacy rows aside rather than failing the upgrade or deleting catalog/order data.
+  - Commit is intentionally non-transactional and can return a named partial failure. Preserve the honest partial-failure contract when refactoring, including recovery-row disclosure after an untagged interruption. A stored intake review token lets only an exact retry reuse a committed batch; changed payloads on that batch id are refused before writes. Explicit `create-item` bypasses reviewable name matching only; barcode/SKU ownership and exact-duplicate validation still apply.
+  - `receive_now` opens the normal receiving flow; it never receives stock itself.
+  - This port's ordinary item-create path generates consented identifiers (sku-schemes slice); the batch service suppresses that policy for its own rows because the batch is the generation authority for them (`suppressCreateIdentifierPolicy`), and ordinary creates record honest `operator` provenance rather than none. Batch contract tests encode the port semantics where they diverge from the fork's.
+  - The PO receive overlay counts physical stock and cost only. It is deliberately not a catalogue repricing surface: a cost corrected at the dock is the receiving's own cost, and selling/MRP decisions stay with the item-editing surfaces that persist them.
+  - Port-time fix beyond the fork: a shelf-label selection change no longer re-renders the product rows. The fork re-rendered on every toggle, which emptied the list mid-gesture and stripped the row handlers under the operator's cursor (jQuery `empty()` removes descendant data/events), so a second click on the same row dead-ended; only the selection-dependent missing-barcode notice re-renders now. `tests/shelf-labels-dom.test.js` selection tests pass with this correction.
+  - Review tokens bind branch/license, canonical payload, supplier identity, item-match fingerprint and resolved category/unit/tax identity. Any change to canonicalization is a breaking API-schema change.
+  - Row/reference lookup is sequential and can become N+1-heavy near the 500-row cap.

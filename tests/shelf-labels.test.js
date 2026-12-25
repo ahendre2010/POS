@@ -50,3 +50,41 @@ test('preview and print sheet CSS retains physical size and styling without extr
     assert.match(css, /font-family:Arial;font-size:10px;text-align:right/);
     assert.match(css, /\.sl-sheet:last-child\{break-after:auto\}/);
 });
+
+test('quantity-basis helpers use explicit ordered, received, stock and custom quantities', () => {
+    assert.deepEqual([...labels.quantityBases], ['ordered', 'received', 'stock', 'custom']);
+    const quantities = { ordered: 24, received: '20', stock: 18, custom: 5 };
+    assert.equal(labels.copiesForBasis(quantities, 'ordered'), 24);
+    assert.equal(labels.copiesForBasis(quantities, 'received'), 20);
+    assert.equal(labels.copiesForBasis(quantities, 'stock'), 18);
+    assert.equal(labels.copiesForBasis(quantities, 'custom'), 5);
+    assert.equal(labels.copiesForQuantity('7'), 7);
+    assert.equal(labels.quantityForBasis(quantities, 'received'), '20');
+    assert.throws(() => labels.copiesForBasis(quantities, 'planned'), /Quantity basis/);
+    assert.throws(() => labels.copiesForBasis({ received: 0 }, 'received'), /Copies/);
+    assert.throws(() => labels.copiesForBasis({ received: 2.5 }, 'received'), /Copies/);
+    assert.throws(() => labels.copiesForBasis({ received: 1000 }, 'received'), /Copies/);
+    assert.throws(() => labels.copiesForBasis({}, 'stock'), /No stock quantity/);
+    assert.throws(() => labels.copiesForQuantity(2.5), /Copies/);
+});
+
+test('entry normalization validates copies, records basis and partitions missing barcodes honestly', () => {
+    const withBarcode = { item: { _id: 'a', name: 'Has barcode', barcode_id: '123' }, copies: '4' };
+    const missing = { item: { _id: 'b', name: 'Missing barcode', barcode_id: ' ' }, copies: 2 };
+    const normalized = labels.normalizeLabelEntries([withBarcode, missing], { quantityBasis: 'received' });
+    assert.equal(normalized.length, 2);
+    assert.deepEqual(normalized.map(entry => [entry.copies, entry.quantityBasis, entry.selected, entry.excluded]), [[4, 'received', true, false], [2, 'received', false, true]]);
+    const numbered = labels.normalizeLabelEntries([{ ...withBarcode, sourceRow: 7 }], { quantityBasis: 'received' });
+    assert.equal(numbered[0].sourceRow, 7, 'intake row correlation survives entry normalization');
+    assert.notEqual(normalized[0].key, normalized[1].key);
+    assert.equal(labels.normalizeLabelEntries([{ ...withBarcode, quantityBasis: 'custom' }], 'received')[0].quantityBasis, 'custom');
+    const partition = labels.partitionMissingBarcode(normalized);
+    assert.deepEqual(partition.withBarcode.map(entry => entry.item.name), ['Has barcode']);
+    assert.deepEqual(partition.missingBarcode.map(entry => entry.item.name), ['Missing barcode']);
+    assert.throws(() => labels.normalizeLabelEntries([withBarcode], {}), /Quantity basis/);
+    for (const copies of [0, -1, 1.5, 1000, '']) {
+        assert.throws(() => labels.normalizeLabelEntries([{ ...withBarcode, copies }], 'custom'), /Copies/);
+    }
+    assert.throws(() => labels.normalizeLabelEntries([], 'custom'), /required/);
+    assert.throws(() => labels.normalizeLabelEntries([{ item: { barcode_id: '1' }, copies: 1 }], 'custom'), /product name/);
+});

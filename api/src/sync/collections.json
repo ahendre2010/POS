@@ -24,6 +24,7 @@
     "customers": "branch",
     "suppliers": "branch",
     "receivings": "branch",
+    "purchase_orders": "branch",
     "sku_schemes": "branch",
     "item_types": "branch",
     "expenses": "branch",
@@ -80,7 +81,7 @@
     "captain_pair_codes": "Single-use Captain approvals are issued or delivered explicitly to one server; they must never be replicated as shop data.",
     "handsets": "Handset token grants and revocation belong to the API that authorized the phone; copying them to an independent sale authority would permit cross-server access.",
     "counters": "per-machine sequence numbers; two machines must not share a counter",
-    "sku_scheme_counters": "Per-installation SKU sequence lanes, one per scheme. If these synced, last-writer-wins would clobber concurrent offline increments and the losing installation would re-hand numbers it already used. The synced sku_schemes document carries template data only; cross-offline-installation collisions remain possible by construction and are absorbed by the burn-and-retry uniqueness check inside generation. Lanes must never replay.",
+    "sku_scheme_counters": "Per-installation SKU sequence lanes, one per scheme. If these synced, last-writer-wins would clobber concurrent offline increments and the losing installation would re-hand numbers it already used. The synced sku_schemes document carries template data only. Local collisions are burned and retried inside generation; cross-offline-installation collisions remain possible by construction and are a documented limitation. Lanes must never replay.",
     "device_meta": "what this machine knows about itself; meaningless elsewhere",
     "data_change_log": "the till's own change journal, which sync itself replaces",
     "sso": "sign-in tokens minted for this machine",
@@ -164,7 +165,6 @@
     "denomination": "cash denominations set in one place do not reach the other",
     "branch_preferences": "per-branch preferences set in one place do not reach the other",
     "transaction": "customer credit transactions on the till are unknown to the cloud",
-    "payment": "payment records on the till are unknown to the cloud",
-    "purchase_orders": "a purchase order raised on the till is unknown to the cloud, and the reverse; receivings already sync"
+    "payment": "payment records on the till are unknown to the cloud"
   }
 }
