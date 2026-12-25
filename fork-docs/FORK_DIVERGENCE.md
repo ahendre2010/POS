@@ -109,7 +109,7 @@ Reviewed price decisions while receiving stock: explicit dirty-row consent, shar
 - `frontend/pages_css_js_map.json` — Ship the shared `api/src/helpers/margin-pricing.js` verbatim in the receiving browser bundle (already registered by the purchase-intake slice and verified here).
 - `api/scripts/lib/parse-validation.js` and `api/scripts/generate-api-docs.js` — Recover express-validator array bounds and wildcard array/object members as nested request schemas instead of literal `items.*` properties, preserving object wildcard values as `additionalProperties` and reporting validation versus request-body coverage accurately.
 - `docs/API.md` and `docs/openapi.json` — Document the `price_updates` request schema on receiving create/update.
-- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys; rename the supplier quick-create key/text so it no longer promises “easily”.
+- `languages/_english.json`, shipped frontend language packs and server language packs — Add the pricing panel, margin-defaults and server validation wording keys; keep the stable supplier quick-create wording key for existing branch overrides while correcting its text so it no longer promises “easily”.
 - `languages/server/_english.json` — Regenerate the server message catalog with `node tests/tools/i18n-server-text.js --write` after the new validation/write messages.
 - `api/src/catalogs/wording-core.json` — Regenerated wording catalog carrying the receiving-pricing keys and supplier-copy correction (mechanical output of `scripts/build-wording-catalog.js`).
 

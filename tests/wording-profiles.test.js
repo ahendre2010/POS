@@ -40,6 +40,15 @@ test('mobile source bridge includes unique labels but skips ambiguous wording', 
   state.profiles[0].revisions[0].overrides['posnic.lang_two'] = 'Item';
   assert.equal(resolveBundle(state, branch, 'en', registry).sourceValues.Product, 'Item');
 });
+
+test('supplier tooltip keeps its stable label id so published overrides survive copy correction', () => {
+  const registry = createRegistry(require('../api/src/catalogs/wording-core.json').labels);
+  assert.ok(registry.has('posnic.lang_add_new_supplier_easily'), 'the installed label id must not be renamed away');
+  const state = { schemaVersion: 1, revision: 1, assignments: { [branch]: { en: { profileId: 'p', revisionId: 'r' } } },
+    profiles: [{ id: 'p', revisions: [{ id: 'r', locale: 'en', overrides: { 'posnic.lang_add_new_supplier_easily': 'Register supplier' } }] }] };
+  assert.equal(resolveBundle(state, branch, 'en', registry).values.lang_add_new_supplier_easily, 'Register supplier');
+});
+
 test('concurrent edit is rejected without losing published or draft changes', async () => {
   const svc = new WordingProfiles(memory(), tenant, labels());
   const input = { name: 'English', locale: 'en', overrides: {}, expectedRevision: 0 };

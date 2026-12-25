@@ -170,7 +170,7 @@ test('the pricing panel exists in the shipped receiving page', () => {
     assert.ok(dom.window.document.getElementById('receiving_price_margin_mode'), 'mode select');
     const supplierIcon = dom.window.document.querySelector('#button-addon-supplier i');
     assert.equal(supplierIcon.getAttribute('title'), 'Add new supplier');
-    assert.equal(supplierIcon.dataset.tTitle, 'lang_add_new_supplier');
+    assert.equal(supplierIcon.dataset.tTitle, 'lang_add_new_supplier_easily');
     const card = dom.window.document.getElementById('receiving_pricing_card');
     assert.equal(card.dataset.module, 'item');
     assert.equal(card.dataset.access, 'write', 'receiving-only staff never see an item-price editor');
