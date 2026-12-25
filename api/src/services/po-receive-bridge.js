@@ -78,11 +78,16 @@ async function syncPoFromReceivings(poId, context = {}) {
 
     let outstanding = 0;
     let anyReceived = false;
+    const unallocated = new Map(receivedByItem);
     const items = (po.items || []).map((line) => {
-      const received = receivedByItem.get(String(line.item_id)) || 0;
+      const key = String(line.item_id);
+      const available = unallocated.get(key) || 0;
       // Over-delivery is recorded as delivered, but fulfilment never
-      // exceeds the plan - the PO closes, it does not go negative.
-      const counted = Math.min(received, Number(line.qty_ordered) || 0);
+      // exceeds the plan - the PO closes, it does not go negative. Repeated
+      // item lines share one physical pool because receipts do not say which
+      // duplicate ordered line they fulfil; allocate that pool in line order.
+      const counted = Math.min(available, Number(line.qty_ordered) || 0);
+      unallocated.set(key, available - counted);
       if (counted > 0) anyReceived = true;
       outstanding += Math.max((Number(line.qty_ordered) || 0) - counted, 0);
       return { ...line, qty_received: counted };
@@ -153,11 +158,15 @@ async function outstandingByItem(poId, context = {}) {
       }
     }
 
-    const byItem = new Map();
+    const orderedByItem = new Map();
     for (const line of po.items || []) {
       const key = String(line.item_id);
+      orderedByItem.set(key, (orderedByItem.get(key) || 0) + (Number(line.qty_ordered) || 0));
+    }
+    const byItem = new Map();
+    for (const [key, ordered] of orderedByItem) {
       const already = receivedByItem.get(key) || 0;
-      byItem.set(key, Math.max((Number(line.qty_ordered) || 0) - already, 0));
+      byItem.set(key, Math.max(ordered - already, 0));
     }
     return { byItem, po };
   } catch (error) {

@@ -23,7 +23,10 @@ jest.mock('../../../src/models/base.model', () => {
 });
 
 const BaseModel = require('../../../src/models/base.model');
-const { syncPoFromReceivings } = require('../../../src/services/po-receive-bridge');
+const {
+  syncPoFromReceivings,
+  outstandingByItem,
+} = require('../../../src/services/po-receive-bridge');
 
 describe('syncPoFromReceivings', () => {
   test('a fully received order closes, counted through item_id/item_quantity', async () => {
@@ -198,5 +201,54 @@ describe('syncPoFromReceivings', () => {
     const r = await syncPoFromReceivings(String(poId), { branchId: String(branchId) });
     expect(r.status).toBe(true);
     expect(updated.$set.status).toBe('closed');
+  });
+});
+
+describe('repeated purchase-order lines for the same item', () => {
+  test('outstanding uses the combined ordered quantity and mirror allocation does not double-count receipts', async () => {
+    const branchId = new ObjectId();
+    const licenseId = new ObjectId();
+    const poId = new ObjectId();
+    const itemA = new ObjectId();
+    const po = {
+      _id: poId,
+      branch_id: branchId,
+      license: licenseId,
+      status: 'ordered',
+      items: [
+        { item_id: itemA, item_name: 'Bottle', qty_ordered: 2 },
+        { item_id: itemA, item_name: 'Bottle', qty_ordered: 3 },
+      ],
+    };
+    let updated = null;
+    BaseModel.__collections.purchase_orders = {
+      findOne: async () => po,
+      updateOne: async (filter, update) => {
+        updated = update;
+        return { modifiedCount: 1 };
+      },
+    };
+    BaseModel.__collections.receivings = {
+      find: () => ({
+        toArray: async () => [
+          { receiving_status: 'Received', items: [{ item_id: String(itemA), item_quantity: 4 }] },
+        ],
+      }),
+    };
+
+    const owed = await outstandingByItem(String(poId), {
+      branchId: String(branchId),
+      licenseId: String(licenseId),
+    });
+    expect(owed.error).toBeUndefined();
+    expect(owed.byItem.get(String(itemA))).toBe(1);
+
+    const r = await syncPoFromReceivings(String(poId), {
+      branchId: String(branchId),
+      licenseId: String(licenseId),
+    });
+    expect(r.status).toBe(true);
+    expect(updated.$set.items.map((line) => line.qty_received)).toEqual([2, 2]);
+    expect(updated.$set.status).toBe('partial');
   });
 });
