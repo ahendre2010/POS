@@ -457,7 +457,17 @@ describe('receivedReceiving', () => {
       data: {
         _id: VALID_ID,
         supplier_name: 'XYZ',
-        items: [{ item_id: VALID_ITEM_ID, item_quantity: 2, item_price: 10, tax: 18 }],
+        items: [
+          {
+            item_id: VALID_ITEM_ID,
+            item_quantity: 2,
+            item_price: 10,
+            tax: 18,
+            igst_tax: 0,
+            cgst_tax: 18,
+            sgst_tax: 18,
+          },
+        ],
       },
     });
     Receiving.receivingInsertUpdate.mockResolvedValue({
@@ -470,7 +480,7 @@ describe('receivedReceiving', () => {
     expect(res.status).toHaveBeenCalledWith(200);
     expect(Receiving.receivingInsertUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
-        items: [expect.objectContaining({ tax: 18, item_tax: 18 })],
+        items: [expect.objectContaining({ tax: 18, item_tax: 18, gst: 36 })],
       }),
       VALID_ID
     );

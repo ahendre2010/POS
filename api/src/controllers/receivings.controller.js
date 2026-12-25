@@ -383,6 +383,12 @@ class ReceivingsController extends BaseController {
         items: (existingReceiving.data.items || []).map((line) => ({
           ...line,
           item_tax: line.item_tax !== undefined ? line.item_tax : line.tax,
+          gst:
+            line.gst !== undefined
+              ? line.gst
+              : (Number(line.igst_tax) || 0) +
+                (Number(line.cgst_tax) || 0) +
+                (Number(line.sgst_tax) || 0),
         })),
       };
 
