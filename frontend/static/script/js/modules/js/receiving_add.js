@@ -355,6 +355,12 @@ PosnicPro.receivings = {
         render: function () {
             var self = this;
             var $tbody = $('#receiving_pricing_rows');
+            var preserved = { selling: {}, mrp: {} };
+            $tbody.find('.receiving-pricing-selling, .receiving-pricing-mrp').each(function () {
+                if (!this.validity || !this.validity.badInput) return;
+                var field = $(this).hasClass('receiving-pricing-selling') ? 'selling' : 'mrp';
+                preserved[field][String($(this).data('item'))] = this;
+            });
             $tbody.empty();
             if (!this.rows.length) {
                 $tbody.append('<tr><td colspan="7" class="text-center text-muted"><lang class="lang_no_items_added_yet">No items added yet</lang></td></tr>');
@@ -393,6 +399,12 @@ PosnicPro.receivings = {
                     '<td class="text-center receiving-pricing-state">' + willSave + '</td>' +
                     '</tr>';
                 $tbody.append(html);
+            });
+            ['selling', 'mrp'].forEach(function (field) {
+                $tbody.find('.receiving-pricing-' + field).each(function () {
+                    var priorInput = preserved[field][String($(this).data('item'))];
+                    if (priorInput) $(this).replaceWith(priorInput);
+                });
             });
         },
         markDirty: function (itemId, field) {

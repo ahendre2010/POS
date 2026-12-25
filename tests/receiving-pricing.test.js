@@ -815,6 +815,9 @@ test('an incomplete numeric MRP entry also blocks instead of being silently omit
     Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true });
     $(input).trigger('input');
     PosnicPro.receivings.pricing.render();
+    const rerendered = $(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`)[0];
+    assert.equal(rerendered, input, 'render preserves the incomplete input element and its visible typed state');
+    assert.equal(rerendered.validity.badInput, true);
 
     const out = PosnicPro.receivings.pricing.collect();
     assert.ok(out.error);
