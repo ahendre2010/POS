@@ -361,5 +361,12 @@ describe('line-aware duplicate fulfilment', () => {
     expect(r.status).toBe(true);
     expect(updated().$set.items.map((line) => line.qty_received)).toEqual([0, 3]);
     expect(updated().$set.status).toBe('partial');
+
+    const owed = await outstandingByItem(String(poId), {
+      branchId: String(branchId),
+      licenseId: String(licenseId),
+    });
+    expect(owed.byLine.get(0)).toBe(2);
+    expect(owed.byLine.get(1)).toBe(0);
   });
 });

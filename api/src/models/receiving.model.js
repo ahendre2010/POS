@@ -2365,14 +2365,21 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       }
       pricingPoDocument = owed.po || null;
       const priorByItem = new Map();
+      const priorByLine = new Map();
       if (id && originalReceiving) {
         for (const line of originalReceiving.items || []) {
           if (!line.item_id) continue;
           const key = String(line.item_id);
-          priorByItem.set(
-            key,
-            (priorByItem.get(key) || 0) + bridge.receivedLineQuantity(originalReceiving, line)
+          const physical = bridge.receivedLineQuantity(originalReceiving, line);
+          priorByItem.set(key, (priorByItem.get(key) || 0) + physical);
+          const lineIndex = bridge.validPoLineIndex(
+            line.po_line_index,
+            ((owed.po && owed.po.items) || []).length
           );
+          const poLine = lineIndex === null ? null : owed.po.items[lineIndex];
+          if (lineIndex !== null && poLine && String(poLine.item_id) === key) {
+            priorByLine.set(lineIndex, (priorByLine.get(lineIndex) || 0) + physical);
+          }
         }
       }
       const attemptedByItem = new Map();
@@ -2389,6 +2396,47 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         originalReceiving &&
         originalReceiving.closed_short === true &&
         String(data.status || '').trim() === 'Received';
+      const attemptedByLine = new Map();
+      const namesByLine = new Map();
+      for (const [linePosition, item] of items.entries()) {
+        const qty = parseFloat(item.item_quantity) || 0;
+        if (qty <= 0 || !item.item_id) continue;
+        const key = String(item.item_id);
+        const poLines = (owed.po && owed.po.items) || [];
+        let lineIndex = bridge.validPoLineIndex(item.po_line_index, poLines.length);
+        if (lineIndex === null && id && originalReceiving) {
+          const priorLine = (originalReceiving.items || [])[linePosition];
+          if (priorLine && String(priorLine.item_id) === key) {
+            lineIndex = bridge.validPoLineIndex(priorLine.po_line_index, poLines.length);
+          }
+        }
+        const poLine = lineIndex === null ? null : poLines[lineIndex];
+        if (lineIndex === null || !poLine || String(poLine.item_id) !== key) continue;
+        attemptedByLine.set(lineIndex, (attemptedByLine.get(lineIndex) || 0) + qty);
+        if (!namesByLine.has(lineIndex)) namesByLine.set(lineIndex, item.item_name || 'this item');
+      }
+      for (const [lineIndex, qty] of attemptedByLine) {
+        const outstanding =
+          owed.byLine && owed.byLine.has(lineIndex) ? owed.byLine.get(lineIndex) : 0;
+        const prior = priorByLine.get(lineIndex) || 0;
+        const attemptedPhysical = closeShortEdit ? Math.min(prior, qty) : qty;
+        const increase = attemptedPhysical - prior;
+        if (increase > outstanding + 1e-9) {
+          const name = namesByLine.get(lineIndex) || 'this item';
+          return {
+            status: false,
+            data: null,
+            message:
+              'Cannot receive ' +
+              qty +
+              ' of ' +
+              name +
+              ' - only ' +
+              outstanding +
+              ' is outstanding on this purchase-order line. Correct the quantity or cancel the remainder.',
+          };
+        }
+      }
       for (const [key, qty] of attemptedByItem) {
         const onOrder = owed.byItem.has(key);
         const outstanding = onOrder ? owed.byItem.get(key) || 0 : 0;

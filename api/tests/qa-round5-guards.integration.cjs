@@ -285,6 +285,16 @@ test('a keyed second duplicate line keeps its own fulfilment and rejects impossi
   const editedStored = await db.collection('receivings').findOne({ _id: new ObjectId(created.data.receiving_id) });
   assert.equal(editedStored.items[0].po_line_index, 1, 'metadata edits preserve the keyed line');
 
+  const repeatSecondLine = await Receiving.receivingInsertUpdate(
+    {
+      ...payload,
+      items: [{ ...payload.items[0], item_quantity: '1' }],
+    },
+    ''
+  );
+  assert.equal(repeatSecondLine.status, false);
+  assert.match(repeatSecondLine.message, /only 0 is outstanding on this purchase-order line/);
+
   const invalid = await Receiving.receivingInsertUpdate(
     {
       ...payload,
