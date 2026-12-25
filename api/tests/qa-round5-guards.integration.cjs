@@ -304,8 +304,20 @@ test('a keyed second duplicate line keeps its own fulfilment and rejects impossi
   );
   assert.equal(invalid.status, false);
   assert.match(invalid.message, /valid purchase-order line/);
+
+  for (const coercible of [false, ' ']) {
+    const invalidCoercible = await Receiving.receivingInsertUpdate(
+      {
+        ...payload,
+        items: [{ ...payload.items[0], po_line_index: coercible, item_quantity: '1' }],
+      },
+      ''
+    );
+    assert.equal(invalidCoercible.status, false);
+    assert.match(invalidCoercible.message, /valid purchase-order line/);
+  }
 });
- 
+
 test('a second delivery only has what the first one left outstanding', async () => {
   const itemId = await seedItem({ itemid: 'PO-GUARD-3', name: 'Partial fixture' });
   const poId = new ObjectId();

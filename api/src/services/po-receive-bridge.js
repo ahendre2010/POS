@@ -38,6 +38,8 @@ const QUANTITY_EPSILON = 1e-9;
 
 function validPoLineIndex(value, lineCount) {
   if (value === undefined || value === null || value === '') return null;
+  const numericString = typeof value === 'string' && /^\d+$/.test(value);
+  if (typeof value !== 'number' && !numericString) return null;
   const index = Number(value);
   if (!Number.isInteger(index) || index < 0 || index >= lineCount) return null;
   return index;

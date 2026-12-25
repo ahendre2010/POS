@@ -11,6 +11,7 @@ const { BranchModel: Branch } = require('./branch.model');
 const { toJSON, paginate } = require('./plugins');
 const { formatDate } = require('../utils/helpers');
 const { branchTimezone, parseShopDateTime } = require('../utils/date-preference');
+const poReceiveBridge = require('../services/po-receive-bridge');
 
 const roundToTwo = (value = 0) => {
   const number = Number(value) || 0;
@@ -2503,14 +2504,9 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       let poLineIndex = null;
       const rawPoLineIndex = item.po_line_index;
       if (rawPoLineIndex !== undefined && rawPoLineIndex !== null && rawPoLineIndex !== '') {
-        const parsed = Number(rawPoLineIndex);
         const poLines = (pricingPoDocument && pricingPoDocument.items) || [];
-        if (
-          !Number.isInteger(parsed) ||
-          parsed < 0 ||
-          parsed >= poLines.length ||
-          String(poLines[parsed].item_id) !== String(itemId)
-        ) {
+        const parsed = poReceiveBridge.validPoLineIndex(rawPoLineIndex, poLines.length);
+        if (parsed === null || String(poLines[parsed].item_id) !== String(itemId)) {
           return {
             status: false,
             data: null,
@@ -2521,8 +2517,9 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         poLineIndex = parsed;
       } else if (id && originalReceiving) {
         const priorLine = (originalReceiving.items || [])[linePosition];
-        const parsed = priorLine && Number(priorLine.po_line_index);
         const poLines = (pricingPoDocument && pricingPoDocument.items) || [];
+        const parsed =
+          priorLine && poReceiveBridge.validPoLineIndex(priorLine.po_line_index, poLines.length);
         if (
           priorLine &&
           String(priorLine.item_id) === String(itemId) &&
