@@ -3281,7 +3281,7 @@ PosnicPro.purchaseorders = {
         }
         var offender = null;
         st.lines.forEach(function (line) {
-            if ((Number(line.qty) || 0) > (Number(line.outstanding) || 0) && !offender) { offender = line; }
+            if ((Number(line.qty) || 0) > (Number(line.outstanding) || 0) + 1e-9 && !offender) { offender = line; }
         });
         if (offender) {
             PosnicPro.alert('error',

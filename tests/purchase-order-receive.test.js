@@ -239,6 +239,34 @@ test('duplicate order lines carry their own line indexes and agreed costs into t
   } finally { dom.window.close(); }
 });
 
+
+test('the displayed fractional receive maximum passes validation', () => {
+  const { dom, PosnicPro, posts } = boot();
+  try {
+    const state = receiveState();
+    state.lines = [
+      {
+        item_id: ALPHA,
+        item_name: 'Paste Alpha',
+        item_unit: 'Kg',
+        outstanding: 0.3 - 0.1,
+        qty: 0.2,
+        cost: 50,
+        rate: 0,
+        tax_type: 'exclusive',
+      },
+    ];
+    PosnicPro.purchaseorders._receive = state;
+    PosnicPro.purchaseorders.openReceive();
+
+    PosnicPro.purchaseorders.saveReceive();
+    assert.equal(posts.length, 1);
+    const payload = JSON.parse(posts[0].data);
+    assert.equal(payload.items.length, 1);
+    assert.equal(payload.items[0].item_quantity, '0.2');
+  } finally { dom.window.close(); }
+});
+
 test('purchase-order quantity display removes floating-point noise without dropping fractional precision', () => {
   const { dom, PosnicPro } = boot();
   try {
