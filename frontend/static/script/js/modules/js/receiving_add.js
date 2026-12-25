@@ -2433,6 +2433,11 @@ PosnicPro.purchaseorders = {
     },
     STATUS_PILL: { ordered: 'hold', partial: 'hold', draft: 'hold', received: 'paid', closed: 'paid', cancelled: 'unpaid' },
     STATUS_LABEL: { ordered: 'Ordered', partial: 'Partially received', draft: 'Draft', received: 'Received', closed: 'Received', cancelled: 'Cancelled' },
+    quantityText: function (value) {
+        var n = Number(value);
+        if (!Number.isFinite(n)) return '0';
+        return String(Math.round(n * 1e9) / 1e9);
+    },
     // The server filters and sorts orders and receipts together before paging.
     loadList: function (page) {
         PosnicPro.purchaseorders.mountPurchaseFilters();
@@ -2472,7 +2477,7 @@ PosnicPro.purchaseorders = {
                 $('<span>').text(PosnicPro.i18n.t('lang_received','Received') + ' ').append($('<strong>').text(data.purchases)).appendTo(summary);
                 $('<span>').text(PosnicPro.i18n.t('lang_total','Total') + ' ').append($('<strong>').text((PosnicPro.local.get('currencySign') || '')+' '+Number(data.purchaseAmount).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}))).appendTo(summary);
             }
-            pageRows.forEach(function (r) { r.progress = r.ordered ? r.received + '/' + r.ordered : ''; });
+            pageRows.forEach(function (r) { r.progress = r.ordered ? self.quantityText(r.received) + '/' + self.quantityText(r.ordered) : ''; });
             if (!pageRows.length && p > 1) { self.loadList(1); return; }
             if (!pageRows.length) {
                 var isFiltered = !!chip || !!expChip || PosnicPro.listFilter.activeCount('receivings') > 0;
@@ -3016,14 +3021,14 @@ PosnicPro.purchaseorders = {
                 ordered += Number(line.qty_ordered) || 0;
                 received += Number(line.qty_received) || 0;
                 rows += '<tr><td>' + $('<span>').text(line.item_name).html() + '</td>' +
-                    '<td class="text-right">' + line.qty_ordered + '</td>' +
-                    '<td class="text-right">' + line.qty_received + '</td>' +
+                    '<td class="text-right">' + PosnicPro.purchaseorders.quantityText(line.qty_ordered) + '</td>' +
+                    '<td class="text-right">' + PosnicPro.purchaseorders.quantityText(line.qty_received) + '</td>' +
                     '<td class="text-right">' + (Number(line.unit_cost) || 0).toFixed(2) + '</td>' +
                     '<td class="text-right">' + (Number(line.line_total) || 0).toFixed(2) + '</td></tr>';
             });
             $('#po_view_rows').html(rows);
             var pct = ordered > 0 ? Math.min(100, Math.round(received * 100 / ordered)) : 0;
-            $('#po_view_progress').html('<div class="progress" style="height:8px;"><div class="progress-bar" style="width:' + pct + '%;"></div></div><small class="text-muted">Received ' + received + ' of ' + ordered + '</small>');
+            $('#po_view_progress').html('<div class="progress" style="height:8px;"><div class="progress-bar" style="width:' + pct + '%;"></div></div><small class="text-muted">Received ' + PosnicPro.purchaseorders.quantityText(received) + ' of ' + PosnicPro.purchaseorders.quantityText(ordered) + '</small>');
             var costs = '';
             (po.additional_costs || []).forEach(function (c) {
                 costs += '<div><small class="text-muted">' + $('<span>').text(c.label).html() + '</small> ' + currency + '&nbsp;' + (Number(c.amount) || 0).toFixed(2) + '</div>';
@@ -3229,8 +3234,8 @@ PosnicPro.purchaseorders = {
             grand += c.total;
             rows += '<tr>' +
                 '<td data-label="Item">' + esc(line.item_name) + '</td>' +
-                '<td class="text-right" data-label="Outstanding">' + line.outstanding + ' ' + esc(line.item_unit) + '</td>' +
-                '<td class="text-right" data-label="Receive qty"><input type="number" min="0" max="' + line.outstanding + '" step="any" class="form-control form-control-sm text-right po-receive-qty" data-idx="' + idx + '" value="' + line.qty + '" aria-label="Receive quantity" data-t-aria-label="lang_receive_quantity"></td>' +
+                '<td class="text-right" data-label="Outstanding">' + PosnicPro.purchaseorders.quantityText(line.outstanding) + ' ' + esc(line.item_unit) + '</td>' +
+                '<td class="text-right" data-label="Receive qty"><input type="number" min="0" max="' + PosnicPro.purchaseorders.quantityText(line.outstanding) + '" step="any" class="form-control form-control-sm text-right po-receive-qty" data-idx="' + idx + '" value="' + PosnicPro.purchaseorders.quantityText(line.qty) + '" aria-label="Receive quantity" data-t-aria-label="lang_receive_quantity"></td>' +
                 '<td class="text-right" data-label="Purchase cost"><input type="number" min="0" step="any" class="form-control form-control-sm text-right po-receive-cost" data-idx="' + idx + '" value="' + line.cost + '" aria-label="Unit cost" data-t-aria-label="lang_unit_cost"></td>' +
                 '<td class="text-right po-receive-taxcol" data-label="Tax">' + (c.rate > 0 ? c.rate + '% = ' + c.tax.toFixed(2) : '-') + '</td>' +
                 '<td class="text-right" data-label="Amount">' + c.total.toFixed(2) + '</td>' +

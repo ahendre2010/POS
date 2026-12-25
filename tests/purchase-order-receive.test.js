@@ -238,3 +238,12 @@ test('duplicate order lines carry their own line indexes and agreed costs into t
     assert.equal(JSON.stringify(payload.items.map((line) => line.purchase_unit_cost)), '[10,20]');
   } finally { dom.window.close(); }
 });
+
+test('purchase-order quantity display removes floating-point noise without dropping fractional precision', () => {
+  const { dom, PosnicPro } = boot();
+  try {
+    assert.equal(PosnicPro.purchaseorders.quantityText(0.3 + 0.6), '0.9');
+    assert.equal(PosnicPro.purchaseorders.quantityText(0.123456789), '0.123456789');
+    assert.equal(PosnicPro.purchaseorders.quantityText(2), '2');
+  } finally { dom.window.close(); }
+});
