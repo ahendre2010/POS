@@ -113,21 +113,25 @@
     return Number(units * step.num) / Number(step.den);
   }
 
-  /* Retail rounding compares the decimal inputs as exact rationals; binary
-     floating-point noise must not push an exact cash-step price upward. */
-  function roundUpToIncrement(amount, increment) {
-    const value = Number(amount);
-    const step = Number(increment);
-    if (!Number.isFinite(value) || !Number.isFinite(step) || step <= 0) return null;
-    return roundRatioUpToIncrement(decimalRatio(amount), increment);
+  function roundRatioToCent(ratio) {
+    if (!ratio) return null;
+    const scaledNum = ratio.num * 100n;
+    const quotient = scaledNum / ratio.den;
+    const remainder = scaledNum % ratio.den;
+    const cents = remainder * 2n >= ratio.den ? quotient + 1n : quotient;
+    return Number(cents) / 100;
   }
 
   function suggestRetail(mode, marginPct, cost, customStep) {
     const exact = rawPrice(mode, marginPct, cost);
     if (exact === null) return null;
+    const ratio = exactPriceRatio(mode, marginPct, cost);
     const step = cashIncrement(customStep);
-    if (step === null) return suggest(mode, marginPct, cost);
-    return roundRatioUpToIncrement(exactPriceRatio(mode, marginPct, cost), step);
+    if (step === null) {
+      const rounded = roundRatioToCent(ratio);
+      return rounded > 0 ? rounded : null;
+    }
+    return roundRatioUpToIncrement(ratio, step);
   }
 
   function validateMargin(marginPct, mode) {

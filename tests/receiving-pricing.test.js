@@ -11,7 +11,7 @@ const { JSDOM } = require('jsdom');
  *
  *   1. PARITY. The exact margin arithmetic is the same file the server's item
  *      repository computes with - not a copy, the same bytes. Receiving adds
- *      an explicit currency-aware retail rounding layer on top; server bulk
+ *      an explicit opt-in retail rounding layer on top; server bulk
  *      margin operations intentionally keep exact cent arithmetic.
  *
  *   2. THE PANEL, in the shipped markup. Variant-expanded rows, suggestions
@@ -529,6 +529,10 @@ test('retail suggestions use exact cent prices unless a rounding step is configu
     'an exact configured step remains unchanged');
   assert.equal(client.suggestRetail('markup', 0, 1020.000001, ''), 1020,
     'without a configured step the price is represented at cent precision');
+  assert.equal(client.suggestRetail('markup', 25, 1.02, ''), 1.28,
+    'exact half-cent results round up without binary floating-point noise');
+  assert.equal(client.suggestRetail('markup', 10, 0.004, ''), null,
+    'a positive sub-cent result never becomes a zero selling suggestion');
   assert.equal(client.suggestRetail('margin', 33.33, 16.6675, 5), 25,
     'representation noise below an exact configured step does not bump the suggestion');
   assert.equal(client.suggestRetail('margin', 96.7, 3.3, 5), 100,

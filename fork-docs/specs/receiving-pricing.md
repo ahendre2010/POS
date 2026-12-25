@@ -51,7 +51,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Status:** `verified`
 - **Requirement:** Client and server execute the exact same `api/src/helpers/margin-pricing.js` file verbatim so suggestions never drift.
 - **Acceptance criteria:**
-  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid. Blank rounding leaves the suggested **selling price** at exact POS cent precision. When a branch configures a rounding step, only the suggested selling price rounds upward to that step; staff can still type any valid unrounded selling price manually.
+  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid. Blank rounding leaves the suggested **selling price** at exact POS cent precision using exact decimal half-cent rounding; a positive result too small to represent as one cent produces no suggestion rather than a destructive zero. When a branch configures a rounding step, only the suggested selling price rounds upward to that step; staff can still type any valid unrounded selling price manually.
   - Zero or negative cost returns `null` (no suggestion, never zero).
 - **Verification:** `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`
 
