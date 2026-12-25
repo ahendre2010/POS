@@ -34,6 +34,13 @@ function receivedLineQuantity(receiving, line) {
   return 0;
 }
 
+const QUANTITY_EPSILON = 1e-9;
+
+function outstandingRemainder(ordered, received) {
+  const remaining = (Number(ordered) || 0) - (Number(received) || 0);
+  return remaining <= QUANTITY_EPSILON ? 0 : remaining;
+}
+
 /* Voided receipts reversed their stock and do not count toward fulfilment. */
 function activeReceivingsFor(po) {
   return {
@@ -86,10 +93,12 @@ async function syncPoFromReceivings(poId, context = {}) {
       // exceeds the plan - the PO closes, it does not go negative. Repeated
       // item lines share one physical pool because receipts do not say which
       // duplicate ordered line they fulfil; allocate that pool in line order.
-      const counted = Math.min(available, Number(line.qty_ordered) || 0);
+      const ordered = Number(line.qty_ordered) || 0;
+      let counted = Math.min(available, ordered);
       unallocated.set(key, available - counted);
+      if (Math.abs(ordered - counted) <= QUANTITY_EPSILON) counted = ordered;
       if (counted > 0) anyReceived = true;
-      outstanding += Math.max((Number(line.qty_ordered) || 0) - counted, 0);
+      outstanding += outstandingRemainder(ordered, counted);
       return { ...line, qty_received: counted };
     });
 
@@ -166,7 +175,7 @@ async function outstandingByItem(poId, context = {}) {
     const byItem = new Map();
     for (const [key, ordered] of orderedByItem) {
       const already = receivedByItem.get(key) || 0;
-      byItem.set(key, Math.max(ordered - already, 0));
+      byItem.set(key, outstandingRemainder(ordered, already));
     }
     return { byItem, po };
   } catch (error) {
