@@ -452,6 +452,9 @@ test('receiving pricing settings persist blanks and reject invalid values', asyn
   branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
   assert.equal(branch.receiving_default_margin, '', 'an invalid write changes nothing');
 
+  assert.equal(branch.receiving_price_rounding_step, undefined,
+    'existing branch documents need no rounding migration or backfill');
+
   const rounded = await settings.updateCommonSettings({ receiving_price_rounding_step: '2.50' });
   assert.equal(rounded.status, true, JSON.stringify(rounded));
   branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
