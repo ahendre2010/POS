@@ -764,3 +764,23 @@ test('the receiving controller gates price_updates behind item write permission'
   const gates = src.match(/data\.price_updates[\s\S]{0,220}checkPermission\('item', 'write'/g) || [];
   assert.equal(gates.length, 2, 'create and update both gate price decisions on item write');
 });
+
+test('pricing alert text escapes catalog item markup', () => {
+  const { dom, $, PosnicPro, alerts } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    row.name = '<img src=x onerror=alert(1)>';
+    $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('35').trigger('input');
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ok(out.error);
+    assert.match(out.error, /&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.doesNotMatch(out.error, /<img src=x/);
+
+    PosnicPro.receivings.alertServer('error', '<img src=x onerror=alert(1)>');
+    assert.match(alerts[0], /&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.doesNotMatch(alerts[0], /<img src=x/);
+  } finally { dom.window.close(); }
+});
