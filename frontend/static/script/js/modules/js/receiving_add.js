@@ -308,6 +308,8 @@ PosnicPro.receivings = {
                     catalogMrp: mrp || '',
                     sellingDirty: prior.sellingDirty === true,
                     mrpDirty: prior.mrpDirty === true,
+                    sellingInvalid: prior.sellingInvalid === true,
+                    mrpInvalid: prior.mrpInvalid === true,
                     dirty: true,
                 };
             }
@@ -323,6 +325,8 @@ PosnicPro.receivings = {
                 catalogMrp: mrp || '',
                 sellingDirty: false,
                 mrpDirty: false,
+                sellingInvalid: false,
+                mrpInvalid: false,
                 dirty: false,
             };
         },
@@ -386,6 +390,7 @@ PosnicPro.receivings = {
                 var sellingVal = $('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val();
                 var sellingBad = !!(sellingInput && sellingInput.validity && sellingInput.validity.badInput);
                 row.sellingDirty = sellingBad || sellingVal !== '';
+                row.sellingInvalid = sellingBad;
                 row.selling = sellingBad ? NaN : (row.sellingDirty ? parseFloat(sellingVal) : row.catalogSelling);
             }
             if (field === 'mrp') {
@@ -393,6 +398,7 @@ PosnicPro.receivings = {
                 var mrpVal = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]').val();
                 var mrpBad = !!(mrpInput && mrpInput.validity && mrpInput.validity.badInput);
                 row.mrpDirty = mrpBad || mrpVal !== '';
+                row.mrpInvalid = mrpBad;
                 row.mrp = mrpBad ? NaN : (row.mrpDirty ? parseFloat(mrpVal) : row.catalogMrp);
             }
             row.dirty = row.sellingDirty === true || row.mrpDirty === true;
@@ -442,7 +448,7 @@ PosnicPro.receivings = {
                 var mrpInput = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]')[0];
                 var mrpVal = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]').val();
                 var mrpBad = !!(mrpInput && mrpInput.validity && mrpInput.validity.badInput);
-                if (row.mrpDirty) row.mrp = mrpBad ? NaN : (mrpVal === '' ? '' : parseFloat(mrpVal));
+                if (row.mrpDirty) row.mrp = (mrpBad || row.mrpInvalid) ? NaN : (mrpVal === '' ? '' : parseFloat(mrpVal));
 
                 if (row.sellingDirty && (!Number.isFinite(Number(row.selling)) || Number(row.selling) < 0)) {
                     error = PosnicPro.receivings.escapeAlertText(row.name) + ': enter a valid selling price.';
