@@ -533,6 +533,12 @@ test('retail suggestions round up to the currency cash step', () => {
   assert.equal(client.normalizeCashStep([1]), null, 'arrays are not numeric rounding steps');
   assert.equal(client.cashDigits('INR', 0.5), 1);
   assert.equal(client.cashDigits('INR', 1), 0);
+  assert.equal(client.roundUpForCash(1020.000001, 'INR', 10), 1030,
+    'a real excess above a step is not mistaken for floating-point noise');
+  assert.equal(client.roundUpForCash(1020, 'INR', 10), 1020,
+    'an exact step remains unchanged');
+  assert.equal(client.suggestRetail('margin', 33.33, 16.6675, 'INR'), 25,
+    'representation noise below an exact step does not bump the suggestion');
 });
 
 test('every shipped Posnic currency label resolves to its configured ISO code', () => {

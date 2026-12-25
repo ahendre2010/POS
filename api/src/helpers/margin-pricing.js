@@ -108,7 +108,7 @@
     const stepUnits = Math.round(step * factor);
     if (!stepUnits) return null;
     const scaled = value * factor;
-    const tolerance = 1e-9 * Math.max(1, Math.abs(scaled));
+    const tolerance = Number.EPSILON * 8 * Math.max(1, Math.abs(scaled));
     const units = Math.ceil((scaled - tolerance) / stepUnits);
     return (units * stepUnits) / factor;
   }
