@@ -820,3 +820,25 @@ test('an incomplete numeric MRP entry also blocks instead of being silently omit
     assert.match(out.error, /enter a valid MRP/);
   } finally { dom.window.close(); }
 });
+
+test('cancelling the receiving form disarms unsaved pricing decisions', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    PosnicPro.defaultSupplierSet = () => {};
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('29').trigger('input');
+    assert.equal(PosnicPro.receivings.pricing.rows[0].dirty, true);
+
+    PosnicPro.receivings.resetReceivingsForm();
+    assert.deepEqual(PosnicPro.receivings.pricing.rows, []);
+    assert.equal(dom.window.document.getElementById('receiving_pricing_panel').open, false);
+
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    assert.equal(PosnicPro.receivings.pricing.rows[0].dirty, false,
+      'the cancelled decision must not re-arm when the same item is added again');
+  } finally { dom.window.close(); }
+});
