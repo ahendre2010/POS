@@ -19,45 +19,9 @@
     return val === null ? null : Math.round(val * 100) / 100;
   }
 
-  function currencyCode(value) {
-    if (Array.isArray(value)) return currencyCode(value[0]);
-    const text =
-      value && typeof value === 'object'
-        ? [
-            value.currencyCode,
-            value.currency_code,
-            value.currency_text,
-            value.currency_type,
-            value.currency,
-          ]
-            .filter(Boolean)
-            .join(' ')
-        : String(value || '');
-    // Posnic currency labels put the ISO code after the slash; names can contain acronyms such as CFA/CFP.
-    const labeled = text.match(/\/\s*([A-Z]{3})\b/);
-    if (labeled) return labeled[1];
-    const direct = text.match(/\b[A-Z]{3}\b/);
-    if (direct) return direct[0];
-    if (text.includes('₹')) return 'INR';
-    return '';
-  }
-
-  function currencyDigits(code) {
-    if (!code) return 2;
-    try {
-      return new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions()
-        .maximumFractionDigits;
-    } catch (e) {
-      return 2;
-    }
-  }
-
-  /* Blank keeps the currency default: INR retail prices use ₹5 steps and
-     other currencies use their minor unit, but never below the POS catalog's
-     cent precision. Currency alone cannot represent country-specific
-     cash-rounding law, so this deliberately avoids pretending EUR/USD have
-     one physical rule. A configured step is a shop choice, in major currency
-     units, and must be representable at the catalog's cent precision. */
+  /* Blank disables retail rounding. A configured step is a shop choice, in
+     major currency units, and must be representable at the catalog's cent
+     precision. */
   function normalizeCashStep(value) {
     if ((typeof value !== 'number' && typeof value !== 'string') || String(value).trim() === '') {
       if (
@@ -76,16 +40,14 @@
     return cents / 100;
   }
 
-  function cashIncrement(value, customStep) {
+  function cashIncrement(customStep) {
     const custom = normalizeCashStep(customStep);
-    if (typeof custom === 'number') return custom;
-    const code = currencyCode(value);
-    if (code === 'INR') return 5;
-    return Math.max(10 ** -currencyDigits(code), 0.01);
+    return typeof custom === 'number' ? custom : null;
   }
 
-  function cashDigits(value, customStep) {
-    return incrementDigits(cashIncrement(value, customStep));
+  function cashDigits(customStep) {
+    const step = cashIncrement(customStep);
+    return typeof step === 'number' ? incrementDigits(step) : 2;
   }
 
   function incrementDigits(step) {
@@ -160,17 +122,20 @@
     return roundRatioUpToIncrement(decimalRatio(amount), increment);
   }
 
-  function roundUpForCash(amount, currency, customStep) {
-    return roundUpToIncrement(amount, cashIncrement(currency, customStep));
+  function roundUpForCash(amount, customStep) {
+    const value = Number(amount);
+    if (!Number.isFinite(value)) return null;
+    const step = cashIncrement(customStep);
+    if (step === null) return Math.round(value * 100) / 100;
+    return roundUpToIncrement(amount, step);
   }
 
-  function suggestRetail(mode, marginPct, cost, currency, customStep) {
+  function suggestRetail(mode, marginPct, cost, customStep) {
     const exact = rawPrice(mode, marginPct, cost);
     if (exact === null) return null;
-    return roundRatioUpToIncrement(
-      exactPriceRatio(mode, marginPct, cost),
-      cashIncrement(currency, customStep)
-    );
+    const step = cashIncrement(customStep);
+    if (step === null) return suggest(mode, marginPct, cost);
+    return roundRatioUpToIncrement(exactPriceRatio(mode, marginPct, cost), step);
   }
 
   function validateMargin(marginPct, mode) {
@@ -203,7 +168,6 @@
     normalizeCashStep,
     roundUpForCash,
     roundUpToIncrement,
-    currencyCode,
     cashDigits,
   };
 });

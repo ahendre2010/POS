@@ -666,11 +666,6 @@ PosnicPro.settings = {
                         receiving_default_margin: priorGeneral.receiving_default_margin ?? '',
                         receiving_price_rounding_step: priorGeneral.receiving_price_rounding_step ?? '',
                         receiving_margin_mode: priorGeneral.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
-                        receiving_currency: {
-                            currency_text: currencyTextname || '',
-                            currency_type: currency || '',
-                            currency: currencyText || currency || '',
-                        },
                         stock_management: response.data['stock_management'] !== false,
                         table_options: response.data['table_options'] === true,
                         hardware_weight_machine_enable: response.data['hardware_weight_machine_enable'] || false,
@@ -1048,7 +1043,6 @@ PosnicPro.settings = {
                 $('#custom_charges_enable').prop('checked', data.custom_charges_enable === true);
 
                 // Store general settings including hardware_weight_machine_enable
-                var pricingCurrencyValue = (data.currency_value && data.currency_value[0]) || {};
                 var generalSettings = {
                     sale_redirect_seconds: data.sale_redirect_seconds,
                     stock_management: data.stock_management !== false,
@@ -1071,11 +1065,6 @@ PosnicPro.settings = {
                     receiving_default_margin: data.receiving_default_margin ?? '',
                     receiving_price_rounding_step: data.receiving_price_rounding_step ?? '',
                     receiving_margin_mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
-                    receiving_currency: {
-                        currency_text: pricingCurrencyValue.currency_text || data.currency_text || '',
-                        currency_type: data.currency_type || '',
-                        currency: pricingCurrencyValue.currency_sign || data.currency_type || '',
-                    },
                     module_captain_enable: data.module_captain_enable !== false,
                     module_mobile_pos_enable: data.module_mobile_pos_enable === true,
                     module_billing_outlets_enable: data.module_billing_outlets_enable === true,
@@ -2535,8 +2524,6 @@ if ($("#sale_quick_edit").is(":checked")) {
                 
                 // Save the Module On/Off state to localStorage (checkboxes
                 // since the toggles-only rebuild).
-                var priorGeneral = {};
-                try { priorGeneral = JSON.parse(was.general || '{}'); } catch (e) { /* empty cache */ }
                 var generalSettings = {
                     stock_management: $('#stock_management').is(':checked'),
                     table_options: $('#table_options').is(':checked'),
@@ -2544,7 +2531,6 @@ if ($("#sale_quick_edit").is(":checked")) {
                     receiving_default_margin: $('#receiving_default_margin').val(),
                     receiving_price_rounding_step: $('#receiving_price_rounding_step').val(),
                     receiving_margin_mode: $('#receiving_margin_mode').val() === 'markup' ? 'markup' : 'margin',
-                    receiving_currency: priorGeneral.receiving_currency || null,
                     hardware_weight_machine_enable: $('#hardware_weight_machine_enable').is(':checked'),
                     till_lock_enable: $('#till_lock_enable').is(':checked'),
                     till_lock_idle_minutes: parseInt($('#till_lock_idle_minutes').val(), 10) || 0,

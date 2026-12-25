@@ -463,7 +463,7 @@ test('receiving pricing settings persist blanks and reject invalid values', asyn
   const blankRounding = await settings.updateCommonSettings({ receiving_price_rounding_step: '' });
   assert.equal(blankRounding.status, true, JSON.stringify(blankRounding));
   branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
-  assert.equal(branch.receiving_price_rounding_step, '', 'blank restores the currency-default step');
+  assert.equal(branch.receiving_price_rounding_step, '', 'blank disables retail rounding');
 
   for (const bad of ['0', '0.001', '1.005', '1000000', 'abc', true, [1]]) {
     const rejected = await settings.updateCommonSettings({ receiving_price_rounding_step: bad });

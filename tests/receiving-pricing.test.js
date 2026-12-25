@@ -302,9 +302,6 @@ test('branch pricing defaults are fetched even before the settings page is opene
     receiving_default_margin: 35,
     receiving_margin_mode: 'markup',
     receiving_price_rounding_step: 1,
-    currency_text: 'India Rupee / INR or ₹',
-    currency_type: '₹',
-    currency_value: [{ currency_text: 'INR', currency_sign: '₹' }],
   };
   const { dom, $, PosnicPro, gets } = boot({
     cachedSettings: {},
@@ -334,8 +331,6 @@ test('branch pricing defaults are fetched even before the settings page is opene
     assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 24,
       'the configured whole-rupee branch step is fetched with the pricing defaults');
     const cachedAfterFetch = JSON.parse(PosnicPro.local.get('general_settings'));
-    assert.equal(cachedAfterFetch.receiving_currency.currency_text, 'INR',
-      'the currency is cached for offline suggestions');
     assert.equal(cachedAfterFetch.receiving_price_rounding_step, '1',
       'the configured step is cached for offline suggestions');
 
@@ -345,8 +340,8 @@ test('branch pricing defaults are fetched even before the settings page is opene
     PosnicPro.receivings.pricing.activate('receiving', null, true);
     assert.equal($('#receiving_price_margin_pct').val(), '22',
       'an operator-touched margin is preserved across revalidation');
-    assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 30,
-      'clearing the configured step restores the INR currency-default step');
+    assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 25.64,
+      'clearing the configured step disables retail rounding');
 
     PosnicPro.local.set('branch_id_set', 'ffffffffffffffffffffffff');
     PosnicPro.local.set('general_settings', '{}');
@@ -501,60 +496,47 @@ test('suggestions round only the selling price and never touch an existing MRP',
   } finally { dom.window.close(); }
 });
 
-test('retail suggestions round up to the currency cash step', () => {
-  assert.equal(client.suggestRetail('margin', 10, 20, 'INR'), 25, '22.22 becomes the next ₹5 step');
-  assert.equal(client.suggestRetail('margin', 10, 22.5, 'INR'), 25, 'an exact ₹5 step is not bumped again');
-  assert.equal(client.suggestRetail('margin', 10, 20, 'USD'), 22.23, 'USD uses cents');
-  assert.equal(client.suggestRetail('margin', 10, 20, 'JPY'), 23, 'zero-decimal currencies use whole units');
-  assert.equal(client.suggestRetail('margin', 10, 20, 'KWD'), 22.23, 'sub-cent minor units stay within POS cent precision');
-  assert.equal(client.currencyCode({ currency_text: 'India Rupee / INR or ₹', currency_type: '₹' }), 'INR');
-  assert.equal(client.currencyCode('₹'), 'INR');
-  assert.equal(client.currencyCode('West African CFA Franc / XOF or CFA'), 'XOF',
-    'the ISO code after the slash wins over the CFA acronym in the currency name');
-  assert.equal(client.currencyCode('CFP Franc / XPF or ₣'), 'XPF');
-  assert.equal(client.suggestRetail('margin', 10, 20, 'West African CFA Franc / XOF or CFA'), 23,
-    'zero-decimal XOF rounds to a whole unit rather than cents');
-  assert.equal(client.suggestRetail('margin', 10, 20, 'INR', 1), 23,
-    'a configured whole-rupee step rounds 22.22 to 23');
-  assert.equal(client.suggestRetail('margin', 10, 20, 'INR', 10), 30,
-    'a configured ten-rupee step rounds 22.22 to 30');
-  assert.equal(client.suggestRetail('margin', 10, 20, 'INR', 0.5), 22.5,
+test('retail suggestions use exact cent prices unless a rounding step is configured', () => {
+  assert.equal(client.suggestRetail('margin', 10, 20), 22.22,
+    'blank rounding leaves the exact cent suggestion');
+  assert.equal(client.suggestRetail('margin', 10, 20, ''), 22.22,
+    'an explicitly blank step also disables retail rounding');
+  assert.equal(client.suggestRetail('margin', 10, 22.5), 25,
+    'an exact cent result remains unchanged');
+  assert.equal(client.suggestRetail('margin', 10, 20, 1), 23,
+    'a configured whole-unit step rounds 22.22 upward to 23');
+  assert.equal(client.suggestRetail('margin', 10, 20, 10), 30,
+    'a configured ten-unit step rounds 22.22 upward to 30');
+  assert.equal(client.suggestRetail('margin', 10, 20, 0.5), 22.5,
     'a configured half-unit step can end at one decimal');
-  assert.equal(client.suggestRetail('margin', 10, 27, 'INR', 10), 30,
+  assert.equal(client.suggestRetail('margin', 10, 27, 10), 30,
     'an exact multiple of the configured step is not bumped again');
   assert.equal(client.normalizeCashStep('1.005'), null, 'the POS cent catalog cannot represent sub-cent steps');
-  assert.equal(client.normalizeCashStep('0'), null, 'zero is invalid; blank is the currency default');
-  assert.equal(client.normalizeCashStep(''), '', 'blank means use the currency default');
+  assert.equal(client.normalizeCashStep('0'), null, 'zero is invalid; blank disables retail rounding');
+  assert.equal(client.normalizeCashStep(''), '', 'blank means no retail rounding');
   assert.equal(client.normalizeCashStep(131072.05), 131072.05,
     'large valid cent steps are not rejected for floating-point representation noise');
   assert.equal(client.normalizeCashStep(131072.050001), null,
     'large sub-cent steps remain invalid');
   assert.equal(client.normalizeCashStep(true), null, 'booleans are not numeric rounding steps');
   assert.equal(client.normalizeCashStep([1]), null, 'arrays are not numeric rounding steps');
-  assert.equal(client.cashDigits('INR', 0.5), 1);
-  assert.equal(client.cashDigits('INR', 1), 0);
-  assert.equal(client.roundUpForCash(1020.000001, 'INR', 10), 1030,
-    'a real excess above a step is not mistaken for floating-point noise');
-  assert.equal(client.roundUpForCash(1020, 'INR', 10), 1020,
-    'an exact step remains unchanged');
-  assert.equal(client.suggestRetail('margin', 33.33, 16.6675, 'INR'), 25,
-    'representation noise below an exact step does not bump the suggestion');
-  assert.equal(client.suggestRetail('margin', 96.7, 3.3, 'INR'), 100,
-    'high-margin exact steps are not bumped by binary arithmetic noise');
+  assert.equal(client.cashDigits(''), 2);
+  assert.equal(client.cashDigits(0.5), 1);
+  assert.equal(client.cashDigits(1), 0);
+  assert.equal(client.roundUpForCash(1020.000001, 10), 1030,
+    'a real excess above a configured step is not mistaken for floating-point noise');
+  assert.equal(client.roundUpForCash(1020, 10), 1020,
+    'an exact configured step remains unchanged');
+  assert.equal(client.roundUpForCash(1020.000001, ''), 1020,
+    'without a configured step the price is represented at cent precision');
+  assert.equal(client.suggestRetail('margin', 33.33, 16.6675, 5), 25,
+    'representation noise below an exact configured step does not bump the suggestion');
+  assert.equal(client.suggestRetail('margin', 96.7, 3.3, 5), 100,
+    'high-margin exact configured steps are not bumped by binary arithmetic noise');
 });
 
-test('every shipped Posnic currency label resolves to its configured ISO code', () => {
-  const currencies = require('../api/src/json/currency.json').currency;
-  for (const entry of currencies) {
-    assert.equal(client.currencyCode(entry.value), String(entry.text).trim(), entry.value);
-  }
-});
-
-test('INR suggestions round only selling upward while MRP stays a reference', () => {
+test('blank rounding keeps exact selling cent prices while MRP stays a reference', () => {
   const { dom, $, PosnicPro } = boot({
-    cachedSettings: {
-      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
-    },
   });
   try {
     openPanel(dom, PosnicPro, {
@@ -566,29 +548,13 @@ test('INR suggestions round only selling upward while MRP stays a reference', ()
     $('#receiving_price_margin_pct').val('10').trigger('input');
     PosnicPro.receivings.pricing.applySuggestions();
 
-    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '30',
-      '26.67 rounds up to the next ₹5 step');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '26.67',
+      'blank rounding leaves the exact cent suggestion');
   } finally { dom.window.close(); }
 });
 
-test('the pre-settings currency fallback still recognizes the branch ISO currency', () => {
-  const { dom, $, PosnicPro } = boot({ cachedSettings: {} });
-  try {
-    PosnicPro.local.set('currency_setting', 'India Rupee / INR or ₹');
-    PosnicPro.local.set('currencySign', '₹');
-    openPanel(dom, PosnicPro, {
-      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 20, item_quantity: 10 },
-    });
-    $('#receiving_price_margin_pct').val('10').trigger('input');
-    assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 25);
-  } finally { dom.window.close(); }
-});
-
-test('the INR ₹5 step is visible and written only as selling price', () => {
+test('blank rounding is visible and written only as exact selling price', () => {
   const { dom, $, PosnicPro } = boot({
-    cachedSettings: {
-      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
-    },
   });
   try {
     openPanel(dom, PosnicPro, {
@@ -597,14 +563,14 @@ test('the INR ₹5 step is visible and written only as selling price', () => {
     $('#receiving_price_margin_pct').val('10').trigger('input');
     PosnicPro.receivings.pricing.applySuggestions();
 
-    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '25',
-      '20 cost at 10% margin suggests 25 rather than exact 22.22');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '22.22',
+      '20 cost at 10% margin stays exact when rounding is blank');
     assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '');
     const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.mrpDirty, false);
     const out = PosnicPro.receivings.pricing.collect();
     assert.ifError(out.error);
-    assert.deepEqual(out.updates, [{ item_id: ITEM_A, selling_price: 25 }]);
+    assert.deepEqual(out.updates, [{ item_id: ITEM_A, selling_price: 22.22 }]);
 
     $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('23.45').trigger('input');
     const manual = PosnicPro.receivings.pricing.collect();
@@ -614,10 +580,9 @@ test('the INR ₹5 step is visible and written only as selling price', () => {
   } finally { dom.window.close(); }
 });
 
-test('a configured rounding step overrides the currency default for suggestions only', () => {
+test('a configured rounding step applies upward for suggestions only', () => {
   const { dom, $, PosnicPro } = boot({
     cachedSettings: {
-      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
       receiving_price_rounding_step: 1,
     },
   });
@@ -627,14 +592,13 @@ test('a configured rounding step overrides the currency default for suggestions 
     });
     $('#receiving_price_margin_pct').val('10').trigger('input');
     assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 23,
-      'the shop-configured whole-rupee step wins over the INR ₹5 default');
+      'the shop-configured whole-unit step rounds the exact suggestion upward');
     assert.equal($(`.receiving-pricing-use[data-item="${ITEM_A}"]`).text(), '23',
       'the visible suggestion uses whole-unit formatting for a whole-unit step');
     PosnicPro.receivings.pricing.applySuggestions();
     assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '23');
 
     PosnicPro.local.set('general_settings', JSON.stringify({
-      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
       receiving_price_rounding_step: 0.5,
     }));
     $('#receiving_price_margin_pct').val('10').trigger('input');
@@ -652,7 +616,7 @@ test('a configured rounding step overrides the currency default for suggestions 
 test('the per-row suggestion link uses the same rounded selling decision', () => {
   const { dom, $, PosnicPro } = boot({
     cachedSettings: {
-      receiving_currency: { currency_text: 'INR', currency_type: '₹', currency: '₹' },
+      receiving_price_rounding_step: 1,
     },
   });
   try {
@@ -660,15 +624,15 @@ test('the per-row suggestion link uses the same rounded selling decision', () =>
       [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 20, item_quantity: 10 },
     });
     $('#receiving_price_margin_pct').val('10').trigger('input');
-    assert.equal($(`.receiving-pricing-use[data-item="${ITEM_A}"]`).text(), '25');
+    assert.equal($(`.receiving-pricing-use[data-item="${ITEM_A}"]`).text(), '23');
     $(`.receiving-pricing-use[data-item="${ITEM_A}"]`).trigger('click');
 
-    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '25');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '23');
     assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).attr('step'), '0.01',
       'manual selling prices are not forced onto the suggestion increment');
     const out = PosnicPro.receivings.pricing.collect();
     assert.ifError(out.error);
-    assert.deepEqual(out.updates, [{ item_id: ITEM_A, selling_price: 25 }]);
+    assert.deepEqual(out.updates, [{ item_id: ITEM_A, selling_price: 23 }]);
   } finally { dom.window.close(); }
 });
 
@@ -804,10 +768,13 @@ test('the pricing defaults live in inventory settings and carry search aliases',
   assert.match(src.slice(rounding, rounding + 500), /data-search-aliases="Receiving price rounding\|round suggestions\|price rounding step\|cash rounding"/);
 });
 
-test('every general-settings rebuild preserves the cached pricing currency', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/modules/js/settings.js'), 'utf8');
-  assert.equal((src.match(/receiving_currency:/g) || []).length, 3,
-    'all three rebuild sites carry the offline currency instead of dropping it on save');
+test('the rounding control uses concise no-rounding placeholder copy', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'frontend/modules/settings_write.html'), 'utf8');
+  const rounding = src.indexOf('id="receiving_price_rounding_step"');
+  const control = src.slice(rounding, rounding + 500);
+  assert.match(control, /data-t-placeholder="lang_no_rounding"/);
+  assert.equal(control.includes('lang_receiving_rounding_step_help'), false,
+    'the control does not carry explanatory body copy below the box');
 });
 
 test('generated OpenAPI documents receiving price rows as a nested array schema', () => {
