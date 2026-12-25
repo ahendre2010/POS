@@ -895,6 +895,9 @@
   "Enter a valid phone number including country code.": [
     "src/services/whatsapp.service.js"
   ],
+  "Enter a valid purchase-order line for ": [
+    "src/models/receiving.model.js"
+  ],
   "Enter a valid purchase-order link.": [
     "src/models/receiving.model.js"
   ],
