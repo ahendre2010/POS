@@ -337,6 +337,21 @@ PosnicPro.receivings = {
             if (PosnicMarginPricing.validateMargin(m, mode)) return null;
             return PosnicMarginPricing.suggestRetail(mode, m, cost, this.defaults().currency);
         },
+        suggestionMarkup: function (row, suggested, digits) {
+            return suggested === null
+                ? '<span class="text-muted">—</span>'
+                : '<a href="javascript:void(0)" class="receiving-pricing-use" data-item="' + row.itemId + '" data-toggle="tooltip" title="Use this suggestion" data-t-title="lang_use_this_suggestion">' + suggested.toFixed(digits) + '</a>';
+        },
+        refreshSuggestions: function () {
+            var self = this;
+            var pricingCurrency = this.defaults().currency;
+            var pricingDigits = window.PosnicMarginPricing ? PosnicMarginPricing.cashDigits(pricingCurrency) : 2;
+            (this.rows || []).forEach(function (row) {
+                var suggested = self.suggestion(row.cost);
+                row.suggested = suggested;
+                $('#' + row.key + ' .receiving-pricing-suggested').html(self.suggestionMarkup(row, suggested, pricingDigits));
+            });
+        },
         render: function () {
             var self = this;
             var $tbody = $('#receiving_pricing_rows');
@@ -350,9 +365,7 @@ PosnicPro.receivings = {
             this.rows.forEach(function (row) {
                 var suggested = self.suggestion(row.cost);
                 row.suggested = suggested;
-                var suggestedText = suggested === null
-                    ? '<span class="text-muted">—</span>'
-                    : '<a href="javascript:void(0)" class="receiving-pricing-use" data-item="' + row.itemId + '" data-toggle="tooltip" title="Use this suggestion" data-t-title="lang_use_this_suggestion">' + suggested.toFixed(pricingDigits) + '</a>';
+                var suggestedText = self.suggestionMarkup(row, suggested, pricingDigits);
                 var qtyText = row.qty > 0 ? String(row.qty) : '<span class="text-muted">—</span>';
                 var catalogSelling = row.catalogSelling !== undefined ? row.catalogSelling : row.selling;
                 var catalogMrp = row.catalogMrp !== undefined ? row.catalogMrp : row.mrp;
@@ -3709,11 +3722,11 @@ $(document).on('click', '.po-attach-remove', function () {
 /* Pricing panel events. */
 $(document).on('input', '#receiving_price_margin_pct', function () {
     $(this).data('touched', true);
-    PosnicPro.receivings.pricing.render();
+    PosnicPro.receivings.pricing.refreshSuggestions();
 });
 $(document).on('change', '#receiving_price_margin_mode', function () {
     $(this).data('touched', true);
-    PosnicPro.receivings.pricing.render();
+    PosnicPro.receivings.pricing.refreshSuggestions();
 });
 document.addEventListener('toggle', function (event) {
     if (event.target.id === 'receiving_pricing_panel' && event.target.open) {

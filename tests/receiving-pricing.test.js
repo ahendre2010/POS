@@ -822,6 +822,29 @@ test('an incomplete numeric MRP entry also blocks instead of being silently omit
   } finally { dom.window.close(); }
 });
 
+test('margin changes update suggestions without destroying an incomplete MRP entry', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    const input = $(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`)[0];
+    input.value = '';
+    Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true });
+    $(input).trigger('input');
+
+    $('#receiving_price_margin_pct').val('11').trigger('input');
+    const after = $(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`)[0];
+    assert.equal(after, input, 'the invalid input element must survive a suggestion refresh');
+    assert.equal(after.validity.badInput, true);
+
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ok(out.error);
+    assert.match(out.error, /enter a valid MRP/);
+  } finally { dom.window.close(); }
+});
+
+
 test('cancelling the receiving form disarms unsaved pricing decisions', () => {
   const { dom, $, PosnicPro } = boot();
   try {
