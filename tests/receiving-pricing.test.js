@@ -180,6 +180,10 @@ test('the pricing panel exists in the shipped receiving page', () => {
     assert.equal(suggest.dataset.tTitle, 'lang_suggestion_is_prefill', 'the explanatory copy rides as a tooltip');
     assert.equal(suggest.parentElement.querySelector('small.form-text'), null,
       'no explanatory paragraph hangs below the button');
+    assert.equal(dom.window.document.getElementById('receiving_pricing_hint').textContent.includes('round up'), false,
+      'panel copy does not promise rounding when no step is configured');
+    assert.equal(suggest.getAttribute('title').includes('shop currency'), false,
+      'suggestion copy does not promise currency-based rounding');
     const headings = [...dom.window.document.querySelectorAll('#receiving_pricing_table th')].map((th) => th.textContent.trim());
     assert.ok(headings.indexOf('New selling price') < headings.indexOf('New MRP (optional)'),
       'the suggestion flows into selling before the optional MRP constraint');
