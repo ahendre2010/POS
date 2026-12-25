@@ -784,3 +784,39 @@ test('pricing alert text escapes catalog item markup', () => {
     assert.doesNotMatch(alerts[0], /<img src=x/);
   } finally { dom.window.close(); }
 });
+
+test('an incomplete numeric selling entry stays a blocking decision instead of disappearing', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    const input = $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`)[0];
+    input.value = '';
+    Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true });
+    $(input).trigger('input');
+
+    const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    assert.equal(row.sellingDirty, true, 'badInput is still an operator decision, not a cleared field');
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ok(out.error, 'the save must stop instead of silently omitting the price');
+    assert.match(out.error, /enter a valid selling price/);
+  } finally { dom.window.close(); }
+});
+
+test('an incomplete numeric MRP entry also blocks instead of being silently omitted', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    openPanel(dom, PosnicPro, {
+      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
+    });
+    const input = $(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`)[0];
+    input.value = '';
+    Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true });
+    $(input).trigger('input');
+
+    const out = PosnicPro.receivings.pricing.collect();
+    assert.ok(out.error);
+    assert.match(out.error, /enter a valid MRP/);
+  } finally { dom.window.close(); }
+});
