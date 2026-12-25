@@ -158,7 +158,6 @@
     priceRuleViolation,
     cashIncrement,
     normalizeCashStep,
-    roundUpToIncrement,
     cashDigits,
   };
 });
