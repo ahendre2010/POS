@@ -465,7 +465,7 @@ test('receiving pricing settings persist blanks and reject invalid values', asyn
   branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
   assert.equal(branch.receiving_price_rounding_step, '', 'blank restores the currency-default step');
 
-  for (const bad of ['0', '0.001', '1.005', '1000000', 'abc']) {
+  for (const bad of ['0', '0.001', '1.005', '1000000', 'abc', true, [1]]) {
     const rejected = await settings.updateCommonSettings({ receiving_price_rounding_step: bad });
     assert.equal(rejected.status, false, bad);
     assert.match(rejected.message, /cent-precision/);

@@ -525,6 +525,8 @@ test('retail suggestions round up to the currency cash step', () => {
   assert.equal(client.normalizeCashStep('1.005'), null, 'the POS cent catalog cannot represent sub-cent steps');
   assert.equal(client.normalizeCashStep('0'), null, 'zero is invalid; blank is the currency default');
   assert.equal(client.normalizeCashStep(''), '', 'blank means use the currency default');
+  assert.equal(client.normalizeCashStep(true), null, 'booleans are not numeric rounding steps');
+  assert.equal(client.normalizeCashStep([1]), null, 'arrays are not numeric rounding steps');
   assert.equal(client.cashDigits('INR', 0.5), 1);
   assert.equal(client.cashDigits('INR', 1), 0);
 });

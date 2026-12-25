@@ -59,7 +59,15 @@
      one physical rule. A configured step is a shop choice, in major currency
      units, and must be representable at the catalog's cent precision. */
   function normalizeCashStep(value) {
-    if (value === undefined || value === null || String(value).trim() === '') return '';
+    if ((typeof value !== 'number' && typeof value !== 'string') || String(value).trim() === '') {
+      if (
+        value === undefined ||
+        value === null ||
+        (typeof value === 'string' && value.trim() === '')
+      )
+        return '';
+      return null;
+    }
     const step = Number(value);
     if (!Number.isFinite(step) || step < 0.01 || step > 999999.99) return null;
     const cents = Math.round(step * 100);

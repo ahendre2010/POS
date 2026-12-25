@@ -151,7 +151,7 @@ Each row must decide `selling_price`, `mrp_price`, or both (rounded to 2 decimal
 ### 5.4 Permissions, settings, and sync classification
 
 - Bare receiving: receiving write. Non-empty `price_updates`: also requires item write (403 otherwise); the browser editor carries the item/write ACL marker.
-- Settings on `branches` (`global` lane): `receiving_default_margin`, `receiving_margin_mode`.
+- Settings on `branches` (`global` lane): `receiving_default_margin`, `receiving_margin_mode`, `receiving_price_rounding_step`.
 - No new collection: `items`, `price_history`, and `receivings` use their existing `branch` lanes. The pricing settings persist on the already synchronized branch document, so no new settings lane is required. `po_line_index` is positional line metadata inside the already-synchronized `receivings.items` documents, not a new collection or independent write lane, so no sync classification change is required.
 
 ### 5.5 Known limitations
