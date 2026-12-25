@@ -504,6 +504,42 @@ describe('receivedReceiving', () => {
     expect(syncPoFromReceivings).toHaveBeenCalledWith(poId, expect.any(Object));
   });
 
+  test('updateStatus rehydrates stored line tax before a status transition', async () => {
+    const col = buildCollectionMock();
+    const existing = {
+      _id: VALID_ID,
+      receiving_status: 'Open',
+      items: [
+        {
+          item_id: VALID_ITEM_ID,
+          item_quantity: 2,
+          item_price: 10,
+          tax: 18,
+          igst_tax: 0,
+          cgst_tax: 18,
+          sgst_tax: 18,
+        },
+      ],
+    };
+    col.findOne.mockResolvedValueOnce(existing).mockResolvedValueOnce(existing);
+    BaseModel.prototype.getCollection = jest.fn().mockResolvedValue(col);
+    Receiving.receivingInsertUpdate.mockResolvedValue({ status: true, data: 1 });
+    const req = mockReq({
+      params: { id: VALID_ID },
+      body: { status: 'received' },
+      user: adminUser(),
+    });
+    const res = mockRes();
+    await ctrl.updateStatus(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(Receiving.receivingInsertUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [expect.objectContaining({ tax: 18, item_tax: 18, gst: 36 })],
+      }),
+      VALID_ID
+    );
+  });
+
   test('updateStatus resyncs the purchase-order mirror after a linked status transition', async () => {
     const poId = '64f8f2f4c2b9c0a1e4b55559';
     const col = buildCollectionMock();

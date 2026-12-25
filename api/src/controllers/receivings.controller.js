@@ -74,6 +74,23 @@ const toNumberExpression = (expression, fallback = 0) => ({
   },
 });
 
+/* Stored receipt lines name their rate `tax` and component amounts
+   `igst_tax`/`cgst_tax`/`sgst_tax`; the write path expects the incoming-line
+   aliases `item_tax` and `gst`. Rehydrate them before any status re-save or
+   confirming an Open taxed purchase recalculates the lines at zero tax. */
+function rehydrateStoredLinesForWrite(lines) {
+  return (lines || []).map((line) => ({
+    ...line,
+    item_tax: line.item_tax !== undefined ? line.item_tax : line.tax,
+    gst:
+      line.gst !== undefined
+        ? line.gst
+        : (Number(line.igst_tax) || 0) +
+          (Number(line.cgst_tax) || 0) +
+          (Number(line.sgst_tax) || 0),
+  }));
+}
+
 class ReceivingsController extends BaseController {
   constructor() {
     super(Receiving);
@@ -377,19 +394,7 @@ class ReceivingsController extends BaseController {
         ...existingReceiving.data,
         date: undefined,
         status: 'Received',
-        /* Stored receipt lines name their rate `tax`; the write path expects
-           the incoming-line alias `item_tax`. Rehydrate it or confirming an
-           Open taxed purchase recalculates the lines at zero tax. */
-        items: (existingReceiving.data.items || []).map((line) => ({
-          ...line,
-          item_tax: line.item_tax !== undefined ? line.item_tax : line.tax,
-          gst:
-            line.gst !== undefined
-              ? line.gst
-              : (Number(line.igst_tax) || 0) +
-                (Number(line.cgst_tax) || 0) +
-                (Number(line.sgst_tax) || 0),
-        })),
+        items: rehydrateStoredLinesForWrite(existingReceiving.data.items),
       };
 
       const result = await Receiving.receivingInsertUpdate(data, id);
@@ -2181,7 +2186,11 @@ class ReceivingsController extends BaseController {
         status === 'cancelled'
           ? await Receiving.voidReceiving(id, String(req.body?.reason || '').trim(), {})
           : await Receiving.receivingInsertUpdate(
-              { ...existing, status: status === 'received' ? 'Received' : 'Ordered' },
+              {
+                ...existing,
+                status: status === 'received' ? 'Received' : 'Ordered',
+                items: rehydrateStoredLinesForWrite(existing.items),
+              },
               id
             );
       if (!result.status) return this.error(res, result.message, 400);
