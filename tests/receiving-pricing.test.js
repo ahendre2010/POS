@@ -523,11 +523,11 @@ test('retail suggestions use exact cent prices unless a rounding step is configu
   assert.equal(client.cashDigits(''), 2);
   assert.equal(client.cashDigits(0.5), 1);
   assert.equal(client.cashDigits(1), 0);
-  assert.equal(client.roundUpForCash(1020.000001, 10), 1030,
+  assert.equal(client.suggestRetail('markup', 0, 1020.000001, 10), 1030,
     'a real excess above a configured step is not mistaken for floating-point noise');
-  assert.equal(client.roundUpForCash(1020, 10), 1020,
+  assert.equal(client.suggestRetail('markup', 0, 1020, 10), 1020,
     'an exact configured step remains unchanged');
-  assert.equal(client.roundUpForCash(1020.000001, ''), 1020,
+  assert.equal(client.suggestRetail('markup', 0, 1020.000001, ''), 1020,
     'without a configured step the price is represented at cent precision');
   assert.equal(client.suggestRetail('margin', 33.33, 16.6675, 5), 25,
     'representation noise below an exact configured step does not bump the suggestion');

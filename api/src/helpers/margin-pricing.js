@@ -122,14 +122,6 @@
     return roundRatioUpToIncrement(decimalRatio(amount), increment);
   }
 
-  function roundUpForCash(amount, customStep) {
-    const value = Number(amount);
-    if (!Number.isFinite(value)) return null;
-    const step = cashIncrement(customStep);
-    if (step === null) return Math.round(value * 100) / 100;
-    return roundUpToIncrement(amount, step);
-  }
-
   function suggestRetail(mode, marginPct, cost, customStep) {
     const exact = rawPrice(mode, marginPct, cost);
     if (exact === null) return null;
@@ -166,7 +158,6 @@
     priceRuleViolation,
     cashIncrement,
     normalizeCashStep,
-    roundUpForCash,
     roundUpToIncrement,
     cashDigits,
   };
