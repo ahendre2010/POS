@@ -2349,6 +2349,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
 
     /* outstandingByItem already subtracts this receipt's prior contribution,
        so only the attempted increase is compared with what remains. */
+    let pricingPoDocument = null;
     if (pricingPoSource && ObjectId.isValid(String(pricingPoSource))) {
       const bridge = require('../services/po-receive-bridge');
       const owed = await bridge.outstandingByItem(pricingPoSource, {
@@ -2362,6 +2363,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
           message: 'Purchase order not found for this receiving.',
         };
       }
+      pricingPoDocument = owed.po || null;
       const priorByItem = new Map();
       if (id && originalReceiving) {
         for (const line of originalReceiving.items || []) {
@@ -2412,7 +2414,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     }
 
     // Process each item
-    for (const item of items) {
+    for (const [linePosition, item] of items.entries()) {
       let itemId = item.item_id;
       if (id && itemId === '[object Object]') {
         const existingRecord = await collection.findOne({
@@ -2448,6 +2450,41 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
           data: null,
           message: 'Enter must correct item id',
         };
+      }
+
+      let poLineIndex = null;
+      const rawPoLineIndex = item.po_line_index;
+      if (rawPoLineIndex !== undefined && rawPoLineIndex !== null && rawPoLineIndex !== '') {
+        const parsed = Number(rawPoLineIndex);
+        const poLines = (pricingPoDocument && pricingPoDocument.items) || [];
+        if (
+          !Number.isInteger(parsed) ||
+          parsed < 0 ||
+          parsed >= poLines.length ||
+          String(poLines[parsed].item_id) !== String(itemId)
+        ) {
+          return {
+            status: false,
+            data: null,
+            message:
+              'Enter a valid purchase-order line for ' + (item.item_name || 'this item') + '.',
+          };
+        }
+        poLineIndex = parsed;
+      } else if (id && originalReceiving) {
+        const priorLine = (originalReceiving.items || [])[linePosition];
+        const parsed = priorLine && Number(priorLine.po_line_index);
+        const poLines = (pricingPoDocument && pricingPoDocument.items) || [];
+        if (
+          priorLine &&
+          String(priorLine.item_id) === String(itemId) &&
+          Number.isInteger(parsed) &&
+          parsed >= 0 &&
+          parsed < poLines.length &&
+          String(poLines[parsed].item_id) === String(itemId)
+        ) {
+          poLineIndex = parsed;
+        }
       }
 
       const itemQuantity = parseFloat(item.item_quantity) || 0;
@@ -2613,6 +2650,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         cgst_tax: parseFloat(csgstValue),
         sgst_tax: parseFloat(csgstValue),
         tax_fields: taxFields,
+        ...(poLineIndex !== null ? { po_line_index: poLineIndex } : {}),
       });
     }
 

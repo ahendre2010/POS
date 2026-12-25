@@ -312,3 +312,54 @@ describe('fractional fulfilment precision', () => {
     expect(owed.byItem.get(String(itemA))).toBe(0);
   });
 });
+
+describe('line-aware duplicate fulfilment', () => {
+  function installPoHarness({ po, receivings }) {
+    let updated = null;
+    BaseModel.__collections.purchase_orders = {
+      findOne: async () => po,
+      updateOne: async (filter, update) => {
+        updated = update;
+        return { modifiedCount: 1 };
+      },
+    };
+    BaseModel.__collections.receivings = {
+      find: () => ({ toArray: async () => receivings }),
+    };
+    return () => updated;
+  }
+
+  test('a keyed receipt for the second duplicate line does not fulfil the first line', async () => {
+    const branchId = new ObjectId();
+    const licenseId = new ObjectId();
+    const poId = new ObjectId();
+    const itemA = new ObjectId();
+    const po = {
+      _id: poId,
+      branch_id: branchId,
+      license: licenseId,
+      status: 'ordered',
+      items: [
+        { item_id: itemA, item_name: 'Bottle', qty_ordered: 2, unit_cost: 10 },
+        { item_id: itemA, item_name: 'Bottle', qty_ordered: 3, unit_cost: 20 },
+      ],
+    };
+    const updated = installPoHarness({
+      po,
+      receivings: [
+        {
+          receiving_status: 'Received',
+          items: [{ item_id: String(itemA), item_quantity: 3, po_line_index: 1 }],
+        },
+      ],
+    });
+
+    const r = await syncPoFromReceivings(String(poId), {
+      branchId: String(branchId),
+      licenseId: String(licenseId),
+    });
+    expect(r.status).toBe(true);
+    expect(updated().$set.items.map((line) => line.qty_received)).toEqual([0, 3]);
+    expect(updated().$set.status).toBe('partial');
+  });
+});

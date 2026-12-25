@@ -36,6 +36,34 @@ function receivedLineQuantity(receiving, line) {
 
 const QUANTITY_EPSILON = 1e-9;
 
+function validPoLineIndex(value, lineCount) {
+  if (value === undefined || value === null || value === '') return null;
+  const index = Number(value);
+  if (!Number.isInteger(index) || index < 0 || index >= lineCount) return null;
+  return index;
+}
+
+/* Exact line indexes win because duplicate ordered lines can carry different
+   costs. Older/keyless receipts remain one physical pool per item. */
+function receivedQuantities(receivings, po) {
+  const keyedByLine = new Map();
+  const unkeyedByItem = new Map();
+  const lineCount = (po.items || []).length;
+  for (const receiving of receivings) {
+    for (const line of receiving.items || []) {
+      const itemKey = String(line.item_id != null ? line.item_id : line.item);
+      const qty = receivedLineQuantity(receiving, line);
+      const lineIndex = validPoLineIndex(line.po_line_index, lineCount);
+      if (lineIndex === null) {
+        unkeyedByItem.set(itemKey, (unkeyedByItem.get(itemKey) || 0) + qty);
+      } else {
+        keyedByLine.set(lineIndex, (keyedByLine.get(lineIndex) || 0) + qty);
+      }
+    }
+  }
+  return { keyedByLine, unkeyedByItem };
+}
+
 function outstandingRemainder(ordered, received) {
   const remaining = (Number(ordered) || 0) - (Number(received) || 0);
   return remaining <= QUANTITY_EPSILON ? 0 : remaining;
@@ -73,29 +101,24 @@ async function syncPoFromReceivings(poId, context = {}) {
       .find(activeReceivingsFor(po), { projection: { items: 1, receiving_status: 1, status: 1 } })
       .toArray();
 
-    // Received per item, from scratch - the idempotent recompute.
-    const receivedByItem = new Map();
-    for (const receiving of receivings) {
-      for (const line of receiving.items || []) {
-        const key = String(line.item_id != null ? line.item_id : line.item);
-        const qty = receivedLineQuantity(receiving, line);
-        receivedByItem.set(key, (receivedByItem.get(key) || 0) + qty);
-      }
-    }
+    // Received from scratch - the idempotent recompute.
+    const { keyedByLine, unkeyedByItem } = receivedQuantities(receivings, po);
 
     let outstanding = 0;
     let anyReceived = false;
-    const unallocated = new Map(receivedByItem);
-    const items = (po.items || []).map((line) => {
+    const unallocated = new Map(unkeyedByItem);
+    const items = (po.items || []).map((line, index) => {
       const key = String(line.item_id);
+      const ordered = Number(line.qty_ordered) || 0;
+      const keyed = Math.min(keyedByLine.get(index) || 0, ordered);
       const available = unallocated.get(key) || 0;
       // Over-delivery is recorded as delivered, but fulfilment never
-      // exceeds the plan - the PO closes, it does not go negative. Repeated
-      // item lines share one physical pool because receipts do not say which
-      // duplicate ordered line they fulfil; allocate that pool in line order.
-      const ordered = Number(line.qty_ordered) || 0;
-      let counted = Math.min(available, ordered);
-      unallocated.set(key, available - counted);
+      // exceeds the plan - the PO closes, it does not go negative. Keyless
+      // duplicate receipts cannot name their ordered line, so that legacy
+      // pool is allocated in line order after exact keyed receipts.
+      const extra = Math.min(available, Math.max(ordered - keyed, 0));
+      unallocated.set(key, available - extra);
+      let counted = keyed + extra;
       if (Math.abs(ordered - counted) <= QUANTITY_EPSILON) counted = ordered;
       if (counted > 0) anyReceived = true;
       outstanding += outstandingRemainder(ordered, counted);
@@ -158,13 +181,16 @@ async function outstandingByItem(poId, context = {}) {
       .find(activeReceivingsFor(po), { projection: { items: 1, receiving_status: 1, status: 1 } })
       .toArray();
 
-    const receivedByItem = new Map();
-    for (const receiving of receivings) {
-      for (const line of receiving.items || []) {
-        const key = String(line.item_id != null ? line.item_id : line.item);
-        const qty = receivedLineQuantity(receiving, line);
-        receivedByItem.set(key, (receivedByItem.get(key) || 0) + qty);
-      }
+    const { keyedByLine, unkeyedByItem } = receivedQuantities(receivings, po);
+    const receivedByItem = new Map(unkeyedByItem);
+    for (const [index, qty] of keyedByLine) {
+      const line = (po.items || [])[index];
+      if (!line) continue;
+      const key = String(line.item_id);
+      receivedByItem.set(
+        key,
+        (receivedByItem.get(key) || 0) + Math.min(qty, Number(line.qty_ordered) || 0)
+      );
     }
 
     const orderedByItem = new Map();
@@ -183,4 +209,9 @@ async function outstandingByItem(poId, context = {}) {
   }
 }
 
-module.exports = { syncPoFromReceivings, outstandingByItem, receivedLineQuantity };
+module.exports = {
+  syncPoFromReceivings,
+  outstandingByItem,
+  receivedLineQuantity,
+  validPoLineIndex,
+};

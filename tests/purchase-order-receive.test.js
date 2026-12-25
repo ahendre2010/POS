@@ -210,3 +210,31 @@ test('editing the visible purchase-order supplier text drops the hidden selected
     dom.window.close();
   }
 });
+
+test('duplicate order lines carry their own line indexes and agreed costs into the receiving payload', () => {
+  const { dom, PosnicPro, posts } = boot();
+  try {
+    const poId = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+    PosnicPro.purchaseorders._detail = {
+      _id: poId,
+      po_id: 'PO-000009',
+      supplier_id: 'bbbbbbbbbbbbbbbbbbbbbbbb',
+      supplier_name: 'Fixture Supplier',
+      items: [
+        { item_id: ALPHA, item_name: 'Paste Alpha', qty_ordered: 2, qty_received: 0, unit_cost: 10 },
+        { item_id: ALPHA, item_name: 'Paste Alpha', qty_ordered: 3, qty_received: 0, unit_cost: 20 },
+      ],
+    };
+
+    PosnicPro.purchaseorders.receive(poId);
+    const lines = PosnicPro.purchaseorders._receive.lines;
+    assert.equal(JSON.stringify(lines.map((line) => line.po_line_index)), '[0,1]');
+    assert.equal(JSON.stringify(lines.map((line) => line.cost)), '[10,20]');
+
+    PosnicPro.purchaseorders.saveReceive();
+    assert.equal(posts.length, 1);
+    const payload = JSON.parse(posts[0].data);
+    assert.equal(JSON.stringify(payload.items.map((line) => line.po_line_index)), '[0,1]');
+    assert.equal(JSON.stringify(payload.items.map((line) => line.purchase_unit_cost)), '[10,20]');
+  } finally { dom.window.close(); }
+});

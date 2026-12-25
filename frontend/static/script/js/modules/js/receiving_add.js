@@ -3146,7 +3146,7 @@ PosnicPro.purchaseorders = {
             var byId = {};
             ((response && response.data) || []).forEach(function (row) { byId[row.item_id] = row; });
             var lines = [];
-            (po.items || []).forEach(function (line) {
+            (po.items || []).forEach(function (line, index) {
                 var outstanding = (Number(line.qty_ordered) || 0) - (Number(line.qty_received) || 0);
                 if (outstanding <= 0) { return; }
                 var row = byId[String(line.item_id)] || {};
@@ -3157,6 +3157,7 @@ PosnicPro.purchaseorders = {
                     outstanding: outstanding,
                     qty: outstanding,
                     cost: Math.round(((Number(line.unit_cost) || Number(row.company_price) || 0)) * 100) / 100,
+                    po_line_index: index,
                     rate: Number(row.tax) || 0,
                     tax_type: row.tax_type || ''
                 });
@@ -3295,6 +3296,7 @@ PosnicPro.purchaseorders = {
             items.push({
                 item_id: line.item_id,
                 item_name: line.item_name,
+                po_line_index: line.po_line_index,
                 purchase_unit_cost: Number(line.cost),
                 item_quantity: String(line.qty),
                 item_unit: line.item_unit,

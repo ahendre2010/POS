@@ -229,6 +229,73 @@ test('a receiving inside the outstanding quantity is not blocked by the guard', 
   assert.equal(result.status, true, JSON.stringify(result));
 });
 
+test('a keyed second duplicate line keeps its own fulfilment and rejects impossible line indexes', async () => {
+  const itemId = await seedItem({ itemid: 'PO-DUP-KEYED', name: 'Duplicate keyed fixture' });
+  const poId = new ObjectId();
+  await db.collection('purchase_orders').insertOne({
+    _id: poId,
+    license: new ObjectId(context.licenseId),
+    branch_id: new ObjectId(context.branchId),
+    po_id: 'PO-000011',
+    status: 'ordered',
+    supplier_name: 'Fixture Supplier',
+    items: [
+      { item_id: itemId, item_name: 'Duplicate keyed fixture', qty_ordered: 2, qty_received: 0, unit_cost: 10 },
+      { item_id: itemId, item_name: 'Duplicate keyed fixture', qty_ordered: 3, qty_received: 0, unit_cost: 20 },
+    ],
+  });
+  const Receiving = require('../src/models/receiving.model');
+  const payload = {
+    date: new Date().toISOString(),
+    supplier_id: String(new ObjectId()),
+    supplier_name: 'Fixture Supplier',
+    payment_mode: 'Cash',
+    status: 'Received',
+    source_po_id: String(poId),
+    items: [{
+      item_id: String(itemId),
+      item_name: 'Duplicate keyed fixture',
+      item_quantity: '3',
+      po_line_index: 1,
+      purchase_unit_cost: 20,
+      item_unit: 'Pc',
+      item_tax: 0,
+    }],
+  };
+  const created = await Receiving.receivingInsertUpdate(payload, '');
+  assert.equal(created.status, true, JSON.stringify(created));
+  const stored = await db.collection('receivings').findOne({ _id: new ObjectId(created.data.receiving_id) });
+  assert.equal(stored.items[0].po_line_index, 1);
+  const bridge = require('../src/services/po-receive-bridge');
+  await bridge.syncPoFromReceivings(poId, { branchId: context.branchId, licenseId: context.licenseId });
+  const po = await db.collection('purchase_orders').findOne({ _id: poId });
+  assert.deepEqual(po.items.map((line) => line.qty_received), [0, 3]);
+  assert.equal(po.status, 'partial');
+
+  const metadataEdit = await Receiving.receivingInsertUpdate(
+    {
+      ...payload,
+      source_po_id: undefined,
+      payment_description: 'metadata only',
+      items: [{ ...payload.items[0], po_line_index: undefined }],
+    },
+    created.data.receiving_id
+  );
+  assert.equal(metadataEdit.status, true, JSON.stringify(metadataEdit));
+  const editedStored = await db.collection('receivings').findOne({ _id: new ObjectId(created.data.receiving_id) });
+  assert.equal(editedStored.items[0].po_line_index, 1, 'metadata edits preserve the keyed line');
+
+  const invalid = await Receiving.receivingInsertUpdate(
+    {
+      ...payload,
+      items: [{ ...payload.items[0], po_line_index: 2, item_quantity: '1' }],
+    },
+    ''
+  );
+  assert.equal(invalid.status, false);
+  assert.match(invalid.message, /valid purchase-order line/);
+});
+ 
 test('a second delivery only has what the first one left outstanding', async () => {
   const itemId = await seedItem({ itemid: 'PO-GUARD-3', name: 'Partial fixture' });
   const poId = new ObjectId();
