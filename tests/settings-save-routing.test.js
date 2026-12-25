@@ -104,6 +104,24 @@ test('the Core Settings form still saves the receipt designer when Receipt Print
 });
 
 
+
+test('incomplete numeric settings input blocks the save instead of becoming blank', () => {
+    const h = setup();
+    try {
+        h.$('#tax_discount_add').append('<input id="receiving_price_rounding_step" type="number">');
+        const input = h.w.document.getElementById('receiving_price_rounding_step');
+        let reports = 0;
+        let focuses = 0;
+        Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true });
+        input.reportValidity = () => { reports++; return false; };
+        input.focus = () => { focuses++; };
+        h.w.PosnicPro.settings.updateCommonSetting('Core Settings saved');
+        assert.equal(h.requests.length, 0, 'browser-native badInput must not serialize as an explicit blank');
+        assert.equal(reports, 1);
+        assert.equal(focuses, 1);
+    } finally { h.dom.window.close(); }
+});
+
 test('Core Settings carries identifier consent only after the operator changes it', () => {
     const h = setup();
     try {

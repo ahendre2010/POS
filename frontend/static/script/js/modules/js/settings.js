@@ -2260,6 +2260,16 @@ if ($wrapper.length) {
        its own act ("Module switches saved") instead of the generic server
        line, which reads the same from four different screens. */
     updateCommonSetting: function (successLabel, done) {
+        /* Browser-native incomplete number input reads as blank through .val();
+           blank is an explicit operator choice, malformed text is not. */
+        var malformedNumber = $('#tax_discount_add input[type="number"]').filter(function () {
+            return this.validity && this.validity.badInput;
+        }).get(0);
+        if (malformedNumber) {
+            if (malformedNumber.reportValidity) malformedNumber.reportValidity();
+            malformedNumber.focus();
+            return;
+        }
         var loader = $(".loader-view-mystore");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
         var taxDetail = $("#tax_percentage").select2("data");

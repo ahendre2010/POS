@@ -107,7 +107,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Requirement:** The suggestion defaults (margin value, margin/markup mode, and optional rounding step) live in Inventory Settings (not a Features card) so each branch configures its own pricing posture.
 - **Acceptance criteria:**
   - `receiving_default_margin` (0-999 or blank), `receiving_margin_mode` (`margin` | `markup`), and `receiving_price_rounding_step` (blank or a cent-precision amount of at least 0.01) live in Inventory Settings and persist on `branches` with presence-gated writes, so an explicit blank survives partial saves; invalid values reject the save rather than clamping.
-  - The pricing panel lazily reads the current branch document when the local settings cache has not been populated, then caches margin/mode, rounding step, and branch currency for offline use; an operator-touched margin/mode is never overwritten by that late load. Blank margin means no automatic suggestion value; blank rounding means the currency-default step. Every `general_settings` rebuild preserves those cached values.
+  - The pricing panel lazily reads the current branch document when the local settings cache has not been populated, then caches margin/mode, rounding step, and branch currency for offline use; an operator-touched margin/mode is never overwritten by that late load. Blank margin means no automatic suggestion value; blank rounding means the currency-default step. Browser-native malformed numeric input blocks the settings save rather than serializing as blank. Every `general_settings` rebuild preserves those cached values.
 - **Verification:** `tests/receiving-pricing.test.js`, `tests/universal-search.test.js`
 
 ## 3. Non-goals
