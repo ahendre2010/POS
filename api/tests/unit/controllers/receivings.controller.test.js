@@ -451,6 +451,31 @@ describe('receivedReceiving', () => {
     );
   });
 
+  test('rehydrates stored line tax as item_tax before confirming receipt', async () => {
+    Receiving.getReceivingOrder.mockResolvedValue({
+      status: true,
+      data: {
+        _id: VALID_ID,
+        supplier_name: 'XYZ',
+        items: [{ item_id: VALID_ITEM_ID, item_quantity: 2, item_price: 10, tax: 18 }],
+      },
+    });
+    Receiving.receivingInsertUpdate.mockResolvedValue({
+      status: true,
+      data: { status: 'Received' },
+    });
+    const req = mockReq({ body: { id: VALID_ID }, user: adminUser() });
+    const res = mockRes();
+    await ctrl.receivedReceiving(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(Receiving.receivingInsertUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [expect.objectContaining({ tax: 18, item_tax: 18 })],
+      }),
+      VALID_ID
+    );
+  });
+
   test('resyncs the purchase-order mirror after a linked receipt is marked received', async () => {
     const poId = '64f8f2f4c2b9c0a1e4b55558';
     Receiving.getReceivingOrder.mockResolvedValue({

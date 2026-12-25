@@ -377,6 +377,13 @@ class ReceivingsController extends BaseController {
         ...existingReceiving.data,
         date: undefined,
         status: 'Received',
+        /* Stored receipt lines name their rate `tax`; the write path expects
+           the incoming-line alias `item_tax`. Rehydrate it or confirming an
+           Open taxed purchase recalculates the lines at zero tax. */
+        items: (existingReceiving.data.items || []).map((line) => ({
+          ...line,
+          item_tax: line.item_tax !== undefined ? line.item_tax : line.tax,
+        })),
       };
 
       const result = await Receiving.receivingInsertUpdate(data, id);
