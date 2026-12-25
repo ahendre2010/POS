@@ -52,18 +52,31 @@
     }
   }
 
-  /* INR retail prices use ₹5 steps; other currencies use their minor unit,
-     but never below the POS catalog's cent precision. Currency alone cannot
-     represent country-specific cash-rounding law, so this deliberately
-     avoids pretending EUR/USD have one physical rule. */
-  function cashIncrement(value) {
+  /* Blank keeps the currency default: INR retail prices use ₹5 steps and
+     other currencies use their minor unit, but never below the POS catalog's
+     cent precision. Currency alone cannot represent country-specific
+     cash-rounding law, so this deliberately avoids pretending EUR/USD have
+     one physical rule. A configured step is a shop choice, in major currency
+     units, and must be representable at the catalog's cent precision. */
+  function normalizeCashStep(value) {
+    if (value === undefined || value === null || String(value).trim() === '') return '';
+    const step = Number(value);
+    if (!Number.isFinite(step) || step < 0.01 || step > 999999.99) return null;
+    const cents = Math.round(step * 100);
+    if (Math.abs(step * 100 - cents) > 1e-9) return null;
+    return cents / 100;
+  }
+
+  function cashIncrement(value, customStep) {
+    const custom = normalizeCashStep(customStep);
+    if (typeof custom === 'number') return custom;
     const code = currencyCode(value);
     if (code === 'INR') return 5;
     return Math.max(10 ** -currencyDigits(code), 0.01);
   }
 
-  function cashDigits(value) {
-    return incrementDigits(cashIncrement(value));
+  function cashDigits(value, customStep) {
+    return incrementDigits(cashIncrement(value, customStep));
   }
 
   function incrementDigits(step) {
@@ -91,14 +104,14 @@
     return (units * stepUnits) / factor;
   }
 
-  function roundUpForCash(amount, currency) {
-    return roundUpToIncrement(amount, cashIncrement(currency));
+  function roundUpForCash(amount, currency, customStep) {
+    return roundUpToIncrement(amount, cashIncrement(currency, customStep));
   }
 
-  function suggestRetail(mode, marginPct, cost, currency) {
+  function suggestRetail(mode, marginPct, cost, currency, customStep) {
     const exact = rawPrice(mode, marginPct, cost);
     if (exact === null) return null;
-    return roundUpForCash(exact, currency);
+    return roundUpForCash(exact, currency, customStep);
   }
 
   function validateMargin(marginPct, mode) {
@@ -128,6 +141,7 @@
     validateMargin,
     priceRuleViolation,
     cashIncrement,
+    normalizeCashStep,
     roundUpForCash,
     roundUpToIncrement,
     currencyCode,

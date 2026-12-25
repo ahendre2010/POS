@@ -424,7 +424,7 @@ test('route validation rejects malformed pricing rows before the controller', as
     'oversized payloads stop at the route boundary');
 });
 
-test('receiving pricing settings persist blank and reject invalid margins', async () => {
+test('receiving pricing settings persist blanks and reject invalid values', async () => {
   const SettingModel = require('../src/models/setting.model');
   const settings = new SettingModel();
   settings.setContext({
@@ -451,6 +451,24 @@ test('receiving pricing settings persist blank and reject invalid margins', asyn
   assert.match(invalid.message, /0 to 999/);
   branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
   assert.equal(branch.receiving_default_margin, '', 'an invalid write changes nothing');
+
+  const rounded = await settings.updateCommonSettings({ receiving_price_rounding_step: '2.50' });
+  assert.equal(rounded.status, true, JSON.stringify(rounded));
+  branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
+  assert.equal(branch.receiving_price_rounding_step, 2.5);
+
+  const blankRounding = await settings.updateCommonSettings({ receiving_price_rounding_step: '' });
+  assert.equal(blankRounding.status, true, JSON.stringify(blankRounding));
+  branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
+  assert.equal(branch.receiving_price_rounding_step, '', 'blank restores the currency-default step');
+
+  for (const bad of ['0', '0.001', '1.005', '1000000', 'abc']) {
+    const rejected = await settings.updateCommonSettings({ receiving_price_rounding_step: bad });
+    assert.equal(rejected.status, false, bad);
+    assert.match(rejected.message, /cent-precision/);
+    branch = await db.collection('branches').findOne({ _id: new ObjectId(context.branchId) });
+    assert.equal(branch.receiving_price_rounding_step, '', 'invalid rounding write changes nothing: ' + bad);
+  }
 });
 
 test('the receiving save refuses a violating price update before writing anything', async () => {

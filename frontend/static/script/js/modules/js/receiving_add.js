@@ -135,6 +135,7 @@ PosnicPro.receivings = {
                 var currencyValue = (data.currency_value && data.currency_value[0]) || {};
                 var loaded = {
                     margin: data.receiving_default_margin === undefined || data.receiving_default_margin === null ? '' : String(data.receiving_default_margin),
+                    roundingStep: data.receiving_price_rounding_step === undefined || data.receiving_price_rounding_step === null ? '' : String(data.receiving_price_rounding_step),
                     mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
                     currency: {
                         currency_text: currencyValue.currency_text || data.currency_text || '',
@@ -148,6 +149,7 @@ PosnicPro.receivings = {
                     try {
                         var gs = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
                         gs.receiving_default_margin = loaded.margin;
+                        gs.receiving_price_rounding_step = loaded.roundingStep;
                         gs.receiving_margin_mode = loaded.mode;
                         gs.receiving_currency = loaded.currency;
                         if (typeof PosnicPro.local.set === 'function') PosnicPro.local.set('general_settings', JSON.stringify(gs));
@@ -164,12 +166,16 @@ PosnicPro.receivings = {
             var branch = String(PosnicPro.local.get('branch_id_set') || '');
             if (this._serverDefaults && this._defaultsBranch === branch) return this._serverDefaults;
             var margin = '';
+            var roundingStep = '';
             var mode = 'margin';
             var currency = null;
             try {
                 var gs = JSON.parse(PosnicPro.local.get('general_settings') || '{}');
                 if (gs.receiving_default_margin !== undefined && gs.receiving_default_margin !== null && gs.receiving_default_margin !== '') {
                     margin = String(gs.receiving_default_margin);
+                }
+                if (gs.receiving_price_rounding_step !== undefined && gs.receiving_price_rounding_step !== null && gs.receiving_price_rounding_step !== '') {
+                    roundingStep = String(gs.receiving_price_rounding_step);
                 }
                 if (gs.receiving_margin_mode === 'markup') mode = 'markup';
                 if (gs.receiving_currency) currency = gs.receiving_currency;
@@ -179,7 +185,7 @@ PosnicPro.receivings = {
                 var currencySign = PosnicPro.local.get('currencySign') || '';
                 currency = currencyText || currencySign ? { currency_text: currencyText, currency_type: currencySign, currency: currencySign } : null;
             }
-            return { margin: margin, mode: mode, currency: currency };
+            return { margin: margin, roundingStep: roundingStep, mode: mode, currency: currency };
         },
         isOpen: function () {
             var el = document.getElementById('receiving_pricing_panel');
@@ -335,7 +341,8 @@ PosnicPro.receivings = {
             var mode = $('#receiving_price_margin_mode').val() === 'markup' ? 'markup' : 'margin';
             if (!window.PosnicMarginPricing || !Number.isFinite(m) || $('#receiving_price_margin_pct').val() === '') return null;
             if (PosnicMarginPricing.validateMargin(m, mode)) return null;
-            return PosnicMarginPricing.suggestRetail(mode, m, cost, this.defaults().currency);
+            var pricingDefaults = this.defaults();
+            return PosnicMarginPricing.suggestRetail(mode, m, cost, pricingDefaults.currency, pricingDefaults.roundingStep);
         },
         suggestionMarkup: function (row, suggested, digits) {
             return suggested === null
@@ -345,7 +352,7 @@ PosnicPro.receivings = {
         refreshSuggestions: function () {
             var self = this;
             var pricingCurrency = this.defaults().currency;
-            var pricingDigits = window.PosnicMarginPricing ? PosnicMarginPricing.cashDigits(pricingCurrency) : 2;
+            var pricingDigits = window.PosnicMarginPricing ? PosnicMarginPricing.cashDigits(pricingCurrency, this.defaults().roundingStep) : 2;
             (this.rows || []).forEach(function (row) {
                 var suggested = self.suggestion(row.cost);
                 row.suggested = suggested;
@@ -367,7 +374,7 @@ PosnicPro.receivings = {
                 return;
             }
             var pricingCurrency = this.defaults().currency;
-            var pricingDigits = window.PosnicMarginPricing ? PosnicMarginPricing.cashDigits(pricingCurrency) : 2;
+            var pricingDigits = window.PosnicMarginPricing ? PosnicMarginPricing.cashDigits(pricingCurrency, this.defaults().roundingStep) : 2;
             this.rows.forEach(function (row) {
                 var suggested = self.suggestion(row.cost);
                 row.suggested = suggested;
@@ -443,7 +450,7 @@ PosnicPro.receivings = {
                 return;
             }
             var applied = 0;
-            var digits = PosnicMarginPricing.cashDigits(this.defaults().currency);
+            var digits = PosnicMarginPricing.cashDigits(this.defaults().currency, this.defaults().roundingStep);
             (this.rows || []).forEach(function (row) {
                 var suggested = row.suggested;
                 if (suggested === null || suggested === undefined) return;
@@ -3768,7 +3775,7 @@ $(document).on('click', '.receiving-pricing-use', function () {
     var itemId = $(this).data('item');
     var row = (PosnicPro.receivings.pricing.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
     if (!row || row.suggested === null || row.suggested === undefined) return;
-    var digits = PosnicMarginPricing.cashDigits(PosnicPro.receivings.pricing.defaults().currency);
+    var digits = PosnicMarginPricing.cashDigits(PosnicPro.receivings.pricing.defaults().currency, PosnicPro.receivings.pricing.defaults().roundingStep);
     $('.receiving-pricing-selling[data-item="' + itemId + '"]').val(Number(row.suggested).toFixed(digits));
     PosnicPro.receivings.pricing.markDirty(itemId, 'selling');
     PosnicPro.receivings.pricing.render();

@@ -664,6 +664,7 @@ PosnicPro.settings = {
                     var generalSettings = {
                         sale_redirect_seconds: PosnicPro.saleRedirectSeconds(),
                         receiving_default_margin: priorGeneral.receiving_default_margin ?? '',
+                        receiving_price_rounding_step: priorGeneral.receiving_price_rounding_step ?? '',
                         receiving_margin_mode: priorGeneral.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
                         receiving_currency: {
                             currency_text: currencyTextname || '',
@@ -963,6 +964,7 @@ PosnicPro.settings = {
                 /* Receiving price suggestions: blank means the operator picks
                    a margin themselves - never a hidden default. */
                 $('#receiving_default_margin').val(data.receiving_default_margin == null ? '' : data.receiving_default_margin);
+                $('#receiving_price_rounding_step').val(data.receiving_price_rounding_step == null ? '' : data.receiving_price_rounding_step);
                 $('#receiving_margin_mode').val(data.receiving_margin_mode === 'markup' ? 'markup' : 'margin');
                 $('#allow_sale_date_edit').prop('checked', data.allow_sale_date_edit !== 'false' && data.allow_sale_date_edit !== false);
                 $('#allow_payment_correction').prop('checked', data.allow_payment_correction === true || data.allow_payment_correction === 'true');
@@ -1067,6 +1069,7 @@ PosnicPro.settings = {
                     module_online_ordering_enable: data.module_online_ordering_enable !== false,
                     module_kiosk_enable: data.module_kiosk_enable !== false,
                     receiving_default_margin: data.receiving_default_margin ?? '',
+                    receiving_price_rounding_step: data.receiving_price_rounding_step ?? '',
                     receiving_margin_mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
                     receiving_currency: {
                         currency_text: pricingCurrencyValue.currency_text || data.currency_text || '',
@@ -2307,6 +2310,7 @@ if ($wrapper.length) {
                 quote_default_signature: $('#quote_default_signature').val() || '',
                 receiving_prefix: $('#receiving_prefix').val(),
                 receiving_default_margin: $('#receiving_default_margin').val(),
+                receiving_price_rounding_step: $('#receiving_price_rounding_step').val(),
                 receiving_margin_mode: $('#receiving_margin_mode').val() === 'markup' ? 'markup' : 'margin',
                 purchase_edit_days: $('#purchase_edit_days').val(),
                 spoilage_edit_days: $('#spoilage_edit_days').val(),
@@ -2528,6 +2532,7 @@ if ($("#sale_quick_edit").is(":checked")) {
                     table_options: $('#table_options').is(':checked'),
                     sale_redirect_seconds: Number($('#sale_redirect_seconds').val()),
                     receiving_default_margin: $('#receiving_default_margin').val(),
+                    receiving_price_rounding_step: $('#receiving_price_rounding_step').val(),
                     receiving_margin_mode: $('#receiving_margin_mode').val() === 'markup' ? 'markup' : 'margin',
                     receiving_currency: priorGeneral.receiving_currency || null,
                     hardware_weight_machine_enable: $('#hardware_weight_machine_enable').is(':checked'),

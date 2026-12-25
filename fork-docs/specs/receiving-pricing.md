@@ -33,7 +33,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 | `RP-005` | After-write per-row price apply with honest `price_results` reporting and `Receiving` history | `verified` | `api/tests/receiving-pricing.integration.cjs`                                                        |
 | `RP-006` | Permission gate (receiving write + item write for prices) and branch isolation                | `verified` | `api/tests/receiving-pricing.integration.cjs`, DOM ACL coverage in `tests/receiving-pricing.test.js` |
 | `RP-007` | Receiving quantity realism and purchase-order over-receive guards                             | `verified` | `api/tests/qa-round5-guards.integration.cjs`                                                         |
-| `RP-008` | Inventory Settings margin/mode defaults feeding the price suggestion                          | `verified` | `tests/receiving-pricing.test.js`                                                                    |
+| `RP-008` | Inventory Settings margin/mode/rounding defaults feeding the price suggestion                 | `verified` | `tests/receiving-pricing.test.js`                                                                    |
 
 ---
 
@@ -51,7 +51,7 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
 - **Status:** `verified`
 - **Requirement:** Client and server execute the exact same `api/src/helpers/margin-pricing.js` file verbatim so suggestions never drift.
 - **Acceptance criteria:**
-  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid. Receiving suggestions then round the suggested **selling price** upward to the branch currency's retail cash step: ₹5 for INR, otherwise the currency minor unit but never below the POS catalog's cent precision (for example cents or whole yen). The rounding is a suggestion default only; staff can still type any valid unrounded selling price manually.
+  - Margin mode uses `cost / (1 - margin/100)` (invalid for `margin >= 100`); markup mode uses `cost * (1 + margin/100)`; negative or nonfinite margins are invalid. Receiving suggestions then round the suggested **selling price** upward to the branch's configured rounding step. Blank uses the currency retail cash step: ₹5 for INR, otherwise the currency minor unit but never below the POS catalog's cent precision (for example cents or whole yen). The rounding is a suggestion default only; staff can still type any valid unrounded selling price manually.
   - Zero or negative cost returns `null` (no suggestion, never zero).
 - **Verification:** `api/tests/receiving-pricing.integration.cjs`, `tests/receiving-pricing.test.js`
 
@@ -101,13 +101,13 @@ The central invariant is **silence is not consent**: a collapsed or untouched pr
   - Over-receiving a PO line on create, edit, or partial receive fails before write naming the attempted quantity, item name, and allowed outstanding quantity. Voided receivings do not consume outstanding quantity, voiding a PO-linked receipt immediately recomputes the PO mirror, and the mirror counts physically received quantities rather than merely the face quantity of an open document. A PO-linked goods receipt is a physical receipt event and must remain `Received`; reopening it is rejected because voiding is the correction path. A nonempty malformed `source_po_id` rejects before write; valid links are trimmed/case-canonicalized before persistence and comparison. An existing receipt's purchase-order link is immutable: correct a wrong linkage by voiding and receiving again rather than moving the document between orders. A close-short receipt keeps cancelled remainder quantities as physical facts: metadata edits must not resurrect them, reopening is rejected in favor of void-and-correct, and exact line composition (item order, item identity and quantity, including zero-quantity rows) is immutable. A nonterminal PO whose active received quantity returns to zero returns from `partial` to `ordered`; terminal `closed`/`cancelled` states never reopen.
 - **Verification:** `api/tests/qa-round5-guards.integration.cjs`
 
-### `RP-008`: Inventory Settings margin/mode defaults feeding the price suggestion
+### `RP-008`: Inventory Settings margin/mode/rounding defaults feeding the price suggestion
 
 - **Status:** `verified`
-- **Requirement:** The suggestion defaults (margin value and margin/markup mode) live in Inventory Settings (not a Features card) so each branch configures its own pricing posture.
+- **Requirement:** The suggestion defaults (margin value, margin/markup mode, and optional rounding step) live in Inventory Settings (not a Features card) so each branch configures its own pricing posture.
 - **Acceptance criteria:**
-  - `receiving_default_margin` (0-999 or blank) and `receiving_margin_mode` (`margin` | `markup`) live in Inventory Settings and persist on `branches` with presence-gated writes, so an explicit blank survives partial saves; invalid margins reject the save rather than clamping.
-  - The pricing panel lazily reads the current branch document when the local settings cache has not been populated, then caches margin/mode and branch currency for offline use; an operator-touched margin/mode is never overwritten by that late load. Blank means no automatic suggestion value. Every `general_settings` rebuild preserves that cached currency.
+  - `receiving_default_margin` (0-999 or blank), `receiving_margin_mode` (`margin` | `markup`), and `receiving_price_rounding_step` (blank or a cent-precision amount of at least 0.01) live in Inventory Settings and persist on `branches` with presence-gated writes, so an explicit blank survives partial saves; invalid values reject the save rather than clamping.
+  - The pricing panel lazily reads the current branch document when the local settings cache has not been populated, then caches margin/mode, rounding step, and branch currency for offline use; an operator-touched margin/mode is never overwritten by that late load. Blank margin means no automatic suggestion value; blank rounding means the currency-default step. Every `general_settings` rebuild preserves those cached values.
 - **Verification:** `tests/receiving-pricing.test.js`, `tests/universal-search.test.js`
 
 ## 3. Non-goals
@@ -152,7 +152,7 @@ Each row must decide `selling_price`, `mrp_price`, or both (rounded to 2 decimal
 
 - Bare receiving: receiving write. Non-empty `price_updates`: also requires item write (403 otherwise); the browser editor carries the item/write ACL marker.
 - Settings on `branches` (`global` lane): `receiving_default_margin`, `receiving_margin_mode`.
-- No new collection: `items`, `price_history`, and `receivings` use their existing `branch` lanes. `po_line_index` is positional line metadata inside the already-synchronized `receivings.items` documents, not a new collection or independent write lane, so no sync classification change is required.
+- No new collection: `items`, `price_history`, and `receivings` use their existing `branch` lanes. The pricing settings persist on the already synchronized branch document, so no new settings lane is required. `po_line_index` is positional line metadata inside the already-synchronized `receivings.items` documents, not a new collection or independent write lane, so no sync classification change is required.
 
 ### 5.5 Known limitations
 
@@ -169,7 +169,7 @@ Each row must decide `selling_price`, `mrp_price`, or both (rounded to 2 decimal
 
 - `api/tests/receiving-pricing.integration.cjs` — validation-before-write, MRP cap, permissions, receipt/variant membership, branch/deletion filtering, apply-after-write, result reporting.
 - `api/tests/qa-round5-guards.integration.cjs` — negative/realistic quantities, malformed/canonical/immutable PO-link guards, create/edit/unordered-line over-receive guards, close-short exact-composition/status immutability and duplicate-line physical distribution preservation, PO-linked reopening refusal, malformed/negative partial-receive quantity rejection, partial-receive branch isolation, legacy partial-receive resync/ceiling enforcement, void-then-correct PO fulfilment, detached price-update guards, edit-time PO-link inference, omitted-link Kenya cost/inclusive-tax fidelity, keyed duplicate-line persistence/allocation, metadata-edit key preservation, per-line over-receipt rejection, and impossible or type-coercible purchase-order line-index rejection.
-- `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, field-level dirty rows, blank MRP omission, variant deduplication, edit-context reset, lazy branch-default/currency loading, currency-aware rounded selling suggestions, shipped currency-label resolution, reference placeholders, blank-keeps-current semantics, the live `Will be saved` decision badge, persistent live MRP-cap advisory behavior, settings/search placement and ACL markup, incomplete numeric input rejection and visible/editably preserved incomplete inputs across pricing renders, cancel/reset disarmament, date-only west-of-UTC display, and HTML escaping of pricing alerts/receiving line item names.
+- `tests/receiving-pricing.test.js` — DOM behavior: untouched writes nothing, suggestions, field-level dirty rows, blank MRP omission, variant deduplication, edit-context reset, lazy branch-default/currency loading, currency-aware and branch-configured rounded selling suggestions, shipped currency-label resolution, reference placeholders, blank-keeps-current semantics, the live `Will be saved` decision badge, persistent live MRP-cap advisory behavior, settings/search placement and ACL markup, incomplete numeric input rejection and visible/editably preserved incomplete inputs across pricing renders, cancel/reset disarmament, date-only west-of-UTC display, and HTML escaping of pricing alerts/receiving line item names.
 - `tests/purchase-order-receive.test.js` — PO overlay mounting, deferred lines, exact payload consent, stale-state reset and before-POST validation, duplicate-line indexes/costs in the receiving payload, and clean fractional quantity display.
 - `tests/universal-search.test.js` — exact-control discovery and restricted-user hiding for the new settings.
 - `api/tests/unit/controllers/receivings.controller.test.js` — stored-link edit resync, mark-received/status mirror resync, and tax-rate/component rehydration when confirming a receipt or transitioning receiving status.
