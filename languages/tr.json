@@ -5776,12 +5776,12 @@
   "lang_mrp_optional": "MİP (isteğe bağlı)",
   "lang_no_cost_no_suggestion": "Hiçbir hattın öneriye dayanacak bir maliyeti yoktur.",
   "lang_price_what_arrived": "Fiyat ne geldi",
-  "lang_pricing_panel_hint": "İsteğe bağlı. Maliyet ve marjdan perakende fiyatlarını önerin, her satırı inceleyin ve onayladığınız fiyatları bu satın alma kaydedildiğinde yazın.",
+  "lang_pricing_panel_hint": "İsteğe bağlı. Boş kutular güncel fiyatları tutar; yalnızca dolu kutular kaydedilir.",
   "lang_receiving_pricing_defaults": "Fiyat önerileri alıyorum",
   "lang_receiving_pricing_defaults_help": "Alıcı ekranın fiyatlandırma panelinin başladığı marj. Boş, operatörün kendisi bir marj seçene kadar hiçbir öneri gösterilmeyeceği anlamına gelir; fiyatlar hiçbir zaman otomatik olarak önerilmez.",
   "lang_suggest_prices": "Fiyat öner",
   "lang_suggested_retail": "Önerilen",
-  "lang_suggestion_is_prefill": "Öneriler satış fiyatını önceden doldurur; siz tasarruf edene kadar hiçbir şey yazılmaz ve dokunulmamış satırlar fiyatları korur.",
+  "lang_suggestion_is_prefill": "Öneriler yalnızca satış fiyatını doldurur; siz kaydedene kadar hiçbir şey yazmaz.",
   "lang_use_this_suggestion": "Bu öneriyi kullan",
   "lang_will_be_saved": "Kurtarılacak"
 }

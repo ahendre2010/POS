@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (opțional)",
   "lang_no_cost_no_suggestion": "Nicio linie nu are un cost pe care să se bazeze o sugestie.",
   "lang_price_what_arrived": "Pret ce a sosit",
-  "lang_pricing_panel_hint": "Opțional. Sugerați prețuri cu amănuntul din cost și o marjă, examinați fiecare rând, iar prețurile pe care le confirmați scrieți atunci când această achiziție salvează.",
+  "lang_pricing_panel_hint": "Opțional. Cutiile goale păstrează prețurile curente; sunt salvate doar casetele pline.",
   "lang_receiving_pricing_defaults": "Primirea de sugestii de preț",
   "lang_receiving_pricing_defaults_help": "Marja cu care începe panoul de prețuri al ecranului de recepție. Necompletat înseamnă că nu este afișată nicio sugestie până când operatorul alege el însuși o marjă - prețurile nu sunt niciodată sugerate automat.",
   "lang_suggest_prices": "Propune preturi",
   "lang_suggested_retail": "Sugerat",
-  "lang_suggestion_is_prefill": "Sugestiile completează în prealabil prețul de vânzare - nimic nu scrie până când nu economisiți, iar liniile neatinse își păstrează prețurile.",
+  "lang_suggestion_is_prefill": "Sugestiile completează doar prețul de vânzare; nimic nu scrie până nu salvezi.",
   "lang_use_this_suggestion": "Folosiți această sugestie",
   "lang_will_be_saved": "Va fi salvat"
 }

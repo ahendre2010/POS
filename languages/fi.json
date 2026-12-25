@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (valinnainen)",
   "lang_no_cost_no_suggestion": "Mikään rivi ei maksa ehdotuksen perustana.",
   "lang_price_what_arrived": "Hinta mitä tuli",
-  "lang_pricing_panel_hint": "Valinnainen. Ehdota vähittäismyyntihintoja hinnasta ja marginaalista, tarkista jokainen rivi ja kirjoita vahvistamasi hinnat, kun tämä osto säästää.",
+  "lang_pricing_panel_hint": "Valinnainen. Tyhjät laatikot säilyttävät nykyiset hinnat; vain täytetyt laatikot tallennetaan.",
   "lang_receiving_pricing_defaults": "Hintaehdotuksia otetaan vastaan",
   "lang_receiving_pricing_defaults_help": "Vastaanottavan näytön hinnoittelupaneelin marginaali alkaa. Tyhjä tarkoittaa, että ehdotusta ei näytetä ennen kuin operaattori valitsee marginaalin itse - hintoja ei koskaan ehdoteta automaattisesti.",
   "lang_suggest_prices": "Ehdota hintoja",
   "lang_suggested_retail": "Ehdotettu",
-  "lang_suggestion_is_prefill": "Ehdotukset täyttävät myyntihinnan - mikään ei kirjoita ennen kuin tallennat, ja koskemattomat rivit pitävät hintansa.",
+  "lang_suggestion_is_prefill": "Ehdotukset täyttävät vain myyntihinnan; mikään ei kirjoita ennen kuin tallennat.",
   "lang_use_this_suggestion": "Käytä tätä ehdotusta",
   "lang_will_be_saved": "Pelastetaan"
 }

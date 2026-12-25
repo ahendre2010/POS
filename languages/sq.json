@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (opsionale)",
   "lang_no_cost_no_suggestion": "Asnjë linjë nuk ka kosto për të mbështetur një sugjerim.",
   "lang_price_what_arrived": "Çmimi sa mbërriti",
-  "lang_pricing_panel_hint": "Fakultative. Sugjeroni çmimet me pakicë nga kostoja dhe një diferencë, rishikoni çdo rresht dhe çmimet që konfirmoni shkruani kur kjo blerje kursen.",
+  "lang_pricing_panel_hint": "Fakultative. Kutitë e zbrazëta mbajnë çmimet aktuale; ruhen vetëm kutitë e mbushura.",
   "lang_receiving_pricing_defaults": "Marrja e sugjerimeve të çmimeve",
   "lang_receiving_pricing_defaults_help": "Marzhi me të cilin fillon paneli i çmimeve të ekranit marrës. Bosh do të thotë që asnjë sugjerim nuk shfaqet derisa operatori të zgjedhë vetë një diferencë - çmimet nuk sugjerohen kurrë automatikisht.",
   "lang_suggest_prices": "Sugjeroni çmimet",
   "lang_suggested_retail": "Sugjeruar",
-  "lang_suggestion_is_prefill": "Sugjerimet mbushin paraprakisht çmimin e shitjes - asgjë nuk shkruan derisa të kurseni, dhe linjat e paprekura mbajnë çmimet e tyre.",
+  "lang_suggestion_is_prefill": "Sugjerimet plotësojnë vetëm çmimin e shitjes; asgjë nuk shkruan derisa të kurseni.",
   "lang_use_this_suggestion": "Përdoreni këtë sugjerim",
   "lang_will_be_saved": "Do të shpëtohet"
 }

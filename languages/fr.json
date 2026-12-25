@@ -5854,12 +5854,12 @@
   "lang_mrp_optional": "MRP (facultatif)",
   "lang_no_cost_no_suggestion": "Aucune ligne n’a un coût sur lequel baser une suggestion.",
   "lang_price_what_arrived": "Prix ​​ce qui est arrivé",
-  "lang_pricing_panel_hint": "Facultatif. Suggérez des prix de détail à partir du coût et d'une marge, examinez chaque ligne et écrivez les prix que vous confirmez lorsque cet achat est enregistré.",
+  "lang_pricing_panel_hint": "Facultatif. Les cases vides conservent les prix actuels ; seules les cases remplies sont enregistrées.",
   "lang_receiving_pricing_defaults": "Recevoir des suggestions de prix",
   "lang_receiving_pricing_defaults_help": "La marge avec laquelle commence le panneau de tarification de l'écran de réception. Blanc signifie qu'aucune suggestion n'est affichée jusqu'à ce que l'opérateur choisisse lui-même une marge - les prix ne sont jamais suggérés automatiquement.",
   "lang_suggest_prices": "Proposer des prix",
   "lang_suggested_retail": "Suggéré",
-  "lang_suggestion_is_prefill": "Les suggestions préremplissent le prix de vente : rien n'est écrit tant que vous n'avez pas enregistré, et les lignes intactes conservent leurs prix.",
+  "lang_suggestion_is_prefill": "Les suggestions ne remplissent que le prix de vente ; rien n'écrit jusqu'à ce que vous sauvegardiez.",
   "lang_use_this_suggestion": "Utilisez cette suggestion",
   "lang_will_be_saved": "Sera sauvé"
 }

@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (valfritt)",
   "lang_no_cost_no_suggestion": "Ingen rad har en kostnad att basera ett förslag på.",
   "lang_price_what_arrived": "Pris vad som kom",
-  "lang_pricing_panel_hint": "Frivillig. Föreslå detaljpriser från kostnaden och en marginal, granska varje rad och de priser du bekräftar skriv när detta köp sparar.",
+  "lang_pricing_panel_hint": "Frivillig. Tomma lådor håller nuvarande priser; endast fyllda rutor sparas.",
   "lang_receiving_pricing_defaults": "Tar emot prisförslag",
   "lang_receiving_pricing_defaults_help": "Marginalen som den mottagande skärmens prispanel börjar med. Blank betyder att inget förslag visas förrän operatören själv väljer en marginal - priser föreslås aldrig automatiskt.",
   "lang_suggest_prices": "Föreslå priser",
   "lang_suggested_retail": "Föreslog",
-  "lang_suggestion_is_prefill": "Förslag fyller i försäljningspriset i förväg - inget skriver förrän du sparar, och orörda linjer behåller sina priser.",
+  "lang_suggestion_is_prefill": "Förslag fyller endast försäljningspris; inget skriver förrän du sparar.",
   "lang_use_this_suggestion": "Använd detta förslag",
   "lang_will_be_saved": "Kommer att sparas"
 }

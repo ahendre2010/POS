@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (opcjonalnie)",
   "lang_no_cost_no_suggestion": "Żadna linia nie ma kosztów, na których można by oprzeć sugestię.",
   "lang_price_what_arrived": "Cena za to, co przybyło",
-  "lang_pricing_panel_hint": "Fakultatywny. Zasugeruj ceny detaliczne na podstawie kosztu i marży, przejrzyj każdą linię, a ceny, które potwierdzisz, wpisz, gdy ten zakup zostanie zapisany.",
+  "lang_pricing_panel_hint": "Fakultatywny. Puste pola zawierają aktualne ceny; zapisywane są tylko wypełnione pola.",
   "lang_receiving_pricing_defaults": "Otrzymywanie propozycji cenowych",
   "lang_receiving_pricing_defaults_help": "Marża, od której rozpoczyna się panel cenowy ekranu odbiorczego. Puste oznacza, że ​​żadna sugestia nie zostanie wyświetlona, ​​dopóki operator sam nie wybierze marży – ceny nigdy nie są sugerowane automatycznie.",
   "lang_suggest_prices": "Zaproponuj ceny",
   "lang_suggested_retail": "Sugerowane",
-  "lang_suggestion_is_prefill": "Sugestie uzupełniają cenę sprzedaży - nic nie jest zapisywane, dopóki nie zapiszesz, a nietknięte linie zachowują swoje ceny.",
+  "lang_suggestion_is_prefill": "Sugestie wypełniają tylko cenę sprzedaży; nic nie zostanie zapisane, dopóki nie zapiszesz.",
   "lang_use_this_suggestion": "Skorzystaj z tej sugestii",
   "lang_will_be_saved": "Zostanie uratowany"
 }

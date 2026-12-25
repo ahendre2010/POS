@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (opsyonal)",
   "lang_no_cost_no_suggestion": "Walang linya ang may gastos para pagbatayan ng mungkahi.",
   "lang_price_what_arrived": "Presyo kung ano ang dumating",
-  "lang_pricing_panel_hint": "Opsyonal. Magmungkahi ng mga retail na presyo mula sa gastos at margin, suriin ang bawat linya, at ang mga presyong kinukumpirma mong isulat kapag nakatipid ang pagbiling ito.",
+  "lang_pricing_panel_hint": "Opsyonal. Ang mga blangkong kahon ay nagpapanatili ng kasalukuyang mga presyo; tanging mga punong kahon lamang ang nai-save.",
   "lang_receiving_pricing_defaults": "Pagtanggap ng mga mungkahi sa presyo",
   "lang_receiving_pricing_defaults_help": "Ang margin kung saan nagsisimula ang panel ng pagpepresyo ng screen ng pagtanggap. Ang blangko ay nangangahulugang walang suhestyon na ipinapakita hanggang ang operator mismo ang pumili ng margin - ang mga presyo ay hindi kailanman awtomatikong iminumungkahi.",
   "lang_suggest_prices": "Magmungkahi ng mga presyo",
   "lang_suggested_retail": "Iminungkahi",
-  "lang_suggestion_is_prefill": "Paunang punan ng mga suhestiyon ang presyo ng pagbebenta - walang magsusulat hanggang sa makatipid ka, at ang mga hindi nagalaw na linya ay nagpapanatili ng kanilang mga presyo.",
+  "lang_suggestion_is_prefill": "Ang mga mungkahi ay pumupuno lamang ng presyo ng pagbebenta; walang nagsusulat hanggang sa makatipid ka.",
   "lang_use_this_suggestion": "Gamitin ang mungkahing ito",
   "lang_will_be_saved": "Ay maliligtas"
 }

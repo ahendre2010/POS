@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (neobvezno)",
   "lang_no_cost_no_suggestion": "Nobena vrstica nima stroškov, na podlagi katerih bi lahko oblikovali predlog.",
   "lang_price_what_arrived": "Cena, kar je prispelo",
-  "lang_pricing_panel_hint": "Neobvezno. Predlagajte maloprodajne cene iz stroškov in marže, preglejte vsako vrstico in cene, ki jih potrdite, napišite, ko se ta nakup reši.",
+  "lang_pricing_panel_hint": "Neobvezno. Prazna polja ohranjajo trenutne cene; shranjujejo se le izpolnjena polja.",
   "lang_receiving_pricing_defaults": "Prejemanje predlogov cen",
   "lang_receiving_pricing_defaults_help": "Marža, s katero se začne plošča s cenami na sprejemnem zaslonu. Prazno pomeni, da ni prikazan noben predlog, dokler operater sam ne izbere marže - cene niso nikoli predlagane samodejno.",
   "lang_suggest_prices": "Predlagajte cene",
   "lang_suggested_retail": "Predlagano",
-  "lang_suggestion_is_prefill": "Predlogi vnaprej izpolnijo prodajno ceno - nič ne piše, dokler ne shranite, nedotaknjene vrstice pa ohranijo svoje cene.",
+  "lang_suggestion_is_prefill": "Predlogi izpolnite samo prodajno ceno; nič ne piše, dokler ne shraniš.",
   "lang_use_this_suggestion": "Uporabite ta predlog",
   "lang_will_be_saved": "Bo shranjeno"
 }

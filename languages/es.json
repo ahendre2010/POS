@@ -5850,12 +5850,12 @@
   "lang_mrp_optional": "MRP (opcional)",
   "lang_no_cost_no_suggestion": "Ninguna línea tiene un coste en el que basar una sugerencia.",
   "lang_price_what_arrived": "precio lo que llego",
-  "lang_pricing_panel_hint": "Opcional. Sugiera precios minoristas a partir del costo y un margen, revise cada línea y escriba los precios que confirme cuando guarde esta compra.",
+  "lang_pricing_panel_hint": "Opcional. Las casillas en blanco mantienen los precios actuales; sólo se guardan las casillas llenas.",
   "lang_receiving_pricing_defaults": "Recibir sugerencias de precios",
   "lang_receiving_pricing_defaults_help": "El margen con el que comienza el panel de precios de la pantalla receptora. En blanco significa que no se muestra ninguna sugerencia hasta que el operador elija un margen por sí mismo; los precios nunca se sugieren automáticamente.",
   "lang_suggest_prices": "Sugerir precios",
   "lang_suggested_retail": "sugerido",
-  "lang_suggestion_is_prefill": "Las sugerencias completan previamente el precio de venta: nada se escribe hasta que usted guarda y las líneas intactas mantienen sus precios.",
+  "lang_suggestion_is_prefill": "Las sugerencias completan solo el precio de venta; nada escribe hasta que guardas.",
   "lang_use_this_suggestion": "Utilice esta sugerencia",
   "lang_will_be_saved": "será salvo"
 }

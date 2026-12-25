@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (nije obavezno)",
   "lang_no_cost_no_suggestion": "Nijedna linija nema cijenu na kojoj bi se mogao temeljiti prijedlog.",
   "lang_price_what_arrived": "Cijena onoga što je stiglo",
-  "lang_pricing_panel_hint": "Neobavezno. Predložite maloprodajne cijene iz cijene i marže, pregledajte svaki redak, a cijene koje potvrdite napišite kada se ova kupnja spasi.",
+  "lang_pricing_panel_hint": "Neobavezno. Prazne kutije zadržavaju trenutne cijene; spremaju se samo popunjene kutije.",
   "lang_receiving_pricing_defaults": "Primamo prijedloge cijena",
   "lang_receiving_pricing_defaults_help": "Marža s kojom počinje ploča s cijenama primajućeg zaslona. Prazno znači da se prijedlog ne prikazuje dok operater sam ne odabere maržu - cijene se nikada ne predlažu automatski.",
   "lang_suggest_prices": "Predložite cijene",
   "lang_suggested_retail": "Predloženo",
-  "lang_suggestion_is_prefill": "Prijedlozi unaprijed popunjavaju prodajnu cijenu - ništa ne piše dok ne spremite, a netaknute linije zadržavaju svoje cijene.",
+  "lang_suggestion_is_prefill": "Prijedlozi ispunjavaju samo prodajnu cijenu; ništa ne piše dok ne spremite.",
   "lang_use_this_suggestion": "Iskoristite ovaj prijedlog",
   "lang_will_be_saved": "Bit će spašeni"
 }

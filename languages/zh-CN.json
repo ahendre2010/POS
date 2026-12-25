@@ -5776,12 +5776,12 @@
   "lang_mrp_optional": "物料需求计划（可选）",
   "lang_no_cost_no_suggestion": "没有一条线路可以作为建议的成本依据。",
   "lang_price_what_arrived": "到达的价格",
-  "lang_pricing_panel_hint": "选修的。根据成本和利润建议零售价格，检查每一行，以及您在购买保存时确认写入的价格。",
+  "lang_pricing_panel_hint": "选修的。空白框保留当前价格；仅保存已填充的框。",
   "lang_receiving_pricing_defaults": "接收价格建议",
   "lang_receiving_pricing_defaults_help": "接收屏幕定价面板的起始利润。空白意味着在操作员自己选择利润之前不会显示任何建议 - 价格永远不会自动建议。",
   "lang_suggest_prices": "建议价格",
   "lang_suggested_retail": "建议",
-  "lang_suggestion_is_prefill": "建议预先填写售价 - 在您保存之前不会写入任何内容，并且未触及的行会保留其价格。",
+  "lang_suggestion_is_prefill": "建议仅填写售价；在您保存之前不会写入任何内容。",
   "lang_use_this_suggestion": "使用这个建议",
   "lang_will_be_saved": "将会被拯救"
 }

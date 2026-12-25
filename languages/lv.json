@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (pēc izvēles)",
   "lang_no_cost_no_suggestion": "Nevienai rindai nav jāmaksā, lai pamatotu ieteikumu.",
   "lang_price_what_arrived": "Cena, kas atnāca",
-  "lang_pricing_panel_hint": "Pēc izvēles. Iesakiet mazumtirdzniecības cenas, pamatojoties uz izmaksām un starpību, pārskatiet katru rindiņu un, kad šis pirkums ietaupīs, ierakstiet cenas, kuras jūs apstiprināt.",
+  "lang_pricing_panel_hint": "Pēc izvēles. Tukšās kastes saglabā pašreizējās cenas; tiek saglabātas tikai aizpildītās kastes.",
   "lang_receiving_pricing_defaults": "Cenu ieteikumu saņemšana",
   "lang_receiving_pricing_defaults_help": "Saņēmēja ekrāna cenu noteikšanas paneļa rezerve sākas ar. Tukšs nozīmē, ka ieteikumi netiek rādīti, kamēr operators pats nav izvēlējies rezervi — cenas nekad netiek ieteiktas automātiski.",
   "lang_suggest_prices": "Ieteikt cenas",
   "lang_suggested_retail": "Ieteikts",
-  "lang_suggestion_is_prefill": "Ieteikumi iepriekš aizpilda pārdošanas cenu – nekas netiek rakstīts, kamēr neesat saglabājis, un neskartās līnijas saglabā cenas.",
+  "lang_suggestion_is_prefill": "Ieteikumi aizpilda tikai pārdošanas cenu; nekas neraksta, kamēr neesat saglabājis.",
   "lang_use_this_suggestion": "Izmantojiet šo ieteikumu",
   "lang_will_be_saved": "Tiks izglābti"
 }

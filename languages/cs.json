@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (volitelné)",
   "lang_no_cost_no_suggestion": "Žádná linka nemá cenu, na které lze založit návrh.",
   "lang_price_what_arrived": "Cena co dorazilo",
-  "lang_pricing_panel_hint": "Volitelný. Navrhněte maloobchodní ceny z ceny a marže, zkontrolujte každý řádek a ceny, které potvrdíte, napište, když tento nákup ušetří.",
+  "lang_pricing_panel_hint": "Volitelný. Prázdné boxy uchovávají aktuální ceny; uloží se pouze vyplněná pole.",
   "lang_receiving_pricing_defaults": "Příjem cenových návrhů",
   "lang_receiving_pricing_defaults_help": "Marže na přijímací obrazovce začíná cenový panel. Prázdné znamená, že se nezobrazí žádný návrh, dokud si operátor sám nevybere marži – ceny se nikdy nenavrhují automaticky.",
   "lang_suggest_prices": "Navrhněte ceny",
   "lang_suggested_retail": "Doporučeno",
-  "lang_suggestion_is_prefill": "Návrhy předvyplní prodejní cenu – dokud neuložíte, nic se nezapíše a nedotčené řádky si ponechávají své ceny.",
+  "lang_suggestion_is_prefill": "Návrhy vyplňují pouze prodejní cenu; nic nezapisuje, dokud neuložíte.",
   "lang_use_this_suggestion": "Použijte tento návrh",
   "lang_will_be_saved": "Bude zachráněn"
 }

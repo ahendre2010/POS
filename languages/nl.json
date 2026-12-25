@@ -5911,12 +5911,12 @@
   "lang_mrp_optional": "MRP (optioneel)",
   "lang_no_cost_no_suggestion": "Geen enkele regel heeft kosten waarop een suggestie kan worden gebaseerd.",
   "lang_price_what_arrived": "Prijs van wat is aangekomen",
-  "lang_pricing_panel_hint": "Optioneel. Stel verkoopprijzen voor op basis van de kostprijs en een marge, controleer elke regel en de prijzen die u bevestigt, worden opgeslagen wanneer deze aankoop wordt opgeslagen.",
+  "lang_pricing_panel_hint": "Optioneel. Lege dozen behouden de huidige prijzen; alleen gevulde dozen worden opgeslagen.",
   "lang_receiving_pricing_defaults": "Prijssuggesties ontvangen",
   "lang_receiving_pricing_defaults_help": "De marge waarmee het prijspanel van het ontvangende scherm begint. Leeg betekent dat er geen suggestie wordt getoond totdat de bediener zelf een marge kiest - prijzen worden nooit automatisch voorgesteld.",
   "lang_suggest_prices": "Prijzen voorstellen",
   "lang_suggested_retail": "Voorgesteld",
-  "lang_suggestion_is_prefill": "Suggesties vullen de verkoopprijs vooraf in - er wordt niets geschreven totdat u opslaat, en onaangeroerde regels behouden hun prijzen.",
+  "lang_suggestion_is_prefill": "Suggesties vullen alleen de verkoopprijs in; niets schrijft totdat u opslaat.",
   "lang_use_this_suggestion": "Deze suggestie gebruiken",
   "lang_will_be_saved": "Wordt opgeslagen"
 }

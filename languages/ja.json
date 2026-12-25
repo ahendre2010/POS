@@ -5776,12 +5776,12 @@
   "lang_mrp_optional": "MRP (オプション)",
   "lang_no_cost_no_suggestion": "提案の基礎となるコストを持たない回線はありません。",
   "lang_price_what_arrived": "到着したものの価格",
-  "lang_pricing_panel_hint": "オプション。コストとマージンから小売価格を提案し、各行を確認し、この購入が保存されるときに確認した価格を書き込みます。",
+  "lang_pricing_panel_hint": "オプション。空白のボックスは現在の価格を維持します。塗りつぶされたボックスのみが保存されます。",
   "lang_receiving_pricing_defaults": "価格提案の受信",
   "lang_receiving_pricing_defaults_help": "受信画面の価格設定パネルの開始マージン。空白は、オペレーターが自分でマージンを選択するまで提案が表示されないことを意味します。価格は自動的に提案されることはありません。",
   "lang_suggest_prices": "希望価格",
   "lang_suggested_retail": "提案された",
-  "lang_suggestion_is_prefill": "提案は販売価格を事前に入力します。保存するまで何も書き込まれず、変更されていない行は価格を維持します。",
+  "lang_suggestion_is_prefill": "提案は販売価格のみを入力します。保存するまでは何も書き込まれません。",
   "lang_use_this_suggestion": "この提案を使用してください",
   "lang_will_be_saved": "救われます"
 }

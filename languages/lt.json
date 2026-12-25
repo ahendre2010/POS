@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (neprivaloma)",
   "lang_no_cost_no_suggestion": "Nė viena eilutė nekainuoja pasiūlymui pagrįsti.",
   "lang_price_what_arrived": "Kaina kokia atkeliavo",
-  "lang_pricing_panel_hint": "Neprivaloma. Pasiūlykite mažmenines kainas iš savikainos ir maržos, peržiūrėkite kiekvieną eilutę, o kainas, kurias patvirtinate, parašykite, kai šis pirkinys sutaupo.",
+  "lang_pricing_panel_hint": "Neprivaloma. Tuščiose dėžutėse išlaikomos esamos kainos; išsaugomi tik užpildyti langeliai.",
   "lang_receiving_pricing_defaults": "Kainų pasiūlymų priėmimas",
   "lang_receiving_pricing_defaults_help": "Gavimo ekrano kainodaros skydelio marža prasideda. Tuščia reiškia, kad pasiūlymas nerodomas tol, kol operatorius pats nepasirenka maržos – kainos niekada nesiūlomos automatiškai.",
   "lang_suggest_prices": "Siūlyti kainas",
   "lang_suggested_retail": "Siūloma",
-  "lang_suggestion_is_prefill": "Pasiūlymai iš anksto užpildo pardavimo kainą – niekas neparašo, kol neišsaugosite, o nepaliestos eilutės išlaiko savo kainas.",
+  "lang_suggestion_is_prefill": "Pasiūlymai užpildo tik pardavimo kainą; niekas nerašo, kol neišsaugosi.",
   "lang_use_this_suggestion": "Pasinaudokite šiuo pasiūlymu",
   "lang_will_be_saved": "Bus išgelbėtas"
 }

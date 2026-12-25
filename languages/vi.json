@@ -5776,12 +5776,12 @@
   "lang_mrp_optional": "MRP (tùy chọn)",
   "lang_no_cost_no_suggestion": "Không có dòng nào có chi phí để đưa ra đề xuất.",
   "lang_price_what_arrived": "Giá những gì đã đến",
-  "lang_pricing_panel_hint": "Không bắt buộc. Đề xuất giá bán lẻ từ chi phí và lợi nhuận, xem lại từng dòng và ghi giá bạn xác nhận khi giao dịch mua này tiết kiệm.",
+  "lang_pricing_panel_hint": "Không bắt buộc. Ô trống giữ giá hiện hành; chỉ những hộp đã điền mới được lưu.",
   "lang_receiving_pricing_defaults": "Nhận đề xuất giá",
   "lang_receiving_pricing_defaults_help": "Biên độ của bảng giá của màn hình nhận bắt đầu bằng. Để trống có nghĩa là không có đề xuất nào được hiển thị cho đến khi người vận hành tự chọn mức ký quỹ - giá không bao giờ được đề xuất tự động.",
   "lang_suggest_prices": "Đề xuất giá",
   "lang_suggested_retail": "được đề xuất",
-  "lang_suggestion_is_prefill": "Các đề xuất điền trước giá bán - không có gì viết cho đến khi bạn lưu và các dòng không được chạm sẽ giữ nguyên giá của chúng.",
+  "lang_suggestion_is_prefill": "Gợi ý chỉ điền giá bán; không có gì viết cho đến khi bạn lưu.",
   "lang_use_this_suggestion": "Sử dụng đề xuất này",
   "lang_will_be_saved": "Sẽ được cứu"
 }

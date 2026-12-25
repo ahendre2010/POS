@@ -5776,12 +5776,12 @@
   "lang_mrp_optional": "MRP(선택사항)",
   "lang_no_cost_no_suggestion": "어떤 라인에도 제안의 기반이 되는 비용이 없습니다.",
   "lang_price_what_arrived": "도착한 가격",
-  "lang_pricing_panel_hint": "선택 과목. 비용과 마진을 통해 소매가를 제안하고, 각 라인을 검토한 후, 구매가 저장되면 확인하는 가격이 기록됩니다.",
+  "lang_pricing_panel_hint": "선택 과목. 빈 상자에는 현재 가격이 유지됩니다. 채워진 상자만 저장됩니다.",
   "lang_receiving_pricing_defaults": "가격 제안 받기",
   "lang_receiving_pricing_defaults_help": "수신 화면의 가격 패널이 시작되는 여백입니다. 공백은 운영자가 직접 마진을 선택할 때까지 제안이 표시되지 않음을 의미합니다. 가격은 자동으로 제안되지 않습니다.",
   "lang_suggest_prices": "가격 제안",
   "lang_suggested_retail": "제안",
-  "lang_suggestion_is_prefill": "제안은 판매 가격을 미리 입력합니다. 저장하기 전까지는 아무 것도 기록되지 않으며, 손대지 않은 라인은 가격을 유지합니다.",
+  "lang_suggestion_is_prefill": "제안 사항은 판매 가격만 입력합니다. 저장하기 전까지는 아무 것도 기록되지 않습니다.",
   "lang_use_this_suggestion": "이 제안을 사용하세요",
   "lang_will_be_saved": "저장됩니다"
 }

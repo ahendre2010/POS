@@ -5854,12 +5854,12 @@
   "lang_mrp_optional": "MRP (facoltativo)",
   "lang_no_cost_no_suggestion": "Nessuna riga ha un costo su cui basare un suggerimento.",
   "lang_price_what_arrived": "Prezzo quello che è arrivato",
-  "lang_pricing_panel_hint": "Opzionale. Suggerisci i prezzi al dettaglio in base al costo e al margine, rivedi ogni riga e i prezzi che confermi scrivi quando questo acquisto consente di risparmiare.",
+  "lang_pricing_panel_hint": "Opzionale. Le caselle vuote mantengono i prezzi correnti; vengono salvate solo le caselle riempite.",
   "lang_receiving_pricing_defaults": "Ricevere suggerimenti sui prezzi",
   "lang_receiving_pricing_defaults_help": "Il margine con cui inizia il pannello dei prezzi della schermata di ricezione. Vuoto significa che non viene mostrato alcun suggerimento finché non è l'operatore a scegliere un margine: i prezzi non vengono mai suggeriti automaticamente.",
   "lang_suggest_prices": "Suggerire i prezzi",
   "lang_suggested_retail": "Suggerito",
-  "lang_suggestion_is_prefill": "I suggerimenti precompilano il prezzo di vendita: nulla viene scritto finché non si salva e le righe non modificate mantengono i prezzi.",
+  "lang_suggestion_is_prefill": "I suggerimenti riguardano solo il prezzo di vendita; niente scrive finché non salvi.",
   "lang_use_this_suggestion": "Usa questo suggerimento",
   "lang_will_be_saved": "Verrà salvato"
 }

@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (אופציונלי)",
   "lang_no_cost_no_suggestion": "לאף שורה אין עלות לבסס עליה הצעה.",
   "lang_price_what_arrived": "מחיר מה שהגיע",
-  "lang_pricing_panel_hint": "אופציונלי. הצע מחירים קמעונאיים מהעלות ומרווח, סקור כל שורה, והמחירים שאתה מאשר כתוב כאשר רכישה זו חוסכת.",
+  "lang_pricing_panel_hint": "אופציונלי. קופסאות ריקות שומרות על המחירים הנוכחיים; רק תיבות מלאות נשמרות.",
   "lang_receiving_pricing_defaults": "קבלת הצעות מחיר",
   "lang_receiving_pricing_defaults_help": "השוליים שבהם לוח התמחור של המסך המקבל מתחיל איתו. ריק פירושו שלא מוצגת הצעה עד שהמפעיל בוחר מרווח בעצמו - המחירים לעולם אינם מוצעים באופן אוטומטי.",
   "lang_suggest_prices": "הציעו מחירים",
   "lang_suggested_retail": "מוּצָע",
-  "lang_suggestion_is_prefill": "הצעות ממלאות מראש את מחיר המכירה - שום דבר לא כותב עד שאתה חוסך, וקווים לא נגעו שומרים על המחירים שלהם.",
+  "lang_suggestion_is_prefill": "הצעות ממלאות רק מחיר מכירה; שום דבר לא כותב עד שאתה שומר.",
   "lang_use_this_suggestion": "השתמש בהצעה זו",
   "lang_will_be_saved": "יישמר"
 }

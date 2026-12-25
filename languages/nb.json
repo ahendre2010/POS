@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (valgfritt)",
   "lang_no_cost_no_suggestion": "Ingen linje har en kostnad å basere et forslag på.",
   "lang_price_what_arrived": "Pris det som kom",
-  "lang_pricing_panel_hint": "Valgfri. Foreslå utsalgspriser fra kostnaden og en margin, se gjennom hver linje, og prisene du bekrefter skriv når dette kjøpet sparer.",
+  "lang_pricing_panel_hint": "Valgfri. Blanke bokser holder gjeldende priser; kun fylte bokser lagres.",
   "lang_receiving_pricing_defaults": "Mottar prisforslag",
   "lang_receiving_pricing_defaults_help": "Marginen mottaksskjermens prispanel starter med. Blank betyr at ingen forslag vises før operatøren velger en margin selv - prisene foreslås aldri automatisk.",
   "lang_suggest_prices": "Foreslå priser",
   "lang_suggested_retail": "Foreslått",
-  "lang_suggestion_is_prefill": "Forslag forhåndsfyller salgsprisen - ingenting skriver før du sparer, og urørte linjer beholder prisene.",
+  "lang_suggestion_is_prefill": "Forslag fyller kun salgspris; ingenting skriver før du lagrer.",
   "lang_use_this_suggestion": "Bruk dette forslaget",
   "lang_will_be_saved": "Vil bli reddet"
 }

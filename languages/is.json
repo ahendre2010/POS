@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (valfrjálst)",
   "lang_no_cost_no_suggestion": "Engin lína hefur kostnað til að byggja tillögu á.",
   "lang_price_what_arrived": "Verð það sem kom",
-  "lang_pricing_panel_hint": "Valfrjálst. Stingdu upp á smásöluverði frá kostnaði og framlegð, skoðaðu hverja línu og verðin sem þú staðfestir skrifaðu þegar þessi kaup sparast.",
+  "lang_pricing_panel_hint": "Valfrjálst. Auðir kassar halda núverandi verði; aðeins fylltir kassar eru vistaðir.",
   "lang_receiving_pricing_defaults": "Tekið á móti verðtillögum",
   "lang_receiving_pricing_defaults_help": "Spáin sem verðspjald móttökuskjásins byrjar á. Autt þýðir að engin uppástunga er sýnd fyrr en rekstraraðilinn velur framlegð sjálfur - verð er aldrei lagt til sjálfkrafa.",
   "lang_suggest_prices": "Leggðu til verð",
   "lang_suggested_retail": "Lagt til",
-  "lang_suggestion_is_prefill": "Tillögur fylla út söluverðið fyrirfram - ekkert skrifar fyrr en þú sparar og ósnortnar línur halda verði.",
+  "lang_suggestion_is_prefill": "Tillögur fylla aðeins söluverð; ekkert skrifar fyrr en þú sparar.",
   "lang_use_this_suggestion": "Notaðu þessa tillögu",
   "lang_will_be_saved": "Verður bjargað"
 }

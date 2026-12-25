@@ -5776,12 +5776,12 @@
   "lang_mrp_optional": "MRP (pilihan)",
   "lang_no_cost_no_suggestion": "Tiada talian mempunyai kos untuk mendasarkan cadangan.",
   "lang_price_what_arrived": "Harga apa yang sampai",
-  "lang_pricing_panel_hint": "Pilihan. Cadangkan harga runcit daripada kos dan margin, semak setiap baris dan harga yang anda sahkan tulis apabila pembelian ini menjimatkan.",
+  "lang_pricing_panel_hint": "Pilihan. Kotak kosong mengekalkan harga semasa; hanya kotak yang diisi disimpan.",
   "lang_receiving_pricing_defaults": "Menerima cadangan harga",
   "lang_receiving_pricing_defaults_help": "Margin panel harga skrin penerima bermula dengan. Kosong bermakna tiada cadangan ditunjukkan sehingga operator memilih margin sendiri - harga tidak pernah dicadangkan secara automatik.",
   "lang_suggest_prices": "Cadangkan harga",
   "lang_suggested_retail": "Dicadangkan",
-  "lang_suggestion_is_prefill": "Cadangan praisi harga jualan - tiada apa yang ditulis sehingga anda menyimpan, dan talian yang tidak disentuh mengekalkan harganya.",
+  "lang_suggestion_is_prefill": "Cadangan hanya mengisi harga jualan; tiada apa yang menulis sehingga anda menyimpan.",
   "lang_use_this_suggestion": "Gunakan cadangan ini",
   "lang_will_be_saved": "Akan diselamatkan"
 }

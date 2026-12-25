@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (valikuline)",
   "lang_no_cost_no_suggestion": "Ühelgi real ei ole soovituse aluseks kulusid.",
   "lang_price_what_arrived": "Hind mis saabus",
-  "lang_pricing_panel_hint": "Valikuline. Soovitage omahinnast ja marginaalist lähtudes jaehindu, vaadake iga rida üle ja kinnitage hinnad, kui see ost kokku hoiab.",
+  "lang_pricing_panel_hint": "Valikuline. Tühjad kastid säilitavad praegused hinnad; salvestatakse ainult täidetud kastid.",
   "lang_receiving_pricing_defaults": "Hinnasoovituste vastuvõtmine",
   "lang_receiving_pricing_defaults_help": "Vastuvõtukuva hinnapaneeli marginaal algab. Tühi tähendab, et soovitust ei kuvata enne, kui operaator valib marginaali ise – hindu ei soovitata kunagi automaatselt.",
   "lang_suggest_prices": "Soovitage hindu",
   "lang_suggested_retail": "Soovitatud",
-  "lang_suggestion_is_prefill": "Soovitused eeltäidetakse müügihinnale – enne salvestamist ei kirjuta midagi ja puutumata read hoiavad oma hindu alles.",
+  "lang_suggestion_is_prefill": "Soovitused täidavad ainult müügihinna; midagi ei kirjuta enne, kui salvestate.",
   "lang_use_this_suggestion": "Kasutage seda soovitust",
   "lang_will_be_saved": "Saab päästetud"
 }

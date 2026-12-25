@@ -5773,12 +5773,12 @@
   "lang_mrp_optional": "MRP (mhux obbligatorju)",
   "lang_no_cost_no_suggestion": "L-ebda linja ma għandha spiża biex tibbaża suġġeriment fuqha.",
   "lang_price_what_arrived": "Prezz dak li wasal",
-  "lang_pricing_panel_hint": "Fakultattiv. Issuġġerixxi prezzijiet bl-imnut mill-ispiża u marġini, irrevedi kull linja, u l-prezzijiet li tikkonferma tikteb meta dan ix-xiri jiffranka.",
+  "lang_pricing_panel_hint": "Fakultattiv. Kaxxi vojta jżommu l-prezzijiet kurrenti; kaxxi mimlija biss jiġu ffrankati.",
   "lang_receiving_pricing_defaults": "Nirċievu suġġerimenti tal-prezz",
   "lang_receiving_pricing_defaults_help": "Il-marġni tal-panel tal-prezzijiet tal-iskrin li jirċievi jibda bih. Blank ifisser li ma jintwera l-ebda suġġeriment sakemm l-operatur jagħżel marġni huwa stess - il-prezzijiet qatt ma huma ssuġġeriti awtomatikament.",
   "lang_suggest_prices": "Issuġġerixxi prezzijiet",
   "lang_suggested_retail": "Issuġġerit",
-  "lang_suggestion_is_prefill": "Is-suġġerimenti jimlew minn qabel il-prezz tal-bejgħ - xejn ma jikteb sakemm tiffranka, u linji mhux mittiefsa jżommu l-prezzijiet tagħhom.",
+  "lang_suggestion_is_prefill": "Suġġerimenti jimlew biss il-prezz tal-bejgħ; xejn jikteb sakemm tiffranka.",
   "lang_use_this_suggestion": "Uża dan is-suġġeriment",
   "lang_will_be_saved": "Se jiġu salvati"
 }
