@@ -22,8 +22,11 @@ PosnicPro.receivings = {
         arguments: ''
     },
     form_data: new FormData(),
-    escapeAlertText: function (value) {
+    escapeHtml: function (value) {
         return $('<div>').text(value == null ? '' : value).html();
+    },
+    escapeAlertText: function (value) {
+        return this.escapeHtml(value);
     },
     alertServer: function (type, message) {
         PosnicPro.alert(type, this.escapeAlertText(message));
@@ -737,7 +740,7 @@ PosnicPro.receivings = {
         let item_unit = (typeof (param.item_unit) != "undefined" && param.item_unit !== null) ? param.item_unit : "qty";
         var rowHTMLLine = ' <tr id="receiving_row_' + id + '" class="touch-sales-hover-effect border-top pt-3"> ' +
                 '   <span>' + checkbox + ' </span>' +
-                '   <td id=addReceivingLineItemName_' + id + ' width="30%" class="font_size14">' + param.item_name + '</td>' +
+                '   <td id=addReceivingLineItemName_' + id + ' width="30%" class="font_size14">' + PosnicPro.receivings.escapeHtml(param.item_name) + '</td>' +
                 '   <td class="text-center add_circle font_size14">' + addLineItemQty + '</td>' +
                 '   <td name ="addReceivingLineItemUnit" id="addReceivingLineItemUnit_' + id + '">' + item_unit + '</td>' +
                 '   <td id=addReceivingLineItemPrice_' + id + ' class="text-center font_size14">' + tax_itemprice.toFixed(2) + '&nbsp;&nbsp;<span class="receving-return-hide"><i class="feather icon-edit-1 text-success" onclick="return PosnicPro.receivings.editItemCompanyPriceReceiving(this);"  data-id="' + id + '" data-toggle="tooltip" title="Edit item price" data-t-title="lang_edit_item_price" style="cursor:pointer;"></i></span></td>' +
@@ -1604,7 +1607,7 @@ PosnicPro.receivings = {
                             }
                             if ((price).toFixed(2) > 0.00) {
                                 var body = '<tbody><tr>' +
-                                        '    <td  class="text-left" width="30%">' + val.item_name + '</td>' +
+                                        '    <td  class="text-left" width="30%">' + PosnicPro.receivings.escapeHtml(val.item_name) + '</td>' +
                                         '    <td class="text-center">' + val.item_quantity + '</td>' +
                                         '    <td class="text-center">' + itemUnit + '</td>' +
                                         '    <td class="text-right">' + currency + '&nbsp;<span class="number">' + price + '</span></td>' +

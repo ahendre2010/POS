@@ -862,3 +862,26 @@ test('purchase sheets keep date-only expected delivery on the promised calendar 
     dom.window.close();
   }
 });
+
+
+test('receiving line rendering escapes catalog item markup', () => {
+  const { dom, $, PosnicPro } = boot();
+  try {
+    $.fn.number = function () { return this; };
+    const name = '<img src=x onerror=alert(1)> Tata Salt';
+    PosnicPro.receivings.addReceivingLineItems({
+      item_id: ITEM_A,
+      item_name: name,
+      company_price: 24,
+      item_quantity: 1,
+      item_unit: 'Pc',
+      barcode_id: 'PR32-A',
+      available_quantity: 0,
+      tax: 0,
+      tax_type: 'exclusive',
+    });
+    const cell = $('#addReceivingLineItemName_' + ITEM_A);
+    assert.equal(cell.find('img').length, 0);
+    assert.equal(cell.text(), name);
+  } finally { dom.window.close(); }
+});
