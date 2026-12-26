@@ -64,6 +64,11 @@
     max-width: 130px;
     margin-left: auto;
     text-align: right;
+    color: var(--theme-text-primary, #16203a);
+}
+#receiving_pricing_table input.form-control-sm::placeholder {
+    color: var(--theme-text-muted, #5b6577) !important;
+    opacity: 0.75;
 }
 tr.receiving-pricing-dirty td {
     background: var(--success-light, #f0f9f1);

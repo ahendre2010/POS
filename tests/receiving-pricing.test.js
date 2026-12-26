@@ -85,6 +85,7 @@ test('the MRP cap rule reads identically on both sides', () => {
 const ITEM_A = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const ITEM_B = 'bbbbbbbbbbbbbbbbbbbbbbbb';
 const ITEM_C = 'cccccccccccccccccccccccc';
+const ITEM_D = 'ffffffffffffffffffffffff';
 const GROUP = 'dddddddddddddddddddddddd';
 
 function boot(options = {}) {
@@ -111,6 +112,8 @@ function boot(options = {}) {
       company_price: 300, variant_group_id: GROUP, variant_value: 'M' },
     [ITEM_C]: { item_id: ITEM_C, item_name: 'Shirt L', selling_price: 520, mrp_price: 599,
       company_price: 310, variant_group_id: GROUP, variant_value: 'L' },
+    [ITEM_D]: { item_id: ITEM_D, item_name: 'New Chocolate', selling_price: 0, mrp_price: 0,
+      company_price: 20, variant_group_id: '', variant_value: '' },
   };
   const family = [
     { id: ITEM_B, name: 'Shirt M', variant_value: 'M', selling_price: 500, mrp_price: 599, company_price: 300 },
@@ -180,13 +183,22 @@ test('the pricing panel exists in the shipped receiving page', () => {
     assert.equal(suggest.dataset.tTitle, 'lang_suggestion_is_prefill', 'the explanatory copy rides as a tooltip');
     assert.equal(suggest.parentElement.querySelector('small.form-text'), null,
       'no explanatory paragraph hangs below the button');
+    assert.equal(dom.window.document.getElementById('receiving_pricing_hint').textContent.trim(),
+      'Grey is suggested; dark is defined. Only your changes are saved.',
+      'the panel explains the grey/dark price language without rounding promises');
     assert.equal(dom.window.document.getElementById('receiving_pricing_hint').textContent.includes('round up'), false,
       'panel copy does not promise rounding when no step is configured');
     assert.equal(suggest.getAttribute('title').includes('shop currency'), false,
       'suggestion copy does not promise currency-based rounding');
     const headings = [...dom.window.document.querySelectorAll('#receiving_pricing_table th')].map((th) => th.textContent.trim());
-    assert.ok(headings.indexOf('New selling price') < headings.indexOf('New MRP (optional)'),
-      'the suggestion flows into selling before the optional MRP constraint');
+    assert.deepEqual(headings.slice(0, 5), ['Items', 'Qty', 'Cost', 'Selling', 'MRP'],
+      'the upstream price columns are preserved without a separate suggestion column');
+    assert.equal(headings.includes('Suggested'), false);
+    const css = fs.readFileSync(path.join(ROOT, 'frontend/static/style/css/modules/receiving.css'), 'utf8');
+    assert.match(css, /#receiving_pricing_table input\.form-control-sm \{\s*[^}]*color: var\(--theme-text-primary/,
+      "defined input values use the theme's dark primary text");
+    assert.match(css, /#receiving_pricing_table input\.form-control-sm::placeholder \{\s*color: var\(--theme-text-muted[^\n]*!important/,
+      'suggestions stay visibly grey rather than browser-faint placeholder text');
   } finally { dom.window.close(); }
 });
 
@@ -485,10 +497,8 @@ test('suggestions round only the selling price and never touch an existing MRP',
 
     /* 24 / (1 - 0.125) = 27.428571..., rounded for the selling price. */
     assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '27.43');
-    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '',
-      'the MRP decision box stays blank when the operator did not decide it');
-    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).attr('placeholder'), 'Current: 30.00',
-      'the existing catalog MRP is visible as reference text, not as a pending write');
+    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '30',
+      'the existing catalog MRP is visible as the defined value');
     const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.sellingDirty, true);
     assert.equal(row.mrpDirty, false, 'the suggestion is not an MRP decision');
@@ -543,16 +553,17 @@ test('retail suggestions use exact cent prices unless a rounding step is configu
     'high-margin exact configured steps are not bumped by binary arithmetic noise');
 });
 
-test('blank rounding keeps exact selling cent prices while MRP stays a reference', () => {
+test('blank rounding keeps exact selling cent prices while MRP stays defined and unwritten', () => {
   const { dom, $, PosnicPro } = boot({
   });
   try {
     openPanel(dom, PosnicPro, {
       [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 24, item_quantity: 10 },
     });
-    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '',
-      'the current selling price is reference text, not a pending write');
-    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).attr('placeholder'), 'Current: 28.00');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '28',
+      'a defined catalog selling price is shown as the dark input value');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).attr('placeholder'), '',
+      'no grey suggestion competes with a defined selling price');
     $('#receiving_price_margin_pct').val('10').trigger('input');
     PosnicPro.receivings.pricing.applySuggestions();
 
@@ -573,7 +584,7 @@ test('blank rounding is visible and written only as exact selling price', () => 
 
     assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '22.22',
       '20 cost at 10% margin stays exact when rounding is blank');
-    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '');
+    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_A}"]`).val(), '30');
     const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.mrpDirty, false);
     const out = PosnicPro.receivings.pricing.collect();
@@ -601,8 +612,8 @@ test('a configured rounding step applies upward for suggestions only', () => {
     $('#receiving_price_margin_pct').val('10').trigger('input');
     assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 23,
       'the shop-configured whole-unit step rounds the exact suggestion upward');
-    assert.equal($(`.receiving-pricing-use[data-item="${ITEM_A}"]`).text(), '23',
-      'the visible suggestion uses whole-unit formatting for a whole-unit step');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).attr('placeholder'), '',
+      'a defined selling price does not show a grey suggestion');
     PosnicPro.receivings.pricing.applySuggestions();
     assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '23');
 
@@ -611,7 +622,6 @@ test('a configured rounding step applies upward for suggestions only', () => {
     }));
     $('#receiving_price_margin_pct').val('10').trigger('input');
     assert.strictEqual(PosnicPro.receivings.pricing.suggestion(20), 22.5);
-    assert.equal($(`.receiving-pricing-use[data-item="${ITEM_A}"]`).text(), '22.5');
 
     $(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val('23.45').trigger('input');
     const out = PosnicPro.receivings.pricing.collect();
@@ -621,7 +631,7 @@ test('a configured rounding step applies upward for suggestions only', () => {
   } finally { dom.window.close(); }
 });
 
-test('the per-row suggestion link uses the same rounded selling decision', () => {
+test('accepting a grey suggestion converts it into a dark defined selling value', () => {
   const { dom, $, PosnicPro } = boot({
     cachedSettings: {
       receiving_price_rounding_step: 1,
@@ -629,18 +639,28 @@ test('the per-row suggestion link uses the same rounded selling decision', () =>
   });
   try {
     openPanel(dom, PosnicPro, {
-      [ITEM_A]: { item_id: ITEM_A, item_name: 'Tata Salt', item_price: 20, item_quantity: 10 },
+      [ITEM_D]: { item_id: ITEM_D, item_name: 'New Chocolate', item_price: 20, item_quantity: 10 },
     });
+    const input = $(`.receiving-pricing-selling[data-item="${ITEM_D}"]`);
+    assert.equal(input.val(), '', 'an item without a selling price starts undecided');
     $('#receiving_price_margin_pct').val('10').trigger('input');
-    assert.equal($(`.receiving-pricing-use[data-item="${ITEM_A}"]`).text(), '23');
-    $(`.receiving-pricing-use[data-item="${ITEM_A}"]`).trigger('click');
+    assert.equal(input.attr('placeholder'), '23',
+      'the suggestion is grey placeholder text inside the selling-price column');
+    assert.equal($(`.receiving-pricing-mrp[data-item="${ITEM_D}"]`).val(), '',
+      'an item without MRP keeps the MRP box empty');
 
-    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).val(), '23');
-    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_A}"]`).attr('step'), '0.01',
+    PosnicPro.receivings.pricing.applySuggestions();
+
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_D}"]`).val(), '23',
+      'the explicit suggestion action turns it into a defined input value');
+    assert.equal($(`.receiving-pricing-selling[data-item="${ITEM_D}"]`).attr('step'), '0.01',
       'manual selling prices are not forced onto the suggestion increment');
+    const row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_D);
+    assert.equal(row.sellingDirty, true);
+    assert.equal($(`#${row.key} .receiving-pricing-will-save`).text(), 'Will be saved');
     const out = PosnicPro.receivings.pricing.collect();
     assert.ifError(out.error);
-    assert.deepEqual(out.updates, [{ item_id: ITEM_A, selling_price: 23 }]);
+    assert.deepEqual(out.updates, [{ item_id: ITEM_D, selling_price: 23 }]);
   } finally { dom.window.close(); }
 });
 
@@ -659,6 +679,8 @@ test('clearing a manual price returns the row to keep-current rather than pendin
     input.val('').trigger('input');
     row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.sellingDirty, false);
+    assert.equal(input.val(), '28',
+      'clearing a defined selling price visibly restores the catalog value instead of looking like deletion');
     assert.equal(row.dirty, false, 'a blank decision is not advertised as Will be saved');
     assert.equal($(`#${row.key} .receiving-pricing-will-save`).length, 0,
       'clearing the decision removes the visible save indicator without a rerender');
