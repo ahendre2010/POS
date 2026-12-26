@@ -15,9 +15,8 @@ behind the tenant hostname.
 Postman, Insomnia or Bruno, point Swagger UI or Redoc at it, or generate a
 client from it. It is OpenAPI 3.0.3.
 
-**106 of 994 endpoints carry a request schema** (11%), recovered from
-their `express-validator` middleware. The remaining 888 are listed with
-path, method and handler but no body, because inventing a schema is worse than
+**108 of 994 endpoints carry express-validator validation** (11%); **79 include a JSON request-body schema**. The remaining 886 are listed with
+path, method and handler but no recoverable validation, because inventing a schema is worse than
 admitting the gap.
 
 Adding validation to an endpoint improves runtime safety *and* this document in
@@ -36,7 +35,7 @@ the same commit, which makes it one of the more useful contributions available.
 
 Mounted at `/activity-logs`. Source: `api/src/routes/activity-logs.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/activity-logs/sales` | — | `activityLogController.getSalesAuditLogs` |
 | GET | `/activity-logs` | — | `activityLogController.getActivityLogs` |
@@ -49,7 +48,7 @@ Mounted at `/activity-logs`. Source: `api/src/routes/activity-logs.routes.js`.
 
 Mounted at `/ask-posnic`. Source: `api/src/routes/ask-posnic.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/ask-posnic/status` | — | `controller` |
 | GET | `/ask-posnic/preferences` | — | `controller` |
@@ -82,7 +81,7 @@ Mounted at `/ask-posnic`. Source: `api/src/routes/ask-posnic.routes.js`.
 
 Mounted at `/auth-utils`. Source: `api/src/routes/auth-utils.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/auth-utils/sign-token` | — | `error` |
 | POST | `/auth-utils/verify-token` | — | `error` |
@@ -92,7 +91,7 @@ Mounted at `/auth-utils`. Source: `api/src/routes/auth-utils.routes.js`.
 
 Mounted at `/auth`. Source: `api/src/routes/auth.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/auth/register` | — | `authController.register` |
 | POST | `/auth/login` | — | `authController.login` |
@@ -109,7 +108,7 @@ Mounted at `/auth`. Source: `api/src/routes/auth.routes.js`.
 
 Mounted at `/authorizations`. Source: `api/src/routes/authorizations.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/authorizations/set-manager-pin` | — | `authorizationsController.setManagerPin` |
 | POST | `/authorizations/verify-pin` | — | `authorizationsController.verifyPin` |
@@ -120,7 +119,7 @@ Mounted at `/authorizations`. Source: `api/src/routes/authorizations.routes.js`.
 
 Mounted at `/base`. Source: `api/src/routes/base.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/base/help-feedback` | — | `feedbackController.getContext` |
 | POST | `/base/help-feedback` | — | `feedbackController.submit` |
@@ -134,7 +133,7 @@ Mounted at `/base`. Source: `api/src/routes/base.routes.js`.
 
 Mounted at `/billing-outlets`. Source: `api/src/routes/billing-outlets.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/billing-outlets` | — | `undefined` |
 | GET | `/billing-outlets/staff` | — | `name` |
@@ -146,7 +145,7 @@ Mounted at `/billing-outlets`. Source: `api/src/routes/billing-outlets.routes.js
 
 Mounted at `/branch-administration`. Source: `api/src/routes/branch-administration.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/branch-administration/panel` | — | `__dirname` |
 | GET | `/branch-administration/panel.js` | — | `__dirname` |
@@ -157,7 +156,7 @@ Mounted at `/branch-administration`. Source: `api/src/routes/branch-administrati
 
 Mounted at `/branch-payments`. Source: `api/src/routes/branch-payments.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/branch-payments` | — | `req.paymentContext.branch` |
 | POST | `/branch-payments` | — | `payments` |
@@ -166,7 +165,7 @@ Mounted at `/branch-payments`. Source: `api/src/routes/branch-payments.routes.js
 
 Mounted at `/branches`. Source: `api/src/routes/branches.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/branches/:id/signature` | — | `branchesController` |
 | PUT | `/branches/:id/signature` | — | `branchesController` |
@@ -195,7 +194,7 @@ Mounted at `/branches`. Source: `api/src/routes/branches.routes.js`.
 
 Mounted at `/business/v1`. Source: `api/src/routes/business-access.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/business/v1/discovery` | — | `v1` |
 | POST | `/business/v1/requests` | — | `result.request` |
@@ -235,7 +234,7 @@ Mounted at `/business/v1`. Source: `api/src/routes/business-access.routes.js`.
 
 Mounted at `/campaigns`. Source: `api/src/routes/campaign.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/campaigns/preview` | — | `campaignController.preview` |
 | GET | `/campaigns/audience-options` | — | `campaignController.audienceOptions` |
@@ -252,7 +251,7 @@ Mounted at `/campaigns`. Source: `api/src/routes/campaign.routes.js`.
 
 Mounted at `/captain/v1`. Source: `api/src/routes/captain-access.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/captain/v1/enrolment-proof` | — | `access.proof` |
 | POST | `/captain/v1/pair` | — | `access.pair` |
@@ -317,7 +316,7 @@ Mounted at `/captain/v1`. Source: `api/src/routes/captain-access.routes.js`.
 
 Mounted at `/cashback`. Source: `api/src/routes/cashback.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/cashback/settings` | — | `cashbackController.getSettings` |
 | PUT | `/cashback/settings` | — | `cashbackController.saveSettings` |
@@ -328,7 +327,7 @@ Mounted at `/cashback`. Source: `api/src/routes/cashback.routes.js`.
 
 Mounted at `/categories`. Source: `api/src/routes/categories.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/categories/sharing-options` | — | `e.message` |
 | GET | `/categories` | yes | `categoriesController.getAll` |
@@ -352,7 +351,7 @@ Mounted at `/categories`. Source: `api/src/routes/categories.routes.js`.
 
 Mounted at `/client-errors`. Source: `api/src/routes/client-errors.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/client-errors/recent` | — | `yet` |
 | POST | `/client-errors` | — | `res.status` |
@@ -361,7 +360,7 @@ Mounted at `/client-errors`. Source: `api/src/routes/client-errors.routes.js`.
 
 Mounted at `/common-pdf`. Source: `api/src/routes/common-pdf.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/common-pdf/generate` | — | `commonPdfController.generatePdf` |
 
@@ -369,7 +368,7 @@ Mounted at `/common-pdf`. Source: `api/src/routes/common-pdf.routes.js`.
 
 Mounted at `/coupons`. Source: `api/src/routes/coupon.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/coupons/validate` | — | `couponController.validate` |
 | GET | `/coupons` | — | `couponController.list` |
@@ -381,7 +380,7 @@ Mounted at `/coupons`. Source: `api/src/routes/coupon.routes.js`.
 
 Mounted at `/credit`. Source: `api/src/routes/credit.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/credit/settings` | — | `creditController.getSettings` |
 | PUT | `/credit/settings` | — | `creditController.saveSettings` |
@@ -395,7 +394,7 @@ Mounted at `/credit`. Source: `api/src/routes/credit.routes.js`.
 
 Mounted at `/crons`. Source: `api/src/routes/crons.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/crons/cronCreateFile` | — | `cronsController.cronCreateFile` |
 | GET | `/crons` | — | `cronsController.getAllCronJobs` |
@@ -413,7 +412,7 @@ Mounted at `/customer-category`. Source: `api/src/routes/customer-categories.rou
 
 Also reachable at `/customercategory` (legacy php path support).
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/customer-category` | yes | `customerCategoryController.getAll` |
 | POST | `/customer-category` | yes | `customerCategoryController.add` |
@@ -433,7 +432,7 @@ Also reachable at `/customercategory` (legacy php path support).
 
 Mounted at `/customers`. Source: `api/src/routes/customers.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/customers` | — | `customersController.getCustomers` |
 | GET | `/customers/search` | yes | `customersController.searchCustomers` |
@@ -465,7 +464,7 @@ Mounted at `/customers`. Source: `api/src/routes/customers.routes.js`.
 
 Mounted at `/dashboard`. Source: `api/src/routes/dashboard.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/dashboard/welcome` | — | `dashboardController.getDashboardCurrentWish` |
 | GET | `/dashboard/getDashboardCurrentWish` | — | `dashboardController.getDashboardCurrentWish` |
@@ -485,7 +484,7 @@ Mounted at `/dashboard`. Source: `api/src/routes/dashboard.routes.js`.
 
 Mounted at `/easy-table`. Source: `api/src/routes/easy-tables.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/easy-table/data` | — | `easyTableController.getTableData` |
 | GET | `/easy-table` | — | `easyTableController.getAll` |
@@ -498,7 +497,7 @@ Mounted at `/easy-table`. Source: `api/src/routes/easy-tables.routes.js`.
 
 Mounted at `/expenses`. Source: `api/src/routes/expenses.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/expenses/:id/attachments` | — | `list` |
 | GET | `/expenses/:id/attachments/:attId` | — | `read` |
@@ -523,7 +522,7 @@ Mounted at `/expenses`. Source: `api/src/routes/expenses.routes.js`.
 
 Mounted at `/extension-library-invitations`. Source: `api/src/routes/extension-library-invitations.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/extension-library-invitations/organizations/:organizationId/invitations` | — | `req.body` |
 | POST | `/extension-library-invitations/organizations/:organizationId/invitations/:invitationId/revoke` | — | `res.status` |
@@ -533,7 +532,7 @@ Mounted at `/extension-library-invitations`. Source: `api/src/routes/extension-l
 
 Mounted at `/extension-library`. Source: `api/src/routes/extension-library.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/extension-library/organizations/:organizationId/releases` | — | `req.params.organizationId` |
 | POST | `/extension-library/organizations/:organizationId/download-tickets` | — | `req.body` |
@@ -543,7 +542,7 @@ Mounted at `/extension-library`. Source: `api/src/routes/extension-library.route
 
 Mounted at `/extensions/v1`. Source: `api/src/routes/extensions.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/extensions/v1` | — | `error` |
 | GET | `/extensions/v1/:extensionId/lifecycle-history` | — | `error` |
@@ -566,7 +565,7 @@ Mounted at `/extensions/v1`. Source: `api/src/routes/extensions.routes.js`.
 
 Mounted at `/handsets`. Source: `api/src/routes/handsets.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/handsets` | — | `rows` |
 | POST | `/handsets/:deviceId/revoke` | — | `data` |
@@ -576,7 +575,7 @@ Mounted at `/handsets`. Source: `api/src/routes/handsets.routes.js`.
 
 Mounted at `/install`. Source: `api/src/routes/install.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/install/status` | — | `installController.status` |
 | GET | `/install/catalog` | — | `installController.catalog` |
@@ -590,7 +589,7 @@ Mounted at `/install`. Source: `api/src/routes/install.routes.js`.
 
 Mounted at `/inventory-counts`. Source: `api/src/routes/inventory-counts.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/inventory-counts/spoilage-sheet` | — | `spoilageSheet.download` |
 | POST | `/inventory-counts/spoilage-sheet` | — | `spoilageSheet.upload` |
@@ -622,7 +621,7 @@ Mounted at `/inventory-counts`. Source: `api/src/routes/inventory-counts.routes.
 
 Mounted at `/invoices`. Source: `api/src/routes/invoices.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/invoices` | — | `controller.create` |
 | GET | `/invoices` | — | `controller.list` |
@@ -640,7 +639,7 @@ Mounted at `/invoices`. Source: `api/src/routes/invoices.routes.js`.
 
 Mounted at `/items`. Source: `api/src/routes/items.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/items/accessMobileApp` | — | `itemsController.accessMobileApp` |
 | POST | `/items/accesskiosk` | — | `itemsController.accesskiosk` |
@@ -739,7 +738,7 @@ Mounted at `/items`. Source: `api/src/routes/items.routes.js`.
 
 Mounted at `/kitchen`. Source: `api/src/routes/kitchen-board.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/kitchen/devices/pair` | — | `devices.pair` |
 | POST | `/kitchen/settings` | — | `service.saveSettings` |
@@ -755,7 +754,7 @@ Mounted at `/kitchen`. Source: `api/src/routes/kitchen-board.routes.js`.
 
 Mounted at `/loyalty`. Source: `api/src/routes/loyalty.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/loyalty/config` | — | `loyaltyController.getConfig` |
 | PUT | `/loyalty/config` | — | `loyaltyController.saveConfig` |
@@ -768,7 +767,7 @@ Mounted at `/loyalty`. Source: `api/src/routes/loyalty.routes.js`.
 
 Mounted at `/maintenance`. Source: `api/src/routes/maintenance.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/maintenance/panel` | — | `__dirname` |
 | GET | `/maintenance/panel.js` | — | `__dirname` |
@@ -780,7 +779,7 @@ Mounted at `/maintenance`. Source: `api/src/routes/maintenance.routes.js`.
 
 Mounted at `/messaging`. Source: `api/src/routes/messaging.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/messaging/permissions` | — | `req.user` |
 | POST | `/messaging/email/test` | — | `messagingController.testEmail` |
@@ -800,7 +799,7 @@ Mounted at `/messaging`. Source: `api/src/routes/messaging.routes.js`.
 
 Mounted at `/mobile/v1`. Source: `api/src/routes/mobile-pos.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/mobile/v1/discovery` | — | `Boolean` |
 | POST | `/mobile/v1/enrolment-proof` | — | `hex` |
@@ -841,7 +840,7 @@ Mounted at `/mobile/v1`. Source: `api/src/routes/mobile-pos.routes.js`.
 
 Mounted at `/online-ordering`. Source: `api/src/routes/online-ordering.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/online-ordering` | — | `controller.defaultStorefront` |
 | GET | `/online-ordering/menu` | — | `controller.defaultMenu` |
@@ -862,7 +861,7 @@ Mounted at `/online-ordering`. Source: `api/src/routes/online-ordering.routes.js
 
 Mounted at `/pair`. Source: `api/src/routes/pair.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/pair` | — | `html` |
 
@@ -870,7 +869,7 @@ Mounted at `/pair`. Source: `api/src/routes/pair.routes.js`.
 
 Mounted at `/purchaseOrders`. Source: `api/src/routes/purchase-orders.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/purchaseOrders` | — | `controller.create` |
 | GET | `/purchaseOrders` | — | `controller.list` |
@@ -890,7 +889,7 @@ Mounted at `/purchaseOrders`. Source: `api/src/routes/purchase-orders.routes.js`
 
 Mounted at `/quotes`. Source: `api/src/routes/quotes.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/quotes` | — | `controller.create` |
 | GET | `/quotes` | — | `controller.list` |
@@ -905,9 +904,9 @@ Mounted at `/quotes`. Source: `api/src/routes/quotes.routes.js`.
 
 Mounted at `/receivings`. Source: `api/src/routes/receivings.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
-| POST | `/receivings` | — | `receivingsController.create` |
+| POST | `/receivings` | yes | `receivingsController.create` |
 | GET | `/receivings` | — | `receivingsController.getAll` |
 | GET | `/receivings/receivingReportTable` | — | `receivingsController.receivingReportTable` |
 | GET | `/receivings/supplierReceivingReportTable` | — | `receivingsController.supplierReceivingReportTable` |
@@ -941,14 +940,14 @@ Mounted at `/receivings`. Source: `api/src/routes/receivings.routes.js`.
 | POST | `/receivings/:id/void` | — | `receivingsController.void` |
 | DELETE | `/receivings/delete` | — | `receivingsController.delete` |
 | GET | `/receivings/:id` | — | `receivingsController.getById` |
-| PUT | `/receivings/:id` | — | `receivingsController.update` |
+| PUT | `/receivings/:id` | yes | `receivingsController.update` |
 | PATCH | `/receivings/:id/status` | — | `receivingsController.updateStatus` |
 
 ### Recovery
 
 Mounted at `/users/recovery`. Source: `api/src/routes/recovery.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/users/recovery/options` | — | `recoveryOptions` |
 | POST | `/users/recovery/refresh-cloud` | — | `error` |
@@ -960,7 +959,7 @@ Mounted at `/users/recovery`. Source: `api/src/routes/recovery.routes.js`.
 
 Mounted at `/registers`. Source: `api/src/routes/registers.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/registers/getDataChanges` | — | `registersController.getDataChanges` |
 | GET | `/registers/getcashField` | — | `registersController.getcashField` |
@@ -987,7 +986,7 @@ Mounted at `/registers`. Source: `api/src/routes/registers.routes.js`.
 
 Mounted at `/roles`. Source: `api/src/routes/roles.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/roles` | — | `rolesController.list` |
 | POST | `/roles/seed` | — | `rolesController.seed` |
@@ -1001,7 +1000,7 @@ Mounted at `/roles`. Source: `api/src/routes/roles.routes.js`.
 
 Mounted at `/sales`. Source: `api/src/routes/sales.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/sales/getTablesWithActiveOrders` | — | `salesController.getTablesWithActiveOrders` |
 | POST | `/sales/getTablesWithActiveOrders` | — | `salesController.getTablesWithActiveOrders` |
@@ -1148,7 +1147,7 @@ Mounted at `/sales`. Source: `api/src/routes/sales.routes.js`.
 
 Mounted at `/search`. Source: `api/src/routes/search.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/search` | — | `e` |
 | POST | `/search/resolve` | — | `e` |
@@ -1160,7 +1159,7 @@ Mounted at `/search`. Source: `api/src/routes/search.routes.js`.
 
 Mounted at `/settings/group`. Source: `api/src/routes/settings-groups.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/settings/group/copy` | — | `controller.copy` |
 | GET | `/settings/group/:group` | — | `controller.read` |
@@ -1172,7 +1171,7 @@ Mounted at `/settings`. Source: `api/src/routes/settings.routes.js`.
 
 Also reachable at `/setting` (legacy php path support).
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/settings/getJSONCountry` | — | `settingController.getJSONCountry` |
 | GET | `/settings/getJSONState` | — | `settingController.getJSONState` |
@@ -1273,7 +1272,7 @@ Also reachable at `/setting` (legacy php path support).
 
 Mounted at `/setup`. Source: `api/src/routes/setup.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/setup/catalog` | — | `controller.catalogMenu` |
 | POST | `/setup/seed-catalog` | — | `controller.seedCatalog` |
@@ -1284,7 +1283,7 @@ Mounted at `/setup`. Source: `api/src/routes/setup.routes.js`.
 
 Mounted at `/shifts`. Source: `api/src/routes/shifts.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/shifts/current` | — | `shiftsController.current` |
 | POST | `/shifts/clock-in` | — | `shiftsController.clockIn` |
@@ -1303,7 +1302,7 @@ Mounted at `/shifts`. Source: `api/src/routes/shifts.routes.js`.
 
 Mounted at `/items`. Source: `api/src/routes/sku-schemes.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/items/skuSchemes` | — | `skuSchemes.list` |
 | POST | `/items/skuSchemes` | — | `skuSchemes.create` |
@@ -1321,7 +1320,7 @@ Mounted at `/stock-logs`. Source: `api/src/routes/stock-logs.routes.js`.
 
 Also reachable at `/stocklogs` (legacy path support).
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/stock-logs` | — | `stockLogController.getAll` |
 | POST | `/stock-logs/exportStocklogs` | — | `stockLogController.exportStocklogs` |
@@ -1336,7 +1335,7 @@ Also reachable at `/stocklogs` (legacy path support).
 
 Mounted at `/suppliers`. Source: `api/src/routes/suppliers.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/suppliers` | yes | `suppliersController.getAll` |
 | GET | `/suppliers/getSuppliersAjaxList` | yes | `suppliersController.getSuppliersAjaxList` |
@@ -1355,7 +1354,7 @@ Mounted at `/suppliers`. Source: `api/src/routes/suppliers.routes.js`.
 
 Mounted at `/users`. Source: `api/src/routes/users.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/users/register` | yes | `userController.add` |
 | POST | `/users/login` | — | `userController.login` |
@@ -1398,7 +1397,7 @@ Mounted at `/users`. Source: `api/src/routes/users.routes.js`.
 
 Mounted at `/variants`. Source: `api/src/routes/variants.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/variants` | yes | `variantsController.getAll` |
 | GET | `/variants/getVariantsAjaxList` | yes | `variantsController.getVariantsAjaxList` |
@@ -1418,7 +1417,7 @@ Mounted at `/variants`. Source: `api/src/routes/variants.routes.js`.
 
 Mounted at `/whatsapp`. Source: `api/src/routes/whatsapp.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | POST | `/whatsapp/initialize` | — | `whatsappController.initializeConnection` |
 | GET | `/whatsapp/getQRCode` | — | `whatsappController.getQRCode` |
@@ -1436,7 +1435,7 @@ Mounted at `/whatsapp`. Source: `api/src/routes/whatsapp.routes.js`.
 
 Mounted at `/wording`. Source: `api/src/routes/wording.routes.js`.
 
-| Method | Path | Body documented | Handler |
+| Method | Path | Validation documented | Handler |
 |---|---|---|---|
 | GET | `/wording/bundle` | — | `svc.labels` |
 | GET | `/wording` | — | `module` |

@@ -10,8 +10,9 @@
  *
  * What this reads is the route table, not the implementation: paths, methods,
  * the middleware each endpoint is wrapped in and the controller it lands on.
- * Request and response bodies are not inferred, because guessing at them would
- * produce documentation that looks authoritative and is not.
+ * Request bodies are recovered only where validation states them; response
+ * bodies are not inferred, because guessing at them would produce documentation
+ * that looks authoritative and is not.
  */
 const fs = require('fs');
 const path = require('path');
@@ -48,7 +49,7 @@ function readMounts() {
   // not their public path (Business is /business/v1, not /business-access).
   const app = fs.readFileSync(path.join(ROUTES_DIR, '..', '..', 'app.js'), 'utf8');
   for (const match of app.matchAll(
-    /app\.use\(\s*(\[[^\]]+\]|["\'][^"\']+["\'])\s*,\s*require\(['"]\.\/src\/routes\/([\w.-]+)['"]\)\s*\)/g
+    /app\.use\(\s*(\[[^\]]+\]|["'][^"']+["'])\s*,\s*require\(['"]\.\/src\/routes\/([\w.-]+)['"]\)\s*\)/g
   )) {
     const file = match[2].replace(/\.js$/, '') + '.js';
     const paths = [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) =>
@@ -105,17 +106,94 @@ function parseRoutes(file) {
   return out;
 }
 
+/* express-validator names array elements as items.*.id. Build the nested
+   object schema rather than publishing that notation as a literal property. */
+function insertBodyField(root, field) {
+  const parts = field.name.split('.');
+  const leafSchema = field.description
+    ? { ...field.schema, description: field.description }
+    : { ...field.schema };
+
+  function insert(container, path) {
+    const [head, ...rest] = path;
+    container.properties = container.properties || {};
+    if (!rest.length) {
+      container.properties[head] = leafSchema;
+      if (field.required) container.required = [...new Set([...(container.required || []), head])];
+      return;
+    }
+    if (rest.length === 1 && rest[0] === '*') {
+      const existing = container.properties[head];
+      if (existing && existing.type === 'object') {
+        existing.additionalProperties = leafSchema;
+        container.properties[head] = existing;
+        return;
+      }
+      const arraySchema = existing && existing.type === 'array'
+        ? existing
+        : { type: 'array', ...(existing || {}) };
+      arraySchema.type = 'array';
+      arraySchema.items = leafSchema;
+      container.properties[head] = arraySchema;
+      return;
+    }
+    if (rest[0] === '*') {
+      const existing = container.properties[head];
+      if (existing && existing.type === 'object') {
+        const child = existing.additionalProperties && existing.additionalProperties.type === 'object'
+          ? existing.additionalProperties
+          : { type: 'object', properties: {} };
+        child.properties = child.properties || {};
+        existing.additionalProperties = child;
+        container.properties[head] = existing;
+        insert(child, rest.slice(1));
+        return;
+      }
+      const arraySchema = existing && existing.type === 'array'
+        ? existing
+        : { type: 'array', ...(existing || {}) };
+      arraySchema.type = 'array';
+      arraySchema.items = arraySchema.items && arraySchema.items.type === 'object'
+        ? arraySchema.items
+        : { type: 'object', properties: {} };
+      arraySchema.items.properties = arraySchema.items.properties || {};
+      container.properties[head] = arraySchema;
+      insert(arraySchema.items, rest.slice(1));
+      return;
+    }
+    const existing = container.properties[head];
+    const objectSchema = existing && existing.type === 'object'
+      ? existing
+      : { type: 'object', ...(existing || {}), properties: {} };
+    objectSchema.type = 'object';
+    objectSchema.properties = objectSchema.properties || {};
+    container.properties[head] = objectSchema;
+    insert(objectSchema, rest);
+  }
+
+  insert(root, parts);
+}
+
+function bodySchema(fields) {
+  const root = { type: 'object', properties: {} };
+  for (const field of fields.filter((f) => !f.name.includes('.*'))) insertBodyField(root, field);
+  for (const field of fields.filter((f) => f.name.includes('.*'))) insertBodyField(root, field);
+  if (!root.required || !root.required.length) delete root.required;
+  return root;
+}
+
 /*
  * Turn the route table plus recovered validation into an OpenAPI document.
  *
- * Endpoints without validation middleware get their path, method, auth and
- * handler but no request schema, and say so. An endpoint that showed an empty
- * body would imply none is needed, which sends people down the wrong path more
- * effectively than admitting the gap.
+ * Endpoints whose body shape cannot be recovered get their path, method, auth
+ * and handler but no request schema, and say so. An endpoint that showed an
+ * empty body would imply none is needed, which sends people down the wrong path
+ * more effectively than admitting the gap.
  */
 function buildSpec(groups, validators) {
   const paths = {};
-  let documented = 0;
+  let validated = 0;
+  let bodyDocumented = 0;
   let undocumented = 0;
 
   for (const g of groups) {
@@ -123,7 +201,7 @@ function buildSpec(groups, validators) {
       // Express :id becomes OpenAPI {id}.
       const full = ((g.primary + r.path).replace(/\/+$/, '') || '/').replace(/:(\w+)/g, '{$1}');
       const fields = r.middleware.flatMap((m) => validators[m.split('.').pop()] || []);
-      if (fields.length) documented++;
+      if (fields.length) validated++;
       else undocumented++;
 
       const inPath = [...full.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
@@ -174,31 +252,19 @@ function buildSpec(groups, validators) {
       };
 
       if (bodyFields.length) {
-        const properties = {};
-        const required = [];
-        for (const f of bodyFields) {
-          properties[f.name] = f.description
-            ? { ...f.schema, description: f.description }
-            : f.schema;
-          if (f.required) required.push(f.name);
-        }
+        bodyDocumented++;
+        const schema = bodySchema(bodyFields);
         op.requestBody = {
-          required: required.length > 0,
+          required: Array.isArray(schema.required) && schema.required.length > 0,
           content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties,
-                required: required.length ? required : undefined,
-              },
-            },
+            'application/json': { schema },
           },
         };
       } else if (['POST', 'PUT', 'PATCH'].includes(r.method)) {
         op.description =
-          'Request body is not yet documented. This endpoint has no validation ' +
-          'middleware, so its shape cannot be derived from the source. ' +
-          'Adding validation improves both runtime safety and this document.';
+          'Request body is not yet documented. No body validation could be ' +
+          'recovered from the source, so inventing a shape would be worse than ' +
+          'admitting the gap.';
       }
 
       if (g.file === 'business-access.routes.js') {
@@ -224,9 +290,9 @@ function buildSpec(groups, validators) {
           'REST API for the Posnic point of sale.\n\n' +
           'Generated from the route table and express-validator chains by ' +
           '`npm run docs:api`. Do not edit by hand.\n\n' +
-          'Request schemas are present for endpoints that carry validation ' +
-          'middleware. The rest are listed with their path, method and handler ' +
-          'but no body schema, because inventing one would be worse than the gap.',
+          'Request schemas are present where body validation can be recovered. ' +
+          'Other endpoints are listed with their path, method and handler but no ' +
+          'body schema, because inventing one would be worse than the gap.',
         license: { name: 'AGPL-3.0-only', url: 'https://www.gnu.org/licenses/agpl-3.0.html' },
         contact: { name: 'Posnic', url: 'https://www.posnic.com', email: 'info@posnic.com' },
       },
@@ -242,7 +308,8 @@ function buildSpec(groups, validators) {
       security: [{ bearerAuth: [] }],
       paths,
     },
-    documented,
+    validated,
+    bodyDocumented,
     undocumented,
   };
 }
@@ -283,7 +350,7 @@ function main() {
           .join(', ') +
         '.\n\n';
     }
-    s += '| Method | Path | Body documented | Handler |\n|---|---|---|---|\n';
+    s += '| Method | Path | Validation documented | Handler |\n|---|---|---|---|\n';
     for (const r of routes) {
       const full = (primary + r.path).replace(/\/+$/, '') || '/';
       const has = r.middleware.some((m) => validators[m.split('.').pop()]);
@@ -292,7 +359,7 @@ function main() {
     sections.push(s);
   }
 
-  const { spec, documented, undocumented } = buildSpec(groups, validators);
+  const { spec, validated, bodyDocumented, undocumented } = buildSpec(groups, validators);
 
   const header = `# REST API reference
 
@@ -311,9 +378,8 @@ behind the tenant hostname.
 Postman, Insomnia or Bruno, point Swagger UI or Redoc at it, or generate a
 client from it. It is OpenAPI 3.0.3.
 
-**${documented} of ${total} endpoints carry a request schema** (${Math.round((documented / total) * 100)}%), recovered from
-their \`express-validator\` middleware. The remaining ${undocumented} are listed with
-path, method and handler but no body, because inventing a schema is worse than
+**${validated} of ${total} endpoints carry express-validator validation** (${Math.round((validated / total) * 100)}%); **${bodyDocumented} include a JSON request-body schema**. The remaining ${undocumented} are listed with
+path, method and handler but no recoverable validation, because inventing a schema is worse than
 admitting the gap.
 
 Adding validation to an endpoint improves runtime safety *and* this document in
@@ -337,7 +403,7 @@ the same commit, which makes it one of the more useful contributions available.
   );
   console.log(
     `  wrote ${path.relative(process.cwd(), OUT_SPEC)}: ${Object.keys(spec.paths).length} paths, ` +
-      `${documented} with a request schema, ${undocumented} without`
+      `${bodyDocumented} with a request body schema, ${validated} validated, ${undocumented} without validation`
   );
 }
 

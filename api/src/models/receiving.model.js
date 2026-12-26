@@ -10,6 +10,8 @@ const BaseModel = require('./base.model');
 const { BranchModel: Branch } = require('./branch.model');
 const { toJSON, paginate } = require('./plugins');
 const { formatDate } = require('../utils/helpers');
+const { branchTimezone, parseShopDateTime } = require('../utils/date-preference');
+const poReceiveBridge = require('../services/po-receive-bridge');
 
 const roundToTwo = (value = 0) => {
   const number = Number(value) || 0;
@@ -1568,6 +1570,8 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
       };
     }
 
+    let receivingTimeZone = branchTimezone();
+
     // Enrich with branch GSTIN and printing address so frontend prints
     // can display GSTIN consistently (mirroring sales behaviour).
     try {
@@ -1582,6 +1586,7 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
         const branchDoc = await branchesCollection.findOne(branchFilter);
 
         if (branchDoc) {
+          receivingTimeZone = branchTimezone(branchDoc);
           const rawBranchGstin =
             typeof branchDoc.branch_gstin_number === 'string'
               ? branchDoc.branch_gstin_number.trim()
@@ -1613,7 +1618,6 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
 
     // Helper function to format a date from Extended JSON format
     const formatDateFromEJSON = (field) => {
-      const timezone = BaseModel.currentTimeZone || 'Asia/Kolkata';
       let dateObj;
       if (typeof field.$date === 'object' && field.$date !== null && field.$date.$numberLong) {
         dateObj = new Date(parseInt(field.$date.$numberLong));
@@ -1625,18 +1629,25 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
         dateObj = new Date();
       }
 
-      // Format as: MM/DD/YYYY hh:mm am/pm
-      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const day = String(dateObj.getDate()).padStart(2, '0');
-      const year = dateObj.getFullYear();
-      let hours = dateObj.getHours();
-      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-      const ampm = hours >= 12 ? 'pm' : 'am';
-      hours = hours % 12;
-      hours = hours ? hours : 12;
-      const hoursStr = String(hours).padStart(2, '0');
+      return formatDate(dateObj, { timeZone: receivingTimeZone });
+    };
 
-      return `${month}/${day}/${year} ${hoursStr}:${minutes} ${ampm}`;
+    const formatDateOnlyFromEJSON = (field) => {
+      let dateObj;
+      if (typeof field.$date === 'object' && field.$date !== null && field.$date.$numberLong) {
+        dateObj = new Date(parseInt(field.$date.$numberLong));
+      } else if (typeof field.$date === 'string') {
+        dateObj = new Date(field.$date);
+      } else if (typeof field.$date === 'number') {
+        dateObj = new Date(field.$date);
+      } else {
+        return '';
+      }
+      if (Number.isNaN(dateObj.getTime())) return '';
+      /* expected_date comes from a date-only input stored at UTC midnight.
+         Interpreting it in a west-of-UTC branch zone moves the promise to the
+         previous day, so the calendar date round-trips in UTC. */
+      return dateObj.toISOString().slice(0, 10);
     };
 
     // Helper to convert Extended JSON numbers to plain numbers
@@ -1699,6 +1710,15 @@ receivingSchema.statics.getReceivingOrder = async function (receiving_id) {
         // Convert top-level Extended JSON ObjectId to string
         if (field && typeof field === 'object' && field.$oid) {
           document[fieldIndex] = field.$oid;
+        }
+        // Date-only delivery promises are calendar dates, not instants.
+        else if (
+          fieldIndex === 'expected_date' &&
+          field &&
+          typeof field === 'object' &&
+          field.$date
+        ) {
+          document[fieldIndex] = formatDateOnlyFromEJSON(field);
         }
         // Convert top-level Extended JSON Date to formatted string
         else if (field && typeof field === 'object' && field.$date) {
@@ -1853,6 +1873,17 @@ receivingSchema.statics.voidReceiving = async function (id, reason, context = {}
         },
       }
     );
+    if (receiving.source_po_id) {
+      try {
+        const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+        await syncPoFromReceivings(receiving.source_po_id, {
+          branchId: receiving.branch_id,
+          licenseId: license,
+        });
+      } catch (error) {
+        console.error('Error re-syncing purchase order after void:', error);
+      }
+    }
     return { status: true, message: 'Purchase voided - stock reversed, record kept' };
   } catch (error) {
     console.error('Error in voidReceiving:', error);
@@ -1883,8 +1914,9 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
     const receiving = await collection.findOne({
       _id: new ObjectId(String(id)),
       license: new ObjectId(String(license)),
+      branch_id: new ObjectId(String(BaseModel.currentBranch)),
     });
-    if (!receiving) return { status: false, message: 'Purchase not found' };
+    if (!receiving) return { status: false, message: 'Purchase not found in this branch.' };
     if (receiving.receiving_status === 'Cancelled') {
       return { status: false, message: 'This purchase was voided - nothing can be received' };
     }
@@ -1910,9 +1942,22 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
       }
     } else {
       for (const req of payload.lines || []) {
-        if (!req || !req.item_id) continue;
-        const qty = parseFloat(req.qty);
-        if (!qty || qty <= 0) continue;
+        const rawQty = req && req.qty;
+        const qty = Number(rawQty);
+        if (
+          !req ||
+          !req.item_id ||
+          typeof rawQty === 'boolean' ||
+          rawQty === null ||
+          rawQty === undefined ||
+          typeof rawQty === 'object' ||
+          String(rawQty).trim() === '' ||
+          !Number.isFinite(qty) ||
+          qty < 0
+        ) {
+          return { status: false, message: 'Enter a valid non-negative quantity.' };
+        }
+        if (qty === 0) continue;
         pool[String(req.item_id)] = (pool[String(req.item_id)] || 0) + qty;
       }
     }
@@ -1934,6 +1979,38 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
       pool[key] = (pool[key] || 0) - take;
       line.qty_received = Math.round((already + take) * 1000) / 1000;
       if (take > 0) stockDelta[key] = (stockDelta[key] || 0) + take;
+    }
+
+    /* A legacy or repaired PO-linked open/partial document is still bounded
+       by the order when goods actually arrive. */
+    if (receiving.source_po_id && ObjectId.isValid(String(receiving.source_po_id))) {
+      const bridge = require('../services/po-receive-bridge');
+      const owed = await bridge.outstandingByItem(receiving.source_po_id, {
+        branchId: receiving.branch_id,
+        licenseId: license,
+      });
+      if (owed.error) {
+        return { status: false, message: 'Purchase order not found for this receiving.' };
+      }
+      for (const [key, delta] of Object.entries(stockDelta)) {
+        const outstanding = owed.byItem.has(key) ? owed.byItem.get(key) || 0 : 0;
+        if (delta > outstanding + 1e-9) {
+          const name =
+            (receiving.items || []).find((line) => String(line.item_id) === key)?.item_name ||
+            'this item';
+          return {
+            status: false,
+            message:
+              'Cannot receive ' +
+              delta +
+              ' of ' +
+              name +
+              ' - only ' +
+              outstanding +
+              ' is outstanding on this purchase order. Correct the quantity or cancel the remainder.',
+          };
+        }
+      }
     }
 
     /* Move the stock that arrived. The log is gated by stock_management,
@@ -2008,6 +2085,17 @@ receivingSchema.statics.receivePartial = async function (id, payload = {}, conte
       newStatus = 'Received';
     }
     await collection.updateOne({ _id: receiving._id }, { $set: set });
+    if (receiving.source_po_id) {
+      try {
+        const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+        await syncPoFromReceivings(receiving.source_po_id, {
+          branchId: receiving.branch_id,
+          licenseId: license,
+        });
+      } catch (error) {
+        console.error('Error re-syncing purchase order after partial receive:', error);
+      }
+    }
     const movedTotal = Object.values(stockDelta).reduce((a, b) => a + b, 0);
     return {
       status: true,
@@ -2049,6 +2137,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     const timezone = BaseModel.currentTimeZone || 'Asia/Kolkata';
 
     let kenyaPurchase = false;
+    let receivingBranchDoc = null;
     if (
       data.supplier_invoice_number !== undefined &&
       (typeof data.supplier_invoice_number !== 'string' ||
@@ -2062,6 +2151,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     }
 
     // Enforce before validation can create taxes or touch any stock records.
+    let originalReceiving = null;
     if (id) {
       const original = await collection.findOne({
         _id: new ObjectId(id),
@@ -2070,6 +2160,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       });
       if (!original)
         return { status: false, data: null, message: 'Purchase not found in this branch.' };
+      originalReceiving = original;
       const policyBranch = await (
         await baseModel.getCollection('branches')
       ).findOne({
@@ -2102,9 +2193,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
           license: new ObjectId(license),
         });
 
-        kenyaPurchase = Boolean(
-          data.source_po_id && branchDoc && require('../utils/branch-country')(branchDoc) === 'KE'
-        );
+        receivingBranchDoc = branchDoc;
         if (branchDoc && typeof branchDoc.receiving_prefix === 'string') {
           const trimmed = branchDoc.receiving_prefix.trim();
           if (trimmed.length === 3) {
@@ -2124,10 +2213,62 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
 
     // Parse date - for new records use provided date or current time
     // For updates, we'll preserve the original date
-    const receivingDate = data.date ? new Date(data.date) : new Date();
+    const receivingDate = data.date ? parseShopDateTime(data.date, receivingBranchDoc) : new Date();
+    if (data.date && !receivingDate) {
+      return { status: false, data: null, message: 'Enter a valid receiving date.' };
+    }
     const currentDate = new Date(); // Current timestamp for updated_date
     const noOfItems = data.items ? data.items.length : 0;
     const items = data.items || [];
+
+    /* Quantities are measurement input, not clamps. A negative count must
+       stop the whole receipt before any stock, tax or price write happens;
+       parseFloat's forgiving zero fallback is precisely how impossible
+       input used to become a successful save. */
+    for (const item of items) {
+      const rawQty = item && item.item_quantity;
+      const qty = Number(rawQty);
+      if (
+        typeof rawQty === 'boolean' ||
+        rawQty === null ||
+        rawQty === undefined ||
+        String(rawQty).trim() === '' ||
+        !Number.isFinite(qty) ||
+        qty < 0
+      ) {
+        return { status: false, data: null, message: 'Enter a valid non-negative quantity.' };
+      }
+    }
+
+    if (id && originalReceiving && originalReceiving.closed_short === true) {
+      if (String(data.status || '').trim() !== 'Received') {
+        return {
+          status: false,
+          data: null,
+          message: 'A close-short purchase must stay Received; void it instead of reopening it.',
+        };
+      }
+      const beforeLines = originalReceiving.items || [];
+      const sameComposition =
+        beforeLines.length === items.length &&
+        beforeLines.every((line, index) => {
+          const next = items[index] || {};
+          return (
+            String(line.item_id || '') === String(next.item_id || '') &&
+            Math.abs(
+              (parseFloat(line.item_quantity) || 0) - (parseFloat(next.item_quantity) || 0)
+            ) <= 1e-9
+          );
+        });
+      if (!sameComposition) {
+        return {
+          status: false,
+          data: null,
+          message:
+            'A close-short purchase quantity cannot be edited; void the purchase to correct it.',
+        };
+      }
+    }
 
     const receivingItems = [];
     const discountData = [];
@@ -2139,8 +2280,190 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
     const itemsCollection = await baseModel.getCollection('items');
     const taxCollection = await baseModel.getCollection('grouptax');
 
+    const suppliedPoSourceInput = String(data.source_po_id || '').trim();
+    if (suppliedPoSourceInput && !ObjectId.isValid(suppliedPoSourceInput)) {
+      return { status: false, data: null, message: 'Enter a valid purchase-order link.' };
+    }
+    const suppliedPoSource = suppliedPoSourceInput
+      ? new ObjectId(suppliedPoSourceInput).toHexString()
+      : '';
+    const storedPoSourceValue = originalReceiving && originalReceiving.source_po_id;
+    const storedPoSource =
+      storedPoSourceValue && ObjectId.isValid(String(storedPoSourceValue))
+        ? new ObjectId(String(storedPoSourceValue)).toHexString()
+        : storedPoSourceValue;
+    if (id && suppliedPoSource && String(storedPoSource || '') !== suppliedPoSource) {
+      return {
+        status: false,
+        data: null,
+        message: 'The purchase-order link on a goods receipt cannot be changed.',
+      };
+    }
+
+    /* A deferred zero-quantity PO line is not part of this receipt and cannot
+       carry this receipt's price decision. */
+    const pricingPoSource = storedPoSource || suppliedPoSource || null;
+    kenyaPurchase = Boolean(
+      pricingPoSource &&
+      receivingBranchDoc &&
+      require('../utils/branch-country')(receivingBranchDoc) === 'KE'
+    );
+    if (pricingPoSource && Array.isArray(data.price_updates)) {
+      const receivedIds = new Set(
+        items.filter((item) => Number(item.item_quantity) > 0).map((item) => String(item.item_id))
+      );
+      const detached = data.price_updates.find(
+        (row) => row && row.item_id && !receivedIds.has(String(row.item_id))
+      );
+      if (detached) {
+        return {
+          status: false,
+          data: null,
+          message: 'Price updates can only be saved for purchase-order lines being received now.',
+        };
+      }
+    }
+
+    // Invalid price rows reject the receiving before either write happens.
+    const receivingPricing = require('../services/receiving-pricing');
+    const pricingCheck = await receivingPricing.validate(data.price_updates, {
+      itemsCollection,
+      license,
+      branchId: currentBranch,
+      receiptItemIds: items.map((item) => item && item.item_id),
+    });
+    if (pricingCheck.error) {
+      return { status: false, data: null, message: pricingCheck.message };
+    }
+
+    /* A linked receipt is a physical goods event: reopening it would reverse
+       stock while leaving a document the PO bridge must not count. Voiding is
+       the correction path for that. */
+    if (pricingPoSource && String(data.status || '').trim() !== 'Received') {
+      return {
+        status: false,
+        data: null,
+        message:
+          'A purchase-order goods receipt must stay Received; void it instead of reopening it.',
+      };
+    }
+
+    /* outstandingByItem already subtracts this receipt's prior contribution,
+       so only the attempted increase is compared with what remains. */
+    let pricingPoDocument = null;
+    if (pricingPoSource && ObjectId.isValid(String(pricingPoSource))) {
+      const bridge = require('../services/po-receive-bridge');
+      const owed = await bridge.outstandingByItem(pricingPoSource, {
+        branchId: currentBranch,
+        licenseId: license,
+      });
+      if (owed.error) {
+        return {
+          status: false,
+          data: null,
+          message: 'Purchase order not found for this receiving.',
+        };
+      }
+      pricingPoDocument = owed.po || null;
+      const priorByItem = new Map();
+      const priorByLine = new Map();
+      if (id && originalReceiving) {
+        for (const line of originalReceiving.items || []) {
+          if (!line.item_id) continue;
+          const key = String(line.item_id);
+          const physical = bridge.receivedLineQuantity(originalReceiving, line);
+          priorByItem.set(key, (priorByItem.get(key) || 0) + physical);
+          const lineIndex = bridge.validPoLineIndex(
+            line.po_line_index,
+            ((owed.po && owed.po.items) || []).length
+          );
+          const poLine = lineIndex === null ? null : owed.po.items[lineIndex];
+          if (lineIndex !== null && poLine && String(poLine.item_id) === key) {
+            priorByLine.set(lineIndex, (priorByLine.get(lineIndex) || 0) + physical);
+          }
+        }
+      }
+      const attemptedByItem = new Map();
+      const namesByItem = new Map();
+      for (const item of items) {
+        const qty = parseFloat(item.item_quantity) || 0;
+        if (qty <= 0 || !item.item_id) continue;
+        const key = String(item.item_id);
+        attemptedByItem.set(key, (attemptedByItem.get(key) || 0) + qty);
+        if (!namesByItem.has(key)) namesByItem.set(key, item.item_name || 'this item');
+      }
+      const closeShortEdit =
+        id &&
+        originalReceiving &&
+        originalReceiving.closed_short === true &&
+        String(data.status || '').trim() === 'Received';
+      const attemptedByLine = new Map();
+      const namesByLine = new Map();
+      for (const [linePosition, item] of items.entries()) {
+        const qty = parseFloat(item.item_quantity) || 0;
+        if (qty <= 0 || !item.item_id) continue;
+        const key = String(item.item_id);
+        const poLines = (owed.po && owed.po.items) || [];
+        let lineIndex = bridge.validPoLineIndex(item.po_line_index, poLines.length);
+        if (lineIndex === null && id && originalReceiving) {
+          const priorLine = (originalReceiving.items || [])[linePosition];
+          if (priorLine && String(priorLine.item_id) === key) {
+            lineIndex = bridge.validPoLineIndex(priorLine.po_line_index, poLines.length);
+          }
+        }
+        const poLine = lineIndex === null ? null : poLines[lineIndex];
+        if (lineIndex === null || !poLine || String(poLine.item_id) !== key) continue;
+        attemptedByLine.set(lineIndex, (attemptedByLine.get(lineIndex) || 0) + qty);
+        if (!namesByLine.has(lineIndex)) namesByLine.set(lineIndex, item.item_name || 'this item');
+      }
+      for (const [lineIndex, qty] of attemptedByLine) {
+        const outstanding =
+          owed.byLine && owed.byLine.has(lineIndex) ? owed.byLine.get(lineIndex) : 0;
+        const prior = priorByLine.get(lineIndex) || 0;
+        const attemptedPhysical = closeShortEdit ? Math.min(prior, qty) : qty;
+        const increase = attemptedPhysical - prior;
+        if (increase > outstanding + 1e-9) {
+          const name = namesByLine.get(lineIndex) || 'this item';
+          return {
+            status: false,
+            data: null,
+            message:
+              'Cannot receive ' +
+              qty +
+              ' of ' +
+              name +
+              ' - only ' +
+              outstanding +
+              ' is outstanding on this purchase-order line. Correct the quantity or cancel the remainder.',
+          };
+        }
+      }
+      for (const [key, qty] of attemptedByItem) {
+        const onOrder = owed.byItem.has(key);
+        const outstanding = onOrder ? owed.byItem.get(key) || 0 : 0;
+        const prior = onOrder ? priorByItem.get(key) || 0 : 0;
+        const attemptedPhysical = closeShortEdit ? Math.min(prior, qty) : qty;
+        const increase = attemptedPhysical - prior;
+        if (increase > outstanding + 1e-9) {
+          const name = namesByItem.get(key) || 'this item';
+          return {
+            status: false,
+            data: null,
+            message:
+              'Cannot receive ' +
+              qty +
+              ' of ' +
+              name +
+              ' - only ' +
+              outstanding +
+              ' is outstanding on this purchase order. Correct the quantity or cancel the remainder.',
+          };
+        }
+      }
+    }
+
     // Process each item
-    for (const item of items) {
+    for (const [linePosition, item] of items.entries()) {
       let itemId = item.item_id;
       if (id && itemId === '[object Object]') {
         const existingRecord = await collection.findOne({
@@ -2178,10 +2501,41 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         };
       }
 
+      let poLineIndex = null;
+      const rawPoLineIndex = item.po_line_index;
+      if (rawPoLineIndex !== undefined && rawPoLineIndex !== null && rawPoLineIndex !== '') {
+        const poLines = (pricingPoDocument && pricingPoDocument.items) || [];
+        const parsed = poReceiveBridge.validPoLineIndex(rawPoLineIndex, poLines.length);
+        if (parsed === null || String(poLines[parsed].item_id) !== String(itemId)) {
+          return {
+            status: false,
+            data: null,
+            message:
+              'Enter a valid purchase-order line for ' + (item.item_name || 'this item') + '.',
+          };
+        }
+        poLineIndex = parsed;
+      } else if (id && originalReceiving) {
+        const priorLine = (originalReceiving.items || [])[linePosition];
+        const poLines = (pricingPoDocument && pricingPoDocument.items) || [];
+        const parsed =
+          priorLine && poReceiveBridge.validPoLineIndex(priorLine.po_line_index, poLines.length);
+        if (
+          priorLine &&
+          String(priorLine.item_id) === String(itemId) &&
+          Number.isInteger(parsed) &&
+          parsed >= 0 &&
+          parsed < poLines.length &&
+          String(poLines[parsed].item_id) === String(itemId)
+        ) {
+          poLineIndex = parsed;
+        }
+      }
+
       const itemQuantity = parseFloat(item.item_quantity) || 0;
 
       const rawRate =
-        data.source_po_id && item.purchase_unit_cost != null
+        pricingPoSource && item.purchase_unit_cost != null
           ? item.purchase_unit_cost
           : item.item_price === undefined
             ? itemDoc.company_price || 0
@@ -2341,6 +2695,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         cgst_tax: parseFloat(csgstValue),
         sgst_tax: parseFloat(csgstValue),
         tax_fields: taxFields,
+        ...(poLineIndex !== null ? { po_line_index: poLineIndex } : {}),
       });
     }
 
@@ -2456,8 +2811,8 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
        receivings never gain the field, and an edit that omits it never
        clears an existing link. The PO write-back happens in the controller
        AFTER this commit, recomputed from all linked receivings. */
-    if (data.source_po_id && ObjectId.isValid(String(data.source_po_id))) {
-      updateData.source_po_id = new ObjectId(String(data.source_po_id));
+    if (suppliedPoSource) {
+      updateData.source_po_id = new ObjectId(suppliedPoSource);
       for (const field of ['delivery_note_ref', 'supplier_invoice_number']) {
         if (data[field] !== undefined) updateData[field] = String(data[field]).trim().slice(0, 100);
       }
@@ -2665,13 +3020,26 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         }
       }
 
+      // Reviewed price decisions write through the item update path, after
+      // the receipt itself is saved. Validation already ran before any
+      // write; a row refused here (a price hold landing in between) is
+      // reported by name, never silently dropped.
+      const priceResults = await receivingPricing.apply(pricingCheck.rows, {
+        licenseId: license,
+        branchId: currentBranch,
+        userName: loggedUserName,
+        userId: loggedUser,
+      });
+
       return {
         status: true,
         data: {
           print: false, // Should come from settings
           receiving_id: insertResult.insertedId.toString(),
           receiving_status: updateData.receiving_status,
+          price_results: priceResults,
         },
+        po_source_id: pricingPoSource || null,
         message: 'Receiving added successfully',
       };
     } else {
@@ -2760,11 +3128,27 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       const countedAfter = {};
       const lineNames = {};
       if (nextStatus === 'Received') {
+        const orderedAfter = {};
         for (const line of items) {
           if (!line.item_id) continue;
           const key = String(line.item_id);
-          countedAfter[key] = (countedAfter[key] || 0) + (parseFloat(line.item_quantity) || 0);
+          orderedAfter[key] = (orderedAfter[key] || 0) + (parseFloat(line.item_quantity) || 0);
           if (line.item_name) lineNames[key] = line.item_name;
+        }
+        if (existingReceiving.closed_short === true) {
+          /* Close-short leaves the ordered face quantity in place after the
+             remainder is cancelled; each frozen line keeps its own physical
+             receipt fact rather than reallocating an item-level aggregate. */
+          (items || []).forEach((line, index) => {
+            if (!line.item_id) return;
+            const key = String(line.item_id);
+            const beforeLine = (existingReceiving.items || [])[index] || {};
+            const ordered = parseFloat(line.item_quantity) || 0;
+            countedAfter[key] =
+              (countedAfter[key] || 0) + Math.min(ordered, receivedOf(beforeLine, prevStatus));
+          });
+        } else {
+          Object.assign(countedAfter, orderedAfter);
         }
       } else if (nextStatus === 'Partial') {
         /* Editing a partially received document: what already arrived is a
@@ -2783,20 +3167,32 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       /* Stamp the received quantities onto the stored lines and settle the
          document's status from them. */
       {
-        const pool = { ...countedAfter };
-        let anyReceived = false;
-        let allFull = true;
-        for (const line of updateData.items || []) {
-          const key = String(line.item_id || '');
-          const ordered = parseFloat(line.item_quantity) || 0;
-          const take = Math.min(ordered, pool[key] || 0);
-          pool[key] = (pool[key] || 0) - take;
-          line.qty_received = Math.round(take * 1000) / 1000;
-          if (take > 0) anyReceived = true;
-          if (take < ordered) allFull = false;
-        }
-        if (nextStatus === 'Partial') {
-          updateData.receiving_status = allFull ? 'Received' : anyReceived ? 'Partial' : 'Open';
+        if (nextStatus === 'Received' && existingReceiving.closed_short === true) {
+          /* Close-short composition is frozen by position, so each line keeps
+             its own physical receipt fact rather than reallocating aggregate
+             quantity first-fit across duplicate rows. */
+          (updateData.items || []).forEach((line, index) => {
+            const beforeLine = (existingReceiving.items || [])[index] || {};
+            const ordered = parseFloat(line.item_quantity) || 0;
+            const physical = receivedOf(beforeLine, prevStatus);
+            line.qty_received = Math.round(Math.min(ordered, physical) * 1000) / 1000;
+          });
+        } else {
+          const pool = { ...countedAfter };
+          let anyReceived = false;
+          let allFull = true;
+          for (const line of updateData.items || []) {
+            const key = String(line.item_id || '');
+            const ordered = parseFloat(line.item_quantity) || 0;
+            const take = Math.min(ordered, pool[key] || 0);
+            pool[key] = (pool[key] || 0) - take;
+            line.qty_received = Math.round(take * 1000) / 1000;
+            if (take > 0) anyReceived = true;
+            if (take < ordered) allFull = false;
+          }
+          if (nextStatus === 'Partial') {
+            updateData.receiving_status = allFull ? 'Received' : anyReceived ? 'Partial' : 'Open';
+          }
         }
       }
       const touchedIds = new Set([...Object.keys(countedBefore), ...Object.keys(countedAfter)]);
@@ -2853,9 +3249,20 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
         { $set: updateData }
       );
 
+      // Same pricing write as the insert branch - reviewed rows only, through
+      // the item update path, reported by name when one is refused.
+      const priceResults = await receivingPricing.apply(pricingCheck.rows, {
+        licenseId: license,
+        branchId: currentBranch,
+        userName: loggedUserName,
+        userId: loggedUser,
+      });
+
       return {
         status: true,
         data: updateResult.modifiedCount,
+        price_results: priceResults,
+        po_source_id: pricingPoSource || null,
         message: 'Receiving updated successfully',
       };
     }

@@ -7,6 +7,31 @@ const { secretUpdate } = require('../services/settings-groups');
 const { recordAudit } = require('../utils/audit-trail');
 const { publicPageUrl } = require('../utils/public-url');
 const onlineOrdering = require('../utils/online-ordering');
+const { normalizeCashStep } = require('../helpers/margin-pricing');
+
+function receivingPriceRoundingStep(value) {
+  const step = normalizeCashStep(value);
+  if (step === '') return '';
+  if (step === null) {
+    throw new Error(
+      'Receiving price rounding must be blank or a cent-precision amount from 0.01 to 999999.99'
+    );
+  }
+  return step;
+}
+
+function receivingDefaultMargin(value) {
+  if ((typeof value !== 'number' && typeof value !== 'string') || String(value).trim() === '') {
+    if (value === '' || value === null || (typeof value === 'string' && value.trim() === ''))
+      return '';
+    throw new Error('Receiving default margin must be blank or a number from 0 to 999');
+  }
+  const margin = Number(value);
+  if (!Number.isFinite(margin) || margin < 0 || margin > 999) {
+    throw new Error('Receiving default margin must be blank or a number from 0 to 999');
+  }
+  return margin;
+}
 
 class SettingModel extends BaseModel {
   constructor() {
@@ -1592,6 +1617,19 @@ class SettingModel extends BaseModel {
           : {}),
         indian_gst: data.indian_gst,
         receiving_prefix: data.receiving_prefix,
+        ...(data.receiving_default_margin !== undefined
+          ? { receiving_default_margin: receivingDefaultMargin(data.receiving_default_margin) }
+          : {}),
+        ...(data.receiving_margin_mode !== undefined
+          ? { receiving_margin_mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin' }
+          : {}),
+        ...(data.receiving_price_rounding_step !== undefined
+          ? {
+              receiving_price_rounding_step: receivingPriceRoundingStep(
+                data.receiving_price_rounding_step
+              ),
+            }
+          : {}),
         branch_gstin_number: data.branch_gstin_number || '',
         roundOff: roundOff,
         receipt_barcode: barcode,

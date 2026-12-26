@@ -18,6 +18,8 @@ const salesChannels = require('../utils/sales-channels');
 const currencyLabel = require('../utils/currency-label');
 const orderingAssistant = require('../services/ordering-assistant.service');
 const itemBarcodes = require('../utils/item-barcodes');
+const marginPricing = require('../helpers/margin-pricing');
+const { itemBranchScope } = require('../helpers/item-branch-scope');
 
 /*
  * The diet mark, or nothing.
@@ -530,15 +532,7 @@ class ItemRepository extends BaseModel {
    * is not a violation, just unconfigured. Returns the broken rule, or null.
    */
   _priceRuleViolation(item, field, newV) {
-    let sell = Number(item.selling_price) || 0;
-    let mrp = Number(item.mrp_price) || 0;
-    let cost = Number(item.company_price) || 0;
-    if (field === 'selling_price') sell = newV;
-    else if (field === 'mrp_price') mrp = newV;
-    else if (field === 'company_price') cost = newV;
-    if (mrp > 0 && sell > mrp) return { rule: 'exceeds_mrp', selling: sell, limit: mrp };
-    if (cost > 0 && sell < cost) return { rule: 'below_cost', selling: sell, limit: cost };
-    return null;
+    return marginPricing.priceRuleViolation(item, field, newV);
   }
 
   // Validate + normalise a bulk-price request. Returns { error } or the parts.
@@ -1153,21 +1147,17 @@ class ItemRepository extends BaseModel {
    *   markup mode  selling = cost * (1 + margin/100)   (margin is % ON cost)
    * An item with no cost is left alone - there is nothing to base a margin on.
    */
+  /* The arithmetic itself lives in helpers/margin-pricing.js, which the
+     receiving screen's bundle also ships verbatim - one formula, so the
+     suggestion the operator sees while receiving stock IS the price this
+     repository would compute. These methods stay as the repository's face
+     so every existing caller and test keeps working. */
   _marginCompute(mode, marginPct) {
-    const m = Number(marginPct);
-    return (cost) => {
-      const c = Number(cost) || 0;
-      if (c <= 0) return null; // no cost -> no basis for a margin
-      const val = mode === 'markup' ? c * (1 + m / 100) : c / (1 - m / 100);
-      return Math.round(val * 100) / 100;
-    };
+    return (cost) => marginPricing.suggest(mode, marginPct, cost);
   }
 
   _validMargin(marginPct, mode) {
-    const m = Number(marginPct);
-    if (!Number.isFinite(m) || m < 0) return 'Enter a valid margin percentage';
-    if (mode === 'margin' && m >= 100) return 'A margin of 100% or more is not possible';
-    return null;
+    return marginPricing.validateMargin(marginPct, mode === 'markup' ? 'markup' : 'margin');
   }
 
   // Dry-run a margin change: what it would do, how many have no cost to base it
@@ -1747,10 +1737,15 @@ class ItemRepository extends BaseModel {
     if (!groupId || !ObjectId.isValid(String(groupId))) {
       return { status: false, data: null, message: 'Not a valid family id' };
     }
-    const filter = { variant_group_id: new ObjectId(String(groupId)) };
-    if (context.licenseId && ObjectId.isValid(String(context.licenseId))) {
-      filter.license = new ObjectId(String(context.licenseId));
+    const filter = { variant_group_id: new ObjectId(String(groupId)), ...NOT_DELETED };
+    const branchScope = itemBranchScope(context.branchId || BaseModel.currentBranch);
+    if (!branchScope) return { status: false, data: null, message: 'Branch not found' };
+    Object.assign(filter, branchScope);
+    const licenseId = context.licenseId || BaseModel.license;
+    if (!licenseId || !ObjectId.isValid(String(licenseId))) {
+      return { status: false, data: null, message: 'License context is required' };
     }
+    filter.license = new ObjectId(String(licenseId));
     const collection = await this.getCollection(this.collectionName);
     const rows = await collection
       .find(filter, {
@@ -1760,6 +1755,8 @@ class ItemRepository extends BaseModel {
           variant_axis: 1,
           variant_parent_name: 1,
           selling_price: 1,
+          mrp_price: 1,
+          company_price: 1,
           available_quantity: 1,
           track_inventory: 1,
           barcode_id: 1,
@@ -1776,6 +1773,8 @@ class ItemRepository extends BaseModel {
         variant_axis: r.variant_axis || '',
         variant_parent_name: r.variant_parent_name || '',
         selling_price: r.selling_price || 0,
+        mrp_price: r.mrp_price || 0,
+        company_price: r.company_price || 0,
         available_quantity: r.available_quantity || 0,
         track_inventory: r.track_inventory === true,
         barcode_id: r.barcode_id || '',
@@ -1876,6 +1875,111 @@ class ItemRepository extends BaseModel {
       }
     }
     return provenance;
+  }
+
+  /* Receiving price writes use the item write path so the MRP cap, price
+     holds, history and sync behavior stay identical to catalogue edits. */
+  async applyReceivingPrice(itemId, fields = {}, context = {}) {
+    try {
+      if (!itemId || !ObjectId.isValid(String(itemId))) {
+        return { status: false, message: 'Not a valid item id' };
+      }
+      const collection = await this.getCollection(this.collectionName);
+      const branchScope = itemBranchScope(context.branchId || BaseModel.currentBranch);
+      if (!branchScope) return { status: false, message: 'Item not found in this branch' };
+      const filter = { _id: new ObjectId(String(itemId)), ...NOT_DELETED, ...branchScope };
+      const licenseId = context.licenseId || BaseModel.license;
+      if (!licenseId || !ObjectId.isValid(String(licenseId))) {
+        return { status: false, message: 'License context is required' };
+      }
+      filter.license = new ObjectId(String(licenseId));
+      const item = await collection.findOne(filter);
+      if (!item) return { status: false, message: 'Item not found in this branch' };
+
+      const update = {};
+      for (const field of ['selling_price', 'mrp_price']) {
+        if (
+          fields[field] === undefined ||
+          fields[field] === null ||
+          (typeof fields[field] === 'string' && fields[field].trim() === '')
+        )
+          continue;
+        if (typeof fields[field] !== 'number' && typeof fields[field] !== 'string') {
+          return {
+            status: false,
+            message: `Enter a valid non-negative ${field === 'mrp_price' ? 'MRP' : 'selling price'} for ${item.name || 'the item'}.`,
+          };
+        }
+        const v = Number(fields[field]);
+        if (!Number.isFinite(v) || v < 0) {
+          return {
+            status: false,
+            message: `Enter a valid non-negative ${field === 'mrp_price' ? 'MRP' : 'selling price'} for ${item.name || 'the item'}.`,
+          };
+        }
+        update[field] = Math.round(v * 100) / 100;
+      }
+      if (!Object.keys(update).length) {
+        return { status: true, changed: false, message: 'Nothing to write' };
+      }
+
+      // The cap is judged on the merged result - a new MRP and a new selling
+      // price arrive together and must satisfy the rule together.
+      const violation = this._priceRuleViolation({ ...item, ...update });
+      if (violation && violation.rule === 'exceeds_mrp') {
+        return {
+          status: false,
+          rule: 'exceeds_mrp',
+          message: `${item.name || 'Item'}: selling price ${violation.selling} is above the MRP ${violation.limit}.`,
+        };
+      }
+
+      if (
+        update.selling_price !== undefined &&
+        sellingPriceHold.active(item, update.selling_price)
+      ) {
+        return { status: false, held: true, message: sellingPriceHold.message };
+      }
+
+      for (const field of Object.keys(update)) {
+        if (Number(item[field]) === update[field]) delete update[field];
+      }
+      if (!Object.keys(update).length) {
+        return { status: true, changed: false, message: 'Nothing to write' };
+      }
+
+      const now = new Date();
+      const writeFilter = {
+        _id: item._id,
+        ...NOT_DELETED,
+        ...branchScope,
+      };
+      if (update.selling_price !== undefined) {
+        writeFilter.$and = [sellingPriceHold.writable(update.selling_price, now)];
+      }
+      writeFilter.license = new ObjectId(String(licenseId));
+      const write = await collection.updateOne(writeFilter, {
+        $set: {
+          ...update,
+          updated_date: now,
+          updated_by: context.userName || '',
+          updated_by_id: context.userId || null,
+        },
+      });
+      if (!write.matchedCount) {
+        return { status: false, held: true, message: sellingPriceHold.message };
+      }
+
+      await this.logItemChanges(item, item, update, context, 'Receiving').catch(() => {});
+      try {
+        require('../sync/nudge').nudgeSyncAgent();
+      } catch (e) {
+        /* latency hint only */
+      }
+      return { status: true, changed: write.modifiedCount > 0, message: 'Price updated' };
+    } catch (error) {
+      return { status: false, message: error.message };
+    }
   }
 
   async upsertItem(data, id = '', context = {}) {
@@ -2397,6 +2501,15 @@ class ItemRepository extends BaseModel {
       }
 
       if (!id) {
+        // The cap is enforced at the write; an unset MRP is unconfigured.
+        const createViolation = this._priceRuleViolation(updateData);
+        if (createViolation && createViolation.rule === 'exceeds_mrp') {
+          return {
+            status: false,
+            message: `Selling price ${createViolation.selling} is above the MRP ${createViolation.limit}. Lower the price or raise the MRP first.`,
+            data: null,
+          };
+        }
         // Kiosk visibility is independent of dish availability. Existing items
         // retain their availability because edits omit this field entirely.
         updateData.isAvailable = true;
@@ -2496,6 +2609,23 @@ class ItemRepository extends BaseModel {
       });
       if (sellingPriceHold.active(existingItem, updateData.selling_price))
         return { status: false, message: sellingPriceHold.message };
+
+      // Historical violations stay editable unless this save moves a price.
+      if (existingItem) {
+        const priceMoved =
+          Number(updateData.selling_price) !== Number(existingItem.selling_price) ||
+          Number(updateData.mrp_price) !== Number(existingItem.mrp_price);
+        if (priceMoved) {
+          const editViolation = this._priceRuleViolation({ ...existingItem, ...updateData });
+          if (editViolation && editViolation.rule === 'exceeds_mrp') {
+            return {
+              status: false,
+              message: `Selling price ${editViolation.selling} is above the MRP ${editViolation.limit}. Lower the price or raise the MRP first.`,
+              data: null,
+            };
+          }
+        }
+      }
 
       // Omitted alternate codes are retained. Check them as well if the item
       // is being saved into a different branch or repairing old duplicates.
@@ -3834,6 +3964,13 @@ class ItemRepository extends BaseModel {
         item_kind: item.item_kind || 'product',
         tile_color: item.tile_color || '',
         tile_shape: item.tile_shape || '',
+        // Additive: the receiving pricing panel prices what arrived and
+        // expands a variant family into one row per member.
+        mrp_price: item.mrp_price || 0,
+        variant_group_id: item.variant_group_id ? String(item.variant_group_id) : '',
+        variant_value: item.variant_value || '',
+        variant_axis: item.variant_axis || '',
+        variant_parent_name: item.variant_parent_name || '',
       }));
 
       return { status: true, data: list, message: 'success' };
@@ -3899,6 +4036,7 @@ class ItemRepository extends BaseModel {
         item_name: item.name || '',
         ...itemText.snapshot(item),
         selling_price: item.selling_price || 0,
+        mrp_price: item.mrp_price || 0,
         item_code: item.itemid || '',
         item_unit: item.unit || 'qty',
         purchase_unit: item.purchase_unit || '',

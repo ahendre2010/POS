@@ -74,6 +74,23 @@ const toNumberExpression = (expression, fallback = 0) => ({
   },
 });
 
+/* Stored receipt lines name their rate `tax` and component amounts
+   `igst_tax`/`cgst_tax`/`sgst_tax`; the write path expects the incoming-line
+   aliases `item_tax` and `gst`. Rehydrate them before any status re-save or
+   confirming an Open taxed purchase recalculates the lines at zero tax. */
+function rehydrateStoredLinesForWrite(lines) {
+  return (lines || []).map((line) => ({
+    ...line,
+    item_tax: line.item_tax !== undefined ? line.item_tax : line.tax,
+    gst:
+      line.gst !== undefined
+        ? line.gst
+        : (Number(line.igst_tax) || 0) +
+          (Number(line.cgst_tax) || 0) +
+          (Number(line.sgst_tax) || 0),
+  }));
+}
+
 class ReceivingsController extends BaseController {
   constructor() {
     super(Receiving);
@@ -159,13 +176,24 @@ class ReceivingsController extends BaseController {
         return this.error(res, 'Unauthorized', 403);
       }
 
+      const data = req.body;
+
+      /* Price decisions write item master data through the item update
+         path, so they require item write permission on top of receiving
+         write. A bare receiving stays available to receiving-only staff. */
+      if (
+        Array.isArray(data.price_updates) &&
+        data.price_updates.length &&
+        !this.checkPermission('item', 'write', req.user)
+      ) {
+        return this.error(res, 'Updating item prices requires item write permission', 403);
+      }
+
       // Ensure BaseModel context (branch, license, user) is set so that
       // receivingInsertUpdate can correctly create stock logs and use
       // branch settings (stock_management, stock_management_log),
       // mirroring the behaviour of other modules like sales/items.
       await this.ensureContext(req);
-
-      const data = req.body;
 
       // Validate required fields
       if (!data.supplier_name || data.supplier_name.trim().length < 3) {
@@ -179,9 +207,10 @@ class ReceivingsController extends BaseController {
         /* PO receive bridge: a receiving born from a purchase order updates
            the PO's mirror AFTER the receipt is real. Fire-safe - the receipt
            never fails because the mirror hiccuped. */
-        if (data.source_po_id) {
+        const createPoSource = result.po_source_id || data.source_po_id;
+        if (createPoSource) {
           const { syncPoFromReceivings } = require('../services/po-receive-bridge');
-          await syncPoFromReceivings(data.source_po_id, {
+          await syncPoFromReceivings(createPoSource, {
             branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
             licenseId: req.tenantContext?.licenseId || BaseModel.license,
           }).catch(() => {});
@@ -257,13 +286,23 @@ class ReceivingsController extends BaseController {
         return this.error(res, 'Unauthorized', 403);
       }
 
+      const data = req.body;
+
+      /* Same gate as create: price decisions are item-master writes. */
+      if (
+        Array.isArray(data.price_updates) &&
+        data.price_updates.length &&
+        !this.checkPermission('item', 'write', req.user)
+      ) {
+        return this.error(res, 'Updating item prices requires item write permission', 403);
+      }
+
       // Ensure BaseModel context (branch, license, user) is set before
       // delegating to receivingInsertUpdate so that stock logs for
       // Edit Receiving use the correct branch and license values.
       await this.ensureContext(req);
 
       const id = req.params.id;
-      const data = req.body;
 
       if (!id) {
         return this.error(res, 'Receiving ID is required', 400);
@@ -286,15 +325,22 @@ class ReceivingsController extends BaseController {
       console.log('🔧 UPDATE - Result message:', result.message);
 
       if (result.status === true) {
-        // Same bridge as create: edited quantities re-sync the PO mirror.
-        if (data.source_po_id) {
+        // Same bridge as create: edited quantities re-sync the PO mirror,
+        // including edits that omit the stored source link.
+        const updatePoSource = result.po_source_id || data.source_po_id;
+        if (updatePoSource) {
           const { syncPoFromReceivings } = require('../services/po-receive-bridge');
-          await syncPoFromReceivings(data.source_po_id, {
+          await syncPoFromReceivings(updatePoSource, {
             branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
             licenseId: req.tenantContext?.licenseId || BaseModel.license,
           }).catch(() => {});
         }
-        return this.success(res, result.data, result.message || 'Receiving updated successfully');
+        return res.status(200).json({
+          type: 'success',
+          message: result.message || 'Receiving updated successfully',
+          data: result.data,
+          ...(result.price_results !== undefined ? { price_results: result.price_results } : {}),
+        });
       }
 
       return this.error(res, result.message || 'Failed to update receiving', 400, result.data);
@@ -342,15 +388,26 @@ class ReceivingsController extends BaseController {
         return this.error(res, existingReceiving.message || 'Receiving not found', 404);
       }
 
-      // Update the status to "Received"
+      // Update the status to "Received". getReceivingOrder formats date for
+      // display; omitting it preserves the stored instant in the update.
       const data = {
         ...existingReceiving.data,
+        date: undefined,
         status: 'Received',
+        items: rehydrateStoredLinesForWrite(existingReceiving.data.items),
       };
 
       const result = await Receiving.receivingInsertUpdate(data, id);
 
       if (result.status === true) {
+        const receivePoSource = result.po_source_id || data.source_po_id;
+        if (receivePoSource) {
+          const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+          await syncPoFromReceivings(receivePoSource, {
+            branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
+            licenseId: req.tenantContext?.licenseId || BaseModel.license,
+          }).catch(() => {});
+        }
         return this.success(
           res,
           result.data,
@@ -2129,10 +2186,22 @@ class ReceivingsController extends BaseController {
         status === 'cancelled'
           ? await Receiving.voidReceiving(id, String(req.body?.reason || '').trim(), {})
           : await Receiving.receivingInsertUpdate(
-              { ...existing, status: status === 'received' ? 'Received' : 'Ordered' },
+              {
+                ...existing,
+                status: status === 'received' ? 'Received' : 'Ordered',
+                items: rehydrateStoredLinesForWrite(existing.items),
+              },
               id
             );
       if (!result.status) return this.error(res, result.message, 400);
+      const statusPoSource = result.po_source_id || existing.source_po_id;
+      if (statusPoSource) {
+        const { syncPoFromReceivings } = require('../services/po-receive-bridge');
+        await syncPoFromReceivings(statusPoSource, {
+          branchId: req.tenantContext?.branchId || BaseModel.currentBranch,
+          licenseId: req.tenantContext?.licenseId || BaseModel.license,
+        }).catch(() => {});
+      }
       const doc = await collection.findOne(filter);
       return this.success(res, doc, 'Status updated successfully');
     } catch (error) {

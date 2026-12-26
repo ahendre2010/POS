@@ -2,6 +2,7 @@ const {
   mongoDateFormat,
   branchTimezone,
   dateDisplay,
+  parseShopDateTime,
   DEFAULT_TIMEZONE,
 } = require('../../../src/utils/date-preference');
 
@@ -56,11 +57,13 @@ describe("the clock a branch's day runs on", () => {
     expect(branchTimezone(null)).toBe(DEFAULT_TIMEZONE);
     expect(branchTimezone({ time_zone: '' })).toBe(DEFAULT_TIMEZONE);
     expect(branchTimezone({ time_zone: '   ' })).toBe(DEFAULT_TIMEZONE);
+    expect(branchTimezone({ time_zone: 'not-a-zone' })).toBe(DEFAULT_TIMEZONE);
   });
 
   it('lets a deployment override the default', () => {
     process.env.DEFAULT_TIMEZONE = 'Europe/London';
     expect(branchTimezone({})).toBe('Europe/London');
+    expect(branchTimezone({ time_zone: 'not-a-zone' })).toBe('Europe/London');
     delete process.env.DEFAULT_TIMEZONE;
   });
 });
@@ -76,5 +79,32 @@ describe('both together, as an aggregation stage wants them', () => {
   it('survives a branch document that has neither', () => {
     // Older branches predate both settings and must still produce a report.
     expect(dateDisplay({})).toEqual({ format: '%d/%m/%Y %H:%M', timezone: DEFAULT_TIMEZONE });
+  });
+});
+
+describe('the datetime the POS form submits', () => {
+  it('parses shop-local time in the branch timezone rather than the server timezone', () => {
+    expect(
+      parseShopDateTime('2026/12/21 09:30 PM', { time_zone: 'Asia/Kolkata' }).toISOString()
+    ).toBe('2026-12-21T16:00:00.000Z');
+    expect(
+      parseShopDateTime('2026/12/21 09:30 PM', { time_zone: 'Asia/Dubai' }).toISOString()
+    ).toBe('2026-12-21T17:30:00.000Z');
+  });
+
+  it('treats a date-only input as the start of the shop day', () => {
+    expect(parseShopDateTime('2026-12-21', { time_zone: 'Asia/Kolkata' }).toISOString()).toBe(
+      '2026-12-20T18:30:00.000Z'
+    );
+  });
+
+  it('keeps an explicit ISO offset exact and rejects malformed input', () => {
+    expect(
+      parseShopDateTime('2026-12-21T16:00:00.000Z', { time_zone: 'Asia/Dubai' }).toISOString()
+    ).toBe('2026-12-21T16:00:00.000Z');
+    expect(parseShopDateTime(Date.parse('2026-12-21T16:00:00.000Z'), {}).toISOString()).toBe(
+      '2026-12-21T16:00:00.000Z'
+    );
+    expect(parseShopDateTime('tomorrow evening', { time_zone: 'Asia/Kolkata' })).toBeNull();
   });
 });

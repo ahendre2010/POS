@@ -37,7 +37,7 @@
                                                 <input type="text" class="form-control" placeholder="Choose a Supplier" data-t-placeholder="lang_choose_a_supplier_2" id="receiving_add_supplier_name"
                                                        name="receiving_add_supplier_name" minlength="3" maxlength="20" aria-label="Search" data-t-aria-label="lang_search" aria-describedby="button-addon-supplier" autocomplete="off">
                                                 <div class="input-group-append">
-                                                    <a data-module="supplier" data-access="write" id="button-addon-supplier" class="btn btn-success-rgba" href="#/receivings/suppliers/new"><i class="feather icon-plus" data-toggle="tooltip" title="Add new supplier easily" data-t-title="lang_add_new_supplier_easily"></i>
+                                                    <a data-module="supplier" data-access="write" id="button-addon-supplier" class="btn btn-success-rgba" href="#/receivings/suppliers/new"><i class="feather icon-plus" data-toggle="tooltip" title="Add new supplier" data-t-title="lang_add_new_supplier_easily"></i>
                                                     </a>
                                                 </div>
                                                 <input type="hidden" class="form-control clear-receiving-text"
@@ -137,7 +137,53 @@
                                 <!-- My Wishlist End -->
                             </div>
                             <!-- My Wallet End -->
-                        </div>                        
+                        </div>
+
+                        <div class="card m-b-30 receving-return-hide" id="receiving_pricing_card" data-module="item" data-access="write">
+                            <details id="receiving_pricing_panel">
+                                <summary class="receiving-pricing-summary">
+                                    <lang class="lang_price_what_arrived">Review selling prices</lang>
+                                    <small class="text-muted d-block" id="receiving_pricing_hint"><lang class="lang_pricing_panel_hint">Grey is suggested; dark is defined. Only your changes are saved.</lang></small>
+                                </summary>
+                                <div class="receiving-pricing-body" style="padding: 10px 15px 15px;">
+                                    <div class="row align-items-end">
+                                        <div class="form-group col-6 col-md-3 col-lg-3 mb-1">
+                                            <label for="receiving_price_margin_mode"><lang class="lang_margin_mode">Pricing mode</lang></label>
+                                            <select id="receiving_price_margin_mode" class="form-control border-control custom-select" style="max-width:220px;" data-search-aliases="Receiving pricing mode|margin or markup">
+                                                <option value="margin"><lang class="lang_margin_on_selling">Margin (of selling)</lang></option>
+                                                <option value="markup"><lang class="lang_markup_on_cost">Markup (on cost)</lang></option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-6 col-md-3 col-lg-2 mb-1">
+                                            <label for="receiving_price_margin_pct"><lang class="lang_margin_percent">Margin %</lang></label>
+                                            <input type="number" min="0" max="999" step="0.01" id="receiving_price_margin_pct" class="form-control border-control" style="max-width:120px;" autocomplete="off" data-search-aliases="Receiving default margin|margin percentage" />
+                                        </div>
+                                        <div class="form-group col-12 col-md-6 col-lg-7 mb-1">
+                                            <button type="button" class="btn btn-outline-primary btn-sm" id="receiving_pricing_suggest" onclick="PosnicPro.receivings.pricing.applySuggestions();"
+                                                    data-toggle="tooltip" title="Suggestions fill only selling price; nothing writes until you save." data-t-title="lang_suggestion_is_prefill">
+                                                <lang class="lang_suggest_prices">Suggest prices</lang>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-borderless" id="receiving_pricing_table">
+                                            <thead>
+                                                <tr>
+                                                    <th><lang class="lang_itemcut_title">Items</lang></th>
+                                                    <th class="text-center"><lang class="lang_qty_title">Qty</lang></th>
+                                                    <th class="text-right"><lang class="lang_cost_title">Cost</lang></th>
+                                                    <th class="text-right"><lang class="lang_intake_selling">Selling</lang></th>
+                                                    <th class="text-right"><lang class="lang_intake_mrp">MRP</lang></th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="receiving_pricing_rows"></tbody>
+                                        </table>
+                                    </div>
+                                    <small class="text-danger d-none" id="receiving_pricing_error"></small>
+                                </div>
+                            </details>
+                        </div>
                     </div>
                     <!-- End col -->
                     <!--start col-->

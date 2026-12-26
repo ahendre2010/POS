@@ -5216,6 +5216,30 @@
                                                 </div>
 
                                                 <div class="row">
+                                                    <fieldset class="col-12 form-group border p-3 field-general-setting">
+                                                        <legend class="w-auto px-2"><lang class="lang_receiving_pricing_defaults">Receiving price suggestions</lang></legend>
+                                                        <small class="form-text text-muted mb-2"><lang class="lang_receiving_pricing_defaults_help">The margin the receiving screen's pricing panel starts with. Blank means no suggestion is shown until the operator picks a margin. Suggestions never save by themselves.</lang></small>
+                                                        <div class="row">
+                                                            <div class="form-group col-md-3">
+                                                                <label for="receiving_default_margin"><lang class="lang_default_margin_percent">Default margin %</lang></label>
+                                                                <input type="number" min="0" max="999" step="0.01" id="receiving_default_margin" class="form-control border-control" data-search-aliases="Receiving default margin|margin percentage|price suggestion|markup receiving" placeholder="Blank - operator picks" data-t-placeholder="lang_blank_operator_picks">
+                                                            </div>
+                                                            <div class="form-group col-md-3">
+                                                                <label for="receiving_margin_mode"><lang class="lang_margin_mode">Pricing mode</lang></label>
+                                                                <select id="receiving_margin_mode" class="form-control border-control custom-select" data-search-aliases="Receiving pricing mode|margin or markup|margin mode">
+                                                                    <option value="margin"><lang class="lang_margin_on_selling">Margin (of selling)</lang></option>
+                                                                    <option value="markup"><lang class="lang_markup_on_cost">Markup (on cost)</lang></option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="form-group col-md-3">
+                                                                <label for="receiving_price_rounding_step"><lang class="lang_round_suggestions_to">Suggestion rounding</lang></label>
+                                                                <input type="number" min="0.01" max="999999.99" step="0.01" id="receiving_price_rounding_step" class="form-control border-control" data-search-aliases="Receiving price rounding|round suggestions|price rounding step|cash rounding" placeholder="No rounding" data-t-placeholder="lang_no_rounding">
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+                                                </div>
+
+                                                <div class="row">
                                                     <div class="form-group col-md-6">
                                                         <label for="notification_value" class="label-text-color">
                                                             <lang class="lang_lowstocknotify_title">Low Stock Notification

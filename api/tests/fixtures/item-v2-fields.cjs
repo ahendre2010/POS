@@ -192,6 +192,10 @@ test('variant family stores independent prices, stock and identity', async () =>
     category_id: '',
     unit_id: '',
     selling_price: 200 + i * 50,
+    /* The MRP cap is enforced at the write, so a variant priced above the
+       shared fixture MRP (120) is refused. These are independently priced
+       variants, not above-MRP ones. */
+    mrp_price: 300 + i * 50,
     available_quantity: i + 2,
   }));
   const r = await service.createItemFamily({

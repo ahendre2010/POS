@@ -658,9 +658,14 @@ PosnicPro.settings = {
                     PosnicPro.local.set('branchaddress', response.data['store_address']);
                     PosnicPro.local.set('branchgstin', response.data['branch_gstin_number'] || '');
                     
-                    // Store general settings including hardware_weight_machine_enable
+                    // This profile save does not return inventory pricing settings; preserve them.
+                    var priorGeneral = {};
+                    try { priorGeneral = JSON.parse(PosnicPro.local.get('general_settings') || '{}'); } catch (e) { /* empty cache */ }
                     var generalSettings = {
                         sale_redirect_seconds: PosnicPro.saleRedirectSeconds(),
+                        receiving_default_margin: priorGeneral.receiving_default_margin ?? '',
+                        receiving_price_rounding_step: priorGeneral.receiving_price_rounding_step ?? '',
+                        receiving_margin_mode: priorGeneral.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
                         stock_management: response.data['stock_management'] !== false,
                         table_options: response.data['table_options'] === true,
                         hardware_weight_machine_enable: response.data['hardware_weight_machine_enable'] || false,
@@ -951,6 +956,11 @@ PosnicPro.settings = {
                 }
                 $('#receiving_prefix').val(data.receiving_prefix || 'P');
                 ['purchase_edit_days', 'spoilage_edit_days', 'sales_return_days'].forEach(function (key) { $('#' + key).val(data[key] == null ? '' : data[key]); });
+                /* Receiving price suggestions: blank means the operator picks
+                   a margin themselves - never a hidden default. */
+                $('#receiving_default_margin').val(data.receiving_default_margin == null ? '' : data.receiving_default_margin);
+                $('#receiving_price_rounding_step').val(data.receiving_price_rounding_step == null ? '' : data.receiving_price_rounding_step);
+                $('#receiving_margin_mode').val(data.receiving_margin_mode === 'markup' ? 'markup' : 'margin');
                 $('#allow_sale_date_edit').prop('checked', data.allow_sale_date_edit !== 'false' && data.allow_sale_date_edit !== false);
                 $('#allow_payment_correction').prop('checked', data.allow_payment_correction === true || data.allow_payment_correction === 'true');
                 var saleHardDelete = data.allow_sale_hard_delete === true || data.allow_sale_hard_delete === 'true';
@@ -1052,6 +1062,9 @@ PosnicPro.settings = {
                     module_channels_enable: data.module_channels_enable !== false,
                     module_online_ordering_enable: data.module_online_ordering_enable !== false,
                     module_kiosk_enable: data.module_kiosk_enable !== false,
+                    receiving_default_margin: data.receiving_default_margin ?? '',
+                    receiving_price_rounding_step: data.receiving_price_rounding_step ?? '',
+                    receiving_margin_mode: data.receiving_margin_mode === 'markup' ? 'markup' : 'margin',
                     module_captain_enable: data.module_captain_enable !== false,
                     module_mobile_pos_enable: data.module_mobile_pos_enable === true,
                     module_billing_outlets_enable: data.module_billing_outlets_enable === true,
@@ -2236,6 +2249,16 @@ if ($wrapper.length) {
        its own act ("Module switches saved") instead of the generic server
        line, which reads the same from four different screens. */
     updateCommonSetting: function (successLabel, done) {
+        /* Browser-native incomplete number input reads as blank through .val();
+           blank is an explicit operator choice, malformed text is not. */
+        var malformedNumber = $('#tax_discount_add input[type="number"]').filter(function () {
+            return this.validity && this.validity.badInput;
+        }).get(0);
+        if (malformedNumber) {
+            if (malformedNumber.reportValidity) malformedNumber.reportValidity();
+            malformedNumber.focus();
+            return;
+        }
         var loader = $(".loader-view-mystore");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
         var taxDetail = $("#tax_percentage").select2("data");
@@ -2285,6 +2308,9 @@ if ($wrapper.length) {
                 quote_default_terms: $('#quote_default_terms').val() || '',
                 quote_default_signature: $('#quote_default_signature').val() || '',
                 receiving_prefix: $('#receiving_prefix').val(),
+                receiving_default_margin: $('#receiving_default_margin').val(),
+                receiving_price_rounding_step: $('#receiving_price_rounding_step').val(),
+                receiving_margin_mode: $('#receiving_margin_mode').val() === 'markup' ? 'markup' : 'margin',
                 purchase_edit_days: $('#purchase_edit_days').val(),
                 spoilage_edit_days: $('#spoilage_edit_days').val(),
                 sales_return_days: $('#sales_return_days').val(),
@@ -2502,6 +2528,9 @@ if ($("#sale_quick_edit").is(":checked")) {
                     stock_management: $('#stock_management').is(':checked'),
                     table_options: $('#table_options').is(':checked'),
                     sale_redirect_seconds: Number($('#sale_redirect_seconds').val()),
+                    receiving_default_margin: $('#receiving_default_margin').val(),
+                    receiving_price_rounding_step: $('#receiving_price_rounding_step').val(),
+                    receiving_margin_mode: $('#receiving_margin_mode').val() === 'markup' ? 'markup' : 'margin',
                     hardware_weight_machine_enable: $('#hardware_weight_machine_enable').is(':checked'),
                     till_lock_enable: $('#till_lock_enable').is(':checked'),
                     till_lock_idle_minutes: parseInt($('#till_lock_idle_minutes').val(), 10) || 0,

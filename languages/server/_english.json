@@ -8,6 +8,12 @@
   "A branch cannot copy its catalogue from itself": [
     "src/services/catalogue-copy.js"
   ],
+  "A close-short purchase must stay Received; void it instead of reopening it.": [
+    "src/models/receiving.model.js"
+  ],
+  "A close-short purchase quantity cannot be edited; void the purchase to correct it.": [
+    "src/models/receiving.model.js"
+  ],
   "A dish name is needed first": [
     "src/services/ai-dish-facts.js"
   ],
@@ -23,8 +29,20 @@
   "A parked cart is not a sale": [
     "src/services/invoice-sync.js"
   ],
+  "A pricing row does not name a valid item.": [
+    "src/services/receiving-pricing.js"
+  ],
+  "A pricing row names an item that is not in this shop.": [
+    "src/services/receiving-pricing.js"
+  ],
+  "A pricing row names the same item more than once.": [
+    "src/services/receiving-pricing.js"
+  ],
   "A print job needs a branch": [
     "src/repositories/print-job.repository.js"
+  ],
+  "A purchase-order goods receipt must stay Received; void it instead of reopening it.": [
+    "src/models/receiving.model.js"
   ],
   "A row key can appear only once in one identifier generation call.": [
     "src/services/internal-identifiers.js"
@@ -355,6 +373,7 @@
     "src/models/branch.model.js",
     "src/models/sale.model.js",
     "src/models/setting.model.js",
+    "src/repositories/item.repository.js",
     "src/repositories/sale.repository.js"
   ],
   "Branch not found for the given branch/store ID.": [
@@ -368,7 +387,8 @@
   ],
   "Branch not found.": [
     "src/models/receiving.model.js",
-    "src/services/install.service.js"
+    "src/services/install.service.js",
+    "src/services/receiving-pricing.js"
   ],
   "Branch settings unavailable. Refresh before returning stock.": [
     "src/repositories/sale.repository.js"
@@ -397,6 +417,9 @@
   ],
   "Cancelling a sale requires POST": [
     "src/routes/sales.routes.js"
+  ],
+  "Cannot receive ": [
+    "src/models/receiving.model.js"
   ],
   "Card is required": [
     "src/services/authorization.service.js"
@@ -821,6 +844,9 @@
   "Each identifier request needs a row key and kind barcode or sku.": [
     "src/services/internal-identifiers.js"
   ],
+  "Each pricing row must decide a selling price or MRP": [
+    "src/services/receiving-pricing.js"
+  ],
   "Email is not configured on this server - the PDF was generated but not sent": [
     "app.js"
   ],
@@ -863,8 +889,20 @@
   "Enter a valid non-negative purchase rate.": [
     "src/models/receiving.model.js"
   ],
+  "Enter a valid non-negative quantity.": [
+    "src/models/receiving.model.js"
+  ],
   "Enter a valid phone number including country code.": [
     "src/services/whatsapp.service.js"
+  ],
+  "Enter a valid purchase-order line for ": [
+    "src/models/receiving.model.js"
+  ],
+  "Enter a valid purchase-order link.": [
+    "src/models/receiving.model.js"
+  ],
+  "Enter a valid receiving date.": [
+    "src/models/receiving.model.js"
   ],
   "Enter an item name and choose a different translation language.": [
     "src/services/ai-item-translation.js"
@@ -1274,6 +1312,9 @@
   "Item not found in inventory": [
     "src/models/inventory.model.js"
   ],
+  "Item not found in this branch": [
+    "src/repositories/item.repository.js"
+  ],
   "Item not found or selling price is held. Review it in Edit prices.": [
     "src/repositories/item.repository.js"
   ],
@@ -1314,7 +1355,8 @@
     "src/controllers/users.controller.js"
   ],
   "License context is required": [
-    "src/repositories/item.repository.js"
+    "src/repositories/item.repository.js",
+    "src/services/receiving-pricing.js"
   ],
   "License information is required.": [
     "src/models/customer-category.model.js"
@@ -1611,6 +1653,9 @@
   "Not a valid family id": [
     "src/repositories/item.repository.js"
   ],
+  "Not a valid item id": [
+    "src/repositories/item.repository.js"
+  ],
   "Not available instock": [
     "src/repositories/sale.repository.js"
   ],
@@ -1656,6 +1701,7 @@
     "src/repositories/item.repository.js"
   ],
   "Nothing to write": [
+    "src/repositories/item.repository.js",
     "src/repositories/settings.repository.js"
   ],
   "Nothing usable to store": [
@@ -1874,6 +1920,18 @@
   "Price list saved": [
     "src/models/setting.model.js"
   ],
+  "Price updated": [
+    "src/repositories/item.repository.js"
+  ],
+  "Price updates can only be saved for items on this receiving.": [
+    "src/services/receiving-pricing.js"
+  ],
+  "Price updates can only be saved for purchase-order lines being received now.": [
+    "src/models/receiving.model.js"
+  ],
+  "Pricing context unavailable.": [
+    "src/services/receiving-pricing.js"
+  ],
   "Pricing settings could not be loaded. Try again before placing the order.": [
     "src/repositories/sale.repository.js"
   ],
@@ -1903,6 +1961,9 @@
   ],
   "Purchase order not found": [
     "src/repositories/purchase-order.repository.js"
+  ],
+  "Purchase order not found for this receiving.": [
+    "src/models/receiving.model.js"
   ],
   "Purchase order placed": [
     "src/repositories/purchase-order.repository.js"
@@ -2521,6 +2582,9 @@
   ],
   "The outlet total differs from the displayed bill. Review prices and charges before saving.": [
     "src/services/sale.service.js"
+  ],
+  "The purchase-order link on a goods receipt cannot be changed.": [
+    "src/models/receiving.model.js"
   ],
   "The quantity ": [
     "src/services/purchase-intake.js"
@@ -3251,6 +3315,9 @@
   ],
   "preview": [
     "src/repositories/item.repository.js"
+  ],
+  "price_updates must be a list of reviewed rows.": [
+    "src/services/receiving-pricing.js"
   ],
   "profit summary": [
     "src/models/dashboard.model.js"
