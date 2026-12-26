@@ -679,8 +679,17 @@ test('clearing a manual price returns the row to keep-current rather than pendin
     input.val('').trigger('input');
     row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(row.sellingDirty, false);
+    assert.equal(input.val(), '',
+      'clearing does not restore the old value while the operator is still editing');
+    input.val('29').trigger('input');
+    row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
+    assert.equal(row.selling, 29, 'the next keystrokes replace the price instead of editing the restored one');
+
+    input.val('').trigger('input');
+    input.trigger('focusout');
+    row = PosnicPro.receivings.pricing.rows.find((r) => r.itemId === ITEM_A);
     assert.equal(input.val(), '28',
-      'clearing a defined selling price visibly restores the catalog value instead of looking like deletion');
+      'leaving a cleared defined price visibly restores the catalog value instead of looking like deletion');
     assert.equal(row.dirty, false, 'a blank decision is not advertised as Will be saved');
     assert.equal($(`#${row.key} .receiving-pricing-will-save`).length, 0,
       'clearing the decision removes the visible save indicator without a rerender');

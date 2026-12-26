@@ -397,6 +397,16 @@ PosnicPro.receivings = {
                 });
             });
         },
+        restoreCatalogValue: function (itemId, field) {
+            var row = (this.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
+            if (!row) return;
+            var catalog = field === 'selling' ? row.catalogSelling : row.catalogMrp;
+            var dirty = field === 'selling' ? row.sellingDirty : row.mrpDirty;
+            var input = $('.receiving-pricing-' + field + '[data-item="' + row.itemId + '"]');
+            if (!dirty && input.val() === '' && catalog !== '' && Number.isFinite(Number(catalog)) && Number(catalog) > 0) {
+                input.val(String(Number(catalog)));
+            }
+        },
         markDirty: function (itemId, field) {
             var row = (this.rows || []).find(function (r) { return String(r.itemId) === String(itemId); });
             if (!row) return;
@@ -407,9 +417,6 @@ PosnicPro.receivings = {
                 row.sellingDirty = sellingBad || sellingVal !== '';
                 row.sellingInvalid = sellingBad;
                 row.selling = sellingBad ? NaN : (row.sellingDirty ? parseFloat(sellingVal) : row.catalogSelling);
-                if (!row.sellingDirty && Number.isFinite(Number(row.catalogSelling)) && Number(row.catalogSelling) > 0) {
-                    $('.receiving-pricing-selling[data-item="' + row.itemId + '"]').val(String(Number(row.catalogSelling)));
-                }
             }
             if (field === 'mrp') {
                 var mrpInput = $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]')[0];
@@ -418,9 +425,6 @@ PosnicPro.receivings = {
                 row.mrpDirty = mrpBad || mrpVal !== '';
                 row.mrpInvalid = mrpBad;
                 row.mrp = mrpBad ? NaN : (row.mrpDirty ? parseFloat(mrpVal) : row.catalogMrp);
-                if (!row.mrpDirty && row.catalogMrp !== '' && Number.isFinite(Number(row.catalogMrp)) && Number(row.catalogMrp) > 0) {
-                    $('.receiving-pricing-mrp[data-item="' + row.itemId + '"]').val(String(Number(row.catalogMrp)));
-                }
             }
             row.dirty = row.sellingDirty === true || row.mrpDirty === true;
             $('#' + row.key).toggleClass('receiving-pricing-dirty', row.dirty);
@@ -3741,6 +3745,9 @@ document.addEventListener('toggle', function (event) {
         PosnicPro.receivings.pricing.refresh();
     }
 }, true);
+$(document).on('focusout', '.receiving-pricing-selling, .receiving-pricing-mrp', function () {
+    PosnicPro.receivings.pricing.restoreCatalogValue($(this).data('item'), $(this).hasClass('receiving-pricing-selling') ? 'selling' : 'mrp');
+});
 $(document).on('input', '.receiving-pricing-selling, .receiving-pricing-mrp', function () {
     PosnicPro.receivings.pricing.markDirty($(this).data('item'), $(this).hasClass('receiving-pricing-selling') ? 'selling' : 'mrp');
     /* The cap the server will block on, shown while typing rather than after
